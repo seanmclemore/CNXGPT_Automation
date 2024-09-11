@@ -3,17 +3,13 @@ const { test, expect } = require('@playwright/test');
 // Define a hook to run before each test
 test.describe('Page Interaction Tests', () => {
   
-  let page;
-
-  test.beforeEach(async ({ browser }) => {
-    // Setup: Launch the page and navigate to the base URL
-    page = await browser.newPage();
-    await page.goto('https://cnxgpt-qa.azurewebsites.net/c/new');
+  test.beforeEach(async ({ page }) => {
+    // Setup: Navigate to the base URL
+    await page.goto('https://hello-staging.ixplatform.ai/');
     console.log('Navigated to the page.');
-    
-     // Try clicking the "Sign in" button, when creating the state.json for the first time,
-     // the sign in button may not appear.
-     try {
+
+    // Try clicking the "Sign in" button
+    try {
       await page.click('p:text("Sign in")', { timeout: 10000 }); // Attempt to click with a timeout
       console.log('Clicked the "Sign in" button.');
     } catch (error) {
@@ -21,14 +17,10 @@ test.describe('Page Interaction Tests', () => {
     }
   });
 
-  test.afterEach(async () => {
-    // Teardown: Close the page after each test
-    await page.close();
-    console.log('Closed the page.');
-  });
+ 
 
   // Define your test
-  test('should interact with the page using existing context', async () => {
+  test('should interact with the page using existing context', async ({ page }) => {
     console.log('Running test');
 
     // Check if the button with role="combobox" is visible
