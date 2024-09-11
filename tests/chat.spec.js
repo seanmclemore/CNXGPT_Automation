@@ -5,7 +5,7 @@ test.describe('Page Interaction Tests', () => {
   
   test.beforeEach(async ({ page }) => {
     // Setup: Navigate to the base URL
-    await page.goto('https://hello-staging.ixplatform.ai/');
+    await page.goto('/');
     console.log('Navigated to the page.');
 
     // Try clicking the "Sign in" button
