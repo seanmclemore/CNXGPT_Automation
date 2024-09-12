@@ -1,7 +1,8 @@
+import config from './playwright.config.js';
+const { baseURL } = config.use;
 const { chromium, firefox, webkit } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { baseURL } = require('./playwright.config.js');
 
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
