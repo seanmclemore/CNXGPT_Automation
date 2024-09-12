@@ -5,33 +5,47 @@ export default defineConfig({
   // Path to the global setup script
   globalSetup: path.resolve(__dirname, 'global-setup.js'),
 
-  // Configure Playwright to use the stored state
+  // Global settings for all tests
   use: {
-    storageState: path.resolve(__dirname, 'state.json'),
-
-    // Other global settings for all tests
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/', // Example base URL, adjust as needed
-    headless: true, // Set to false to see the browser UI during tests
-    trace: 'on-first-retry', // Enable tracing for debugging, optional
-    screenshot: 'only-on-failure', // Capture screenshots only on test failures
-    video: 'retain-on-failure', // Record video only on failures
+    storageState: null, // Default to null, overridden by project-specific settings
+    baseURL: 'https://cnxgpt-qa.azurewebsites.net/',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
-  // Test options
-  testDir: 'tests', // Directory where your tests are located
+  testDir: 'tests',
 
-  // Optionally configure test retries and timeout
-  retries: 0, // Number of retries for failed tests
-  timeout: 30000, // Maximum time a test can run
+  retries: 0,
+  timeout: 30000,
 
-  // Configure projects (optional)
+  // Configure projects for different browsers
   projects: [
     {
-      name: 'Google Chrome',
-      use: { ...devices['Desktop Chrome'], headless: false },
+      name: 'Chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+        headless: false, // Ensure headless is set to false
+        storageState: path.resolve(__dirname, 'state-chromium.json'),
+      },
+    },
+    {
+      name: 'Firefox',
+      use: {
+        browserName: 'firefox',
+        headless: false, // Ensure headless is set to false
+        storageState: path.resolve(__dirname, 'state-firefox.json'),
+      },
+    },
+    {
+      name: 'WebKit',
+      use: {
+        browserName: 'webkit',
+        headless: false, // Ensure headless is set to false
+        storageState: path.resolve(__dirname, 'state-webkit.json'),
+      },
     },
   ],
 
-  // Optionally configure reporter
   reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],
 });
