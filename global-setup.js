@@ -1,111 +1,139 @@
-const { chromium } = require('@playwright/test');
+import config from './playwright.config.js';
+const { baseURL } = config.use;
+const { chromium, firefox, webkit } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// Path for the state file and config file
-const statePath = path.resolve(__dirname, 'state.json');
+// Define browser types and user data
+// TODO: Generate session files for multiple users.
+const browsers = {
+  chromium: { instance: chromium, statePath: path.resolve(__dirname, 'state-chromium.json') },
+  firefox: { instance: firefox, statePath: path.resolve(__dirname, 'state-firefox.json') },
+  webkit: { instance: webkit, statePath: path.resolve(__dirname, 'state-webkit.json') },
+};
 const credentialsPath = path.resolve(__dirname, 'credentials.json');
 
 // Function to read credentials from a JSON file
-function readCredentials() {
-    console.log('Credentials path:', credentialsPath); // Debugging line
-    if (fs.existsSync(credentialsPath)) {
-        return JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
-    } else {
-        throw new Error('Credentials file not found.');
-    }
-}
 
-// Function to launch the browser
-async function launchBrowser() {
-    console.log('Launching browser...');
-    return await chromium.launch({ headless: false });
+function readCredentials() {
+  if (fs.existsSync(credentialsPath)) {
+    return JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
+  } else {
+    throw new Error('Credentials file not found.');
+  }
 }
 
 // Function to create a context from the state
-async function createContextFromState(browser) {
-    console.log('Creating context from existing state...');
-    return await browser.newContext({ storageState: statePath });
+async function createContextFromState(browser, statePath) {
+  return await browser.newContext({ storageState: statePath });
 }
 
-// Function to create a new context
+/**
+ * Creates a new browser context.
+ *
+ * This function initializes a new browser context from the provided browser instance.
+ * A new context is useful for testing scenarios that require isolated sessions, such as
+ * multiple users or distinct environments. It ensures that each context has its own
+ * cookies, local storage, and session state.
+ *
+ * @param {import('playwright').Browser} browser - The Playwright browser object used to create the new context.
+ * @returns {Promise<import('playwright').BrowserContext>} - A promise that resolves to the newly created browser context.
+ */
 async function createNewContext(browser) {
-    console.log('Creating a new context...');
-    return await browser.newContext();
+  return await browser.newContext();
 }
 
-// Function to perform login
+/**
+ * Performs the login process on a webpage using a Playwright page object.
+ *
+ * This function navigates to the login page, fills in the login form with hardcoded credentials,
+ * and submits the form. It assumes that the login form contains fields for username and password,
+ * and a submit button. It also waits for an element that indicates a successful login.
+ *
+ * @param {import('playwright').Page} page - The Playwright page object representing the page where the login process will be performed.
+ * @returns {Promise<void>} - A promise that resolves when the login process is complete.
+ */
 async function performLogin(page) {
-    console.log('Performing login...');
-    try {
-         // Load credentials
-         const credentials = readCredentials();
-         const { email, password } = credentials;
+  try {
+    const credentials = readCredentials();
+    const { email, password } = credentials;
 
-        // Navigate to the login page
-        await page.goto('https://cnxgpt-qa.azurewebsites.net/', { waitUntil: 'networkidle' });
-        console.log('Navigated to the login page.');
+    await page.goto(baseURL, { waitUntil: 'networkidle' });
 
-        // Check if the sign-in button is visible
-        const signInButton = page.locator('p:text("Sign in")');
-        if (await signInButton.isVisible()) {
-            await signInButton.click();
-            console.log('Clicked the "Sign in" button.');
+    const signInButton = page.locator('p:text("Sign in")');
+    if (await signInButton.isVisible()) {
+      await signInButton.click();
+      await page.fill('input[type="email"]', email);
+      await page.click('input[type="submit"]');
 
-            // Fill in the email and submit
-            await page.fill('input[type="email"]', email);
-            await page.click('input[type="submit"]');
-            console.log('Filled in email and submitted.');
-
-            // Wait for password input to be visible and then fill it
-            await page.waitForSelector('#passwordInput', { state: 'visible', timeout: 30000 });
-            await page.fill('#passwordInput', password);
-            await page.click('#submitButton');
-            console.log('Filled in password and submitted.');
-
-            // Use this time to type your DUO code manually from the UI
-            await page.waitForTimeout(25000); 
-            console.log('Waited for login to complete.');
-        } else {
-            console.log('Sign in button not found. Assuming already logged in.');
-        }
-    } catch (error) {
-        console.error('Error during login:', error);
-        throw error;
+      await page.waitForSelector('#passwordInput', { state: 'visible', timeout: 30000 });
+      await page.fill('#passwordInput', password);
+      await page.click('#submitButton');
+      //Uncomment if there's no vpn access and manually provide duo code.
+      //await page.waitForTimeout(25000); // Time for manual 2FA if needed
+      await page.getByRole('button', { name: 'Yes' }).click();
+    } else {
+      console.log('Sign in button not found. Assuming already logged in.');
     }
+  } catch (error) {
+    console.error('Error during login:', error);
+    throw error;
+  }
 }
 
-// Function to save the authentication state
-async function saveAuthState(context) {
-    console.log('Saving authentication state...');
-    await context.storageState({ path: statePath });
-    console.log('State file has been created successfully.');
+/**
+ * Saves the authentication state from a Playwright context to a file.
+ *
+ * This function is used to save the authentication state (cookies, local storage, etc.)
+ * of a Playwright browser context to a specified file. This allows you to reuse the
+ * saved state in future test runs, avoiding the need to perform login actions repeatedly.
+ *
+ * @param {import('playwright').BrowserContext} context - The Playwright browser context from which to save the authentication state.
+ * @param {string} statePath - The path to the file where the authentication state will be saved.
+ * @returns {Promise<void>} - A promise that resolves when the authentication state has been saved.
+ * 
+ */
+async function saveAuthState(context, statePath) {
+  await context.storageState({ path: statePath });
 }
 
-// Global setup function
+/**
+ * Initializes user sessions and performs any setup tasks required before tests run.
+ *
+ * This function is executed once before all tests. It is commonly used to create
+ * new user sessions, initialize authentication tokens, or perform other setup
+ * tasks that need to be done before the test suite starts.
+ *
+ * @param {Object} config - The Playwright configuration object.
+ * @returns {Promise<void>} - A promise that resolves when the setup is complete.
+ * 
+ */
 async function globalSetup() {
-    console.log('Starting global setup...');
-    
-    const browser = await launchBrowser();
+  for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
+    // Check if the state file already exists
+    if (fs.existsSync(statePath)) {
+      console.log(`Session state file already exists for ${browserName}. Skipping login.`);
+      continue; // Skip to the next browser if the state file exists
+    }
+
+    // Launch the browser and create a new context
+    const browser = await instance.launch({ headless: false });
     let context;
 
     try {
-        if (fs.existsSync(statePath)) {
-            context = await createContextFromState(browser);
-        } else {
-            context = await createNewContext(browser);
-            const page = await context.newPage();
-            await performLogin(page);
-            await saveAuthState(context);
-            await page.close();
-        }
+      context = await createNewContext(browser);
+      const page = await context.newPage();
+      await performLogin(page);
+      await saveAuthState(context, statePath);
+      await page.close();
     } catch (error) {
-        console.error('Global setup failed:', error);
-        throw error;
+      console.error(`Global setup failed for ${browserName}:`, error);
+      throw error;
     } finally {
-        console.log('Closing browser.');
-        await browser.close();
+      console.log(`Closing ${browserName} browser.`);
+      await browser.close();
     }
+  }
 }
 
 module.exports = globalSetup;
