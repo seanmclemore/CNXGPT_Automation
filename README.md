@@ -5,6 +5,7 @@ This framework is designed for end-to-end testing using Playwright with JavaScri
 1.	Global Setup: Utilizes a global setup script to handle authentication and browser context creation. If the authentication state is not found, it performs a login using credentials stored in a separate JSON file. The global setup will create 1 session for each browser.
 2.	Configurable: Easily configurable with a separate configuration file and user credentials for flexible management of testing environments.
 3.	State Management: Stores and reuses browser state between test runs to save time and improve efficiency.
+4. Design pattern: Component-Based Page Object Model
 
 # Setup:
 1. Intall Node.js latest version

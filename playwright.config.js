@@ -3,7 +3,7 @@ import path from 'path';
 
 export default defineConfig({
   // Path to the global setup script
-  globalSetup: path.resolve(__dirname, 'global-setup.js'),
+  globalSetup: path.resolve(__dirname, './global-setups/global-setup.js'),
 
   // Global settings for all tests
   use: {
@@ -26,7 +26,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, 'state-chromium.json'),
+        storageState: path.resolve(__dirname, './sessions/state-chromium.json'),
       },
     },
     {
@@ -34,7 +34,7 @@ export default defineConfig({
       use: {
         browserName: 'firefox',
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, 'state-firefox.json'),
+        storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
       },
     },
     {
@@ -42,7 +42,7 @@ export default defineConfig({
       use: {
         browserName: 'webkit',
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, 'state-webkit.json'),
+        storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
       },
     },
   ],
