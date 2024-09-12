@@ -70,6 +70,7 @@ async function performLogin(page) {
       await page.click('#submitButton');
       //Uncomment if there's no vpn access and manually provide duo code.
       //await page.waitForTimeout(25000); // Time for manual 2FA if needed
+      await page.getByRole('button', { name: 'Yes' }).click();
     } else {
       console.log('Sign in button not found. Assuming already logged in.');
     }
