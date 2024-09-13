@@ -2,19 +2,15 @@ import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
 
 export default defineConfig({
-  // Path to the global setup script
-  globalSetup: path.resolve(__dirname, './global-setups/global-setup.js'),
-
   // Global settings for all tests
   use: {
-    storageState: null, // Default to null, overridden by project-specific settings
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/',
+    baseURL: 'https://cnxgpt-qa.azurewebsites.net/', // Base URL for tests
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
 
-  testDir: 'tests',
+  testDir: 'tests/without-global-setup',
 
   retries: 0,
   timeout: 30000,
@@ -26,7 +22,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, './sessions/state-chromium.json'),
+        // No storageState defined here
       },
     },
     {
@@ -34,7 +30,7 @@ export default defineConfig({
       use: {
         browserName: 'firefox',
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
+        // No storageState defined here
       },
     },
     {
@@ -42,7 +38,7 @@ export default defineConfig({
       use: {
         browserName: 'webkit',
         headless: false, // Ensure headless is set to false
-        storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
+        // No storageState defined here
       },
     },
   ],
