@@ -33,6 +33,8 @@ Execute your tests using Playwright's test runner to run tests with no-global-se
 3. To run all tests using webKit: npx playwright test --config=no-sessions.config.js --project=webkit
 3. To run all tests using firefox: npx playwright test --config=no-sessions.config.js --project=firefox
 
+Run all tests including the ones without any global setup:
+npm run test:all
 
 # Project Structure
 
