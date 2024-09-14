@@ -1,0 +1,33 @@
+import { expect } from '@playwright/test';
+
+export class LoginPage {
+  constructor(page) {
+    this.page = page;
+    this.signInButton = page.getByTestId('openid');
+    this.heading = page.getByRole('heading');
+  }
+
+  async navigateToLogin() {
+    await this.page.goto('/login'); // Base URL is automatically prefixed
+    console.log('Navigated to the login page.');
+  }
+
+  async clickSignInButton() {
+    await this.signInButton.click();
+  }
+
+  async isHeadingVisible() {
+    await expect(this.heading).toBeVisible();
+  }
+
+  async tryClickSignInButton() {
+    try {
+      await this.signInButton.waitFor({ state: 'visible', timeout: 5000 });
+      await this.signInButton.click();
+      console.log('Clicked the "Sign in" button.');
+    } catch (error) {
+      console.log('Sign in button not found or could not be clicked:', error);
+    }
+  }
+  
+}
