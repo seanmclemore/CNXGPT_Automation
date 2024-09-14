@@ -38,9 +38,8 @@ Execute your tests using Playwright's test runner to run tests with no-global-se
 5. To run by class name: npx playwright test tests/without-global-setup/yourtest.test.js --config=sessions.config.js --project=Chrome
 
 Running test with UI mode:
-1. npx playwright test --ui 
-2. npx playwright test --config=sessions.config.js --ui
-3. npx playwright test --config=no-sessions.config.js --ui
+1. using sessions: npx playwright test --config=sessions.config.js --ui
+2. without the sessions: npx playwright test --config=no-sessions.config.js --ui
 
 Run all tests including the ones without any global setup:
 npm run test:all
@@ -57,6 +56,11 @@ npm run test:all
 │   ├── without-global-setup
 │   │   └── standalone.spec.js
 │   └── ...  // other test files
+├── components
+    ├── header
+    ├── prompt
+    ├── left-menu
+    ├── right-menu
 ├── pages
 │   ├── base.page.js
 │   ├── login.page.js
