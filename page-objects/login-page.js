@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
-
+import config from '../sessions.config.js';
+const { baseURL } = config.use;
 export class LoginPage {
   constructor(page) {
     this.page = page;
@@ -8,7 +9,7 @@ export class LoginPage {
   }
 
   async navigateToLogin() {
-    await this.page.goto('/login'); // Base URL is automatically prefixed
+    await this.page.goto(baseURL); // Base URL is automatically prefixed
     console.log('Navigated to the login page.');
   }
 

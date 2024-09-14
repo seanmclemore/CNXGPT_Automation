@@ -24,14 +24,23 @@ Execute your tests using Playwright's test runner to run tests with global-setup
 1. To run all tests using chrome, firefox and webkit: npx playwright test --config=sessions.config.js
 2. To run all tests using chrome: npx playwright test --config=sessions.config.js --project=chrome
 3. To run all tests using webKit: npx playwright test --config=sessions.config.js --project=webkit
-3. To run all tests using firefox: npx playwright test --config=sessions.config.js --project=firefox
+4. To run all tests using firefox: npx playwright test --config=sessions.config.js --project=firefox
+
+5. To run by class name: npx playwright test tests/with-global-setup/basic-interaction-assistant.test.js --config=sessions.config.js --project=Chrome
 
 Using no-global-setup.js:
 Execute your tests using Playwright's test runner to run tests with no-global-setup
 1. To run all tests using chrome, firefox and webkit: npx playwright test --config=no-sessions.config.js
 2. To run all tests using chrome: npx playwright test --config=no-sessions.config.js --project=chrome 
 3. To run all tests using webKit: npx playwright test --config=no-sessions.config.js --project=webkit
-3. To run all tests using firefox: npx playwright test --config=no-sessions.config.js --project=firefox
+4. To run all tests using firefox: npx playwright test --config=no-sessions.config.js --project=firefox
+
+5. To run by class name: npx playwright test tests/without-global-setup/yourtest.test.js --config=sessions.config.js --project=Chrome
+
+Running test with UI mode:
+1. npx playwright test --ui 
+2. npx playwright test --config=sessions.config.js --ui
+3. npx playwright test --config=no-sessions.config.js --ui
 
 Run all tests including the ones without any global setup:
 npm run test:all

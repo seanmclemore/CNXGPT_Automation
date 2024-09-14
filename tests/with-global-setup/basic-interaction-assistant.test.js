@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 import { LoginPage } from '../../page-objects/login-page';
 import { Header } from '../../page-objects/header';
-import { Prompt } from '../../page-objects/prompt-page';
+import { Prompt } from '../../page-objects/prompt';
 
 // Define a hook to run before each test
 test.describe('Page Interaction Tests', () => {
@@ -9,7 +9,7 @@ test.describe('Page Interaction Tests', () => {
   
   test.beforeEach(async ({ page }) => {
     loginPage = new LoginPage(page);
-    await page.goto('/login');
+    await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 

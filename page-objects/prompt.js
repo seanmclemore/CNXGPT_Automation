@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 const { Locator } = require('@playwright/test');
 
 export class Prompt {
@@ -13,9 +14,8 @@ export class Prompt {
     await this.promptTextarea.press('Enter');
   }
 
-  async waitForResponseAndVerify(expectedText) {
+  async waitForResponseAndVerify(text) {
     await this.page.waitForLoadState('networkidle');
-    await this.responseLocator.waitFor({ state: 'visible', timeout: 30000 });
-    await this.responseLocator.evaluate((el) => el.textContent.includes(expectedText));
+    await expect(this.responseLocator).toHaveText('Hello! How can I assist you today?', { timeout: 30000 });
   }
 }
