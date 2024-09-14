@@ -1,6 +1,10 @@
 import { expect } from '@playwright/test';
 const { Locator } = require('@playwright/test');
 
+/**
+ * Represents the chat input section of the web application.
+ * Provides methods to interact with elements within the input section.
+ */
 export class Prompt {
   constructor(page) {
     this.page = page;

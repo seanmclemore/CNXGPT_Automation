@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
-import { LoginPage } from '../../page-objects/login-page';
-import { Header } from '../../page-objects/header';
-import { Prompt } from '../../page-objects/prompt';
+import { LoginPage } from '../../pages/login-page';
+import { Header } from '../../components/header';
+import { Prompt } from '../../components/prompt';
 
 // Define a hook to run before each test
 test.describe('Page Interaction Tests', () => {

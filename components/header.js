@@ -1,4 +1,9 @@
 import { expect } from '@playwright/test';
+
+/**
+ * Represents the header section of the web application.
+ * Provides methods to interact with elements within the header.
+ */
 export class Header {
     constructor(page) {
         this.page = page;

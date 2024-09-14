@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { LoginPage } from '../../page-objects/login-page';
+import { LoginPage } from '../../pages/login-page';
 
 test('should login and verify success element is visible', async ({ page }) => {
   const loginPage = new LoginPage(page);
