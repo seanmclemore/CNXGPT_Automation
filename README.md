@@ -38,6 +38,7 @@ Execute your tests using Playwright's test runner to run tests with no-global-se
 5. To run by class name: npx playwright test tests/without-global-setup/yourtest.test.js --config=sessions.config.js --project=Chrome
 
 Running test with UI mode:
+Use the 2 commands to run group with sessions, and group without sessions:
 1. using sessions: npx playwright test --config=sessions.config.js --ui
 2. without the sessions: npx playwright test --config=no-sessions.config.js --ui
 

@@ -1,43 +1,43 @@
 const { test, expect } = require('@playwright/test');
-import { LoginPage } from '../../pages/login-page';
-import { Header } from '../../components/header';
-import { Prompt } from '../../components/prompt';
+const { LoginPage } = require('../../pages/login-page');
+const { Header } = require('../../components/header');
+const { Prompt } = require('../../components/prompt');
+const { Assertions } = require('../../utils/assertions');
 
-// Define a hook to run before each test
 test.describe('Page Interaction Tests', () => {
   let loginPage;
-  
-  test.beforeEach(async ({ page }) => {
+  let header;
+  let page;
+  let prompt;
+  let assert;
+
+  test.beforeEach(async ({ page: p }) => {
+    page = p;
     loginPage = new LoginPage(page);
+    header = new Header(page); 
+    prompt = new Prompt(page); 
+    assert = new Assertions(page); 
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 
-  // Define your test
-  test('should interact with the page using existing context', async ({ page }) => {
-    const header = new Header(page);
-    const prompt = new Prompt(page);
-
+  test('should interact with the page using existing context', async () => {
+    //const prompt = new Prompt(page);
+    
     console.log('Running test');
+    console.log('Header instance:', header);
 
-    // Open the combobox and enter text
-    await header.openCombobox();
-    console.log('Clicked the combobox button.');
-
-    await header.enterTextInCombobox('SmartData');
-    console.log('Entered text into the combobox input.');
-
-    // Click the span element with the specific text
-    await header.selectAssistant('SmartData');
-    console.log('Clicked the span element containing SmartData.');
-
+    await header.selectAssistant('SmartData'); // Ensure this method is defined and accessible
+   
     // Type into the textarea and press Enter
     await prompt.enterTextInTextarea('Hello!');
-    console.log('Entered text into the textarea and pressed Enter.');
-
+   
     // Wait for the response and verify
-    await prompt.waitForResponseAndVerify('Hello! How can I assist you today?');
-    console.log('Verified the text in the element.');
+   // await expect(prompt.responseLocator).toHaveText('Hello! How can I assist you today?', { timeout: 30000 });
+   await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+  });
 
+  test.afterEach(async () => {
+    await page.close();
   });
 });

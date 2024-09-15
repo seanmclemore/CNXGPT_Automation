@@ -16,10 +16,7 @@ export class Prompt {
     await this.promptTextarea.waitFor({ state: 'visible', timeout: 15000 });
     await this.promptTextarea.fill(text);
     await this.promptTextarea.press('Enter');
+    console.log('Entered text into the textarea and pressed Enter.');
   }
 
-  async waitForResponseAndVerify(text) {
-    await this.page.waitForLoadState('networkidle');
-    await expect(this.responseLocator).toHaveText('Hello! How can I assist you today?', { timeout: 30000 });
-  }
 }

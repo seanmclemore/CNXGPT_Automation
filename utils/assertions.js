@@ -1,0 +1,139 @@
+const { expect } = require('@playwright/test');
+
+export class Assertions {
+  constructor(page) {
+    this.page = page;
+  }
+
+  /**
+ * Asserts that an element is visible on the page.
+ * 
+ * @param {Locator} locator - The Playwright Locator object for the element.
+ * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
+ * @throws {Error} Throws an error if the element is not visible within the specified timeout.
+ */
+  async assertElementVisible(locator, timeout = 30000) {
+    try {
+        await expect(locator).toBeVisible({ timeout });
+        console.log(`Element with locator ${locator} is visible`);
+    } catch (error) {
+        console.error(`Assertion failed for element with locator ${locator}. Expected to be visible. Error: ${error.message}`);
+        throw error;
+    }
+}
+
+  /**
+ * Asserts that an element is not visible on the page.
+ * 
+ * @param {Locator} locator - The Playwright Locator object for the element.
+ * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
+ * @throws {Error} Throws an error if the element is visible within the specified timeout.
+ */
+  async assertElementNotVisible(locator, timeout = 30000) {
+    try {
+        await expect(locator).toBeHidden({ timeout });
+        console.log(`Element with locator ${locator} is not visible`);
+    } catch (error) {
+        console.error(`Assertion failed for element with locator ${locator}. Error: ${error.message}`);
+        throw error;
+    }
+}
+
+  /**
+ * Asserts that an element contains the specified text.
+ * 
+ * @param {Locator} locator - The Playwright Locator object for the element.
+ * @param {string} text - The text or regex pattern that should be contained within the element's text.
+ * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
+ * @throws {Error} Throws an error if the element's text does not contain the specified text or pattern.
+ */
+  async assertElementContainsText(locator, text, timeout = 30000) {
+    try {
+        await expect(locator).toHaveText(text, { timeout });
+        console.log(`Element with locator ${locator} contains the expected text "${text}"`);
+    } catch (error) {
+        console.error(`Assertion failed for element with locator ${locator}. Expected text: "${text}". Error: ${error.message}`);
+        throw error;
+    }
+}
+
+  // 
+  /**
+ * Assert that an element's text matches a regular expression
+ * 
+ * @param {Locator} locator - The Playwright Locator object for the element.
+ * @param {string} text - The expected text pattern that the element's text should match.
+ * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
+ * @throws {Error} Throws an error if the element's text does not match the expected value or pattern.
+ */
+  async assertElementTextMatches(locator, text, timeout = 30000) {
+    try {
+        await expect(locator).toHaveText(text, { timeout });
+        console.log(`Element with locator ${locator} text matches "${text}"`);
+    } catch (error) {
+        console.error(`Assertion failed for element with locator ${locator}. Expected text to match "${text}". Error: ${error.message}`);
+        throw error;
+    }
+}
+
+  /**
+ * Asserts that an element has a specific attribute with a given value.
+ * 
+ * @param {Locator} locator - The Playwright Locator object for the element.
+ * @param {string} attribute - The name of the attribute to check.
+ * @param {string} value - The expected value of the attribute.
+ * @param {number} [timeout=30000] - The maximum time to wait for the assertion (in milliseconds).
+ * @throws {Error} Throws an error if the assertion fails or if the attribute cannot be retrieved.
+ */
+async assertElementAttribute(locator, attribute, value, timeout = 30000) {
+    try {
+        await locator.waitFor({ state: 'visible', timeout });
+
+        const actualValue = await locator.getAttribute(attribute);
+        
+        expect(actualValue).toBe(value);
+        console.log(`Element with locator ${locator} has attribute "${attribute}" with value "${value}"`);
+    } catch (error) {
+        console.error(`Assertion failed for element with locator ${locator}. Expected attribute "${attribute}" to be "${value}". Error: ${error.message}`);
+        throw error;
+    }
+}
+
+  /**
+ * Asserts that the page title matches the expected value.
+ * 
+ * @param {string} expectedTitle - The expected title of the page.
+ * @param {number} [timeout=30000] - The maximum time to wait for the title assertion (in milliseconds).
+ * @throws {Error} Throws an error if the page title does not match the expected title.
+ */
+async assertPageTitle(expectedTitle, timeout = 30000) {
+    try {
+        await expect(this.page.title()).resolves.toBe(expectedTitle);
+        console.log(`Page title is "${expectedTitle}"`);
+    } catch (error) {
+        console.error(`Assertion failed. Expected page title to be "${expectedTitle}". Error: ${error.message}`);
+        throw error; // Re-throw the error to ensure the test fails
+    }
+}
+
+
+ /**
+ * Asserts that an input field contains the specified value.
+ * 
+ * @param {string} selector - The selector of the input field to check.
+ * @param {string} expectedValue - The expected value of the input field.
+ * @param {number} [timeout=30000] - The maximum time to wait for the input value assertion (in milliseconds).
+ * @throws {Error} Throws an error if the input field's value does not match the expected value.
+ */
+async assertInputValue(selector, expectedValue, timeout = 30000) {
+    try {
+        const value = await this.page.locator(selector).inputValue();
+        expect(value).toBe(expectedValue);
+        console.log(`Input field with selector ${selector} contains value "${expectedValue}"`);
+    } catch (error) {
+        console.error(`Assertion failed for input field with selector ${selector}. Expected value "${expectedValue}". Error: ${error.message}`);
+        throw error; // Re-throw the error to ensure the test fails
+    }
+}
+
+}
