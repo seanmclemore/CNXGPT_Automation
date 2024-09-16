@@ -22,7 +22,6 @@ test.describe('Page Interaction Tests', () => {
   });
 
   test('should interact with the page using existing context', async () => {
-    //const prompt = new Prompt(page);
     
     console.log('Running test');
     console.log('Header instance:', header);
@@ -33,7 +32,6 @@ test.describe('Page Interaction Tests', () => {
     await prompt.enterTextInTextarea('Hello!');
    
     // Wait for the response and verify
-   // await expect(prompt.responseLocator).toHaveText('Hello! How can I assist you today?', { timeout: 30000 });
    await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
   });
 
