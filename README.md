@@ -63,7 +63,6 @@ npm run test:all
     ├── left-menu
     ├── right-menu
 ├── pages
-│   ├── base.page.js
 │   ├── login.page.js
 │   └── dashboard.page.js
 └── utils
