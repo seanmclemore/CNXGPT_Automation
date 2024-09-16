@@ -45,7 +45,7 @@ Use the 2 commands to run group with sessions, and group without sessions:
 Run all tests including the ones without any global setup:
 npm run test:all
 
-# Project Structure
+# Project Structure (Design pattern: Component-Based Page Object Model)
 
 ├── global-setups
     ├── global-setup.js
