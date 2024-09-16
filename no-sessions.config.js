@@ -4,6 +4,12 @@ import path from 'path';
 export default defineConfig({
   // Global settings for all tests
   use: {
+     /*
+    URLs:
+    1. QA: https://cnxgpt-qa.azurewebsites.net/
+    2. Stagins: https://hello-staging.ixplatform.ai/
+    3. Prod: https://hello.ixplatform.ai/c/new
+    */
     baseURL: 'https://cnxgpt-qa.azurewebsites.net/', // Base URL for tests
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',

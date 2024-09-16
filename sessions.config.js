@@ -6,7 +6,13 @@ export default defineConfig({
 
   use: {
     storageState: null,
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/',
+    /*
+    URLs:
+    1. QA: https://cnxgpt-qa.azurewebsites.net/
+    2. Stagins: https://hello-staging.ixplatform.ai/
+    3. Prod: https://hello.ixplatform.ai/c/new
+    */
+    baseURL: 'https://hello.ixplatform.ai/c/new',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
