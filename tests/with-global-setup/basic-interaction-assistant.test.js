@@ -1,4 +1,4 @@
-const { test, expect } = require('@playwright/test');
+const { test } = require('@playwright/test');
 const { LoginPage } = require('../../pages/login-page');
 const { Header } = require('../../components/header');
 const { Prompt } = require('../../components/prompt');

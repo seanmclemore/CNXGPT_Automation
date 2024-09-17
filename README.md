@@ -67,6 +67,7 @@ npm run test:all
 │   └── dashboard.page.js
 └── utils
     ├── helper.js
+    ├── Assertions.js
     └── ...  // other utility files
 ├── sessions.config.js
 ├── no-sessions.config.js
