@@ -1,4 +1,4 @@
-import config from './playwright.config.js';
+import config from '../sessions.config.js';
 const { baseURL } = config.use;
 const { chromium, firefox, webkit } = require('@playwright/test');
 const fs = require('fs');
@@ -7,11 +7,12 @@ const path = require('path');
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
 const browsers = {
-  chromium: { instance: chromium, statePath: path.resolve(__dirname, 'state-chromium.json') },
-  firefox: { instance: firefox, statePath: path.resolve(__dirname, 'state-firefox.json') },
-  webkit: { instance: webkit, statePath: path.resolve(__dirname, 'state-webkit.json') },
+  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chromium.json') },
+  firefox: { instance: firefox, statePath: path.resolve(__dirname, '../sessions/state-firefox.json') },
+  webkit: { instance: webkit, statePath: path.resolve(__dirname, '../sessions/state-webkit.json') },
 };
-const credentialsPath = path.resolve(__dirname, 'credentials.json');
+const credentialsPath = path.resolve(__dirname, '../credentials.json');
+
 
 // Function to read credentials from a JSON file
 
@@ -19,6 +20,7 @@ function readCredentials() {
   if (fs.existsSync(credentialsPath)) {
     return JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
   } else {
+    console.log('cred: '+ fs.readFileSync(credentialsPath, 'utf8'));
     throw new Error('Credentials file not found.');
   }
 }
@@ -59,8 +61,8 @@ async function performLogin(page) {
     const { email, password } = credentials;
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-
-    const signInButton = page.locator('p:text("Sign in")');
+    const signInButton = page.getByTestId('openid');
+   
     if (await signInButton.isVisible()) {
       await signInButton.click();
       await page.fill('input[type="email"]', email);

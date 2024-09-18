@@ -9,15 +9,16 @@ test.describe('Page Interaction Tests', () => {
     console.log('Navigated to the page.');
 
     // Try clicking the "Sign in" button
+    const signInButton = page.locator('[data-testid="openid"]');
     try {
-      await page.click('p:text("Sign in")', { timeout: 10000 }); // Attempt to click with a timeout
+      await signInButton.waitFor({ state: 'visible', timeout: 5000 });
+      await signInButton.click();
       console.log('Clicked the "Sign in" button.');
     } catch (error) {
       console.log('Sign in button not found or could not be clicked:', error);
     }
   });
 
- 
 
   // Define your test
   test('should interact with the page using existing context', async ({ page }) => {
