@@ -1,9 +1,9 @@
-const { Actions } = require('../utils/actions');
-const { Header } = require('../components/header');
 /**
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
+const { Actions } = require('../utils/actions');
+const { Header } = require('../components/header');
 let actions;
 let header;
 export class RightSideMenu {
@@ -14,7 +14,6 @@ export class RightSideMenu {
 
        this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
        this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
-       this.createAssistantBtn =page.locator(`span >> span:text("Create Assistant")`);
        this.assistantName = page.locator('#name');
        this.assistantDescription = page.locator('#description');
        this.assistantInstructions = page.locator('#instructions');
@@ -27,15 +26,13 @@ export class RightSideMenu {
     }
    
       async goTocreateNewAssistantForm() {
-        //TODO: remove await 8000 after bug gets fixed
-        await this.page.waitForTimeout(8000);
         await this.assistantBuilderBtn.click();
         console.log('Clicked the assistantBuilderBtn button.');
 
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
-        await this.createAssistantBtn.click();
+        await this.page.click('span:has-text("Create Assistant")');
         console.log('Clicked the createAssistantBtn button.');
       }
 
@@ -78,7 +75,6 @@ export class RightSideMenu {
       async isConfirmationBannerDisplayed(assistantName,timeout = 10000){
         const confirmationText = "Successfully created "+assistantName;
 
-        //const confirmationText = "Successfully "+message+ assistantName;
         console.log('searching message: '+confirmationText);
     const parentDivLocator = this.page.locator('div[role="alert"]');  
 
