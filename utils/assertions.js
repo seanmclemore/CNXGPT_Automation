@@ -135,5 +135,21 @@ async assertInputValue(selector, expectedValue, timeout = 30000) {
         throw error; // Re-throw the error to ensure the test fails
     }
 }
+  
+   /**
+   * Asserts that a condition is true using expect.
+   * @param {boolean} condition - The condition to be checked.
+   * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
+   * @throws {Error} - Throws an error if the condition is false.
+   */
+async assertTrue(condition, message = 'Assertion failed.') {
+    try {
+      expect(condition).toBe(true); // Use expect to check if the condition is true
+      console.log('Assertion passed: The condition is true.');
+    } catch (error) {
+      console.error(message);
+      throw new Error(message); // Re-throw the error with a custom message
+    }
+  }
 
 }
