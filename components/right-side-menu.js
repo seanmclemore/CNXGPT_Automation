@@ -21,14 +21,16 @@ export class RightSideMenu {
        this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
-      
+        this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
       
     }
    
       async goTocreateNewAssistantForm() {
+        await this.assistantBuilderBtn.waitFor({ state: 'visible' });
         await this.assistantBuilderBtn.click();
         console.log('Clicked the assistantBuilderBtn button.');
 
+       await this.assistantListBtn.waitFor({ state: 'visible' });
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
@@ -106,7 +108,8 @@ try {
   async deleteAssistant(assistantName){
     await header.selectAssistant(assistantName);
     await this.page.locator('div').filter({ hasText: /^Save$/ }).getByRole('button').first().click();
-    await this.page.getByRole('menuitem', { name: 'Delete Assistant' }).click();
+    await this.deleteButton.waitFor({ state: 'visible' });
+    await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }
   }
