@@ -7,7 +7,7 @@ const path = require('path');
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
 const browsers = {
-  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chromium.json') },
+  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chrome.json') },
   firefox: { instance: firefox, statePath: path.resolve(__dirname, '../sessions/state-firefox.json') },
   webkit: { instance: webkit, statePath: path.resolve(__dirname, '../sessions/state-webkit.json') },
 };
@@ -61,8 +61,9 @@ async function performLogin(page) {
     const { email, password } = credentials;
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
+
+    //const signInButton = page.locator('p:text("Sign in")');
     const signInButton = page.getByTestId('openid');
-   
     if (await signInButton.isVisible()) {
       await signInButton.click();
       await page.fill('input[type="email"]', email);

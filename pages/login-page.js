@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import config from '../sessions.config.js';
 const { baseURL } = config.use;
 
+
 /**
  * Represents the login section of the web application.
  * Provides methods to interact with elements within the login page.
@@ -16,6 +17,7 @@ export class LoginPage {
   async navigateToLogin() {
     await this.page.goto(baseURL); // Base URL is automatically prefixed
     console.log('Navigated to the login page.');
+    await this.page.waitForTimeout(10000);
   }
 
   async clickSignInButton() {
