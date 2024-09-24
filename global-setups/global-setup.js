@@ -62,7 +62,6 @@ async function performLogin(page) {
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
 
-    //const signInButton = page.locator('p:text("Sign in")');
     const signInButton = page.getByTestId('openid');
     if (await signInButton.isVisible()) {
       await signInButton.click();

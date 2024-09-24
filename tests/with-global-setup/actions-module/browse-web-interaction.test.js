@@ -8,7 +8,8 @@ const path = require('path');
 const fs = require('fs');
 
 // Load the assistants from the JSON file
-const assistantsFilePath = path.join(__dirname, '../../data/assistants.json');
+const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
