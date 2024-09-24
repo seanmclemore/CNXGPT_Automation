@@ -5,8 +5,12 @@ const { Header } = require('../../../components/header');
 const { Prompt } = require('../../../components/prompt');
 const { ChatWindow } = require('../../../components/chat-window');
 const path = require('path');
+const fs = require('fs');
 
-const assistantName = "automation01";
+// Load the assistants from the JSON file
+const assistantsFilePath = path.join(__dirname, '../../data/assistants.json');
+const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistants = assistantsData.assistants;
 
 test.describe('Browse website', () => {
     let baseTestInstance;
@@ -34,8 +38,7 @@ test.describe('Browse website', () => {
             await baseTestInstance.teardown();
         }
     });
-
-    const assistants = ['SmartData', 'SmartDev'];
+   
     assistants.forEach(assistant => {
     test(`Verify browse website is returning content for ${assistant}`, async () => {
     const browseUrl = "https://www.wikipedia.org/";
