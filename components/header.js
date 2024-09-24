@@ -8,15 +8,15 @@ export class Header {
        this.comboboxButton = page.getByRole('combobox');
     }
    
-      async selectAssistant(text) {
+      async selectAssistant(assistantName) {
         await this.comboboxButton.click();
-        console.log('Clicked the combobox button.');
+       console.log('Clicked the assistant combobox button.');
 
-        await this.comboboxButton.fill(text);
-        console.log('Entered text into the combobox input.');
+        await this.comboboxButton.fill(assistantName);
+        console.log('Entered text into the assistant input.');
 
-        await this.page.locator('span', { hasText: text }).click();
-        console.log('selected assistant: '+text);
+        await this.page.getByLabel(assistantName).getByText(assistantName).click();
+        console.log('Selected assistant: '+assistantName);
       }
 
   }

@@ -12,7 +12,7 @@ export default defineConfig({
     2. Stagins: https://hello-staging.ixplatform.ai/
     3. Prod: https://hello.ixplatform.ai/c/new
     */
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/',
+    baseURL: 'https://cnxgpt-qa.azurewebsites.net/c/new',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -25,15 +25,15 @@ export default defineConfig({
 
   projects: [
     {
-      name: 'Chrome',
+      name: 'chrome',
       use: {
         ...devices['Desktop Chrome'],
         headless: false,
-        storageState: path.resolve(__dirname, './sessions/state-chromium.json'),
+        storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
       },
     },
     {
-      name: 'Firefox',
+      name: 'firefox',
       use: {
         browserName: 'firefox',
         headless: false,
@@ -41,7 +41,7 @@ export default defineConfig({
       },
     },
     {
-      name: 'WebKit',
+      name: 'webKit',
       use: {
         browserName: 'webkit',
         headless: false,

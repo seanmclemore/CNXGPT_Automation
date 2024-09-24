@@ -7,7 +7,7 @@ const path = require('path');
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
 const browsers = {
-  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chromium.json') },
+  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chrome.json') },
   firefox: { instance: firefox, statePath: path.resolve(__dirname, '../sessions/state-firefox.json') },
   webkit: { instance: webkit, statePath: path.resolve(__dirname, '../sessions/state-webkit.json') },
 };
