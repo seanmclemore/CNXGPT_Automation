@@ -1,6 +1,6 @@
 /**
- * Represents the header section of the web application.
- * Provides methods to interact with elements within the header.
+ * Represents the window section of the chat, where the user can see the actual conversation.
+ * Provides methods to interact with elements within this window.
  */
 export class ChatWindow {
     constructor(page) {
@@ -9,6 +9,25 @@ export class ChatWindow {
 
     }
 
+/**
+ * Asynchronously retrieves and verifies website content based on a specified URL,
+ * title, and text by interacting with a chat assistant interface.
+ * 
+ * This method waits for the assistant's response to become visible, then clicks
+ * on the assistant combobox button. It extracts JSON data from the response,
+ * verifies the specified properties, and logs the results.
+ * 
+ * @param {string} url - The expected URL to verify against the assistant's response.
+ * @param {string} title - The expected title to verify against the assistant's response.
+ * @param {string} text - The expected starting text to verify against the assistant's response.
+ * 
+ * @returns {Promise<boolean>} - Returns `true` if all checks (URL, title, and text) 
+ *                               pass; otherwise, returns `false`.
+ * 
+ * @throws {Error} - Throws an error if the JSON parsing fails or if the expected 
+ *                   elements are not found within the specified timeout.
+ * 
+ */
     async browseWebsiteReturnCOntent(url, title, text) {
         await this.browserWebsite.waitFor({ state: 'visible'});
         await this.browserWebsite.click();
