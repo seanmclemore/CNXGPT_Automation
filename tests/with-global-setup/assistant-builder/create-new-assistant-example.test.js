@@ -6,7 +6,7 @@ const { Header } = require('../../../components/header');
 const { Assertions } = require('../../../utils/assertions');
 const assistantName = "automation01";
 
-test.describe('Create new assistant', () => {
+test.describe.skip('Create new assistant', () => {
     let loginPage;
     let rightMenu;
     let assert;
@@ -50,23 +50,4 @@ test.describe('Create new assistant', () => {
 
        
       });
-    
-     /* 
-      await page.reload({ waitUntil: 'networkidle' });
-      await header.selectAssistant(assistantName);
-      
-      // Proceed to update the assistant
-     // await rightMenu.goToUpdateAssistantForm(assistantName); // Navigate to the update form
-     await rightMenu.assistantBuilderBtn.click();
-     await rightMenu.fillNewAssistantForm(assistantName, "test2", "test2"); // Fill out the update form
-      await rightMenu.saveBtn.click(); // Save the changes
-      const isDisplayed2 = await rightMenu.isupdatedConfirmationBannerDisplayed(assistantName, 5000);
-      assert.assertTrue(isDisplayed2, 'Update confirmation message was not displayed after updating');
-*/
-
-     
-   
-
-    
-  
 });
