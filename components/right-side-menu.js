@@ -128,5 +128,11 @@ try {
     await this.page.locator('span', { hasText: assistantName }).nth(1).click();
   }
 
+  async clickDeleteButton(assistantName){
+    await this.deleteButton.waitFor({ state: 'visible' });
+    await this.deleteButton.click();
+    await this.page.getByRole('button', { name: 'Delete' }).click();
+  }
+
   }
 
