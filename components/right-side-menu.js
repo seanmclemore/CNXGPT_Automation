@@ -21,8 +21,8 @@ export class RightSideMenu {
        this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
-        this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
-      
+       this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
+       this.createAssistantBtn = page.locator('span.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100');
     }
    
       async goTocreateNewAssistantForm() {
@@ -34,7 +34,8 @@ export class RightSideMenu {
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
-        await this.page.click('span:has-text("Create Assistant")');
+       await this.createAssistantBtn.waitFor({ state: 'visible', timeout: 5000 });
+       await this.createAssistantBtn.click();
         console.log('Clicked the createAssistantBtn button.');
       }
 
