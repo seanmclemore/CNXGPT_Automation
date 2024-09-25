@@ -111,6 +111,8 @@ try {
 }
   async deleteAssistant(assistantName){
     await header.selectAssistant(assistantName);
+    //assitant panel is hidden
+    //it is clicking on save button instead of delete menu
     await this.page.locator('div').filter({ hasText: /^Save$/ }).getByRole('button').first().click();
     await this.deleteButton.waitFor({ state: 'visible' });
     await this.deleteButton.click();
@@ -129,7 +131,8 @@ try {
   }
 
   async clickDeleteButton(assistantName){
-    await this.deleteButton.waitFor({ state: 'visible' });
+    await this.page.locator('button[aria-haspopup="dialog"]').nth(2).click();
+    await this.deleteButton.waitFor({ state: 'visible'});
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }

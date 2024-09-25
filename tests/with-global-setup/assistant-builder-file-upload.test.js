@@ -23,8 +23,8 @@ test.describe('Create a private assistant and test file upload functionality', (
   let rightMenu;
   let filePath;
   let randomNum = Math.floor(Math.random() * 1000);
- // let assistantName = "automation" + randomNum;
-  let assistantName = "testing1";
+  //let assistantName = "automation" + randomNum;
+ let assistantName = "testauto";
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -43,7 +43,6 @@ test.describe('Create a private assistant and test file upload functionality', (
 
   test('Create a new private assistant using assistant builder', async () => {
     console.log('Running test: ' + test.info().title);
-
     await rightMenu.goTocreateNewAssistantForm();
 
     await rightMenu.fillNewAssistantForm(assistantName, assistantName, assistantName);
@@ -69,8 +68,8 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Running test: ' + test.info().title);
     filePath = filePath + "/" + name;
     console.log('File path: ' + filePath);
-    await rightMenu.searchAndSelectAssistant('automation695');
-    console.log('Selected assistant: ' + "automation695");
+    await rightMenu.searchAndSelectAssistant(assistantName);
+    console.log('Selected assistant: ' + assistantName);
 
     await rightMenu.uploadFileUnderCodeInterpreter(filePath);
     console.log('File uploaded successfully');
@@ -78,7 +77,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Click on save button');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-    await expect(page.getByRole('alert')).toContainText('Successfully updated ' + 'automation695');
+    await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName);
     console.log('Test run completed');
   });
 });
@@ -89,9 +88,9 @@ test.describe('Create a private assistant and test file upload functionality', (
 
   //"context" and "page" fixtures are not supported in "beforeAll" and "afterAll" since they are created on a per-test basis.
   //so creating seperate test for deleting assistant after file uplaod test
-  test.only('Delete assistant', async () => {
+  test('Delete assistant', async () => {
     console.log('Running test: ' + test.info().title);
-    await rightMenu.searchAndSelectAssistant(assistantName);
+     await rightMenu.searchAndSelectAssistant(assistantName);
     await rightMenu.clickDeleteButton(assistantName);
     console.log("Assistant deleted");
   });
