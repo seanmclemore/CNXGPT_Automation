@@ -1,9 +1,9 @@
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../../pages/login-page');
-const { RightSideMenu } = require('../../components/right-side-menu');
-const { Header } = require('../../components/header');
-const { Prompt } = require('../../components/prompt');
-const { Assertions } = require('../../utils/assertions');
+const { LoginPage } = require('../../../pages/login-page');
+const { RightSideMenu } = require('../../../components/right-side-menu');
+const { Header } = require('../../../components/header');
+const { Prompt } = require('../../../components/prompt');
+const { Assertions } = require('../../../utils/assertions');
 
 const path = require('path');
 
@@ -14,7 +14,7 @@ test.describe('Create a private assistant and test file upload functionality', (
   let prompt;
   let assert;
   let rightMenu;
-  const filePath = path.resolve(__dirname, '../../testData/helloWorld.c');
+  const filePath = path.resolve(__dirname, '../../../test-data/helloWorld.c');
   let randomNum = Math.floor(Math.random() * 1000);
   let assistantName = "automation" + randomNum;
 

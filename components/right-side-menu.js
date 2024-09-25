@@ -14,7 +14,7 @@ export class RightSideMenu {
 
        this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
        this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
-       this.createAssistantBtn = page.getByLabel('Create Assistant').getByText('Create Assistant');
+       //this.createAssistantBtn = page.getByLabel('Create Assistant').getByText('Create Assistant');
        this.assistantName = page.locator('#name');
        this.assistantDescription = page.locator('#description');
        this.assistantInstructions = page.locator('#instructions');
@@ -36,8 +36,7 @@ export class RightSideMenu {
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
-       await this.createAssistantBtn.click();
-        //await this.page.click('span:has-text("Create Assistant")');
+        await this.page.click(('span:has-text("Create Assistant")'));
         console.log('Clicked the createAssistantBtn button.');
       }
 
