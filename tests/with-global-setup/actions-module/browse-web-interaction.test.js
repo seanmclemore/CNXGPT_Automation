@@ -48,7 +48,7 @@ test.describe('Browse website', () => {
     await header.selectAssistant(assistant); 
    
     await prompt.enterTextInTextarea('show website content: '+ browseUrl);
-    const isContentVerified = await chatWindow.browseWebsiteReturnCOntent(browseUrl, "Wikipedia", "Wikipedia Wikipedia" );
+    const isContentVerified = await chatWindow.browseWebsiteReturnContent(browseUrl, "Wikipedia", "Wikipedia Wikipedia" );
     assert.assertTrue(isContentVerified, `Unable to verify the page content for ${assistant}`);
     });
 });

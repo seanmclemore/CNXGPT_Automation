@@ -28,7 +28,7 @@ export class ChatWindow {
  *                   elements are not found within the specified timeout.
  * 
  */
-    async browseWebsiteReturnCOntent(url, title, text) {
+    async browseWebsiteReturnContent(url, title, text) {
         await this.browserWebsite.waitFor({ state: 'visible'});
         await this.browserWebsite.click();
         console.log('Clicked the assistant combobox button.');
@@ -51,4 +51,30 @@ export class ChatWindow {
 
         return urlCheck && titleCheck && textCheck;
     }
+
+    async getTranslationContentFromChatResponse(assistantName, searchText) {
+        let textContent = '';
+        console.log('Searching for translation for: ' + assistantName + "...");
+    
+        const lastSpanLocator = this.page.getByText(searchText);
+    
+        try {
+            await lastSpanLocator.waitFor({ state: 'visible' });
+    
+            const count = await lastSpanLocator.count();
+            if (count > 0) {
+                textContent = await lastSpanLocator.innerText();
+                console.log('Text content found in span for ' + assistantName + ": " + textContent);
+            } else {
+                console.warn('No text found for ' + searchText);
+            }
+        } catch (error) {
+            console.error('Error while searching for text:', error.message);
+        }
+    
+        return textContent;
+    }
+
+
+    
 }
