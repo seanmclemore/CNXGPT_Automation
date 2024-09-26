@@ -1,3 +1,21 @@
+/**
+ * @module TranslateContentTest
+ * 
+ * This module tests the translation functionalities of the application using various assistants.
+ * 
+ * The test suite includes:
+ * 
+ * 1. **Setup**: Initializes a session and page components before each test.
+ * 
+ * 2. **Test Cases Covered**:
+ *    - **Basic Translation**: Verifies the translation of "Hello world" to Spanish. - Test Case 186
+ *    - **Idiomatic Expressions**: Tests the translation of "kick the bucket" for idiomatic meaning. - Test Case 188
+ *    - **Multiple Languages**: Checks the translation of "Good morning" into Japanese, Russian, and Arabic. - Test Case 189
+ *    - Test Case 187 and Test Case 189 are coverd by the previous scenarios
+ * 
+ * 3. **Teardown**: Cleans up the session after each test.
+ */
+
 const { test } = require('@playwright/test');
 const BaseTest = require('../../../base-test');
 const { Assertions } = require('../../../utils/assertions');
@@ -43,19 +61,19 @@ test.describe('Translate content', () => {
     });
    
     assistants.forEach(assistant => {
-    test(`Perform basic translation ${assistant}`, async () => {
+    test(`TC-186-Perform basic translation ${assistant}`, async () => {
     console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
    
-    await prompt.enterTextInTextarea('Translate from english to spanish the following: '+textToTranslate);
+    await prompt.enterTextInTextarea('TC-186- Translate from english to spanish the following: '+textToTranslate);
     const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, expectedTranslation);
     assert.assertTrue(actualText.includes(expectedTranslation), `translation doesn't match for ${assistant}`);
     });
 });
 
 assistants.forEach(assistant => {
-    test(`Translation: Idiomatic expressions ${assistant}`, async () => {
+    test(`TC-188-Translation: Idiomatic expressions ${assistant}`, async () => {
     console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
@@ -68,7 +86,7 @@ assistants.forEach(assistant => {
 });
 
 assistants.forEach(assistant => {
-    test(`Translation: Between Multiple Languages ${assistant}`, async () => {
+    test(`TC-189-Translation: Between Multiple Languages ${assistant}`, async () => {
     console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
