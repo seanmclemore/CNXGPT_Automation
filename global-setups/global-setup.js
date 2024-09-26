@@ -61,8 +61,8 @@ async function performLogin(page) {
     const { email, password } = credentials;
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-
-    const signInButton = page.getByTestId('openid');
+    const signInButton = await page.getByTestId('openid');
+   
     if (await signInButton.isVisible()) {
       await signInButton.click();
       await page.fill('input[type="email"]', email);
