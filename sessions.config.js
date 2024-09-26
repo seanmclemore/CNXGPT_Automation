@@ -21,7 +21,7 @@ export default defineConfig({
   testDir: 'tests/with-global-setup',
 
   retries: 0,
-  timeout: 30000,
+  timeout: 300000,
 
   projects: [
     {

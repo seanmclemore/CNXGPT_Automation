@@ -14,6 +14,7 @@ export class RightSideMenu {
 
        this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
        this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
+       //this.createAssistantBtn = page.getByLabel('Create Assistant').getByText('Create Assistant');
        this.assistantName = page.locator('#name');
        this.assistantDescription = page.locator('#description');
        this.assistantInstructions = page.locator('#instructions');
@@ -21,7 +22,8 @@ export class RightSideMenu {
        this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
-        this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
+       this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
+       this.fileUploadCodeInterpreterBtn =  page.locator('button input').first();
       
     }
    
@@ -34,7 +36,7 @@ export class RightSideMenu {
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
-        await this.page.click('span:has-text("Create Assistant")');
+        await this.page.click(('span:has-text("Create Assistant")'));
         console.log('Clicked the createAssistantBtn button.');
       }
 
@@ -49,21 +51,22 @@ export class RightSideMenu {
         console.log('Entered instructions');
       }
 
-      async selectCategory(category){
-        
-        await this.categoryListBtn.click();
-    const optionLocator = this.page.getByRole('option', { name: category });
-    await optionLocator.click();
-    console.log('Selected category: '+category);
-    actions.scrolldown();
-    console.log('scrolled down');
-      }
+  async selectCategory(category) {
 
-      async selectSharedWith(team){
-        await this.sharedWithListBtn.click();
-        await this.page.getByRole('option', { name: team }).click();
-        console.log('selected shared with: '+team);
-      }
+    await this.categoryListBtn.click();
+    const optionLocator = await this.page.getByRole('option', { name: category }).click();
+    console.log('Selected category: ' + category);
+    // actions.scrolldown();
+    // console.log('scrolled down');
+    await this.page.getByTestId('select-dropdown-button').nth(1).press('Tab');
+  }
+
+  async selectSharedWith(team) {
+    await this.sharedWithListBtn.click();
+    await this.page.getByRole('option', { name: team }).click();
+    console.log('selected shared with: ' + team);
+    await this.page.getByTestId('select-dropdown-button').nth(2).press('Tab');
+  }
 
 
       async createNewPrivateAssistant(name, description, instructions, category, team){
@@ -112,5 +115,17 @@ try {
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }
+
+  async uploadFileUnderCodeInterpreter(filePath){
+    await this.fileUploadCodeInterpreterBtn.setInputFiles(filePath);
+  }
+
+  async searchAndSelectAssistant(assistantName) {
+    await this.page.getByRole('button', { name: 'Assistant Builder' }).click();
+    await this.page.getByRole('button', { name: 'Create Assistant' }).click();
+    await this.page.getByPlaceholder('Search assistants by name').fill(assistantName);
+    await this.page.locator('span', { hasText: assistantName }).nth(1).click();
+  }
+
   }
 
