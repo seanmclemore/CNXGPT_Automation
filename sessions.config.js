@@ -50,5 +50,8 @@ export default defineConfig({
     },
   ],
 
-  reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],
+  reporter: 
+  [['list'], 
+  ['html', { outputFolder: 'html-report', open: 'never' }],
+  ],
 });

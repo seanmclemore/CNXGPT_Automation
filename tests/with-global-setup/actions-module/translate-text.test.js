@@ -15,7 +15,7 @@ const assistants = assistantsData.assistants;
 const textToTranslate = "Hello world";
 const expectedTranslation = "Hola mundo";
 
-test.describe('Browse website', () => {
+test.describe('Translate content', () => {
     let baseTestInstance;
     let assert;
     let header;
@@ -50,8 +50,43 @@ test.describe('Browse website', () => {
    
     await prompt.enterTextInTextarea('Translate from english to spanish the following: '+textToTranslate);
     const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, expectedTranslation);
-    console.log("Inside the test class, the text was: " +actualText);
     assert.assertTrue(actualText.includes(expectedTranslation), `translation doesn't match for ${assistant}`);
     });
 });
+
+assistants.forEach(assistant => {
+    test(`Translation: Idiomatic expressions ${assistant}`, async () => {
+    console.log('Running test for:', assistant);
+
+    await header.selectAssistant(assistant); 
+   
+    await prompt.enterTextInTextarea('Translate "kick the bucket" from English to Spanish and verify if the translation reflects the idiomatic meaning or literal meaning.');
+    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, "estirar");
+    console.log("Actual text in test class:"+actualText)
+    assert.assertTrue(actualText.includes("estirar"), `translation doesn't match for ${assistant}`);
+    });
+});
+
+assistants.forEach(assistant => {
+    test(`Translation: Between Multiple Languages ${assistant}`, async () => {
+    console.log('Running test for:', assistant);
+
+    await header.selectAssistant(assistant); 
+   
+    await prompt.enterTextInTextarea('Translate "Good morning" from English to Japanese, Russian, and Arabic to verify correctness.');
+    
+    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, "おはよう");
+    console.log("Actual text in test class:"+actualText)
+    assert.assertTrue(actualText.includes("おはよう"), `translation doesn't match for ${assistant}`);
+
+    const actualText2 = await chatWindow.getTranslationContentFromChatResponse(assistant, "Доброе");
+    console.log("Actual text in test class:"+actualText2)
+    assert.assertTrue(actualText2.includes("Доброе"), `translation doesn't match for ${assistant}`);
+
+    const actualText3 = await chatWindow.getTranslationContentFromChatResponse(assistant, "صباح الخير");
+    console.log("Actual text in test class:"+actualText3)
+    assert.assertTrue(actualText3.includes("صباح الخير"), `translation doesn't match for ${assistant}`);
+    });
+});
+
 });
