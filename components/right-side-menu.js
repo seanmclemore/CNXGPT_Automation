@@ -124,12 +124,18 @@ try {
   }
 
   async searchAndSelectAssistant(assistantName) {
-    await this.page.getByRole('button', { name: 'Assistant Builder' }).click();
+   // await this.page.getByRole('button', { name: 'Assistant Builder' }).click();
+   await this.assistantListBtn.waitFor({state:'visible'});
+   await this.assistantListBtn.click();
     await this.page.getByRole('button', { name: 'Create Assistant' }).click();
     await this.page.getByPlaceholder('Search assistants by name').fill(assistantName);
     await this.page.locator('span', { hasText: assistantName }).nth(1).click();
   }
 
+  /**
+   * This method will delete the private assistant
+   * @param {string} assistantName - assistant name
+   */
   async clickDeleteButton(assistantName){
     await this.page.locator('button[aria-haspopup="dialog"]').nth(2).click();
     await this.deleteButton.waitFor({ state: 'visible'});

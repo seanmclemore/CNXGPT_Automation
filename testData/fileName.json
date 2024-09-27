@@ -1,12 +1,5 @@
 {
-    "fileName": ["quickSort.js", 
-    "linked_list.py",
-     "user_details.json",
-    "code.php",
-    "customer_information.csv",
-    "cucumber.xml",
-    "cucumber-report-html.html",
-    "AICOP_timebooking.xlsx",
-    "Developing a Growth Mindset.docx",
-    "list.rb"]
+    "fileName": [
+        "quickSort.js"
+    ]
 }
