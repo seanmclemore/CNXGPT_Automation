@@ -28,7 +28,9 @@ export class Header {
         await this.comboboxButton.fill(assistantName);
         console.log('Entered text into the assistant input.');
 
-        await this.page.getByLabel(assistantName).getByText(assistantName).click();
+        const assistantLocator = this.page.getByLabel(assistantName).getByText(assistantName);
+        await assistantLocator.waitFor({ state: 'visible'});
+        await assistantLocator.click();
         console.log('Selected assistant: '+assistantName);
       }
 

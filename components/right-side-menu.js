@@ -54,6 +54,7 @@ export class RightSideMenu {
  * @param {string} name - The name of the new assistant.
  * @param {string} description - A brief description of the assistant.
  * @param {string} instructions - Instructions for the assistant.
+ * @author {Sean Mclemore}
  */
       async fillNewAssistantForm(name, description, instructions) {
         await this.assistantName.fill(name);
@@ -78,6 +79,7 @@ export class RightSideMenu {
  *
  * @async
  * @param {string} category - The name of the category to be selected.
+ * @author Sean Mclemore
  */
   async selectCategory(category) {
     await this.categoryListBtn.click();
@@ -111,6 +113,7 @@ export class RightSideMenu {
  * @param {string} category - The category to assign to the assistant.
  * @param {string} team - The team or group to share the assistant with.
  * @returns {Promise<void>} - Resolves when the assistant has been created.
+ * @author Sean Mclemore
  */
       async createNewPrivateAssistant(name, description, instructions, category, team){
         await this.goTocreateNewAssistantForm();
@@ -134,6 +137,7 @@ export class RightSideMenu {
  * @param {string} assistantName - The name of the assistant to look for in the confirmation message.
  * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
  * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
+ * @author Sean Mclemore
  */
       async isConfirmationBannerDisplayed(assistantName,timeout = 10000){
         const confirmationText = "Successfully created "+assistantName;
@@ -163,6 +167,7 @@ export class RightSideMenu {
  * @param {string} assistantName - The name of the assistant in the confirmation message.
  * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
  * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
+ * @author Sean Mclemore
  */
   async isupdatedConfirmationBannerDisplayed(assistantName,timeout = 10000){
     const confirmationText = "Successfully updated "+assistantName;
@@ -192,6 +197,7 @@ try {
  * @async
  * @param {string} assistantName - The name of the assistant to be deleted.
  * @returns {Promise<void>} - Resolves when the assistant has been deleted.
+ * @author Sean Mclemore
  */
   async deleteAssistant(assistantName){
     await header.selectAssistant(assistantName);
@@ -213,5 +219,5 @@ try {
     await this.page.locator('span', { hasText: assistantName }).nth(1).click();
   }
 
-  }
+}
 

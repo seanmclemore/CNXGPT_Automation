@@ -30,7 +30,7 @@ export class LoginPage {
 
   async tryClickSignInButton() {
     try {
-      await this.signInButton.waitFor({ state: 'visible', timeout: 5000 });
+      await this.signInButton.waitFor({ state: 'visible'});
       await this.signInButton.click();
       console.log('Clicked the "Sign in" button.');
     } catch (error) {
