@@ -22,7 +22,7 @@ export class RightSideMenu {
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
        this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
-       this.createAssistantBtn = page.locator('span.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100');
+       this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
        this.fileUploadCodeInterpreterBtn =  page.locator('button input').first();
     }
    

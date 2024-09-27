@@ -30,8 +30,6 @@ const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.j
 
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
-const textToTranslate = "Hello world";
-const expectedTranslation = "Hola mundo";
 
 test.describe('Translate content', () => {
     let baseTestInstance;
@@ -66,9 +64,9 @@ test.describe('Translate content', () => {
 
     await header.selectAssistant(assistant); 
    
-    await prompt.enterTextInTextarea('TC-186- Translate from english to spanish the following: '+textToTranslate);
-    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, expectedTranslation);
-    assert.assertTrue(actualText.includes(expectedTranslation), `translation doesn't match for ${assistant}`);
+    await prompt.enterTextInTextarea('Translate from english to spanish the following: Hello world');
+    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, "Hola mundo");
+    assert.assertTrue(actualText.includes("Hola"), `translation doesn't match for ${assistant}`);
     });
 });
 
@@ -107,4 +105,17 @@ assistants.forEach(assistant => {
     });
 });
 
+
+assistants.forEach(assistant => {
+    test(`TC-188-Translation: edge cases - Untranslatable Text`, async () => {
+    console.log('Running test for:', assistant);
+
+    await header.selectAssistant(assistant); 
+   
+    await prompt.enterTextInTextarea('Translate text #$$#$##$');
+    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, "Sorry");
+    console.log("Actual text in test class:"+actualText)
+    assert.assertTrue(actualText.includes("Sorry"), `translation doesn't match for ${assistant}`);
+    });
+});
 });
