@@ -52,6 +52,20 @@ export class ChatWindow {
         return urlCheck && titleCheck && textCheck;
     }
 
+    /**
+ * Retrieves the translation content from a chat response for a given assistant.
+ *
+ * This method searches for the specified text in the chat response for the provided assistant.
+ * It waits for the element containing the text to become visible and extracts the inner text content.
+ *
+ * If the text is found, it logs and returns the content. If not, a warning is logged.
+ * Errors encountered during the search process are also logged.
+ *
+ * @async
+ * @param {string} assistantName - The name of the assistant for which to search the translation content.
+ * @param {string} searchText - The text to search for in the chat response.
+ * @returns {Promise<string>} - The inner text content of the found element, or an empty string if no text is found.
+ */
     async getTranslationContentFromChatResponse(assistantName, searchText) {
         let textContent = '';
         console.log('Searching for translation for: ' + assistantName + "...");
