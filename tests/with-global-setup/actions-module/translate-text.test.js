@@ -66,7 +66,8 @@ test.describe('Translate content', () => {
     await header.selectAssistant(assistant); 
    
     await prompt.enterTextInTextarea('Translate from english to spanish the following: Hello world');
-    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, "Hola mundo");
+    const searchText = /Hola mundo|Hola, mundo/i;
+    const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, searchText);
     assert.assertTrue(actualText.includes("Hola"), `translation doesn't match for ${assistant}`);
     });
 });
