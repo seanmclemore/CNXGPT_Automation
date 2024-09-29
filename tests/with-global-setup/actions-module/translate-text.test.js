@@ -18,7 +18,7 @@
  */
 
 const { test } = require('@playwright/test');
-const BaseTest = require('../../../base-test');
+const { LoginPage } = require('../../../pages/login-page');
 const { Assertions } = require('../../../utils/assertions');
 const { Header } = require('../../../components/header');
 const { Prompt } = require('../../../components/prompt');
@@ -26,37 +26,32 @@ const { ChatWindow } = require('../../../components/chat-window');
 const path = require('path');
 const fs = require('fs');
 
-// Load the assistants from the JSON file
 const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
 
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 test.describe('Translate content', () => {
-    let baseTestInstance;
-    let assert;
+   let loginPage;
+   let assert;
     let header;
     let prompt;
     let chatWindow;
+    let page;
 
-    test.beforeEach(async ({ page }) => {
-        const projectName = test.info().project.name;
-        baseTestInstance = new BaseTest(page, projectName);
-        
-        // Initialize BaseTest and load session
-        await baseTestInstance.setup();
-
-        // Initialize page components
-        assert = new Assertions(baseTestInstance.page);
-        header = new Header(baseTestInstance.page);
-        prompt = new Prompt(baseTestInstance.page);
-        chatWindow = new ChatWindow(baseTestInstance.page);
+    test.beforeEach(async ({ page: p }) => {
+    page = p;
+    loginPage = new LoginPage(page);
+    header = new Header(page); 
+    prompt = new Prompt(page); 
+    assert = new Assertions(page); 
+    chatWindow = new ChatWindow(page); 
+    await loginPage.navigateToLogin();
+    await loginPage.tryClickSignInButton();
     });
 
     test.afterEach(async () => {
-        if (baseTestInstance) {
-            await baseTestInstance.teardown();
-        }
+        await page.close();
     });
    
     assistants.forEach(assistant => {
@@ -82,7 +77,6 @@ assistants.forEach(assistant => {
     const searchText = /estirar|patear/i;
     const actualText = await chatWindow.getTranslationContentFromChatResponse(assistant, searchText);
     console.log("Actual text in test class:"+actualText)
-    //await assert.assertTrue(actualText.includes("estirar"), `translation doesn't match for ${assistant}`);
     await assert.assertMatchesRegex(actualText, searchText, 'The text does not match "estirar" or "patear".');
     });
 });
@@ -109,7 +103,6 @@ assistants.forEach(assistant => {
     });
 });
 
-
 assistants.forEach(assistant => {
     test(`TC-190-Translation: edge cases - Untranslatable Text`, async () => {
     console.log('Running test for:', assistant);
@@ -122,4 +115,5 @@ assistants.forEach(assistant => {
     await assert.assertTrue(actualText.includes("Sorry"), `translation doesn't match for ${assistant}`);
     });
 });
+
 });
