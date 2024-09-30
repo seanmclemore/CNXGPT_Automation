@@ -58,8 +58,8 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName,{timeout:10000});
-      console.log('Test run completed');
     }
+    console.log('Test run completed');
   });
 
   test(`Upload file to the newly created assistant-2`, async () => {
@@ -76,8 +76,8 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName,{timeout:10000});
-      console.log('Test run completed');
     }
+    console.log('Test run completed');
   });
 
 
