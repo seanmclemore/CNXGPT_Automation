@@ -2,14 +2,14 @@ const { test } = require('@playwright/test');
 const BaseTest = require('../../../base-test');
 const { RightSideMenu } = require('../../../components/right-side-menu');
 const { Assertions } = require('../../../utils/assertions');
-const path = require('path');
-
-const assistantName = "automation01";
+let randomNum = Math.floor(Math.random() * 1000);
+let assistantName = "automation" + randomNum;
 
 test.describe('Create new assistant', () => {
     let baseTestInstance;
     let rightMenu;
     let assert;
+    
 
     test.beforeEach(async ({ page }) => {
         const projectName = test.info().project.name; // Get the project name

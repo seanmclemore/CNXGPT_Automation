@@ -1,17 +1,15 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../../pages/login-page');
-const { RightSideMenu } = require('../../components/right-side-menu');
-const { Header } = require('../../components/header');
-const { Prompt } = require('../../components/prompt');
-const { Assertions } = require('../../utils/assertions');
+
+const { LoginPage } = require('../../../pages/login-page');
+const { RightSideMenu } = require('../../../components/right-side-menu');
 const path = require('path');
 const fs = require('fs');
-const { TIMEOUT } = require('dns');
+//const { TIMEOUT } = require('dns');
 
 
-const fileNamesPath = path.join(__dirname, '../../testData/fileName.json');
-const fileNamesPath1 = path.join(__dirname, '../../testData/fileName1.json');
+const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
+const fileNamesPath1 = path.join(__dirname, '../../../test-data/fileName1.json');
 const fileNamesData = JSON.parse(fs.readFileSync(fileNamesPath).toString());
 const fileNames = fileNamesData.fileName;
 const fileNamesData1 = JSON.parse(fs.readFileSync(fileNamesPath1).toString());

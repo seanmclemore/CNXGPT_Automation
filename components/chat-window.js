@@ -28,7 +28,7 @@ export class ChatWindow {
  *                   elements are not found within the specified timeout.
  * 
  */
-    async browseWebsiteReturnCOntent(url, title, text) {
+    async browseWebsiteReturnContent(url, title, text) {
         await this.browserWebsite.waitFor({ state: 'visible'});
         await this.browserWebsite.click();
         console.log('Clicked the assistant combobox button.');
@@ -51,4 +51,43 @@ export class ChatWindow {
 
         return urlCheck && titleCheck && textCheck;
     }
+
+/**
+ * Retrieves the translation content from a chat response for a given assistant.
+ *
+ * This method searches for the specified text in the chat response for the provided assistant.
+ * It waits for the element containing the text to become visible and extracts the inner text content.
+ *
+ * If the text is found, it logs and returns the content. If not, a warning is logged.
+ * Errors encountered during the search process are also logged.
+ *
+ * @async
+ * @param {string} assistantName - The name of the assistant for which to search the translation content.
+ * @param {string} searchText - The text to search for in the chat response.
+ * @returns {Promise<string>} - The inner text content of the found element, or an empty string if no text is found.
+ * @author Sean Mclemore
+*/
+    async getTranslationContentFromChatResponse(assistantName, searchText) {
+        let textContent = '';
+        console.log('Searching for translation for: ' + assistantName + "...");
+    
+        const lastSpanLocator = this.page.getByText(searchText).first();
+    
+        try {
+            await lastSpanLocator.waitFor({ state: 'visible' });
+    
+            const count = await lastSpanLocator.count();
+            if (count > 0) {
+                textContent = await lastSpanLocator.innerText();
+                console.log('Text content found in span for ' + assistantName + ": " + textContent);
+            } else {
+                console.warn('No text found for ' + searchText);
+            }
+        } catch (error) {
+            console.error('Error while searching for text:', error.message);
+        }
+        console.log("the text content for the translation is: " +textContent);
+        return textContent;
+    }
+    
 }

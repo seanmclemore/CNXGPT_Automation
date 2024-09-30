@@ -11,6 +11,7 @@ export class Assertions {
  * @param {Locator} locator - The Playwright Locator object for the element.
  * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
  * @throws {Error} Throws an error if the element is not visible within the specified timeout.
+ * @author Sean Mclemore
  */
   async assertElementVisible(locator, timeout = 30000) {
     try {
@@ -28,6 +29,7 @@ export class Assertions {
  * @param {Locator} locator - The Playwright Locator object for the element.
  * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
  * @throws {Error} Throws an error if the element is visible within the specified timeout.
+ * @author Sean Mclemore
  */
   async assertElementNotVisible(locator, timeout = 30000) {
     try {
@@ -46,6 +48,7 @@ export class Assertions {
  * @param {string} text - The text or regex pattern that should be contained within the element's text.
  * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
  * @throws {Error} Throws an error if the element's text does not contain the specified text or pattern.
+ * @author Sean Mclemore
  */
   async assertElementContainsText(locator, text, timeout = 30000) {
     try {
@@ -65,6 +68,7 @@ export class Assertions {
  * @param {string} text - The expected text pattern that the element's text should match.
  * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
  * @throws {Error} Throws an error if the element's text does not match the expected value or pattern.
+ * @author Sean Mclemore
  */
   async assertElementTextMatches(locator, text, timeout = 30000) {
     try {
@@ -84,6 +88,7 @@ export class Assertions {
  * @param {string} value - The expected value of the attribute.
  * @param {number} [timeout=30000] - The maximum time to wait for the assertion (in milliseconds).
  * @throws {Error} Throws an error if the assertion fails or if the attribute cannot be retrieved.
+ * @author Sean Mclemore
  */
 async assertElementAttribute(locator, attribute, value, timeout = 30000) {
     try {
@@ -105,6 +110,7 @@ async assertElementAttribute(locator, attribute, value, timeout = 30000) {
  * @param {string} expectedTitle - The expected title of the page.
  * @param {number} [timeout=30000] - The maximum time to wait for the title assertion (in milliseconds).
  * @throws {Error} Throws an error if the page title does not match the expected title.
+ * @author Sean Mclemore
  */
 async assertPageTitle(expectedTitle, timeout = 30000) {
     try {
@@ -124,6 +130,7 @@ async assertPageTitle(expectedTitle, timeout = 30000) {
  * @param {string} expectedValue - The expected value of the input field.
  * @param {number} [timeout=30000] - The maximum time to wait for the input value assertion (in milliseconds).
  * @throws {Error} Throws an error if the input field's value does not match the expected value.
+ * @author Sean Mclemore
  */
 async assertInputValue(selector, expectedValue, timeout = 30000) {
     try {
@@ -141,6 +148,7 @@ async assertInputValue(selector, expectedValue, timeout = 30000) {
    * @param {boolean} condition - The condition to be checked.
    * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
    * @throws {Error} - Throws an error if the condition is false.
+   * @author Sean Mclemore
    */
 async assertTrue(condition, message = 'Assertion failed.') {
     try {
@@ -149,6 +157,32 @@ async assertTrue(condition, message = 'Assertion failed.') {
     } catch (error) {
       console.error(message);
       throw new Error(message); // Re-throw the error with a custom message
+    }
+  }
+
+  /**
+   * Asserts that a given string matches a specified regular expression.
+   *
+   * @param {string} actualText - The string to be tested against the regex.
+   * @param {RegExp} regex - The regular expression to match against the actual text.
+   * @param {string} [message='Assertion failed: Text does not match the regex.'] - A custom error message to display if the assertion fails.
+   * 
+   * @throws {Error} Throws an error with the custom message if the assertion fails.
+   *
+   *
+   * @example
+   * const customAssertions = new CustomAssertions();
+   * await customAssertions.assertMatchesRegex('Some text here', /text/, 'Text does not match the expected pattern.');
+   * @author Sean Mclemore
+   */
+  async assertMatchesRegex(actualText, regex, message = 'Assertion failed: Text does not match the regex.') {
+    try {
+      const condition = regex.test(actualText); 
+      expect(condition).toBe(true); 
+      console.log('Assertion passed: The text matches the regex.');
+    } catch (error) {
+      console.error(message);
+      throw new Error(message);
     }
   }
 
