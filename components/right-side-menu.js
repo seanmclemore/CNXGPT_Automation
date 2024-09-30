@@ -14,7 +14,6 @@ export class RightSideMenu {
 
        this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
        this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
-       //this.createAssistantBtn = page.getByLabel('Create Assistant').getByText('Create Assistant');
        this.assistantName = page.locator('#name');
        this.assistantDescription = page.locator('#description');
        this.assistantInstructions = page.locator('#instructions');
@@ -23,8 +22,8 @@ export class RightSideMenu {
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
        this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
+       this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
        this.fileUploadCodeInterpreterBtn =  page.locator('button input').first();
-      
     }
    
       async goTocreateNewAssistantForm() {
@@ -36,10 +35,27 @@ export class RightSideMenu {
        await this.assistantListBtn.click();
        console.log('Clicked the assistantListBtn button.');
 
-        await this.page.click(('span:has-text("Create Assistant")'));
-        console.log('Clicked the createAssistantBtn button.');
+       await this.createAssistantBtn.waitFor({ state: 'visible', timeout: 5000 });
+       await this.createAssistantBtn.click();
+       console.log('Clicked the createAssistantBtn button.');
       }
 
+/**
+ * Fills out the form to create a new assistant with the provided details.
+ *
+ * This method performs the following actions:
+ * 1. Fills in the assistant's name.
+ * 2. Fills in the assistant's description.
+ * 3. Fills in the assistant's instructions.
+ *
+ * Log messages are provided for each step to track progress.
+ *
+ * @async
+ * @param {string} name - The name of the new assistant.
+ * @param {string} description - A brief description of the assistant.
+ * @param {string} instructions - Instructions for the assistant.
+ * @author {Sean Mclemore}
+ */
       async fillNewAssistantForm(name, description, instructions) {
         await this.assistantName.fill(name);
         console.log('Entered name');
@@ -51,16 +67,28 @@ export class RightSideMenu {
         console.log('Entered instructions');
       }
 
+/**
+ * Selects a category from a dropdown list.
+ *
+ * This method performs the following actions:
+ * 1. Clicks the category list button to open the dropdown.
+ * 2. Selects the specified category by its name.
+ * 3. Presses the "Tab" key to move focus away from the dropdown.
+ *
+ * A log message confirms the selected category.
+ *
+ * @async
+ * @param {string} category - The name of the category to be selected.
+ * @author Sean Mclemore
+ */
   async selectCategory(category) {
-
     await this.categoryListBtn.click();
-    const optionLocator = await this.page.getByRole('option', { name: category }).click();
+    await this.page.getByRole('option', { name: category }).click();
     console.log('Selected category: ' + category);
-    // actions.scrolldown();
-    // console.log('scrolled down');
     await this.page.getByTestId('select-dropdown-button').nth(1).press('Tab');
   }
 
+  
   async selectSharedWith(team) {
     await this.sharedWithListBtn.click();
     await this.page.getByRole('option', { name: team }).click();
@@ -68,7 +96,25 @@ export class RightSideMenu {
     await this.page.getByTestId('select-dropdown-button').nth(2).press('Tab');
   }
 
-
+/**
+ * Creates a new private assistant by filling out the form and submitting it.
+ *
+ * This method performs the following actions:
+ * 1. Navigates to the form to create a new assistant.
+ * 2. Fills in the assistant's name, description, and instructions.
+ * 3. Selects a category for the assistant.
+ * 4. Selects the team or group to share the assistant with.
+ * 5. Clicks the "Create" button to submit the form and create the assistant.
+ *
+ * @async
+ * @param {string} name - The name of the new assistant.
+ * @param {string} description - A brief description of the assistant.
+ * @param {string} instructions - Instructions for the assistant.
+ * @param {string} category - The category to assign to the assistant.
+ * @param {string} team - The team or group to share the assistant with.
+ * @returns {Promise<void>} - Resolves when the assistant has been created.
+ * @author Sean Mclemore
+ */
       async createNewPrivateAssistant(name, description, instructions, category, team){
         await this.goTocreateNewAssistantForm();
         await this.fillNewAssistantForm(name, description, instructions);
@@ -77,6 +123,22 @@ export class RightSideMenu {
         await this.createBtn.click();
       }
 
+/**
+ * Checks if the confirmation banner is displayed for the creation of a new assistant.
+ *
+ * This method searches for a confirmation message indicating that the assistant 
+ * has been successfully created. It waits for the message to become visible 
+ * within the specified timeout.
+ *
+ * If the message is found, it logs the confirmation and returns `true`. 
+ * Otherwise, it returns `false`.
+ *
+ * @async
+ * @param {string} assistantName - The name of the assistant to look for in the confirmation message.
+ * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
+ * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
+ * @author Sean Mclemore
+ */
       async isConfirmationBannerDisplayed(assistantName,timeout = 10000){
         const confirmationText = "Successfully created "+assistantName;
 
@@ -93,6 +155,20 @@ export class RightSideMenu {
     }
   }
 
+  /**
+ * Checks if the "Successfully updated" confirmation banner is displayed for the given assistant.
+ *
+ * This method searches for a confirmation message that includes the assistant's name within an alert banner.
+ * It waits for the message to become visible within the specified timeout.
+ *
+ * If the message is found, it logs the confirmation and returns `true`. Otherwise, it returns `false`.
+ *
+ * @async
+ * @param {string} assistantName - The name of the assistant in the confirmation message.
+ * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
+ * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
+ * @author Sean Mclemore
+ */
   async isupdatedConfirmationBannerDisplayed(assistantName,timeout = 10000){
     const confirmationText = "Successfully updated "+assistantName;
 
@@ -108,12 +184,28 @@ try {
   return false; 
 }
 }
+
+/**
+ * Deletes an assistant by selecting it from the header and confirming the deletion.
+ *
+ * This method performs the following actions:
+ * 1. Selects the assistant by its name from the header.
+ * 2. Clicks the "Save" button associated with the assistant.
+ * 3. Waits for the delete button to become visible and clicks it.
+ * 4. Confirms the deletion by clicking the "Delete" button in the confirmation dialog.
+ *
+ * @async
+ * @param {string} assistantName - The name of the assistant to be deleted.
+ * @returns {Promise<void>} - Resolves when the assistant has been deleted.
+ * @author Sean Mclemore
+ */
   async deleteAssistant(assistantName){
     await header.selectAssistant(assistantName);
     await this.page.locator('div').filter({ hasText: /^Save$/ }).getByRole('button').first().click();
     await this.deleteButton.waitFor({ state: 'visible' });
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
+    console.log('Deleted assistant:'+ assistantName);
   }
 
   async uploadFileUnderCodeInterpreter(filePath){
@@ -127,5 +219,5 @@ try {
     await this.page.locator('span', { hasText: assistantName }).nth(1).click();
   }
 
-  }
+}
 

@@ -3,6 +3,14 @@ const { LoginPage } = require('../../pages/login-page');
 const { Header } = require('../../components/header');
 const { Prompt } = require('../../components/prompt');
 const { Assertions } = require('../../utils/assertions');
+const path = require('path');
+const fs = require('fs');
+
+// Load the assistants from the JSON file
+const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json');
+
+const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistants = assistantsData.assistants;
 
 test.describe('Page Interaction Tests', () => {
   let loginPage;
@@ -21,19 +29,17 @@ test.describe('Page Interaction Tests', () => {
     await loginPage.tryClickSignInButton();
   });
 
-  test('should interact with the page using existing context', async () => {
-    
+  assistants.forEach(assistant => {
+    test(`should interact with the page using assustant ${assistant}`, async () => {
     console.log('Running test');
-    console.log('Header instance:', header);
 
-    await header.selectAssistant('SmartData'); // Ensure this method is defined and accessible
+    await header.selectAssistant('SmartData'); 
    
-    // Type into the textarea and press Enter
     await prompt.enterTextInTextarea('Hello!');
-   
-    // Wait for the response and verify
    await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
   });
+
+});
 
   test.afterEach(async () => {
     await page.close();

@@ -25,11 +25,6 @@ function readCredentials() {
   }
 }
 
-// Function to create a context from the state
-async function createContextFromState(browser, statePath) {
-  return await browser.newContext({ storageState: statePath });
-}
-
 /**
  * Creates a new browser context.
  *
@@ -61,7 +56,7 @@ async function performLogin(page) {
     const { email, password } = credentials;
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-    const signInButton = await page.getByTestId('openid');
+    const signInButton = page.getByTestId('openid');
    
     if (await signInButton.isVisible()) {
       await signInButton.click();
