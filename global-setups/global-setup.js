@@ -60,14 +60,16 @@ async function performLogin(page) {
    
     if (await signInButton.isVisible()) {
       await signInButton.click();
+      
       await page.fill('input[type="email"]', email);
       await page.click('input[type="submit"]');
 
-      await page.waitForSelector('#passwordInput', { state: 'visible', timeout: 30000 });
+      await page.locator('#username').fill(email);
+      await page.locator('button[type="submit"]').click();
+
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
-      //Uncomment if there's no vpn access and manually provide duo code.
-      //await page.waitForTimeout(25000); // Time for manual 2FA if needed
+
       await page.getByRole('button', { name: 'Yes' }).click();
     } else {
       console.log('Sign in button not found. Assuming already logged in.');
