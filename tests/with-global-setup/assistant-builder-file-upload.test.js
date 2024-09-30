@@ -10,7 +10,6 @@ const fs = require('fs');
 const { TIMEOUT } = require('dns');
 
 
-// Load the assistants from the JSON file
 const fileNamesPath = path.join(__dirname, '../../testData/fileName.json');
 const fileNamesPath1 = path.join(__dirname, '../../testData/fileName1.json');
 const fileNamesData = JSON.parse(fs.readFileSync(fileNamesPath).toString());
@@ -19,6 +18,7 @@ const fileNamesData1 = JSON.parse(fs.readFileSync(fileNamesPath1).toString());
 const fileNames1 = fileNamesData1.fileName;
 
 test.describe('Create a private assistant and test file upload functionality', () => {
+  test.setTimeout(3*60*1000);
   let loginPage;
   let page;
   let rightMenu;
@@ -28,7 +28,6 @@ test.describe('Create a private assistant and test file upload functionality', (
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
-    //console.log("Assistant name1: " + assistantName);
     console.log("File names: " + fileNames);
     loginPage = new LoginPage(page);
     rightMenu = new RightSideMenu(page);
@@ -43,7 +42,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     await rightMenu.selectSharedWith("Private");
     await rightMenu.createBtn.click();
     await expect(page.getByRole('alert')).toContainText('Successfully created ' + assistantName,{timeout:10000});
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(2000);
   });
 
   test('Upload files under code interpreter to the newly created assistant-1', async () => {
@@ -67,11 +66,6 @@ test.describe('Create a private assistant and test file upload functionality', (
     await page.waitForTimeout(4000);
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name2: " + assistantName);
-    //const value = await page.locator('#name').inputValue(); 
-    // if(value!=assistantName){
-    //   await page.reload();
-    //   await rightMenu.searchAndSelectAssistant(assistantName);
-    // }
     for (const fileName of fileNames1) {
       filePath = path.resolve(__dirname, '../../testData/');
       filePath = filePath + "/" + fileName;
@@ -82,17 +76,16 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName,{timeout:10000});
-      //page.getByRole('alert').waitFor({ state:'hidden'});
       console.log('Test run completed');
     }
   });
 
 
   test.afterEach(async () => {
-    //await page.close();
     await page.waitForTimeout(2000);
     await rightMenu.clickDeleteButton(assistantName);
     console.log("Assistant deleted");
+    await page.close();
   });
 
 
