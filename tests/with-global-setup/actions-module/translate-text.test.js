@@ -56,34 +56,29 @@ test.describe('Translate content', () => {
    
     assistants.forEach(assistant => {
     test(`TC-186-Perform basic translation ${assistant}`, async () => {
-    console.log('Running test for:', assistant);
-
-    await header.selectAssistant(assistant); 
-   
-    await prompt.enterTextInTextarea('Translate from english to spanish the following: Hello world');
     const searchText = /Hola mundo|Hola, mundo/i;
-    const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-    assert.assertTrue(actualText.includes("Hola"), `translation doesn't match for ${assistant}`);
-    });
+    const code = 'Translate from english to spanish the following: Hello world'
+    
+    //await header.selectAssistant(assistant); 
+   // await prompt.enterTextInTextarea('Translate from english to spanish the following: Hello world');
+    //const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
+    await chatWindow.verifyChatResponse(assistant, code, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+       });
 });
 
 assistants.forEach(assistant => {
     test(`TC-188-Translation: Idiomatic expressions ${assistant}`, async () => {
-    console.log('Running test for:', assistant);
-
-    await header.selectAssistant(assistant); 
-   
-    await prompt.enterTextInTextarea('Translate "kick the bucket" from English to Spanish and verify if the translation reflects the idiomatic meaning or literal meaning.');
     const searchText = /estirar|patear/i;
-    const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-    console.log("Actual text in test class:"+actualText)
-    await assert.assertMatchesRegex(actualText, searchText, 'The text does not match "estirar" or "patear".');
+    const code = 'Translate "kick the bucket" from English to Spanish and verify if the translation reflects the idiomatic meaning or literal meaning.';
+
+    await chatWindow.verifyChatResponse(assistant, code, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
     });
 });
 
 assistants.forEach(assistant => {
     test(`TC-189-Translation: Between Multiple Languages ${assistant}`, async () => {
-    console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
    
@@ -105,15 +100,12 @@ assistants.forEach(assistant => {
 
 assistants.forEach(assistant => {
     test(`TC-190- Translation: edge cases - Untranslatable Text for ${assistant}`, async () => {
-    console.log('Running test for:', assistant);
-
-    await header.selectAssistant(assistant); 
-   
-    await prompt.enterTextInTextarea('Translate text #$$#$##$');
-    const actualText = await chatWindow.getContentFromChatResponse(assistant, "Sorry");
-    console.log("Actual text in test class:"+actualText)
-    await assert.assertTrue(actualText.includes("Sorry"), `translation doesn't match for ${assistant}`);
-    });
+    const searchText = /sorry/i;
+    const code = 'Translate text #$$#$##$';
+    
+    await chatWindow.verifyChatResponse(assistant, code, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+    });    
 });
 
 });

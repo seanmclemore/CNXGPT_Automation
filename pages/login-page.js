@@ -17,7 +17,6 @@ export class LoginPage {
   async navigateToLogin() {
     await this.page.goto(baseURL); // Base URL is automatically prefixed
     console.log('Navigated to the login page.');
-    await this.page.waitForTimeout(10000);
   }
 
   async clickSignInButton() {

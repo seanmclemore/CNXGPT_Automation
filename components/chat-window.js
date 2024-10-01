@@ -2,11 +2,17 @@
  * Represents the window section of the chat, where the user can see the actual conversation.
  * Provides methods to interact with elements within this window.
  */
+const { Header } = require('../components/header');
+const { Prompt } = require('../components/prompt');
+
+let header;
+let prompt;
 export class ChatWindow {
     constructor(page) {
-        this.page = page;
+       this.page = page;
        this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' })
-
+       header = new Header(this.page);
+       prompt = new Prompt(this.page);
     }
 
 /**
@@ -88,6 +94,15 @@ export class ChatWindow {
         }
         console.log("the text content for the translation is: " +textContent);
         return textContent;
+    }
+
+     // Helper function for running code tests
+     async  verifyChatResponse(assistant, code, searchText, assertionMethod) {
+        console.log('Running test for:', assistant);
+        await header.selectAssistant(assistant);
+        await prompt.enterTextInTextarea(code);
+        const actualText = await this.getContentFromChatResponse(assistant, searchText);
+        await assertionMethod(actualText, searchText, assistant);
     }
     
 }

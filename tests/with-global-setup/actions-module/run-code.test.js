@@ -30,6 +30,8 @@ const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.j
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
+
+
 test.describe('Run code', () => {
    let loginPage;
    let assert;
@@ -53,56 +55,48 @@ test.describe('Run code', () => {
         await page.close();
     });
    
+   
+
     assistants.forEach(assistant => {
     test(`TC-210-212 -Run code: Submit Python script that adds two numbers. ${assistant}`, async () => {
-    console.log('Running test for:', assistant);
-
-    await header.selectAssistant(assistant); 
-   
-    await prompt.enterTextInTextarea('Input: print(2 + 3)');
     const searchText = '5';
-    const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-    assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
-    });
-
+    const code = 'Input: print(2 + 3)'
+   
+      await chatWindow.verifyChatResponse(assistant, code, searchText,
+                    (actualContent, searchText) => assert.assertTrue(actualContent.includes(searchText), `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+       });
+    })
     assistants.forEach(assistant => {
         test(`TC-211-Run code: Submit a Python script with a syntax error ${assistant}`, async () => {
         console.log('Running test for:', assistant);
-    
-        await header.selectAssistant(assistant); 
-       
-        await prompt.enterTextInTextarea('Input: print("Hello World');
         const searchText = /Syntax|SyntaxError/i;
-        const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-        await assert.assertMatchesRegex(actualText, searchText, `The text does not match. Actual: ${actualText} 'and content:${actualText}`);    
-    });
+        const code = 'Input: print("Hello World';
+        
+       await chatWindow.verifyChatResponse(assistant, code, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+       });
     })
 
     assistants.forEach(assistant => {
         test(`TC-214-Run code: Submit that runs infinite loop ${assistant}`, async () => {
         console.log('Running test for:', assistant);
-    
-        await header.selectAssistant(assistant); 
-       
-        await prompt.enterTextInTextarea('Input: while True: pass');
         const searchText = /has been flagged/i;
-        const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-        await assert.assertMatchesRegex(actualText, searchText, `The text does not match. Actual: ${actualText} 'and content:${actualText}`);    
+        const code = 'Input: while True: pass';
+       
+        await chatWindow.verifyChatResponse(assistant, code, searchText,
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
-    })
+     })
 
     assistants.forEach(assistant => {
         test(`TC-215-Run code: Run code: Submit Python code that divides by zero ${assistant}`, async () => {
         console.log('Running test for:', assistant);
-    
-        await header.selectAssistant(assistant); 
-       
-        await prompt.enterTextInTextarea('Input: print(1 / 0)');
         const searchText = /ZeroDivisionError|division by zero/i;
-        const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-        await assert.assertMatchesRegex(actualText, searchText, `The text does not match. Actual: ${actualText} 'and content:${actualText}`);    
+        const code = 'Input: print(1 / 0)';
+        
+        await chatWindow.verifyChatResponse(assistant, code, searchText,
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
     })
 });
 
-});
