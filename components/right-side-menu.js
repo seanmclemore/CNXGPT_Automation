@@ -215,7 +215,6 @@ try {
   }
 
   async searchAndSelectAssistant(assistantName) {
-   // await this.page.getByRole('button', { name: 'Assistant Builder' }).click();
    await this.assistantListBtn.waitFor({state:'visible'});
    await this.assistantListBtn.click();
     await this.page.getByRole('button', { name: 'Create Assistant' }).click();
@@ -236,7 +235,3 @@ try {
   }
 
 }
-
-
-
-

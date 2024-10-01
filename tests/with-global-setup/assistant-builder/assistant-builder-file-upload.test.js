@@ -5,15 +5,15 @@ const { LoginPage } = require('../../../pages/login-page');
 const { RightSideMenu } = require('../../../components/right-side-menu');
 const path = require('path');
 const fs = require('fs');
-//const { TIMEOUT } = require('dns');
+const { Assertions } = require('../../../utils/assertions');
 
 
 const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
-const fileNamesPath1 = path.join(__dirname, '../../../test-data/fileName1.json');
+const fileNamesPathFirstGroup = path.join(__dirname, '../../../test-data/fileName1.json');
 const fileNamesData = JSON.parse(fs.readFileSync(fileNamesPath).toString());
 const fileNames = fileNamesData.fileName;
-const fileNamesData1 = JSON.parse(fs.readFileSync(fileNamesPath1).toString());
-const fileNames1 = fileNamesData1.fileName;
+const fileNamesDataFirstGroup = JSON.parse(fs.readFileSync(fileNamesPathFirstGroup).toString());
+const fileNames1 = fileNamesDataFirstGroup.fileName;
 
 test.describe('Create a private assistant and test file upload functionality', () => {
   test.setTimeout(3*60*1000);
@@ -23,23 +23,22 @@ test.describe('Create a private assistant and test file upload functionality', (
   let filePath;
   let randomNum;
   let assistantName;
+  let assert;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     console.log("File names: " + fileNames);
     loginPage = new LoginPage(page);
     rightMenu = new RightSideMenu(page);
+    assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
     randomNum = Math.floor(Math.random() * 1000);
     assistantName = "automation" + randomNum;
     console.log('Assistant name: ' + assistantName);
-    await rightMenu.goTocreateNewAssistantForm();
-    await rightMenu.fillNewAssistantForm(assistantName, assistantName, assistantName);
-    await rightMenu.selectCategory("CX");
-    await rightMenu.selectSharedWith("Private");
-    await rightMenu.createBtn.click();
-    await expect(page.getByRole('alert')).toContainText('Successfully created ' + assistantName,{timeout:10000});
+    await page.waitForTimeout(1000);
+    await rightMenu.createNewPrivateAssistant(assistantName,assistantName,assistantName,"CX","Private");
+    await assert.assertElementContainsText(page.getByRole('alert'),'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
   });
 
@@ -47,7 +46,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name1: " + assistantName);   
     for (const fileName of fileNames) {
-      filePath = path.resolve(__dirname, '../../testData/');
+      filePath = path.resolve(__dirname, '../../../test-data/');
       filePath = filePath + "/" + fileName;
       console.log('File path: ' + filePath);
       await page.waitForTimeout(2000);
@@ -55,7 +54,7 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('File uploaded successfully');
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName,{timeout:10000});
+     await assert.assertElementContainsText(page.getByRole('alert'),'Successfully updated ' + assistantName);
     }
     console.log('Test run completed');
   });
@@ -65,7 +64,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name2: " + assistantName);
     for (const fileName of fileNames1) {
-      filePath = path.resolve(__dirname, '../../testData/');
+      filePath = path.resolve(__dirname, '../../../test-data/');
       filePath = filePath + "/" + fileName;
       console.log('File path: ' + filePath);
       await page.waitForTimeout(2000);
@@ -73,19 +72,16 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('File uploaded successfully');
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(page.getByRole('alert')).toContainText('Successfully updated ' + assistantName,{timeout:10000});
+      await assert.assertElementContainsText(page.getByRole('alert'),'Successfully updated ' + assistantName);
     }
     console.log('Test run completed');
   });
 
-
   test.afterEach(async () => {
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
     await rightMenu.clickDeleteButton(assistantName);
     console.log("Assistant deleted");
     await page.close();
   });
-
-
 
 });
