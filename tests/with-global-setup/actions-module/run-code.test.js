@@ -11,7 +11,7 @@
  *    - **Submit Python script that adds two numbers**: - Test Case 210 -212
  *    -**Submit a Python script with a syntax error**  - Test Case 211
  *    -**Submit a Python script that runs infinite loop**  - Test Case 214
- *    -**Submit Python code that divides by zero**  - Test Case 211
+ *    -**Submit Python code that divides by zero**  - Test Case 215
  * 
  * @author Sean Mclemore
  */
