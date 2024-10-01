@@ -67,8 +67,11 @@ async function performLogin(page) {
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
 
-      await page.fill('#passwordInput', password);
-      await page.click('#submitButton');
+      // await page.fill('#passwordInput', password);
+      // await page.click('#submitButton');
+
+      //Scan the blockID code using the blockID app in your phone and approve the login
+      await page.waitForTimeout(20000);
 
       await page.getByRole('button', { name: 'Yes' }).click();
     } else {
