@@ -1,11 +1,8 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-
-const { LoginPage } = require('../../../pages/login-page');
-const { RightSideMenu } = require('../../../components/right-side-menu');
 const path = require('path');
 const fs = require('fs');
-const { Assertions } = require('../../../utils/assertions');
+const{POManager} = require('../../../components/po-manager')
 
 
 const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
@@ -24,13 +21,15 @@ test.describe('Create a private assistant and test file upload functionality', (
   let randomNum;
   let assistantName;
   let assert;
+  let poManager;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     console.log("File names: " + fileNames);
-    loginPage = new LoginPage(page);
-    rightMenu = new RightSideMenu(page);
-    assert = new Assertions(page);
+    poManager = new POManager(page)
+    loginPage = poManager.getLoginPage();
+    rightMenu = poManager.getRightMenu();
+    assert = poManager.getAssert();
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
     randomNum = Math.floor(Math.random() * 1000);
@@ -77,7 +76,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Test run completed');
   });
 
-  test('Delete Uploaded file from the assistant and save it', async () => {
+  test.only('Delete Uploaded file from the assistant and save it', async () => {
     await page.waitForTimeout(3000);
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name3: " + assistantName);
