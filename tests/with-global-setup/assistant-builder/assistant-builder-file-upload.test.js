@@ -16,7 +16,7 @@ const fileNamesDataFirstGroup = JSON.parse(fs.readFileSync(fileNamesPathFirstGro
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
 test.describe('Create a private assistant and test file upload functionality', () => {
-  test.setTimeout(3*60*1000);
+  test.setTimeout(3 * 60 * 1000);
   let loginPage;
   let page;
   let rightMenu;
@@ -37,14 +37,14 @@ test.describe('Create a private assistant and test file upload functionality', (
     assistantName = "automation" + randomNum;
     console.log('Assistant name: ' + assistantName);
     await page.waitForTimeout(1000);
-    await rightMenu.createNewPrivateAssistant(assistantName,assistantName,assistantName,"CX","Private");
-    await assert.assertElementContainsText(page.getByRole('alert'),'Successfully created ' + assistantName);
+    await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
+    await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
   });
 
   test('Upload files under code interpreter to the newly created assistant-1', async () => {
     console.log('Running test: ' + test.info().title);
-    console.log("Assistant name1: " + assistantName);   
+    console.log("Assistant name1: " + assistantName);
     for (const fileName of fileNames) {
       filePath = path.resolve(__dirname, '../../../test-data/');
       filePath = filePath + "/" + fileName;
@@ -54,7 +54,7 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('File uploaded successfully');
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-     await assert.assertElementContainsText(page.getByRole('alert'),'Successfully updated ' + assistantName);
+      await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
     }
     console.log('Test run completed');
   });
@@ -72,8 +72,35 @@ test.describe('Create a private assistant and test file upload functionality', (
       console.log('File uploaded successfully');
       console.log('Click on save button');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await assert.assertElementContainsText(page.getByRole('alert'),'Successfully updated ' + assistantName);
+      await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
     }
+    console.log('Test run completed');
+  });
+
+  test('Delete Uploaded file from the assistant and save it', async () => {
+    await page.waitForTimeout(3000);
+    console.log('Running test: ' + test.info().title);
+    console.log("Assistant name3: " + assistantName);
+
+    filePath = path.resolve(__dirname, '../../../test-data/');
+    filePath = filePath + "/" + "code.php";
+    console.log('File path: ' + filePath);
+
+    await rightMenu.uploadFileUnderCodeInterpreter(filePath);
+    console.log('File uploaded successfully');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
+    console.log('Assistant updated Successfully');
+
+    await rightMenu.deleteUploadedFile();
+
+    console.log('Click on Save button');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    console.log('File deleteed Successfully');
+
+    console.log('Verify file count is 0');
+    expect(await rightMenu.checkFileCount()).toBe(0);
+
     console.log('Test run completed');
   });
 

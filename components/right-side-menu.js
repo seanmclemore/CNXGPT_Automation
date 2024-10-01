@@ -234,4 +234,13 @@ try {
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }
 
+  async deleteUploadedFile(){
+    await this.page.locator('//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]').click();
+  }
+
+  async checkFileCount(){
+    const fileCount = await this.page.locator('//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]').count();
+    return fileCount;
+  }
+
 }
