@@ -68,7 +68,7 @@ async function performLogin(page) {
       await page.locator('button[type="submit"]').click();
 
       try{
-      await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 50000 });
+      await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
       } catch (error) {
