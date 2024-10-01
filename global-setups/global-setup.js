@@ -67,9 +67,13 @@ async function performLogin(page) {
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
 
-      // await page.fill('#passwordInput', password);
-      // await page.click('#submitButton');
-
+      try{
+      await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 50000 });
+      await page.fill('#passwordInput', password);
+      await page.click('#submitButton');
+      } catch (error) {
+        console.log('password fields and submit button not found', error);
+      }
       //Scan the blockID code using the blockID app in your phone and approve the login
       await page.waitForTimeout(20000);
 
