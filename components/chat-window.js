@@ -67,7 +67,7 @@ export class ChatWindow {
  * @returns {Promise<string>} - The inner text content of the found element, or an empty string if no text is found.
  * @author Sean Mclemore
 */
-    async getTranslationContentFromChatResponse(assistantName, searchText) {
+    async getContentFromChatResponse(assistantName, searchText) {
         let textContent = '';
         console.log('Searching for translation for: ' + assistantName + "...");
     
