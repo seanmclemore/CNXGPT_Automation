@@ -42,14 +42,23 @@ test.describe('Browse website', () => {
    
     assistants.forEach(assistant => {
     test(`Verify browse website is returning content for ${assistant}`, async () => {
-    const browseUrl = "https://www.wikipedia.org/";
-    console.log('Running test for:', assistant);
-
-    await header.selectAssistant(assistant); 
-   
-    await prompt.enterTextInTextarea('show website content: '+ browseUrl);
-    const isContentVerified = await chatWindow.browseWebsiteReturnContent(browseUrl, "Wikipedia", "Wikipedia Wikipedia" );
-    assert.assertTrue(isContentVerified, `Unable to verify the page content for ${assistant}`);
+    const searchText = /Wikipedia/i;
+    const query = 'https://www.wikipedia.org/';
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
     });
 });
+
+    assistants.forEach(assistant => {
+        test(`BUG https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 -Verify browse website is returning content using url with parameters ${assistant}`, async () => {
+        const searchText = /Walmart/i;
+        const query = 'https://www.walmart.com/ip/Hyper-Tough-16-Ounce-Claw-Hammer-with-Fiberglass-Handle-2124V/312771942?classType=REGULAR&athbdg=L1200';
+        
+        await chatWindow.verifyChatResponse(assistant, query, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+        });
+});
+
+
 });

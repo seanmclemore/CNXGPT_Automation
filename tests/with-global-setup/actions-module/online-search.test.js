@@ -1,0 +1,126 @@
+/**
+ * @module RunCode
+ * 
+ * This module tests the online search functionalities of the application using various assistants.
+ * 
+ * The test suite includes:
+ * 
+ * 1. **Setup**: Initializes a session and page components before each test.
+ * 
+ * 2. **Test Cases Covered**:
+ *    -**Search: simple query - Weather**: - Test Case 175
+ *    -**Search: ask for the current time**  - Test Case 176
+ *    -**Search: Get info about stock market**  - Test Case 177
+ *    -**Search: Get info about stock market**  - Test Case 178
+ *    -**Search: Exact Phrase Search**  - Test Case 179
+ *    -**Search: Search:  Handling Edge Cases - Ambiguous Query**  - Test Case 182
+ *    -**Search: Search:  Handling Edge Cases - Ambiguous Query**  - Test Case 183
+ *    -**Test case 181 already covered by previous scenarios**
+ * 
+ * @author Sean Mclemore
+ */
+
+const { test, expect } = require('@playwright/test');
+const { LoginPage } = require('../../../pages/login-page');
+const { Assertions } = require('../../../utils/assertions');
+const { ChatWindow } = require('../../../components/chat-window');
+const path = require('path');
+const fs = require('fs');
+
+const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+
+const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistants = assistantsData.assistants;
+
+
+
+test.describe('Online search', () => {
+   let loginPage;
+   let assert;
+    let chatWindow;
+    let page;
+
+    test.beforeEach(async ({ page: p }) => {
+    page = p;
+    loginPage = new LoginPage(page);
+    assert = new Assertions(page); 
+    chatWindow = new ChatWindow(page); 
+    await loginPage.navigateToLogin();
+    await loginPage.tryClickSignInButton();
+    });
+
+    test.afterEach(async () => {
+        await page.close();
+    });
+   
+    assistants.forEach(assistant => {
+    test(`TC-175 -Search: simple query - Weather ${assistant}`, async () => {
+    const query = 'todays weather forecast in San Diego, California';
+    const searchText = /°F/i;
+
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+    });
+});
+    assistants.forEach(assistant => {
+    test(`TC-176 -Search: ask for the current time ${assistant}`, async () => {
+    const query = 'local time in florida';
+    const searchText = /°World Time|Current Local|timeanddate/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+    });
+});
+
+assistants.forEach(assistant => {
+    test(`TC-177 - Search: Get info about stock market ${assistant}`, async () => {
+    const query = 'current stock price of Apple Inc." and confirm the result includes accurate and up-to-date stock information.';
+    const searchText = /$|%/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
+assistants.forEach(assistant => {
+    test(`TC-178 - Search: Get info about stock market ${assistant}`, async () => {
+    const query = 'current stock price of Apple Inc." and confirm the result includes accurate and up-to-date stock information.';
+    const searchText = /$|%/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
+assistants.forEach(assistant => {
+    test(`TC-179 - Search: Exact Phrase Search ${assistant}`, async () => {
+    const query = '"AI in healthcare AND ethics" and ensure results include information related to both AI in healthcare and ethics."';
+    const searchText = /Ethics|Artificial Intelligence/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
+assistants.forEach(assistant => {
+    test(`TC-182 -Search:  Handling Edge Cases - Ambiguous Query ${assistant}`, async () => {
+    const query = 'apple';
+    const searchText = /clarify|specify|sorry/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
+assistants.forEach(assistant => {
+    test(`TC-183 -Search:  Handling Edge Cases - Ambiguous Query ${assistant}`, async () => {
+    const query = '"technoloy news"';
+    const searchText = /technology/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
+});
+

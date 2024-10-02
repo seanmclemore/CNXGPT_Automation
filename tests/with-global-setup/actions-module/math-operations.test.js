@@ -69,7 +69,7 @@ assistants.forEach(assistant => {
     const searchText = /12.0|12/i;
     const code = 'Input: -3 * (-4)';
    
-    await chatWindow.verifyChatResponse(assistant, code, searchText,
+    await chatWindow.verifyChatResponseByText(assistant, code, searchText,
         (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
     });

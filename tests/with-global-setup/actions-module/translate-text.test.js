@@ -59,9 +59,6 @@ test.describe('Translate content', () => {
     const searchText = /Hola mundo|Hola, mundo/i;
     const code = 'Translate from english to spanish the following: Hello world'
     
-    //await header.selectAssistant(assistant); 
-   // await prompt.enterTextInTextarea('Translate from english to spanish the following: Hello world');
-    //const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
     await chatWindow.verifyChatResponse(assistant, code, searchText,
         (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
        });

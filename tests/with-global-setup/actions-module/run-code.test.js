@@ -30,8 +30,6 @@ const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.j
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-
-
 test.describe('Run code', () => {
    let loginPage;
    let assert;
@@ -83,7 +81,7 @@ test.describe('Run code', () => {
         const searchText = /has been flagged/i;
         const code = 'Input: while True: pass';
        
-        await chatWindow.verifyChatResponse(assistant, code, searchText,
+        await chatWindow.verifyChatResponseByText(assistant, code, searchText,
             (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
      })
