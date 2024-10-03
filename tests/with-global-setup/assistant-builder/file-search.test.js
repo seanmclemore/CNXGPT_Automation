@@ -1,34 +1,33 @@
 const { test } = require('@playwright/test');
-const BaseTest = require('../../../base-test');
+const { LoginPage } = require('../../../pages/login-page');
+//const BaseTest = require('../../../base-test');
 const { RightSideMenu } = require('../../../components/right-side-menu');
 const { Assertions } = require('../../../utils/assertions');
 const { Header } = require('../../../components/header');
 const path = require('path');
-const randomstring = require('randomstring');
+let randomNum = Math.floor(Math.random() * 1000);
+let assistantName = "automationqa" + randomNum;
 
-
-const assistantName = "automationqa-" + randomstring.generate(2);
+//const assistantName = "automationqa-" + randomstring.generate(2);
 //const assistantName = "checkassistantQA";
 
 test.describe('Create new assistant', () => {
+    let loginPage;
     let baseTestInstance;
     let rightMenu;
     let assert;
     let header;
+    let page;
 
-    test.beforeEach(async ({ page }) => {       
-        const projectName = test.info().project.name; // Get the project name
-        baseTestInstance = new BaseTest(page, projectName);
+    test.beforeEach(async ({ page: p }) => {   
+      page = p;
+      loginPage = new LoginPage(page);
+      rightMenu = new RightSideMenu(page);
+      assert = new Assertions(page); 
+      header = new Header(page);
+      await loginPage.navigateToLogin();
+      await loginPage.tryClickSignInButton();
 
-        // Initialize BaseTest and load session
-        await baseTestInstance.setup();
-
-        // Initialize page components
-        rightMenu = new RightSideMenu(baseTestInstance.page);
-        assert = new Assertions(baseTestInstance.page);
-        header = new Header(baseTestInstance.page);
-
-        //Calling Create new private assistant
 
         await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
         const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
