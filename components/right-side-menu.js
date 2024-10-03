@@ -2,12 +2,8 @@
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
-const { test,expect } = require('@playwright/test');
 const { Actions } = require('../utils/actions');
 const { Header } = require('../components/header');
-const path = require('path');
-const fs = require('fs');
-const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json');
 let actions;
 let header;
 export class RightSideMenu {
@@ -25,12 +21,12 @@ export class RightSideMenu {
        this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
        this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
        this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
-       this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' }); 
+       this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
+       this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
+       this.fileUploadCodeInterpreterBtn =  page.locator('button input').first();
        this.uploadBtn = page.locator('(//input[@type="file"])[3]'); 
        this.proceedBtn=page.getByText('Cancel');
        this.saveBtn=page.getByText('Save');
-       this.fileUploadCodeInterpreterBtn =  page.locator('button input').first();
-       this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
     }
    
       async goTocreateNewAssistantForm() {
@@ -94,6 +90,7 @@ export class RightSideMenu {
     console.log('Selected category: ' + category);
     await this.page.getByTestId('select-dropdown-button').nth(1).press('Tab');
   }
+
   
   async selectSharedWith(team) {
     await this.sharedWithListBtn.click();
@@ -126,8 +123,7 @@ export class RightSideMenu {
         await this.fillNewAssistantForm(name, description, instructions);
         await this.selectCategory(category);
         await this.selectSharedWith(team);
-        await this.createBtn.waitFor({ state: 'visible' });
-        await this.createBtn.click();        
+        await this.createBtn.click();
       }
 
 /**
@@ -150,7 +146,7 @@ export class RightSideMenu {
         const confirmationText = "Successfully created "+assistantName;
 
         console.log('searching message: '+confirmationText);
-        const parentDivLocator = this.page.locator('div[role="alert"]');  
+    const parentDivLocator = this.page.locator('div[role="alert"]');  
 
     try {
       const nestedDivLocator = parentDivLocator.locator(`div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`);
@@ -180,7 +176,7 @@ export class RightSideMenu {
     const confirmationText = "Successfully updated "+assistantName;
 
     console.log('searching message: '+confirmationText);
-    const parentDivLocator = this.page.locator('div[role="alert"]');  
+const parentDivLocator = this.page.locator('div[role="alert"]');  
 
 try {
   const nestedDivLocator = parentDivLocator.locator(`div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`);
@@ -219,6 +215,26 @@ try {
 
   async uploadFileUnderCodeInterpreter(filePath){
     await this.fileUploadCodeInterpreterBtn.setInputFiles(filePath);
+  }
+
+  async searchAndSelectAssistant(assistantName) {
+   await this.assistantListBtn.waitFor({state:'visible'});
+   await this.assistantListBtn.click();
+    await this.page.getByRole('button', { name: 'Create Assistant' }).click();
+    await this.page.getByPlaceholder('Search assistants by name').fill(assistantName);
+    await this.page.locator('span', { hasText: assistantName }).nth(1).click();
+  }
+
+
+  /**
+   * This method will delete the private assistant
+   * @param {string} assistantName - assistant name
+   */
+  async clickDeleteButton(assistantName){
+    await this.page.locator('button[aria-haspopup="dialog"]').nth(2).click();
+    await this.deleteButton.waitFor({ state: 'visible'});
+    await this.deleteButton.click();
+    await this.page.getByRole('button', { name: 'Delete' }).click();
   }
 
   async  fileSearchUpload(assistantName) {
@@ -284,28 +300,6 @@ try {
         console.log("File not found ");
       }
     });
-  }
-
-  
-
-  async searchAndSelectAssistant(assistantName) {
-   await this.assistantListBtn.waitFor({state:'visible'});
-   await this.assistantListBtn.click();
-    await this.page.getByRole('button', { name: 'Create Assistant' }).click();
-    await this.page.getByPlaceholder('Search assistants by name').fill(assistantName);
-    await this.page.locator('span', { hasText: assistantName }).nth(1).click();
-  }
-
-
-  /**
-   * This method will delete the private assistant
-   * @param {string} assistantName - assistant name
-   */
-  async clickDeleteButton(assistantName){
-    await this.page.locator('button[aria-haspopup="dialog"]').nth(2).click();
-    await this.deleteButton.waitFor({ state: 'visible'});
-    await this.deleteButton.click();
-    await this.page.getByRole('button', { name: 'Delete' }).click();
   }
 
 }
