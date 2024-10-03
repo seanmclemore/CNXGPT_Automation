@@ -41,7 +41,7 @@ test.describe('Upload Files from file search', () => {
         try {            
             await header.selectAssistant(assistantName);
            // await page.waitForTimeout(8000);
-            await rightMenu.fileSearchUpload(assistantName);
+            await rightMenu.fileSearchUpload22(assistantName);
             
            // await header.selectAssistant(assistantName);            
             await rightMenu.fileSearchVerify();

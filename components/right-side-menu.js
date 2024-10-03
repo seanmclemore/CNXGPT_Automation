@@ -284,6 +284,42 @@ try {
     
   }
 
+  async fileSearchUpload22() {
+    const testdataFolder = path.join(__dirname, '../test-data');
+    // Limit to the first 4 files
+    const filesToUpload = fs.readdirSync(testdataFolder).slice(0, 4); 
+
+    if (!filesToUpload.length) {
+        console.warn('No files found in the test data folder.');
+        return;
+    }
+
+    for (let i = 0; i < filesToUpload.length; i++) {
+        const fileName = filesToUpload[i];
+        const filePath = path.join(testdataFolder, fileName);
+        console.log(`Uploading file: ${filePath}`);
+
+        try {
+            await this.uploadBtn.setInputFiles(filePath);
+            console.log('File uploaded successfully');
+
+            await this.saveBtn.waitFor({ state: 'visible' });
+            await this.saveBtn.click();
+            await this.page.getByRole('alert').waitFor({ state: 'visible' });
+            console.log(`Upload confirmation received for: ${fileName}`);
+
+        } catch (error) {
+            console.error(`Error during upload of ${fileName}: ${error.message}`);
+        }
+
+        // If this is the last file, wait for the save button to be enabled
+        if (i === filesToUpload.length - 1) {
+            console.log('Waiting for save button to be enabled...');
+            console.log('Waiting for 2 seconds...');
+            await this.page.waitForTimeout(2000);
+        }
+    }
+}
 
   async fileSearchVerify(assistantName) {
 
