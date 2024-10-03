@@ -76,7 +76,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Test run completed');
   });
 
-  test.only('Delete Uploaded file from the assistant and save it', async () => {
+  test('Delete Uploaded file from the assistant and save it', async () => {
     await page.waitForTimeout(3000);
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name3: " + assistantName);
