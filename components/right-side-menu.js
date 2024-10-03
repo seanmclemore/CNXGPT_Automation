@@ -241,9 +241,10 @@ try {
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }
 
-  async  fileSearchUpload(assistantName) {
+  
+  async  fileSearchUpload() {
     console.log("Accessing filesearch");
-    const maxUploadsPerRound = 5;
+    const maxUploadsPerRound = 3;
   
     try {
       const testdataFolder = path.join(__dirname, '../test-data');
@@ -269,7 +270,7 @@ try {
           try {
             await this.uploadBtn.setInputFiles(filePath);
             await this.saveBtn.click();          
-  
+            await this.page.getByRole('alert', { name: 'Successfully updated' }).waitFor({ state: 'visible', timeout: 10000 });
           } catch (error) {
             console.error(`Error uploading file ${file}: ${error.message}`);
           }
@@ -282,6 +283,7 @@ try {
     } 
     
   }
+
 
   async fileSearchVerify(assistantName) {
 

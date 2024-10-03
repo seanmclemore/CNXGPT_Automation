@@ -7,9 +7,8 @@ const path = require('path');
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = "automationqa" + randomNum;
 
-test.describe('Create new assistant', () => {
+test.describe('Upload Files from file search', () => {
     let loginPage;
-    let baseTestInstance;
     let rightMenu;
     let assert;
     let header;
@@ -24,7 +23,6 @@ test.describe('Create new assistant', () => {
       await loginPage.navigateToLogin();
       await loginPage.tryClickSignInButton();
 
-
         await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
         const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
         assert.assertTrue(isDisplayed, 'Confirmation message was not displayed after creating assistant');
@@ -32,18 +30,21 @@ test.describe('Create new assistant', () => {
 
     test.afterEach(async () => {
       
-         await rightMenu.deleteAssistant(assistantName);
+        await page.waitForTimeout(3000);
+    await rightMenu.clickDeleteButton(assistantName);
+    console.log("Assistant deleted");
+    await page.close();
        
     });
 
-    test('Create a new private assistant', async () => {
+    test('Upload files from file search', async () => {
         try {            
             await header.selectAssistant(assistantName);
            // await page.waitForTimeout(8000);
             await rightMenu.fileSearchUpload(assistantName);
             
            // await header.selectAssistant(assistantName);            
-            await rightMenu.fileSearchVerify(assistantName);
+            await rightMenu.fileSearchVerify();
         } catch (error) {
             console.error('Error during assistant creation:', error);
             throw error; // Rethrow to indicate test failure
