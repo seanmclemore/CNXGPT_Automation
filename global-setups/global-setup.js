@@ -25,11 +25,6 @@ function readCredentials() {
   }
 }
 
-// Function to create a context from the state
-async function createContextFromState(browser, statePath) {
-  return await browser.newContext({ storageState: statePath });
-}
-
 /**
  * Creates a new browser context.
  *
@@ -61,19 +56,27 @@ async function performLogin(page) {
     const { email, password } = credentials;
 
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-
-    //const signInButton = page.locator('p:text("Sign in")');
     const signInButton = page.getByTestId('openid');
+   
     if (await signInButton.isVisible()) {
       await signInButton.click();
+      
       await page.fill('input[type="email"]', email);
       await page.click('input[type="submit"]');
 
-      await page.waitForSelector('#passwordInput', { state: 'visible', timeout: 30000 });
+      await page.locator('#username').fill(email);
+      await page.locator('button[type="submit"]').click();
+
+      try{
+      await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
-      //Uncomment if there's no vpn access and manually provide duo code.
-      //await page.waitForTimeout(25000); // Time for manual 2FA if needed
+      } catch (error) {
+        console.log('password fields and submit button not found', error);
+      }
+      //Scan the blockID code using the blockID app in your phone and approve the login
+      await page.waitForTimeout(20000);
+
       await page.getByRole('button', { name: 'Yes' }).click();
     } else {
       console.log('Sign in button not found. Assuming already logged in.');
