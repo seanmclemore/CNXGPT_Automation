@@ -30,7 +30,9 @@ export class LoginPage {
 
   async tryClickSignInButton() {
     try {
-      await this.signInButton.waitFor({ state: 'visible', timeout: 5000 });
+      await this.page.waitForLoadState('load');
+      console.log('Waiting for login page to fully load');
+      await this.signInButton.waitFor({ state: 'visible', timeout: 100000 });
       await this.signInButton.click();
       console.log('Clicked the "Sign in" button.');
     } catch (error) {

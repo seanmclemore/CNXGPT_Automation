@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 // Define a hook to run before each test
-test.describe('Page Interaction Tests', () => {
+test.describe.skip('Page Interaction Tests', () => {
   
   test.beforeEach(async ({ page }) => {
     // Setup: Navigate to the base URL

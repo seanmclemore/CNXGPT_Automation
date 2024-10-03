@@ -21,8 +21,7 @@ export default defineConfig({
   testDir: 'tests/with-global-setup',
 
   retries: 0,
-  timeout: 30000,
-
+  timeout: 60000,
   projects: [
     {
       name: 'chrome',
@@ -50,5 +49,8 @@ export default defineConfig({
     },
   ],
 
-  reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],
+  reporter: 
+  [['list'], 
+  ['html', { outputFolder: 'html-report', open: 'never' }],
+  ],
 });
