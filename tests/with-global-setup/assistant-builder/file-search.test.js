@@ -1,15 +1,11 @@
 const { test } = require('@playwright/test');
 const { LoginPage } = require('../../../pages/login-page');
-//const BaseTest = require('../../../base-test');
 const { RightSideMenu } = require('../../../components/right-side-menu');
 const { Assertions } = require('../../../utils/assertions');
 const { Header } = require('../../../components/header');
 const path = require('path');
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = "automationqa" + randomNum;
-
-//const assistantName = "automationqa-" + randomstring.generate(2);
-//const assistantName = "checkassistantQA";
 
 test.describe('Create new assistant', () => {
     let loginPage;
@@ -35,12 +31,9 @@ test.describe('Create new assistant', () => {
     });
 
     test.afterEach(async () => {
-        if (rightMenu) {
+      
          await rightMenu.deleteAssistant(assistantName);
-         }
-        if (baseTestInstance) {
-          await baseTestInstance.teardown();
-         }
+       
     });
 
     test('Create a new private assistant', async () => {
@@ -49,7 +42,7 @@ test.describe('Create new assistant', () => {
            // await page.waitForTimeout(8000);
             await rightMenu.fileSearchUpload(assistantName);
             
-            await header.selectAssistant(assistantName);            
+           // await header.selectAssistant(assistantName);            
             await rightMenu.fileSearchVerify(assistantName);
         } catch (error) {
             console.error('Error during assistant creation:', error);

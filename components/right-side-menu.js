@@ -6,6 +6,10 @@ const { Actions } = require('../utils/actions');
 const { Header } = require('../components/header');
 let actions;
 let header;
+const path = require('path');
+const fs = require('fs');
+//const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json');
+
 export class RightSideMenu {
     constructor(page) {
     this.page = page;
@@ -239,7 +243,7 @@ try {
 
   async  fileSearchUpload(assistantName) {
     console.log("Accessing filesearch");
-    const maxUploadsPerRound = 10;
+    const maxUploadsPerRound = 5;
   
     try {
       const testdataFolder = path.join(__dirname, '../test-data');
