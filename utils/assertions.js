@@ -52,7 +52,7 @@ export class Assertions {
  */
   async assertElementContainsText(locator, text, timeout = 30000) {
     try {
-        await expect(locator).toHaveText(text, { timeout });
+        await expect(locator).toContainText(text, { timeout });
         console.log(`Element with locator ${locator} contains the expected text "${text}"`);
     } catch (error) {
         console.error(`Assertion failed for element with locator ${locator}. Expected text: "${text}". Error: ${error.message}`);
