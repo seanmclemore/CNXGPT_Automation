@@ -5,7 +5,7 @@ const { Assertions } = require('../../../utils/assertions');
 const { Header } = require('../../../components/header');
 const path = require('path');
 let randomNum = Math.floor(Math.random() * 1000);
-let assistantName = "automationqa" + randomNum;
+let assistantName = "QAFileUpload-" + randomNum;
 
 test.describe('Upload Files from file search', () => {
     let loginPage;
