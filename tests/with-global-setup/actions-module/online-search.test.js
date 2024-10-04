@@ -122,5 +122,15 @@ assistants.forEach(assistant => {
    });
 });
 
+assistants.forEach(assistant => {
+    test(`BUG FIX-698 -Search:  Concentrix products and services offerings ${assistant}`, async () => {
+    const query = 'Looking at point 1 can you provide a summary market analysis for UK, France,Germany, Spain and Italy. Market in this context means the market for concentrix’s products and services. Use the web to understand Concentrix offerings in more detail before creating a summary for each market'
+    const searchText = /United Kingdom|France|Germany|Spain/i;
+    
+    await chatWindow.verifyChatResponse(assistant, query, searchText,
+    (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+   });
+});
+
 });
 
