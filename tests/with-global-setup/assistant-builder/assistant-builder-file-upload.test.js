@@ -37,6 +37,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Assistant name: ' + assistantName);
     await page.waitForTimeout(1000);
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
+    await page.waitForLoadState("domcontentloaded");
     await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
   });
