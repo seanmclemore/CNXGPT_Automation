@@ -22,7 +22,6 @@ export default defineConfig({
 
   retries: 0,
   timeout: 60000,
-
   projects: [
     {
       name: 'chrome',
