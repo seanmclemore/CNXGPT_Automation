@@ -3,7 +3,7 @@ const { baseURL } = config.use;
 const { chromium, firefox, webkit } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-
+ 
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
 const browsers = {
@@ -12,10 +12,10 @@ const browsers = {
   webkit: { instance: webkit, statePath: path.resolve(__dirname, '../sessions/state-webkit.json') },
 };
 const credentialsPath = path.resolve(__dirname, '../credentials.json');
-
-
+ 
+ 
 // Function to read credentials from a JSON file
-
+ 
 function readCredentials() {
   if (fs.existsSync(credentialsPath)) {
     return JSON.parse(fs.readFileSync(credentialsPath, 'utf8'));
@@ -24,7 +24,7 @@ function readCredentials() {
     throw new Error('Credentials file not found.');
   }
 }
-
+ 
 /**
  * Creates a new browser context.
  *
@@ -39,7 +39,7 @@ function readCredentials() {
 async function createNewContext(browser) {
   return await browser.newContext();
 }
-
+ 
 /**
  * Performs the login process on a webpage using a Playwright page object.
  *
@@ -54,24 +54,24 @@ async function performLogin(page) {
   try {
     const credentials = readCredentials();
     const { email, password } = credentials;
-
+ 
    // await page.goto(baseURL);
     await page.goto(baseURL, { waitUntil: 'load' });
-    
+   
     // leave auth empty if not using DUO
-    const auth = "duo"
+    const auth = "microauth"
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
       await signInButton.click();
-      
+     
       if(auth=="duo"){
       await page.fill('input[type="email"]', email);
       await page.click('input[type="submit"]');
-
+ 
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
-
+ 
      // try{
       await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
@@ -81,20 +81,35 @@ async function performLogin(page) {
     //  }
       //Scan the blockID code using the blockID app in your phone and approve the login
       await page.waitForTimeout(10000);
-
+ 
       await page.getByRole('button', { name: 'Yes' }).click();
-      }else{
-        //Add Microsoft auth steps
       }
-    } else {
-      console.log('Sign in button not found. Assuming already logged in.');
+      //Block id
+      else if (auth=="blockid")
+      {
+        await page.fill('input[type="email"]', email);
+        await page.click('input[type="submit"]');
+        await page.locator('#username').fill(email);
+        await page.locator('button[type="submit"]').click();
+        await page.waitForTimeout(20000);
+        await page.getByRole('button', { name: 'Yes' }).click();
+ 
+      }
+        //Add Microsoft auth steps      
+    } else if (auth=="microauth"){
+        await page.fill('input[type="email"]', email);
+        await page.click('input[type="submit"]');      
+        await page.waitForTimeout(20000);
+        await page.getByRole('button', { name: 'Yes' }).click();
+    } else{
+        console.log("Login failed");
     }
   } catch (error) {
     console.error('Error during login:', error);
     throw error;
   }
 }
-
+ 
 /**
  * Saves the authentication state from a Playwright context to a file.
  *
@@ -105,12 +120,12 @@ async function performLogin(page) {
  * @param {import('playwright').BrowserContext} context - The Playwright browser context from which to save the authentication state.
  * @param {string} statePath - The path to the file where the authentication state will be saved.
  * @returns {Promise<void>} - A promise that resolves when the authentication state has been saved.
- * 
+ *
  */
 async function saveAuthState(context, statePath) {
   await context.storageState({ path: statePath });
 }
-
+ 
 /**
  * Initializes user sessions and performs any setup tasks required before tests run.
  *
@@ -120,7 +135,7 @@ async function saveAuthState(context, statePath) {
  *
  * @param {Object} config - The Playwright configuration object.
  * @returns {Promise<void>} - A promise that resolves when the setup is complete.
- * 
+ *
  */
 async function globalSetup() {
   for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
@@ -129,11 +144,11 @@ async function globalSetup() {
       console.log(`Session state file already exists for ${browserName}. Skipping login.`);
       continue; // Skip to the next browser if the state file exists
     }
-
+ 
     // Launch the browser and create a new context
     const browser = await instance.launch({ headless: false });
     let context;
-
+ 
     try {
       context = await createNewContext(browser);
       const page = await context.newPage();
@@ -149,5 +164,5 @@ async function globalSetup() {
     }
   }
 }
-
+ 
 module.exports = globalSetup;
