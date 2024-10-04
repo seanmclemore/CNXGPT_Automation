@@ -55,29 +55,37 @@ async function performLogin(page) {
     const credentials = readCredentials();
     const { email, password } = credentials;
 
-    await page.goto(baseURL, { waitUntil: 'networkidle' });
+   // await page.goto(baseURL);
+    await page.goto(baseURL, { waitUntil: 'load' });
+    
+    // leave auth empty if not using DUO
+    const auth = "duo"
     const signInButton = page.getByTestId('openid');
-   
+    await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
       await signInButton.click();
       
+      if(auth=="duo"){
       await page.fill('input[type="email"]', email);
       await page.click('input[type="submit"]');
 
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
 
-      try{
+     // try{
       await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
-      } catch (error) {
-        console.log('password fields and submit button not found', error);
-      }
+     // } catch (error) {
+     //   console.log('password fields and submit button not found', error);
+    //  }
       //Scan the blockID code using the blockID app in your phone and approve the login
-      await page.waitForTimeout(20000);
+      await page.waitForTimeout(10000);
 
       await page.getByRole('button', { name: 'Yes' }).click();
+      }else{
+        //Add Microsoft auth steps
+      }
     } else {
       console.log('Sign in button not found. Assuming already logged in.');
     }
