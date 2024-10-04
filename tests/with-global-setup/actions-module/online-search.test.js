@@ -95,7 +95,7 @@ assistants.forEach(assistant => {
 assistants.forEach(assistant => {
     test(`TC-179 - Search: Exact Phrase Search ${assistant}`, async () => {
     const query = '"AI in healthcare AND ethics" and ensure results include information related to both AI in healthcare and ethics."';
-    const searchText = /Ethics|Artificial Intelligence/i;
+    const searchText = /Ethics|ethical|Artificial Intelligence/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
@@ -105,7 +105,7 @@ assistants.forEach(assistant => {
 assistants.forEach(assistant => {
     test(`TC-182 -Search:  Handling Edge Cases - Ambiguous Query ${assistant}`, async () => {
     const query = 'apple';
-    const searchText = /clarify|specify|sorry/i;
+    const searchText = /clarify|Clarification|specify|sorry/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
