@@ -40,14 +40,14 @@ test.describe('Create a private assistant and test file upload functionality', (
     await page.waitForTimeout(1000);
     // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
-    await page.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(5000);
+    await page.waitForLoadState('domcontentloaded' && 'networkidle');
     // @ts-ignore
     await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
   });
 
   test('Upload files under code interpreter to the newly created assistant-1', async () => {
+    await page.waitForTimeout(4000);
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name1: " + assistantName);
     await verifyFileUpload(fileNames);
