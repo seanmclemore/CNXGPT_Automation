@@ -6,35 +6,34 @@ const { Prompt } = require('../components/prompt');
 const { RightSideMenu } = require('../components/right-side-menu');
 const { ChatWindow } = require('../components/chat-window');
 
-export class POManager {
+export class PageFactory {
 
     constructor(page) {
-        this.loginPage = new LoginPage(page);
-        this.header = new Header(page);
-        this.rightMenu = new RightSideMenu(page);
-        this.assert = new Assertions(page);
-        this.prompt = new Prompt(page);
-        this.chatWindow = new ChatWindow(page);
+        this.page = page;
     }
 
-    getLoginPage() {
-        return this.loginPage;
-    }
-
-    getHeader() {
-        return this.header;
-    }
-
-    getRightMenu() {
-        return this.rightMenu;
-    }
-    getPrompt() {
-        return this.prompt;
-    }
-    getChatWindow() {
-        return this.chatWindow;
-    }
-    getAssert() {
-        return this.assert;
+    createComponent(type) {
+        switch (type) {
+            case 'login':
+                return new LoginPage(this.page);
+                break;
+            case 'header':
+                return new Header(this.page);
+                break;
+            case 'rightMenu':
+                return new RightSideMenu(this.page);
+                break;
+            case 'prompt':
+                return new Prompt(this.page);
+                break;
+            case 'chatWindow':
+                return new ChatWindow(this.page);
+                break;
+            case 'assert':
+                return new Assertions(this.page);
+                break;
+            default:
+                throw new Error(`Unknown page type: ${type}`);
+        }
     }
 }

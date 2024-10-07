@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
-const{POManager} = require('../../../components/po-manager')
+const{PageFactory} = require('../../../components/po-manager')
 
 
 const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
@@ -21,23 +21,28 @@ test.describe('Create a private assistant and test file upload functionality', (
   let randomNum;
   let assistantName;
   let assert;
-  let poManager;
+  let factory;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     console.log("File names: " + fileNames);
-    poManager = new POManager(page)
-    loginPage = poManager.getLoginPage();
-    rightMenu = poManager.getRightMenu();
-    assert = poManager.getAssert();
+    factory = new PageFactory(page)
+    loginPage = factory.createComponent('login');
+    rightMenu = factory.createComponent('rightMenu');
+    assert = factory.createComponent('assert');
+    // @ts-ignore
     await loginPage.navigateToLogin();
+    // @ts-ignore
     await loginPage.tryClickSignInButton();
     randomNum = Math.floor(Math.random() * 1000);
     assistantName = "automation" + randomNum;
     console.log('Assistant name: ' + assistantName);
     await page.waitForTimeout(1000);
+    // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
     await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(5000);
+    // @ts-ignore
     await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
   });
@@ -45,17 +50,7 @@ test.describe('Create a private assistant and test file upload functionality', (
   test('Upload files under code interpreter to the newly created assistant-1', async () => {
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name1: " + assistantName);
-    for (const fileName of fileNames) {
-      filePath = path.resolve(__dirname, '../../../test-data/');
-      filePath = filePath + "/" + fileName;
-      console.log('File path: ' + filePath);
-      await page.waitForTimeout(2000);
-      await rightMenu.uploadFileUnderCodeInterpreter(filePath);
-      console.log('File uploaded successfully');
-      console.log('Click on save button');
-      await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
-    }
+    await verifyFileUpload(fileNames);
     console.log('Test run completed');
   });
 
@@ -63,17 +58,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     await page.waitForTimeout(4000);
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name2: " + assistantName);
-    for (const fileName of fileNames1) {
-      filePath = path.resolve(__dirname, '../../../test-data/');
-      filePath = filePath + "/" + fileName;
-      console.log('File path: ' + filePath);
-      await page.waitForTimeout(2000);
-      await rightMenu.uploadFileUnderCodeInterpreter(filePath);
-      console.log('File uploaded successfully');
-      console.log('Click on save button');
-      await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
-    }
+    await verifyFileUpload(fileNames1);
     console.log('Test run completed');
   });
 
@@ -110,5 +95,25 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log("Assistant deleted");
     await page.close();
   });
+
+  /**
+   * This method will iterate through the filenames array and upload 
+   * the file under private assistant and save it.Then it will verify file upload
+   * successful message
+   * @param {Array} fileNamesList 
+   */
+ async function verifyFileUpload(fileNamesList){
+    for (const fileName of fileNamesList) {
+      filePath = path.resolve(__dirname, '../../../test-data/');
+      filePath = filePath + "/" + fileName;
+      console.log('File path: ' + filePath);
+      await page.waitForTimeout(2000);
+      await rightMenu.uploadFileUnderCodeInterpreter(filePath);
+      console.log('File uploaded successfully');
+      console.log('Click on save button');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully updated ' + assistantName);
+    }
+  }
 
 });
