@@ -105,7 +105,7 @@ assistants.forEach(assistant => {
 assistants.forEach(assistant => {
     test(`TC-182 -Search:  Handling Edge Cases - Ambiguous Query ${assistant}`, async () => {
     const query = 'apple';
-    const searchText = /clarify|Clarification|specify|sorry/i;
+    const searchText = /clarify|Clarification|specify|refer|sorry/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));

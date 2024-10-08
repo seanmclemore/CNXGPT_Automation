@@ -61,7 +61,7 @@ test.describe('Run code', () => {
     const code = 'Input: print(2 + 3)'
    
       await chatWindow.verifyChatResponse(assistant, code, searchText,
-                    (actualContent, searchText) => assert.assertTrue(actualContent.includes(searchText), `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+                    (actualContent, searchText) => assert.assertTrue(actualContent.includes(searchText), `For ${assistant} ,the text does not match. search text: ${searchText} 'and content:${actualContent}`));
        });
     })
     assistants.forEach(assistant => {
@@ -71,7 +71,7 @@ test.describe('Run code', () => {
         const code = 'Input: print("Hello World';
         
        await chatWindow.verifyChatResponse(assistant, code, searchText,
-        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
        });
     })
 
@@ -82,7 +82,7 @@ test.describe('Run code', () => {
         const code = 'Input: while True: pass';
        
         await chatWindow.verifyChatResponseByText(assistant, code, searchText,
-            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
      })
 
@@ -93,7 +93,7 @@ test.describe('Run code', () => {
         const code = 'Input: print(1 / 0)';
         
         await chatWindow.verifyChatResponse(assistant, code, searchText,
-            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
         });
     })
 });

@@ -145,7 +145,7 @@ export class ChatWindow {
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(code);
         const actualText = await this.getContentFromChatResponse(assistant, searchText);
-        await assertionMethod(actualText, searchText, assistant);
+        await assertionMethod(actualText, searchText);
     }
     
 /**
@@ -164,6 +164,6 @@ export class ChatWindow {
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(query);
         const actualText = await this.getAnyContentFromChatResponse(assistant);
-        await assertionMethod(actualText, searchText, assistant);
+        await assertionMethod(actualText, searchText);
     }
 }
