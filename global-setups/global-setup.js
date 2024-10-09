@@ -59,7 +59,7 @@ async function performLogin(page) {
     await page.goto(baseURL, { waitUntil: 'load' });
    
     // leave auth empty if not using DUO
-    const auth = "duo"
+    const auth = "microauth"
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
@@ -71,22 +71,17 @@ async function performLogin(page) {
  
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
- 
-     // try{
+      
       await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
-     // } catch (error) {
-     //   console.log('password fields and submit button not found', error);
-    //  }
-      //Scan the blockID code using the blockID app in your phone and approve the login
+     
       await page.waitForTimeout(10000);
  
       await page.getByRole('button', { name: 'Yes' }).click();
-      }
-      //Block id
-      else if (auth=="blockid")
+      } else if (auth=="blockid")
       {
+        //Block id
         await page.fill('input[type="email"]', email);
         await page.click('input[type="submit"]');
         await page.locator('#username').fill(email);
@@ -94,16 +89,18 @@ async function performLogin(page) {
         await page.waitForTimeout(20000);
         await page.getByRole('button', { name: 'Yes' }).click();
  
-      }
+      } else if (auth=="microauth"){
         //Add Microsoft auth steps      
-    } else if (auth=="microauth"){
         await page.fill('input[type="email"]', email);
         await page.click('input[type="submit"]');      
         await page.waitForTimeout(20000);
         await page.getByRole('button', { name: 'Yes' }).click();
     } else{
-        console.log("Login failed");
+      console.log("Login failed");
+  }
+        
     }
+    
   } catch (error) {
     console.error('Error during login:', error);
     throw error;
