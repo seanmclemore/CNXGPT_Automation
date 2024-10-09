@@ -59,7 +59,7 @@ async function performLogin(page) {
     await page.goto(baseURL, { waitUntil: 'load' });
    
     // leave auth empty if not using DUO
-    const auth = "microauth"
+    const auth = "duo"
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
@@ -137,8 +137,14 @@ async function saveAuthState(context, statePath) {
  * @returns {Promise<void>} - A promise that resolves when the setup is complete.
  *
  */
+
 async function globalSetup() {
   for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
+    // Skip WebKit on Windows
+    if (browserName === 'webkit' && process.platform === 'win32') {
+      console.log('Skipping WebKit setup on Windows.');
+      continue; // Skip to the next browser if the platform is Windows
+    }
     // Check if the state file already exists
     if (fs.existsSync(statePath)) {
       console.log(`Session state file already exists for ${browserName}. Skipping login.`);
