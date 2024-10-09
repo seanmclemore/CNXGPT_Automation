@@ -235,13 +235,13 @@ try {
    * @param {string} assistantName - assistant name
    */
   async clickDeleteButton(assistantName){
-    await this.page.locator('button[aria-haspopup="dialog"]').nth(2).click();
+    await this.page.locator("//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']").click();
     await this.deleteButton.waitFor({ state: 'visible'});
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
   }
 
-  
+
   async  fileSearchUpload() {
     console.log("Accessing filesearch");
     const maxUploadsPerRound = 3;
@@ -319,7 +319,7 @@ try {
             await this.page.waitForTimeout(2000);
         }
     }
-}
+  }
 
   async fileSearchVerify(assistantName) {
 
@@ -342,6 +342,17 @@ try {
         console.log("File not found ");
       }
     });
+
+  }
+
+  async deleteUploadedFile(){
+    await this.page.locator('//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]').click();
+  }
+
+  async checkFileCount(){
+    const fileCount = await this.page.locator('//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]').count();
+    return fileCount;
+
   }
 
 }
