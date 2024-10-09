@@ -165,6 +165,7 @@ async function globalSetup() {
       console.error(`Global setup failed for ${browserName}:`, error);
       throw error;
     } finally {
+      if (context) await context.close(); // Ensure context is closed
       console.log(`Closing ${browserName} browser.`);
       await browser.close();
     }
