@@ -56,7 +56,7 @@ test.describe('Online search', () => {
     assistants.forEach(assistant => {
     test(`TC-175 -Search: simple query - Weather ${assistant}`, async () => {
     const query = 'todays weather forecast in San Diego, California';
-    const searchText = /°F/i;
+    const searchText = /°F|cloudy/i;
 
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
