@@ -17,7 +17,6 @@ export class LoginPage {
   async navigateToLogin() {
     await this.page.goto(baseURL); // Base URL is automatically prefixed
     console.log('Navigated to the login page.');
-    await this.page.waitForTimeout(10000);
   }
 
   async clickSignInButton() {
@@ -32,7 +31,7 @@ export class LoginPage {
     try {
       await this.page.waitForLoadState('load');
       console.log('Waiting for login page to fully load');
-      await this.signInButton.waitFor({ state: 'visible', timeout: 100000 });
+      await this.signInButton.waitFor({ state: 'visible'});
       await this.signInButton.click();
       console.log('Clicked the "Sign in" button.');
     } catch (error) {
