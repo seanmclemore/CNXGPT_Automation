@@ -58,17 +58,18 @@ async function performLogin(page) {
    // await page.goto(baseURL);
     await page.goto(baseURL, { waitUntil: 'load' });
    
-    // leave auth empty if not using DUO
-    const auth = "microauth"
+    const auth = "duo"
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
       await signInButton.click();
-     
+     // Common steps for filling email and clicking submit
+     await page.fill('input[type="email"]', email);
+     await page.click('input[type="submit"]');
+
       if(auth=="duo"){
-      await page.fill('input[type="email"]', email);
-      await page.click('input[type="submit"]');
- 
+      //await page.fill('input[type="email"]', email);
+     // await page.click('input[type="submit"]');
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
       
@@ -78,27 +79,31 @@ async function performLogin(page) {
      
       await page.waitForTimeout(10000);
  
-      await page.getByRole('button', { name: 'Yes' }).click();
+     // await page.getByRole('button', { name: 'Yes' }).click();
       } else if (auth=="blockid")
       {
         //Block id
-        await page.fill('input[type="email"]', email);
-        await page.click('input[type="submit"]');
+       // await page.fill('input[type="email"]', email);
+       // await page.click('input[type="submit"]');
         await page.locator('#username').fill(email);
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(20000);
-        await page.getByRole('button', { name: 'Yes' }).click();
+      //  await page.getByRole('button', { name: 'Yes' }).click();
  
-      } else if (auth=="microauth"){
+      } 
+      //TODO: the steps for this were already covered
+      else if (auth=="microauth"){
         //Add Microsoft auth steps      
-        await page.fill('input[type="email"]', email);
-        await page.click('input[type="submit"]');      
+      //  await page.fill('input[type="email"]', email);
+      //  await page.click('input[type="submit"]');      
         await page.waitForTimeout(20000);
-        await page.getByRole('button', { name: 'Yes' }).click();
+      //  await page.getByRole('button', { name: 'Yes' }).click();
     } else{
-      console.log("Login failed");
+      console.log("Login failed: Unsupported authentication method");
+      return; // Exit if the auth method is unsupported
   }
-        
+      // Click the "Yes" button after all authentication steps
+      await page.getByRole('button', { name: 'Yes' }).click();
     }
     
   } catch (error) {
