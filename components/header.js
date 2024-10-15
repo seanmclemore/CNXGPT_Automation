@@ -5,7 +5,8 @@
 export class Header {
     constructor(page) {
         this.page = page;
-       this.comboboxButton = page.getByRole('combobox');
+       //this.comboboxButton = page.getByRole('combobox');
+       this.comboboxButton = page.getByRole('combobox', { name: 'assistant' });
     }
    
 /**
@@ -22,11 +23,18 @@ export class Header {
  * @param {string} assistantName - The name of the assistant to be selected.
  */
       async selectAssistant(assistantName) {
+        await this.comboboxButton.waitFor({ state: 'visible'});
         await this.comboboxButton.click();
        console.log('Clicked the assistant combobox button.');
 
-        await this.comboboxButton.fill(assistantName);
-        console.log('Entered text into the assistant input.');
+       // Wait for the input field to become visible after clicking
+       const inputLocator = this.page.locator('input[role="combobox"]'); // Ensure this matches your UI
+       await inputLocator.waitFor({ state: 'visible' });
+
+       // Clear any previous input if necessary
+       await inputLocator.fill(''); // Optional
+       await inputLocator.fill(assistantName);
+       console.log('Entered text into the assistant input.');
 
         const assistantLocator = this.page.getByLabel(assistantName).getByText(assistantName);
         await assistantLocator.waitFor({ state: 'visible'});

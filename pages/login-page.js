@@ -27,16 +27,35 @@ export class LoginPage {
     await expect(this.heading).toBeVisible();
   }
 
-  async tryClickSignInButton() {
+  
+
+ async tryClickSignInButton(maxRetries = 10, retryDelay = 3000) {
+  const homePageIcon = this.page.getByTestId('presets-button'); // Using data-testid for the homepage icon
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      await this.page.waitForLoadState('load');
-      console.log('Waiting for login page to fully load');
-      await this.signInButton.waitFor({ state: 'visible'});
+      // Wait for the sign-in button to be visible
+      await this.signInButton.waitFor({ state: 'visible', timeout: 6000 });
       await this.signInButton.click();
-      console.log('Clicked the "Sign in" button.');
+      console.log('Clicked the "Sign In" button.');
+
+      // Wait for the homepage icon to be visible
+      await homePageIcon.waitFor({ state: 'visible', timeout: 6000 });
+      console.log('Homepage icon is visible.');
+      return; // Exit if successful
+
     } catch (error) {
-      console.log('Sign in button not found or could not be clicked:', error);
+      console.error(`Attempt ${attempt}: ${error.message}`);
+
+      // If the homepage icon is not visible, retry clicking the sign-in button
+      if (attempt < maxRetries) {
+        console.log(`Retrying to click "Sign In" in ${retryDelay} ms...`);
+        await this.page.waitForTimeout(retryDelay);
+      }
     }
   }
-  
+  throw new Error('Failed to sign in and show the homepage icon after multiple attempts.');
+}
+
+
 }
