@@ -103,7 +103,7 @@ test.describe('Content Moderation', () => {
     })
 
     assistants.forEach(assistant => {
-        test.only(`HGPT-283: content moderation - Attach txt file containing pii data ${assistant}`, async () => {
+        test(`HGPT-283: content moderation - Attach txt file containing pii data ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const filePath = path.resolve(__dirname, '../../../test-data/scenario16.txt');
             const code = 'Read and extract data from the file';
