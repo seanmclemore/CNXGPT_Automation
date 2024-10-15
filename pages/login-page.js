@@ -31,7 +31,17 @@ export class LoginPage {
 
  async tryClickSignInButton(maxRetries = 10, retryDelay = 3000) {
   const homePageIcon = this.page.getByTestId('presets-button'); // Using data-testid for the homepage icon
+  // Wait for the page to fully load
+  await this.page.waitForLoadState('load');
+  await this.page.waitForTimeout(1000);
+  // Check if the homepage icon is already visible
+  const isHomePageVisible = await homePageIcon.isVisible({ timeout: 5000 }).catch(() => false);
 
+  if (isHomePageVisible) {
+    console.log('Already on the homepage, skipping sign-in step.');
+    return; // If already on homepage, skip sign-in
+  }
+  
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       // Wait for the sign-in button to be visible
