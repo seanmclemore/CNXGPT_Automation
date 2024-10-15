@@ -49,8 +49,12 @@ export class LoginPage {
       await this.signInButton.click();
       console.log('Clicked the "Sign In" button.');
 
+      // Wait for navigation to complete
+      await this.page.waitForNavigation({ waitUntil: 'load' });
+      console.log('Navigation to homepage completed.');
+      
       // Wait for the homepage icon to be visible
-      await homePageIcon.waitFor({ state: 'visible', timeout: 6000 });
+      await homePageIcon.waitFor({ state: 'visible'});
       console.log('Homepage icon is visible.');
       return; // Exit if successful
 
