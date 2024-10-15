@@ -5,7 +5,6 @@
 export class Header {
     constructor(page) {
         this.page = page;
-       //this.comboboxButton = page.getByRole('combobox');
        this.comboboxButton = page.getByRole('combobox', { name: 'assistant' });
     }
    
@@ -28,7 +27,7 @@ export class Header {
        console.log('Clicked the assistant combobox button.');
 
        // Wait for the input field to become visible after clicking
-       const inputLocator = this.page.locator('input[role="combobox"]'); // Ensure this matches your UI
+       const inputLocator = this.page.locator('input[role="combobox"]');
        await inputLocator.waitFor({ state: 'visible' });
 
        // Clear any previous input if necessary

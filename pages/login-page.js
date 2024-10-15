@@ -35,7 +35,7 @@ export class LoginPage {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       // Wait for the sign-in button to be visible
-      await this.signInButton.waitFor({ state: 'visible', timeout: 6000 });
+      await this.signInButton.waitFor({ state: 'visible'});
       await this.signInButton.click();
       console.log('Clicked the "Sign In" button.');
 
