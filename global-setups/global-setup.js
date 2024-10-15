@@ -58,7 +58,7 @@ async function performLogin(page) {
    // await page.goto(baseURL);
     await page.goto(baseURL, { waitUntil: 'load' });
    
-    const auth = "blockid";
+    const auth = "duo";
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {

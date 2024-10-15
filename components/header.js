@@ -23,6 +23,7 @@ export class Header {
  */
       async selectAssistant(assistantName) {
         await this.comboboxButton.waitFor({ state: 'visible'});
+        await this.page.waitForLoadState('networkidle');
         await this.comboboxButton.click();
        console.log('Clicked the assistant combobox button.');
 
