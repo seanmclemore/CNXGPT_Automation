@@ -58,6 +58,7 @@ async function performLogin(page) {
    // await page.goto(baseURL);
     await page.goto(baseURL, { waitUntil: 'load' });
    
+    //default, tesc account will be using this
     const auth = "duo";
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
@@ -68,8 +69,6 @@ async function performLogin(page) {
      await page.click('input[type="submit"]');
 
       if(auth=="duo"){
-      //await page.fill('input[type="email"]', email);
-     // await page.click('input[type="submit"]');
       await page.locator('#username').fill(email);
       await page.locator('button[type="submit"]').click();
       
@@ -78,27 +77,15 @@ async function performLogin(page) {
       await page.click('#submitButton');
      
       await page.waitForTimeout(10000);
- 
-     // await page.getByRole('button', { name: 'Yes' }).click();
       } else if (auth=="blockid")
       {
-        //Block id
-       // await page.fill('input[type="email"]', email);
-       // await page.click('input[type="submit"]');
         await page.locator('#username').fill(email);
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(20000);
       //  await page.getByRole('button', { name: 'Yes' }).click();
  
       } 
-      //TODO: the steps for this were already covered
-      else if (auth=="microauth"){
-        //Add Microsoft auth steps      
-      //  await page.fill('input[type="email"]', email);
-      //  await page.click('input[type="submit"]');      
-        await page.waitForTimeout(20000);
-      //  await page.getByRole('button', { name: 'Yes' }).click();
-    } else{
+      else{
       console.log("Login failed: Unsupported authentication method");
       return; // Exit if the auth method is unsupported
   }
