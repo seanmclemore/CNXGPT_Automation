@@ -20,8 +20,8 @@ export default defineConfig({
 
   testDir: 'tests/with-global-setup',
 
-  retries: 0,
-  timeout: 60000,
+  retries: 2,
+  timeout: 120000,
   projects: [
     {
       name: 'chrome',

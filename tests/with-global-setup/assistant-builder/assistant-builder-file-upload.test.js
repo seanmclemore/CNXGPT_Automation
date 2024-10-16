@@ -2,7 +2,8 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
-const{PageFactory} = require('../../../components/po-manager')
+const{PageFactory} = require('../../../components/pageFactory');
+const { Assertions } = require('../../../utils/assertions');
 
 
 const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
@@ -29,7 +30,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     factory = new PageFactory(page)
     loginPage = factory.createComponent('login');
     rightMenu = factory.createComponent('rightMenu');
-    assert = factory.createComponent('assert');
+    assert = new Assertions(page);
     // @ts-ignore
     await loginPage.navigateToLogin();
     // @ts-ignore
@@ -40,7 +41,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     await page.waitForTimeout(1000);
     // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
-    await page.waitForLoadState('domcontentloaded' && 'networkidle');
+    await page.waitForLoadState('domcontentloaded');
     // @ts-ignore
     await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
