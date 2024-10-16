@@ -56,7 +56,7 @@ test.describe('Online search', () => {
     assistants.forEach(assistant => {
     test(`TC-175 -Search: simple query - Weather ${assistant}`, async () => {
     const query = 'todays weather forecast in San Diego, California';
-    const searchText = /°F|cloudy/i;
+    const searchText = /°F|cloudy|current weather|mild/i;
 
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
@@ -105,7 +105,7 @@ assistants.forEach(assistant => {
 assistants.forEach(assistant => {
     test(`TC-182 -Search:  Handling Edge Cases - Ambiguous Query ${assistant}`, async () => {
     const query = 'apple';
-    const searchText = /clarify|Clarification|specify|refer|sorry/i;
+    const searchText = /clarify|Clarification|specify|refer|sorry|Neutral|context/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));

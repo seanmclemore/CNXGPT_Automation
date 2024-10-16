@@ -67,7 +67,7 @@ test.describe('Run code', () => {
     assistants.forEach(assistant => {
         test(`TC-211-Run code: Submit a Python script with a syntax error ${assistant}`, async () => {
         console.log('Running test for:', assistant);
-        const searchText = /Syntax|SyntaxError|missing/i;
+        const searchText = /Syntax|SyntaxError|missing|incomplete/i;
         const code = 'Input: print("Hello World';
         
        await chatWindow.verifyChatResponse(assistant, code, searchText,

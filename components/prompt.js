@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test';
 const { Locator } = require('@playwright/test');
 
 /**
@@ -27,6 +26,7 @@ export class Prompt {
     await this.promptTextarea.waitFor({ state: 'visible', timeout: 15000 });
     await this.promptTextarea.fill(text);
     await this.promptTextarea.press('Enter');
+    await this.page.waitForLoadState('networkidle');
     console.log('Entered text into the textarea and pressed Enter.');
   }
 }
