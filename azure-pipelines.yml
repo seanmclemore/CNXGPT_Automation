@@ -27,7 +27,14 @@ jobs:
       versionSpec: '20.x'
     displayName: 'Install Node.js'
 
-  
+  - script: |
+      sudo apt-get update
+      sudo apt-get install -y \
+        libflite1 \
+        libgles2 \
+        libx264-dev
+    displayName: 'Install required libraries for Playwright'
+
   - script: |
       npm install
       npx playwright install

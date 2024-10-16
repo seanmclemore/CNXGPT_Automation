@@ -2,16 +2,20 @@
   "name": "playrightexample",
   "version": "1.0.0",
   "main": "index.js",
- "scripts": {
+  "scripts": {
+    "build": "eslint components/**/*.js pages/**/*.js tests/**/*.js",
     "test:all": "npx playwright test --config=no-sessions.config.js && npx playwright test --config=sessions.config.js"
- },
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@eslint/js": "^9.12.0",
     "@playwright/test": "^1.47.0",
     "@types/node": "^22.5.4",
+    "eslint": "^9.12.0",
+    "globals": "^15.11.0",
     "jsdoc": "^4.0.3"
   }
 }
