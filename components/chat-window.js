@@ -10,7 +10,8 @@ let prompt;
 export class ChatWindow {
     constructor(page) {
        this.page = page;
-       this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' })
+       this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
+       this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
        header = new Header(this.page);
        prompt = new Prompt(this.page);
     }
@@ -92,7 +93,7 @@ export class ChatWindow {
         } catch (error) {
             console.error('Error while searching for text:', error.message);
         }
-        console.log("the text content for the translation is: " +textContent);
+        console.log("the text content is: " +textContent);
         return textContent;
     }
 
@@ -107,6 +108,7 @@ export class ChatWindow {
     async getAnyContentFromChatResponse(assistantName) {
         console.log('Searching for translation for: ' + assistantName + "...");
         const aiResponseLocators = this.page.locator('.text-message').nth(1).locator('.markdown');
+        await this.page.waitForLoadState();
         const count = await aiResponseLocators.count();
 
         const aiResponses = [];
@@ -166,4 +168,8 @@ export class ChatWindow {
         const actualText = await this.getAnyContentFromChatResponse(assistant);
         await assertionMethod(actualText, searchText);
     }
+
+    async uploadFileOnChat(filePath){
+        await this.chatUploadBtn.setInputFiles(filePath);
+      }
 }
