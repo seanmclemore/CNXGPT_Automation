@@ -27,31 +27,27 @@ jobs:
       versionSpec: '20.x'
     displayName: 'Install Node.js'
 
-  - script: |
-      echo "Listing contents of the sources directory:"
-      ls -la $(Build.SourcesDirectory)  # Check the structure
-    displayName: 'List contents of sources directory'
   
   - script: |
       npm install
       npx playwright install
       npm run build
     displayName: 'Install dependencies, install browsers, and build'
-    workingDirectory: '$(Build.SourcesDirectory)/CNXGPT_Automation'
+    workingDirectory: '$(Build.SourcesDirectory)'
 
   - script: |
       npx playwright test --config=sessions.config.js --project=chrome
     displayName: 'Run Playwright tests on Chrome'
-    workingDirectory: '$(Build.SourcesDirectory)/CNXGPT_Automation' 
+    workingDirectory: '$(Build.SourcesDirectory)' 
   - script: |
       npx playwright test --config=sessions.config.js --project=firefox
     displayName: 'Run Playwright tests on Firefox'
-    workingDirectory: '$(Build.SourcesDirectory)/CNXGPT_Automation'
+    workingDirectory: '$(Build.SourcesDirectory)'
 
   - script: |
       npx playwright test --config=sessions.config.js --project=webkit
     displayName: 'Run Playwright tests on WebKit'
-    workingDirectory: '$(Build.SourcesDirectory)/CNXGPT_Automation'
+    workingDirectory: '$(Build.SourcesDirectory)'
 
   - task: PublishTestResults@2
     inputs:
