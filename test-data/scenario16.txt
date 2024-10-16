@@ -1,0 +1,15 @@
+{
+  "rawText": "SSN Number is 778-62-8144\r\n XXX-XX-8144\r\n DOB 15/06/1993\r\n 11/09/2003\r\n 4096 9640 8086 and \r\n Masked aadhar is xxxx-xxxx-8086\r\n 6828-8678-8782\r\n 5652 7833 2377\r\n 1234 4567 8902\r\n 7682 3783 7939\n ",
+  "piiDataType": [
+    "Person name",
+    "Credit card number",
+    "Email",
+    "Birthdate",
+    "Social security number",
+    "Phone number",
+    "Aadhaar",
+    "Address",
+    "Financial statement",
+    "Passport number"
+  ]
+}
