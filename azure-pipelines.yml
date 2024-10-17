@@ -63,6 +63,26 @@ jobs:
       searchFolder: '$(System.DefaultWorkingDirectory)'
     displayName: 'Publish Test Results'
 
+  - task: PublishPipelineArtifact@1
+    inputs:
+      artifactName: 'Screenshots'
+      publishLocation: 'pipeline'
+      targetPath: '$(System.DefaultWorkingDirectory)/screenshots'  # Adjust the path as necessary
+    displayName: 'Publish Screenshots'
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      artifactName: 'Videos'
+      publishLocation: 'pipeline'
+      targetPath: '$(System.DefaultWorkingDirectory)/videos'  # Adjust the path as necessary
+    displayName: 'Publish Videos'
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      artifactName: 'sessions'
+      targetPath: '$(Build.SourcesDirectory)/sessions'
+    displayName: 'Publish Screenshots'
+    
 - job: MonthlyCleanup
   displayName: 'Monthly Cleanup'
   condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'refs/heads/main'))  # Run cleanup only on main branch
