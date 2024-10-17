@@ -364,3 +364,6 @@ FodyWeavers.xsd
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/playwright-report/
+/html-report/
+

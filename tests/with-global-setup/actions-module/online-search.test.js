@@ -20,16 +20,16 @@
  * @author Sean Mclemore
  */
 
-const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../../../pages/login-page');
-const { Assertions } = require('../../../utils/assertions');
-const { ChatWindow } = require('../../../components/chat-window');
-const path = require('path');
-const fs = require('fs');
+import { test } from '@playwright/test';
+import { LoginPage } from '../../../pages/login-page';
+import { Assertions } from '../../../utils/assertions';
+import { ChatWindow } from '../../../components/chat-window';
+import { join } from 'path';
+import { readFileSync } from 'fs';
 
-const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 
