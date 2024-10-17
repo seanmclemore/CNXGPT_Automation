@@ -4,10 +4,9 @@ const { RightSideMenu } = require('../../../components/right-side-menu');
 const { Assertions } = require('../../../utils/assertions');
 const { Header } = require('../../../components/header');
 const path = require('path');
-const randomstring = require('randomstring');
+let randomNum = Math.floor(Math.random() * 1000);
+let assistantName = "automation" + randomNum;
 
-
-const assistantName = "automationqa-" + randomstring.generate(2);
 
 async function fetchFilePath() {
     try {
