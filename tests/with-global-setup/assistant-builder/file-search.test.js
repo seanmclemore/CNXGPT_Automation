@@ -64,7 +64,7 @@ test.describe('TC: assistant builder-File Search Upload', async () => {
     test('TC: assistant builder- File Upload and Verify', async () => {
         try {
 
-            let listofFiles = ['code.php', 'fileName.json', 'hello_world.ts', 'hello_world.c', 'linked_list.py']
+            let listofFiles = ['code.php', 'fileName.json', 'hello_world.ts', 'helloWorld.c', 'linked_list.py']
 
             console.log(path.join(fileList, 'code.php'));
             let listofFilesPath = [
