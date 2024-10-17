@@ -28,12 +28,20 @@ jobs:
     displayName: 'Install Node.js'
 
   - script: |
-      sudo apt-get update
-      sudo apt-get install -y \
-        libflite1 \
-        libgles2 \
-        libx264-dev \
-        xvfb  # Install Xvfb
+     sudo apt-get update
+    sudo apt-get install -y \
+      libflite1 \
+      libgles2 \
+      libx264-dev \
+      libwoff2dec1 \
+      libvpx7 \
+      libevent-2.1-7 \
+      libopus0 \
+      gstreamer1.0-plugins-base \
+      gstreamer1.0-plugins-good \
+      gstreamer1.0-plugins-bad \
+      gstreamer1.0-ffmpeg \
+      xvfb
     displayName: 'Install required libraries for Playwright'
 
   - script: |
