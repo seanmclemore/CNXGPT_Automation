@@ -2,16 +2,12 @@
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
-const { Actions } = require('../utils/actions');
 const { Header } = require('../components/header');
-let actions;
 let header;
 export class RightSideMenu {
     constructor(page) {
     this.page = page;
-    actions = new Actions(this.page);
     header = new Header(this.page);
-
        this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
        this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
        this.assistantName = page.locator('#name');
@@ -151,6 +147,7 @@ export class RightSideMenu {
       console.log('Found confirmation message:'+ confirmationText);
       return true; 
     } catch (error) {
+      console.error("Error: " +error);
       return false; 
     }
   }
@@ -181,6 +178,7 @@ try {
   console.log('Found confirmation message:'+ confirmationText);
   return true; 
 } catch (error) {
+  console.error("Error: " +error);
   return false; 
 }
 }
@@ -232,6 +230,7 @@ try {
     await this.deleteButton.waitFor({ state: 'visible'});
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
+    console.log("deleted assistant: "+assistantName);
   }
 
   async deleteUploadedFile(){

@@ -15,19 +15,14 @@ export class PageFactory {
         switch (type) {
             case 'login':
                 return new LoginPage(this.page);
-                break;
             case 'header':
                 return new Header(this.page);
-                break;
             case 'rightMenu':
                 return new RightSideMenu(this.page);
-                break;
             case 'prompt':
                 return new Prompt(this.page);
-                break;
             case 'chatWindow':
                 return new ChatWindow(this.page);
-                break;
             default:
                 throw new Error(`Unknown page type: ${type}`);
         }
