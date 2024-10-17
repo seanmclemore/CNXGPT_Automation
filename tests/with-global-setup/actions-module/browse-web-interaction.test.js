@@ -1,16 +1,16 @@
-const { test } = require('@playwright/test');
-const BaseTest = require('../../../base-test');
-const { Assertions } = require('../../../utils/assertions');
-const { Header } = require('../../../components/header');
-const { Prompt } = require('../../../components/prompt');
-const { ChatWindow } = require('../../../components/chat-window');
-const path = require('path');
-const fs = require('fs');
+import { test } from '@playwright/test';
+import BaseTest from '../../../base-test';
+import { Assertions } from '../../../utils/assertions';
+import { Header } from '../../../components/header';
+import { Prompt } from '../../../components/prompt';
+import { ChatWindow } from '../../../components/chat-window';
+import { join } from 'path';
+import { readFileSync } from 'fs';
 
 // Load the assistants from the JSON file
-const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 test.describe('Browse website', () => {

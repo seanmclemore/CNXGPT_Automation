@@ -59,7 +59,7 @@ async function performLogin(page) {
     await page.goto(baseURL, { waitUntil: 'load' });
    
     //default, tesc account will be using this
-    const auth = "duo";
+    const auth = "pipeline";
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
     if (await signInButton.isVisible()) {
@@ -75,6 +75,7 @@ async function performLogin(page) {
       await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
       await page.fill('#passwordInput', password);
       await page.click('#submitButton');
+      await page.getByRole('button', { name: 'Yes' }).click();
      
       await page.waitForTimeout(10000);
       } else if (auth=="blockid")
@@ -82,15 +83,23 @@ async function performLogin(page) {
         await page.locator('#username').fill(email);
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(20000);
-      //  await page.getByRole('button', { name: 'Yes' }).click();
+        await page.getByRole('button', { name: 'Yes' }).click();
  
+      } else if (auth=="pipeline")
+      {
+        await page.locator('#username').fill(email);
+        await page.locator('button[type="submit"]').click();
+      
+        await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
+        await page.fill('#passwordInput', password);
+        await page.click('#submitButton');
       } 
       else{
       console.log("Login failed: Unsupported authentication method");
       return; // Exit if the auth method is unsupported
   }
       // Click the "Yes" button after all authentication steps
-      await page.getByRole('button', { name: 'Yes' }).click();
+     //await page.getByRole('button', { name: 'Yes' }).click();
     }
     
   } catch (error) {
