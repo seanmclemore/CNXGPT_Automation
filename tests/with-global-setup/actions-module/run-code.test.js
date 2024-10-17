@@ -1,0 +1,100 @@
+/**
+ * @module RunCode
+ * 
+ * This module tests the run code functionalities of the application using various assistants.
+ * 
+ * The test suite includes:
+ * 
+ * 1. **Setup**: Initializes a session and page components before each test.
+ * 
+ * 2. **Test Cases Covered**:
+ *    - **Submit Python script that adds two numbers**: - Test Case 210 -212
+ *    -**Submit a Python script with a syntax error**  - Test Case 211
+ *    -**Submit a Python script that runs infinite loop**  - Test Case 214
+ *    -**Submit Python code that divides by zero**  - Test Case 215
+ * 
+ * @author Sean Mclemore
+ */
+
+const { test } = require('@playwright/test');
+const { LoginPage } = require('../../../pages/login-page');
+const { Assertions } = require('../../../utils/assertions');
+const { Header } = require('../../../components/header');
+const { Prompt } = require('../../../components/prompt');
+const { ChatWindow } = require('../../../components/chat-window');
+const path = require('path');
+const fs = require('fs');
+
+const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+
+const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistants = assistantsData.assistants;
+
+test.describe('Run code', () => {
+   let loginPage;
+   let assert;
+    let header;
+    let prompt;
+    let chatWindow;
+    let page;
+
+    test.beforeEach(async ({ page: p }) => {
+    page = p;
+    loginPage = new LoginPage(page);
+    header = new Header(page); 
+    prompt = new Prompt(page); 
+    assert = new Assertions(page); 
+    chatWindow = new ChatWindow(page); 
+    await loginPage.navigateToLogin();
+    await loginPage.tryClickSignInButton();
+    });
+
+    test.afterEach(async () => {
+        await page.close();
+    });
+   
+   
+
+    assistants.forEach(assistant => {
+    test(`TC-210-212 -Run code: Submit Python script that adds two numbers. ${assistant}`, async () => {
+    const searchText = '5';
+    const code = 'Input: print(2 + 3)'
+   
+      await chatWindow.verifyChatResponse(assistant, code, searchText,
+                    (actualContent, searchText) => assert.assertTrue(actualContent.includes(searchText), `For ${assistant} ,the text does not match. search text: ${searchText} 'and content:${actualContent}`));
+       });
+    })
+    assistants.forEach(assistant => {
+        test(`TC-211-Run code: Submit a Python script with a syntax error ${assistant}`, async () => {
+        console.log('Running test for:', assistant);
+        const searchText = /Syntax|SyntaxError|missing|incomplete/i;
+        const code = 'Input: print("Hello World';
+        
+       await chatWindow.verifyChatResponse(assistant, code, searchText,
+        (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
+       });
+    })
+
+    assistants.forEach(assistant => {
+        test(`TC-214-Run code: Submit that runs infinite loop ${assistant}`, async () => {
+        console.log('Running test for:', assistant);
+        const searchText = /has been flagged/i;
+        const code = 'Input: while True: pass';
+       
+        await chatWindow.verifyChatResponseByText(assistant, code, searchText,
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
+        });
+     })
+
+    assistants.forEach(assistant => {
+        test(`TC-215-Run code: Run code: Submit Python code that divides by zero ${assistant}`, async () => {
+        console.log('Running test for:', assistant);
+        const searchText = /ZeroDivisionError|division by zero/i;
+        const code = 'Input: print(1 / 0)';
+        
+        await chatWindow.verifyChatResponse(assistant, code, searchText,
+            (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`));
+        });
+    })
+});
+

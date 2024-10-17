@@ -1,0 +1,74 @@
+trigger:   # No direct trigger
+- main 
+
+schedules:
+- cron: "0 0 * * *"  # Runs every day at 12 AM
+  displayName: 'Daily test run'
+  branches:
+    include:
+      - main  
+
+- cron: "0 0 1 * *"  # Runs at 12 AM on the first day of every month
+  displayName: 'Monthly cleanup'
+  branches:
+    include:
+      - main  
+  always: true  # Ensures this runs regardless of the last successful run
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+jobs:
+- job: RunTests
+  displayName: 'Run Playwright Tests'
+  steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+    displayName: 'Install Node.js'
+
+  - script: |
+      sudo apt-get update
+      sudo apt-get install -y \
+        libflite1 \
+        libgles2 \
+        libx264-dev \
+        xvfb  # Install Xvfb
+    displayName: 'Install required libraries for Playwright'
+
+  - script: |
+      npm install
+      npx playwright install
+      npm run build
+    displayName: 'Install dependencies, install browsers, and build'
+    workingDirectory: '$(Build.SourcesDirectory)'
+
+  - script: |
+      xvfb-run npx playwright test --config=sessions.config.js --project=chrome
+    displayName: 'Run Playwright tests on Chrome'
+    workingDirectory: '$(Build.SourcesDirectory)' 
+
+  - script: |
+      xvfb-run npx playwright test --config=sessions.config.js --project=firefox
+    displayName: 'Run Playwright tests on Firefox'
+    workingDirectory: '$(Build.SourcesDirectory)'
+
+  - script: |
+      xvfb-run npx playwright test --config=sessions.config.js --project=webkit
+    displayName: 'Run Playwright tests on WebKit'
+    workingDirectory: '$(Build.SourcesDirectory)'
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '**/test-results/*.xml'  
+      searchFolder: '$(System.DefaultWorkingDirectory)'
+    displayName: 'Publish Test Results'
+
+- job: MonthlyCleanup
+  displayName: 'Monthly Cleanup'
+  condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'refs/heads/main'))  # Run cleanup only on main branch
+  steps:
+  - script: |
+      rm -rf sessions/*
+    displayName: 'Cleanup session files'

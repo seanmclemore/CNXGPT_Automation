@@ -2,23 +2,13 @@
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
-const { Actions } = require('../utils/actions');
 const { Header } = require('../components/header');
-
-let actions;
 let header;
-
-const path = require('path');
-const fs = require('fs');
-//const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json');
 
 export class RightSideMenu {
   constructor(page) {
     this.page = page;
-    actions = new Actions(this.page);
     header = new Header(this.page);
-
-
     this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
     this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
     this.assistantName = page.locator('#name');
@@ -32,9 +22,7 @@ export class RightSideMenu {
     this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
     this.fileUploadCodeInterpreterBtn = page.locator('button input').first();
     this.uploadBtn = page.locator('(//input[@type="file"])[3]');
-    this.proceedBtn = page.getByText('Cancel');
     this.saveBtn = page.getByText('Save');
-    this.filelist = page.getByText('//div[@class="truncate font-medium"]')
   }
 
   async goTocreateNewAssistantForm() {
@@ -162,7 +150,8 @@ export class RightSideMenu {
       console.log('Found confirmation message:' + confirmationText);
       return true;
     } catch (error) {
-      return false;
+      console.error("Error: " +error);
+      return false; 
     }
   }
 
@@ -180,11 +169,12 @@ export class RightSideMenu {
  * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
  * @author Sean Mclemore
  */
-  async isupdatedConfirmationBannerDisplayed(assistantName, timeout = 10000) {
-    const confirmationText = "Successfully updated " + assistantName;
 
-    console.log('searching message: ' + confirmationText);
-    const parentDivLocator = this.page.locator('div[role="alert"]');
+  async isupdatedConfirmationBannerDisplayed(assistantName,timeout = 10000){
+    const confirmationText = "Successfully updated "+assistantName;
+
+    console.log('searching message: '+confirmationText);
+const parentDivLocator = this.page.locator('div[role="alert"]');  
 
     try {
       const nestedDivLocator = parentDivLocator.locator(`div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`);
@@ -192,6 +182,7 @@ export class RightSideMenu {
       console.log('Found confirmation message:' + confirmationText);
       return true;
     } catch (error) {
+      console.error('Error :', error);
       return false;
     }
   }
@@ -243,6 +234,7 @@ export class RightSideMenu {
     await this.deleteButton.waitFor({ state: 'visible' });
     await this.deleteButton.click();
     await this.page.getByRole('button', { name: 'Delete' }).click();
+    console.log("deleted assistant: "+assistantName);
   }
 
 
@@ -261,22 +253,6 @@ export class RightSideMenu {
   async fileSearchUpload(assistantName, listofFiles, listoffilespath) {
     console.log("Entered upload search");
     console.log(assistantName);
-
-    //const testdataFolder = path.join(__dirname, '../test-data');
-    //const files = fs.readdirSync(testdataFolder);  
-    // Loop through files in batches of 5
-    //for (let i = 0; i < files.length; i += 5) {
-    // const filesToUpload = files.splice(i, 5);  
-    //if (!filesToUpload.length) {
-    // console.warn('No more files found in the test data folder.');
-    // break;
-    // }  
-    //const uploadedFiles = []; // Store uploaded filenames  
-    // Upload each file in the batch
-    //for (let j = 0; j < filesToUpload.length; j++) {
-    // const fileName = filesToUpload[j];
-    // const filePath = path.join(testdataFolder, fileName);
-    // console.log(`Uploading file: ${filePath}`);
 
     try {
       for (const filePath of listoffilespath) {

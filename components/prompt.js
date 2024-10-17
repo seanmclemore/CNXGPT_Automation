@@ -1,6 +1,3 @@
-import { expect } from '@playwright/test';
-const { Locator } = require('@playwright/test');
-
 /**
  * Represents the chat input section of the web application.
  * Provides methods to interact with elements within the input section.
@@ -27,6 +24,7 @@ export class Prompt {
     await this.promptTextarea.waitFor({ state: 'visible', timeout: 15000 });
     await this.promptTextarea.fill(text);
     await this.promptTextarea.press('Enter');
+    await this.page.waitForLoadState('networkidle');
     console.log('Entered text into the textarea and pressed Enter.');
   }
 }
