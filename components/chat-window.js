@@ -165,6 +165,7 @@ export class ChatWindow {
         console.log('Running test for:', assistant);
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(query);
+        await this.page.waitForTimeout(15000);
         const actualText = await this.getAnyContentFromChatResponse(assistant);
         await assertionMethod(actualText, searchText);
     }
