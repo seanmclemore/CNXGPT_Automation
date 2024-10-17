@@ -32,7 +32,8 @@ jobs:
       sudo apt-get install -y \
         libflite1 \
         libgles2 \
-        libx264-dev
+        libx264-dev \
+        xvfb  # Install Xvfb
     displayName: 'Install required libraries for Playwright'
 
   - script: |
@@ -43,16 +44,17 @@ jobs:
     workingDirectory: '$(Build.SourcesDirectory)'
 
   - script: |
-      npx playwright test --config=sessions.config.js --project=chrome
+      xvfb-run npx playwright test --config=sessions.config.js --project=chrome
     displayName: 'Run Playwright tests on Chrome'
     workingDirectory: '$(Build.SourcesDirectory)' 
+
   - script: |
-      npx playwright test --config=sessions.config.js --project=firefox
+      xvfb-run npx playwright test --config=sessions.config.js --project=firefox
     displayName: 'Run Playwright tests on Firefox'
     workingDirectory: '$(Build.SourcesDirectory)'
 
   - script: |
-      npx playwright test --config=sessions.config.js --project=webkit
+      xvfb-run npx playwright test --config=sessions.config.js --project=webkit
     displayName: 'Run Playwright tests on WebKit'
     workingDirectory: '$(Build.SourcesDirectory)'
 
