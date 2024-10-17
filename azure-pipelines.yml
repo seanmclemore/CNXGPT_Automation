@@ -27,7 +27,7 @@ jobs:
       versionSpec: '20.x'
     displayName: 'Install Node.js'
 
-- script: |
+  - script: |
       sudo apt-get update
       sudo apt-get install -y xvfb  # Install Xvfb
       sudo npx playwright install-deps  # Install Playwright dependencies
