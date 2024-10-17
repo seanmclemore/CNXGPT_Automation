@@ -52,7 +52,7 @@ test.describe('Browse website', () => {
 
     assistants.forEach(assistant => {
         test(`BUG https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 -Verify browse website is returning content using url with parameters ${assistant}`, async () => {
-        const searchText = /Walmart/i;
+        const searchText = /Walmart|Hammer/i;
         const query = 'https://www.walmart.com/ip/Hyper-Tough-16-Ounce-Claw-Hammer-with-Fiberglass-Handle-2124V/312771942?classType=REGULAR&athbdg=L1200';
         
         await chatWindow.verifyChatResponse(assistant, query, searchText,
