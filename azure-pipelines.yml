@@ -33,14 +33,13 @@ jobs:
         libflite1 \
         libgles2 \
         libx264-dev \
-        libwoff2dec1 \
         libvpx7 \
         libevent-2.1-7 \
         libopus0 \
         gstreamer1.0-plugins-base \
         gstreamer1.0-plugins-good \
         gstreamer1.0-plugins-bad \
-        gstreamer1.0-ffmpeg \
+        gstreamer1.0-plugins-ugly \
         xvfb  # Install Xvfb
     displayName: 'Install required libraries for Playwright'
 
