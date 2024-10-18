@@ -36,8 +36,17 @@ function readCredentials() {
  * @param {import('playwright').Browser} browser - The Playwright browser object used to create the new context.
  * @returns {Promise<import('playwright').BrowserContext>} - A promise that resolves to the newly created browser context.
  */
+
+//async function createNewContext(browser) {
+ // return await browser.newContext();
+//}
 async function createNewContext(browser) {
-  return await browser.newContext();
+  return await browser.newContext({
+    recordVideo: {
+      dir: path.resolve(__dirname, '../artifacts/videos/'),
+      size: { width: 1280, height: 720 }
+    }
+  });
 }
  
 /**
