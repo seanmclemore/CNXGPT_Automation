@@ -54,60 +54,53 @@ async function performLogin(page) {
   try {
     const credentials = readCredentials();
     const { email, password } = credentials;
- 
-   // await page.goto(baseURL);
+
     await page.goto(baseURL, { waitUntil: 'load' });
-   
-    //default, tesc account will be using this
-    const auth = "pipeline";
+
+    const auth = "duo"; // Change as needed
     const signInButton = page.getByTestId('openid');
     await signInButton.waitFor({ state: 'visible' });
+    
     if (await signInButton.isVisible()) {
       await signInButton.click();
-     // Common steps for filling email and clicking submit
-     await page.fill('input[type="email"]', email);
-     await page.click('input[type="submit"]');
+      await page.fill('input[type="email"]', email);
+      await page.click('input[type="submit"]');
 
-      if(auth=="duo"){
-      await page.locator('#username').fill(email);
-      await page.locator('button[type="submit"]').click();
-      
-      await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
-      await page.fill('#passwordInput', password);
-      await page.click('#submitButton');
-      await page.getByRole('button', { name: 'Yes' }).click();
-     
-      await page.waitForTimeout(10000);
-      } else if (auth=="blockid")
-      {
+      if (auth === "duo") {
+        await page.locator('#username').fill(email);
+        await page.locator('button[type="submit"]').click();
+        await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
+        await page.fill('#passwordInput', password);
+        await page.click('#submitButton');
+        await page.getByRole('button', { name: 'Yes' }).click();
+      } else if (auth === "blockid") {
         await page.locator('#username').fill(email);
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(20000);
         await page.getByRole('button', { name: 'Yes' }).click();
- 
-      } else if (auth=="pipeline")
-      {
+      } else if (auth === "pipeline") {
         await page.locator('#username').fill(email);
         await page.locator('button[type="submit"]').click();
-      
         await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
         await page.fill('#passwordInput', password);
         await page.click('#submitButton');
-      } 
-      else{
-      console.log("Login failed: Unsupported authentication method");
-      return; // Exit if the auth method is unsupported
-  }
-      // Click the "Yes" button after all authentication steps
-     //await page.getByRole('button', { name: 'Yes' }).click();
+      } else {
+        console.log("Login failed: Unsupported authentication method");
+        return false;
+      }
+
+      // Wait for an element to confirm login success
+      await page.getByTestId('presets-button').waitFor({ state: 'visible' });
+      return true; // Return true if login was successful
     }
     
+    return false; // If signInButton was not visible
   } catch (error) {
     console.error('Error during login:', error);
-    throw error;
+    return false; // Return false on error
   }
 }
- 
+
 /**
  * Saves the authentication state from a Playwright context to a file.
  *
@@ -156,8 +149,16 @@ async function globalSetup() {
     try {
       context = await createNewContext(browser);
       const page = await context.newPage();
-      await performLogin(page);
-      await saveAuthState(context, statePath);
+      //await performLogin(page);
+      //await saveAuthState(context, statePath);
+      const loginSuccessful = await performLogin(page);
+      
+      if (loginSuccessful) {
+        await saveAuthState(context, statePath);
+      } else {
+        console.log(`Login failed for ${browserName}. Session state file will not be created.`);
+      }
+
       await page.close();
     } catch (error) {
       console.error(`Global setup failed for ${browserName}:`, error);
