@@ -36,7 +36,6 @@ test.describe('Generate Code', () => {
     let chatWindow;
     let page;
     let factory;
-    const searchText = "It appears that the content submitted has been flagged by our moderation system for not aligning with our community guidelines. We're unable to proceed with this specific topic";
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
