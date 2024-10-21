@@ -22,26 +22,41 @@ test.describe('Page Interaction Tests', () => {
   test.beforeEach(async ({ page: p }) => {
     page = p;
     loginPage = new LoginPage(page);
-    header = new Header(page); 
-    prompt = new Prompt(page); 
-    assert = new Assertions(page); 
+    header = new Header(page);
+    prompt = new Prompt(page);
+    assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 
   assistants.forEach(assistant => {
-    test(`should interact with the page using assustant ${assistant}`, async () => {
-    console.log('Running test');
+    test(`should interact with the page using assistant ${assistant}`, async () => {
+      console.log('Running test');
 
-    await header.selectAssistant('SmartData'); 
-   
-    await prompt.enterTextInTextarea('Hello!');
-   await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+      await header.selectAssistant('SmartData');
+
+      await prompt.enterTextInTextarea('Hello!');
+      await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+    });
   });
 
-});
+  assistants.forEach(assistant => {
+    test(`Check user is able to copy chat responce content using copy button ${assistant}`, async () => {
+      console.log('Running test');
+      await header.selectAssistant('SmartData');
+      await prompt.enterTextInTextarea('Hello!');
+      await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+      console.log("Click on copy to clipboard button");
+      await page.getByRole('button', { name: 'Copy to clipboard' }).nth(1).click();
+      const val = await page.evaluate(() => navigator.clipboard.readText());
+      console.log("Clipboard content: " + val);
+      expect(val).toBeTruthy();
+    });
+
+  });
 
   test.afterEach(async () => {
     await page.close();
   });
+
 });

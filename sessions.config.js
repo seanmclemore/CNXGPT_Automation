@@ -19,7 +19,7 @@ export default defineConfig({
   },
 
   testDir: 'tests/with-global-setup',
-  fullyParallel : true,
+  fullyParallel : false,
   retries: 0,
   timeout: 120000,
   projects: [
