@@ -1,3 +1,4 @@
+//@ts-check
 /**
  * Represents the window section of the chat, where the user can see the actual conversation.
  * Provides methods to interact with elements within this window.
@@ -109,8 +110,14 @@ export class ChatWindow {
         console.log('Searching for translation for: ' + assistantName + "...");
         const aiResponseLocators = this.page.locator('.text-message').nth(1).locator('.markdown');
         await this.page.waitForLoadState();
-        const count = await aiResponseLocators.count();
+        try {
+            await this.page.locator("button[title='Copy to clipboard']").or("button[title='Read aloud']").nth(1).waitFor({ state: 'visible',timeout:60000});
+        } catch (error) {
+            console.error('copy to clipboard element not found', error.message);
+        }
 
+        const count = await aiResponseLocators.count();
+        console.log("Count: " + count);
         const aiResponses = [];
         for (let i = 0; i < count; i++) {
             await aiResponseLocators.nth(i).waitFor({ state: 'visible' });
@@ -146,7 +153,7 @@ export class ChatWindow {
         console.log('Running test for:', assistant);
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(code);
-        const actualText = await this.getContentFromChatResponse(assistant, searchText);
+        const actualText = await this.getContentFromChatResponse(assistant, searchText.toString());
         await assertionMethod(actualText, searchText);
     }
     

@@ -19,8 +19,8 @@ export default defineConfig({
   },
 
   testDir: 'tests/with-global-setup',
-
-  retries: 2,
+  fullyParallel : true,
+  retries: 0,
   timeout: 120000,
   projects: [
     {
@@ -28,6 +28,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         headless: false,
+        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
       },
     },

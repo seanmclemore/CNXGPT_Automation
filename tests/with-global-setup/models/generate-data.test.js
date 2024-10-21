@@ -1,19 +1,20 @@
 //@ts-check
 /**
- * @module Generate code
+ * @module Generate data
  * 
  * This module tests the generate code using various assistants.
  * The test suite includes:
  * 1. **Setup**: Initializes a session and page components before each test.
  * 2. **Test Cases Covered**:
- * - **Validate data Structures and Algorithms**: - Test Case HGPT-409
- * **Ask the App to generate code in Python** - Test Case HGPT-295
- * **Ask the App to generate code in java** - Test Case HGPT-294
- * **Ask the app to generate code that integrates with DB** - test Case HGPT-296
- * **Ask the app to generate comments and documentation ** - Test Case HGPT-297
- * **Give the app a function ask as to refactor it** - Test Case HGPT-349
- * **Translate code to different programming languages** - Test Case HGPT-410
- * **Validate the app is capable of generating unit tests** - Test Case HGPT-411
+ * - **Generate description for the image**: - Test Case HGPT-347
+ * **Generate JSON Data** - Test Case HGPT-344
+ * **Ask the app to generate SQL queries** - Test Case HGPT-298
+ * **Generating Sample Customer Data** - test Case HGPT-400
+ * **Generate tabular Data** - Test Case HGPT-399
+ * **Generate web test Data** - Test Case HGPT-348
+ * **Generate a product description** - Test Case HGPT-343
+ * **Generate Data generation script** - Test Case HGPT-300
+ * **** - Test Case HGPT-
  * @author Sumit Agrawal
  */
 
@@ -36,7 +37,6 @@ test.describe('Generate Code', () => {
     let chatWindow;
     let page;
     let factory;
-    const searchText = "It appears that the content submitted has been flagged by our moderation system for not aligning with our community guidelines. We're unable to proceed with this specific topic";
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
@@ -57,11 +57,98 @@ test.describe('Generate Code', () => {
     });
 
     assistants.forEach(assistant => {
-        test(`Validate data Structures and Algorithms ${assistant}`, async () => {
+        test(`Generate description for the image ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            const searchText = `binarySearch`;
-    
+            console.log('Running test for:', assistant);
+            const filePath = path.resolve(__dirname, '../../../test-data/naturephoto.jpg');
+            const code = "Generate description for this image";
+            console.log(filePath);
+            const searchText = /nature|sunset|mountainous landscape/i;
+            await header.selectAssistant(assistant);
+            await chatWindow.uploadFileOnChat(filePath);
+            await page.waitForTimeout(3000);
+            await prompt.enterTextInTextarea(code);
+            await page.waitForTimeout(15000);
+            const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
+            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
+    assistants.forEach(assistant => {
+        test(`Ask the app to generate SQL queries ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /SELECT \*\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;|SELECT product_name, price\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;/i;
+            const code = 'generate an SQL query to retrieve the top 10 most expensive products from an \'inventory\' table.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generate JSON Data ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            // const searchText = `{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[`;
+            const searchText = /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
+            const code = 'JSON object representing a user profile, including fields for firstname, lastName, age, and a list of purchased items.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generating Sample Customer Data ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
+            const code = 'generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+            expect(page.locator(".text-message .markdown a")).toBeVisible({ timeout: 15000 });
+            // Start waiting for download before clicking. Note no await.
+            const downloadPromise = page.waitForEvent('download');
+            await page.locator(".text-message .markdown a").nth(0).click({ timeout: 5000 });
+            const download = await downloadPromise;
+            // Wait for the download process to complete and save the downloaded file somewhere.
+            await download.saveAs('test-results/' + download.suggestedFilename());
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generate tabular Data ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /Month|Projected Sales|Growth Rate/i;
+            const code = 'generate a table of monthly sales forecasts for the next year for a retail store, including columns for month, projected sales, and growth rate.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generate web test Data ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /User ID|Username|Password|Profile Picture URL/i;
+            const code = 'Create synthetic user data to test a web application, including fields for user ID, username, password, and profile picture URL';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generate a product description ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
+            const code = 'generate a product description for a new smartwatch that includes features like heart rate monitoring, GPS, and long battery life.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`Generate Data generation script ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const searchText = /import pandas as pd|from faker import Faker|fake \= Faker\(\)/i;
+            const code = 'Write a Python script that generates a dataset of 100 random user profiles with fields for name, age, email, and registration date.';
+            await chatWindow.verifyChatResponse(assistant, code, searchText,
+                (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
+        });
+    })
 })
