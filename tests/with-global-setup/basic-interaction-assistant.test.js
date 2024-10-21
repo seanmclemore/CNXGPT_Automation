@@ -1,4 +1,4 @@
-const { test } = require('@playwright/test');
+const { test,expect } = require('@playwright/test');
 const { LoginPage } = require('../../pages/login-page');
 const { Header } = require('../../components/header');
 const { Prompt } = require('../../components/prompt');
@@ -37,6 +37,21 @@ test.describe('Page Interaction Tests', () => {
    
     await prompt.enterTextInTextarea('Hello!');
    await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+  });
+
+});
+
+assistants.forEach(assistant => {
+  test.only(`Check user is able to copy chat responce content using copy button ${assistant}`, async () => {
+    console.log('Running test');
+    await header.selectAssistant('SmartData');
+    await prompt.enterTextInTextarea('Hello!');
+    await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+    console.log("Click on copy to clipboard button");
+    await page.getByRole('button', { name: 'Copy to clipboard' }).nth(1).click();
+    const val = await page.evaluate(() => navigator.clipboard.readText());
+    console.log("Clipboard content: " + val);
+    expect(val).toBeTruthy();
   });
 
 });
