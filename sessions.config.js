@@ -19,7 +19,6 @@ export default defineConfig({
   },
 
   testDir: 'tests/with-global-setup',
-  fullyParallel : false,
   retries: 0,
   timeout: 120000,
   projects: [
@@ -37,6 +36,7 @@ export default defineConfig({
       use: {
         browserName: 'firefox',
         headless: false,
+        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
       },
     },
@@ -45,6 +45,7 @@ export default defineConfig({
       use: {
         browserName: 'webkit',
         headless: false,
+        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
       },
     },
