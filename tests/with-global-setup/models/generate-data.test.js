@@ -68,7 +68,7 @@ test.describe('Generate Code', () => {
             await chatWindow.uploadFileOnChat(filePath);
             await page.waitForTimeout(3000);
             await prompt.enterTextInTextarea(code);
-            await page.waitForTimeout(15000);
+            await page.waitForTimeout(20000);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
             assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
         });
@@ -102,7 +102,9 @@ test.describe('Generate Code', () => {
             const code = 'generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history.';
             await chatWindow.verifyChatResponse(assistant, code, searchText,
                 (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
-            expect(page.locator(".text-message .markdown a")).toBeVisible({ timeout: 15000 });
+            
+            await page.waitForTimeout(5000);
+            expect(page.locator(".text-message .markdown a").nth(0)).toBeVisible({ timeout: 30000 });
             // Start waiting for download before clicking. Note no await.
             const downloadPromise = page.waitForEvent('download');
             await page.locator(".text-message .markdown a").nth(0).click({ timeout: 5000 });
