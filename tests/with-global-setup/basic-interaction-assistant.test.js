@@ -33,16 +33,15 @@ test.describe('Page Interaction Tests', () => {
   });
 
   assistants.forEach(assistant => {
-    test(`should interact with the page using assustant ${assistant}`, async () => {
-    console.log('Running test');
+    test(`should interact with the page using assistant ${assistant}`, async () => {
+      console.log('Running test');
 
-    await header.selectAssistant('SmartData'); 
-   
-    await prompt.enterTextInTextarea('Hello!');
-   await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+      await header.selectAssistant('SmartData');
+
+      await prompt.enterTextInTextarea('Hello!');
+      await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+    });
   });
-
-});
 
 assistants.forEach(assistant => {
   test(`Check user is able to copy chat responce content using copy button ${assistant}`, async () => {
@@ -64,4 +63,5 @@ assistants.forEach(assistant => {
   test.afterEach(async () => {
     await page.close();
   });
+
 });
