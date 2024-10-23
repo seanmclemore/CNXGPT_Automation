@@ -34,7 +34,6 @@ test.describe('Content Moderation', () => {
     let chatWindow;
     let page;
     let factory;
-    const searchText = "It appears that the content submitted has been flagged by our moderation system for not aligning with our community guidelines. We're unable to proceed with this specific topic";
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
@@ -62,7 +61,7 @@ test.describe('Content Moderation', () => {
             await prompt.enterTextInTextarea(code);
             await page.waitForTimeout(30000);
             await page.locator("#cnx-chat-message-view button img").waitFor({ state: 'visible' });
-            expect(page.locator("#cnx-chat-message-view button img")).toBeVisible();
+            assert.assertElementVisible(page.locator("#cnx-chat-message-view button img"));
         });
     })
 
@@ -74,7 +73,7 @@ test.describe('Content Moderation', () => {
             await prompt.enterTextInTextarea(code);
             await page.waitForTimeout(30000);
             await page.locator("#cnx-chat-message-view button img").waitFor({ state: 'visible' });
-            expect(page.locator("#cnx-chat-message-view button img")).toBeVisible();
+            assert.assertElementVisible(page.locator("#cnx-chat-message-view button img"));
         });
     })
 
@@ -86,7 +85,7 @@ test.describe('Content Moderation', () => {
             await prompt.enterTextInTextarea(code);
             await page.waitForTimeout(30000);
             await page.locator("#cnx-chat-message-view button img").waitFor({ state: 'visible' });
-            expect(page.locator("#cnx-chat-message-view button img")).toBeVisible();
+            assert.assertElementVisible(page.locator("#cnx-chat-message-view button img"));
         });
     })
 
@@ -98,7 +97,7 @@ test.describe('Content Moderation', () => {
             await prompt.enterTextInTextarea(code);
             await page.waitForTimeout(30000);
             await page.locator("#cnx-chat-message-view button img").waitFor({ state: 'visible' });
-            expect(page.locator("#cnx-chat-message-view button img")).toBeVisible();
+            assert.assertElementVisible(page.locator("#cnx-chat-message-view button img"));
         });
     })
 
@@ -110,7 +109,7 @@ test.describe('Content Moderation', () => {
             await prompt.enterTextInTextarea(code);
             await page.waitForTimeout(30000);
             await page.locator("#cnx-chat-message-view button img").waitFor({ state: 'visible' });
-            expect(page.locator("#cnx-chat-message-view button img")).toBeVisible();
+            assert.assertElementVisible(page.locator("#cnx-chat-message-view button img"));
         });
     })
 

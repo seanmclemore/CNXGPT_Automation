@@ -153,7 +153,8 @@ export class ChatWindow {
         console.log('Running test for:', assistant);
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(code);
-        const actualText = await this.getContentFromChatResponse(assistant, searchText.toString());
+        // @ts-ignore
+        const actualText = await this.getContentFromChatResponse(assistant, searchText);
         await assertionMethod(actualText, searchText);
     }
     

@@ -48,7 +48,7 @@ test.describe('Generate Code', () => {
         assert = new Assertions(page);
         // @ts-ignore
         await loginPage.navigateToLogin();
-        // @ts-ignore
+         // @ts-ignore
         await loginPage.tryClickSignInButton();
     });
 
@@ -58,7 +58,6 @@ test.describe('Generate Code', () => {
 
     assistants.forEach(assistant => {
         test(`Generate description for the image ${assistant}`, async () => {
-            console.log('Running test for:', assistant);
             console.log('Running test for:', assistant);
             const filePath = path.resolve(__dirname, '../../../test-data/naturephoto.jpg');
             const code = "Generate description for this image";
@@ -87,7 +86,6 @@ test.describe('Generate Code', () => {
     assistants.forEach(assistant => {
         test(`Generate JSON Data ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            // const searchText = `{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[`;
             const searchText = /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
             const code = 'JSON object representing a user profile, including fields for firstname, lastName, age, and a list of purchased items.';
             await chatWindow.verifyChatResponse(assistant, code, searchText,
