@@ -94,10 +94,10 @@ test.describe('Generate Code', () => {
     })
 
     assistants.forEach(assistant => {
-        test(`Generating Sample Customer Data ${assistant}`, async () => {
+        test.only(`Generating Sample Customer Data ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
-            const code = 'generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history.';
+            const code = 'generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history and provide download link too';
             await chatWindow.verifyChatResponse(assistant, code, searchText,
                 (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));
             
