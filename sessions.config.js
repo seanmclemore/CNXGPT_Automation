@@ -20,14 +20,14 @@ export default defineConfig({
 
   testDir: 'tests/with-global-setup',
 
-  retries: 2,
-  timeout: 120000,
+
   projects: [
     {
       name: 'chrome',
       use: {
         ...devices['Desktop Chrome'],
         headless: false,
+        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
       },
     },

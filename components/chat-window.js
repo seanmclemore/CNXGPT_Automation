@@ -13,7 +13,7 @@ export class ChatWindow {
        this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
        this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
        header = new Header(this.page);
-       prompt = new Prompt(this.page);
+       prompt = new Prompt(this.page);       
     }
 
 /**
@@ -172,4 +172,17 @@ export class ChatWindow {
     async uploadFileOnChat(filePath){
         await this.chatUploadBtn.setInputFiles(filePath);
       }
+
+    async captureResponse(promptText){
+       
+        try {
+            const linkResponse = await this.page.getByText(promptText);
+            const capturedText = await linkResponse.innerText(); // Capture the text
+            console.log(capturedText);      
+            return capturedText;
+          } catch (error) {
+            console.error("Error finding chat response:", error); // Log the error
+          }
+
+    }
 }

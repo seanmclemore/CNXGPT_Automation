@@ -3,6 +3,7 @@ const { LoginPage } = require('../pages/login-page');
 const { Header } = require('./header');
 const { Prompt } = require('./prompt');
 const { RightSideMenu } = require('./right-side-menu');
+import { LeftSideMenu } from './left-side-menu';
 const { ChatWindow } = require('./chat-window');
 
 export class PageFactory {
@@ -19,6 +20,8 @@ export class PageFactory {
                 return new Header(this.page);
             case 'rightMenu':
                 return new RightSideMenu(this.page);
+            case 'leftMenu':
+                return new LeftSideMenu(this.page);
             case 'prompt':
                 return new Prompt(this.page);
             case 'chatWindow':
