@@ -148,8 +148,10 @@ jobs:
           exit 1
       fi
       
-      passedTests=$(xmllint --xpath 'count(//testcase[@status="passed"])' "$RESULTS_FILE")
-      failedTests=$(xmllint --xpath 'count(//testcase[@status="failed"])' "$RESULTS_FILE")
+      # Count passed tests (no errors)
+      passedTests=$(xmllint --xpath 'count(//testcase[not(failures) and not(errors)])' "$RESULTS_FILE")
+      # Count failed tests (where failures or errors exist)
+      failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' "$RESULTS_FILE")
 
       echo "##vso[task.setvariable variable=totalTests]$totalTests"
       echo "##vso[task.setvariable variable=passedTests]$passedTests"
