@@ -28,7 +28,7 @@ const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.j
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe('Generate Code', () => {
+test.describe('Generate Code @regression', () => {
     let loginPage;
     let assert;
     let header;

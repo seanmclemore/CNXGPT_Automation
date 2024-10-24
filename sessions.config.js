@@ -36,7 +36,6 @@ export default defineConfig({
       use: {
         browserName: 'firefox',
         headless: false,
-        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
       },
     },

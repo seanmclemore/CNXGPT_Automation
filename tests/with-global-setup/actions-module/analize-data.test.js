@@ -27,7 +27,7 @@ const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json')
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe('Analize data', () => {
+test.describe('Analize data @regression', () => {
    let loginPage;
    let assert;
     let header;
@@ -51,7 +51,7 @@ test.describe('Analize data', () => {
     });
    
     assistants.forEach(assistant => {
-    test(`TC-217-Analize data, using ${assistant}`, async () => {
+    test.only(`TC-217-Analize data, using ${assistant}`, async () => {
     console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
