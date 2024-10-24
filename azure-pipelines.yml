@@ -132,35 +132,37 @@ jobs:
     displayName: 'Publish HTML Report'
     continueOnError: true
 
- # Extract Test Results
   - script: |
-    RESULTS_FILE="test-results/$(browser)-results.xml"
+      RESULTS_FILE="test-results/$(browser)-results.xml"
 
-    if [ ! -f "$RESULTS_FILE" ]; then
-        echo "Test results file not found: $RESULTS_FILE"
-        exit 1
-    fi
+      if [ ! -f "$RESULTS_FILE" ]; then
+          echo "Test results file not found: $RESULTS_FILE"
+          exit 1
+      fi
 
-    echo "Using results file: $RESULTS_FILE"
-    
-    totalTests=$(xmllint --xpath 'count(//testcase)' "$RESULTS_FILE" 2>&1)
-    
-    # Since the XML does not specify 'status', we'll set passed and failed counts to 0
-    passedTests=0
-    failedTests=0
+      echo "Using results file: $RESULTS_FILE"
+      
+      totalTests=$(xmllint --xpath 'count(//testcase)' "$RESULTS_FILE" 2>&1)
+      if [ $? -ne 0 ]; then
+          echo "Error extracting total tests: $totalTests"
+          exit 1
+      fi
+      
+      passedTests=$(xmllint --xpath 'count(//testcase[@status="passed"])' "$RESULTS_FILE")
+      failedTests=$(xmllint --xpath 'count(//testcase[@status="failed"])' "$RESULTS_FILE")
 
-    echo "##vso[task.setvariable variable=totalTests]$totalTests"
-    echo "##vso[task.setvariable variable=passedTests]$passedTests"
-    echo "##vso[task.setvariable variable=failedTests]$failedTests"
+      echo "##vso[task.setvariable variable=totalTests]$totalTests"
+      echo "##vso[task.setvariable variable=passedTests]$passedTests"
+      echo "##vso[task.setvariable variable=failedTests]$failedTests"
     displayName: 'Extract Test Results'
 
-  # Post Test Results to Teams
   - script: |
       echo "Total Tests: $(totalTests)"
       echo "Passed: $(passedTests)"
       echo "Failed: $(failedTests)"
       
+      # Prepare the message for Teams
       curl -H "Content-Type: application/json" -d '{
-       "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n\nView full report here: [Link to report](YOUR_REPORT_URL)"
+        "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n\nView full report here: [Link to report](YOUR_REPORT_URL)"
       }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
     displayName: 'Post Test Results to Teams'
