@@ -56,7 +56,7 @@ test.describe('Math operations @regression', () => {
    
     assistants.forEach(assistant => {
     test.only(`TC-226 - Complex math expressions - ${assistant}`, async () => {
-    const searchText = /-12.08|-128|Evaluate8/i;
+    const searchText = /-12.0|-12|Evaluate/i;
     const code = 'Evaluate the following expression: Input: (3 + 5) * (2 - 8) / 4'
    await chatWindow.verifyChatResponse(assistant, code, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
