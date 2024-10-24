@@ -51,11 +51,6 @@ jobs:
     displayName: 'Install dependencies, install browsers, and build'
     workingDirectory: '$(sourceDirectory)'
   
-  # Create test-results directory
-  - script: |
-      mkdir -p test-results
-    displayName: 'Create test-results directory'
-    
   # Download existing session files from Azure Blob Storage
   - task: AzureCLI@2
     inputs:

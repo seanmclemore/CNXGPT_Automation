@@ -50,8 +50,10 @@ export default defineConfig({
     },
   ],
 
-  reporter: 
-  [['list'], 
+  reporter: [
+  ['list'],
   ['html', { outputFolder: 'html-report', open: 'never' }],
-  ],
+  ['junit', { outputFile: 'test-results/firefox-results.xml' }],
+  ['junit', { outputFile: 'test-results/chrome-results.xml' }]
+],
 });
