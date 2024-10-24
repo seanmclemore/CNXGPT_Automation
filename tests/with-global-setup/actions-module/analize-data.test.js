@@ -51,7 +51,7 @@ test.describe('Analize data @regression', () => {
     });
    
     assistants.forEach(assistant => {
-    test.only(`TC-217-Analize data, using ${assistant}`, async () => {
+    test(`TC-217-Analize data, using ${assistant}`, async () => {
     console.log('Running test for:', assistant);
 
     await header.selectAssistant(assistant); 
