@@ -37,9 +37,7 @@ function readCredentials() {
  * @returns {Promise<import('playwright').BrowserContext>} - A promise that resolves to the newly created browser context.
  */
 
-//async function createNewContext(browser) {
- // return await browser.newContext();
-//}
+
 async function createNewContext(browser) {
   return await browser.newContext({
     recordVideo: {
@@ -139,6 +137,14 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
+  // Check if running in CI environment or if session files already exist
+  const skipGlobalSetup = process.env.CI || Object.values(browsers).every(({ statePath }) => fs.existsSync(statePath));
+
+  if (skipGlobalSetup) {
+    console.log("Skipping global setup.");
+    return; // Skip global setup
+  }
+  
   for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
     // Skip WebKit on Windows
     if (browserName === 'webkit' && process.platform === 'win32') {

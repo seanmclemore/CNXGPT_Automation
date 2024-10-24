@@ -20,7 +20,7 @@ variables:
   - name: searchFolder
     value: '$(System.DefaultWorkingDirectory)'
   - name: browsers
-    value: 'chrome,firefox'  # List of browsers to run
+    value: 'chrome,firefox'
 
 jobs:
 - job: RunTests
@@ -54,7 +54,7 @@ jobs:
   # Download existing session files from Azure Blob Storage
   - task: AzureCLI@2
     inputs:
-      azureSubscription: 'CNXGPT_ResourceConnection'  # Your service connection name
+      azureSubscription: 'CNXGPT_ResourceConnection'
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
       inlineScript: |
