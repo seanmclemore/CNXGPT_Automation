@@ -18,15 +18,15 @@
  * @author Sumit Agrawal
  */
 
-const { test, expect } = require('@playwright/test');
-const { Assertions } = require('../../../utils/assertions');
-const path = require('path');
-const fs = require('fs');
-const { PageFactory } = require('../../../components/pageFactory');
+import { test, expect } from '@playwright/test';
+import { Assertions } from '../../../utils/assertions';
+import { join, resolve } from 'path';
+import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
-const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe('Generate Code', () => {
@@ -59,7 +59,7 @@ test.describe('Generate Code', () => {
     assistants.forEach(assistant => {
         test(`Generate description for the image ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            const filePath = path.resolve(__dirname, '../../../test-data/naturephoto.jpg');
+            const filePath = resolve(__dirname, '../../../test-data/naturephoto.jpg');
             const code = "Generate description for this image";
             console.log(filePath);
             const searchText = /nature|sunset|mountainous landscape/i;

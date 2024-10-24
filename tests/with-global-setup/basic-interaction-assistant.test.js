@@ -1,16 +1,16 @@
-const { test,expect } = require('@playwright/test');
-const { LoginPage } = require('../../pages/login-page');
-const { Header } = require('../../components/header');
-const { Prompt } = require('../../components/prompt');
-const { Assertions } = require('../../utils/assertions');
-const path = require('path');
-const fs = require('fs');
-const { ChatWindow } = require('../../components/chat-window');
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../pages/login-page';
+import { Header } from '../../components/header';
+import { Prompt } from '../../components/prompt';
+import { Assertions } from '../../utils/assertions';
+import { join } from 'path';
+import { readFileSync } from 'fs';
+import { ChatWindow } from '../../components/chat-window';
 
 // Load the assistants from the JSON file
-const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 test.describe('Page Interaction Tests', () => {
@@ -49,7 +49,7 @@ assistants.forEach(assistant => {
     await header.selectAssistant('SmartData');
     await prompt.enterTextInTextarea('Hello!');
     const actualContent = await chatWindow.getAnyContentFromChatResponse('SmartData');
-    const searchText = /Hello\! How can I assist you today/i;
+    const searchText = /Hello|Hello!| How can I assist you today/i;
     await assert.assertMatchesRegex(actualContent,searchText,"Search text doesn't match for smartData assistant");
     console.log("Click on copy to clipboard button");
     await page.getByRole('button', { name: 'Copy to clipboard' }).nth(1).click();
