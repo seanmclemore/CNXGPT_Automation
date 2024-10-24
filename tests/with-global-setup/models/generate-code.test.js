@@ -17,7 +17,7 @@
  * @author Sumit Agrawal
  */
 
-const { test, expect } = require('@playwright/test');
+const { test } = require('@playwright/test');
 const { Assertions } = require('../../../utils/assertions');
 const path = require('path');
 const fs = require('fs');
@@ -31,8 +31,6 @@ const assistants = assistantsData.assistants;
 test.describe('Generate Code @regression', () => {
     let loginPage;
     let assert;
-    let header;
-    let prompt;
     let chatWindow;
     let page;
     let factory;
@@ -40,8 +38,6 @@ test.describe('Generate Code @regression', () => {
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page)
-        header = factory.createComponent('header');
-        prompt = factory.createComponent('prompt');
         loginPage = factory.createComponent('login');
         chatWindow = factory.createComponent('chatWindow');
         assert = new Assertions(page);
