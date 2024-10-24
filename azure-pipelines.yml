@@ -42,6 +42,7 @@ jobs:
       sudo apt-get update
       sudo apt-get install -y xvfb  # Install Xvfb
       sudo npx playwright install-deps  # Install Playwright dependencies
+      sudo apt-get install -y libxml2-utils
     displayName: 'Install required libraries for Playwright'
 
   - script: |
