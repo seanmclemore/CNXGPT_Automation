@@ -14,7 +14,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  - group: automationPipeline  # This includes azureStorageKey
+  - group: automationPipeline 
   - name: sourceDirectory
     value: '$(Build.SourcesDirectory)' 
   - name: searchFolder
