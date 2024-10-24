@@ -151,5 +151,5 @@ jobs:
     displayName: 'Post Test Results to Teams'
 
   - script: |
-    cat $RESULTS_FILE
+      cat $RESULTS_FILE
     displayName: 'Output JUnit Results File'
