@@ -149,13 +149,16 @@ jobs:
       fi
       
       # Count passed tests (no errors)
-      passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error)])' "$RESULTS_FILE")
+      passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error) and not(skipped)])' "$RESULTS_FILE")
       # Count failed tests (where failures or errors exist)
       failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' "$RESULTS_FILE")
+      # Count skipped tests
+      skippedTests=$(xmllint --xpath 'count(//testcase[skipped])' "$RESULTS_FILE")
       
       echo "##vso[task.setvariable variable=totalTests]$totalTests"
       echo "##vso[task.setvariable variable=passedTests]$passedTests"
       echo "##vso[task.setvariable variable=failedTests]$failedTests"
+       echo "##vso[task.setvariable variable=skippedTests]$skippedTests"
     displayName: 'Extract Test Results'
 
   - script: |
@@ -165,6 +168,6 @@ jobs:
       
       # Prepare the message for Teams
       curl -H "Content-Type: application/json" -d '{
-        "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n\nView full report here: [Link to report](YOUR_REPORT_URL)"
+        "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n\nView full report here: [Link to report](YOUR_REPORT_URL)"
       }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
     displayName: 'Post Test Results to Teams'
