@@ -30,7 +30,7 @@ const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json')
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe('Run code', () => {
+test.describe('Run code @regression', () => {
    let loginPage;
    let assert;
     let header;

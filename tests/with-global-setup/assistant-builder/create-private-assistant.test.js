@@ -5,7 +5,7 @@ const { Assertions } = require('../../../utils/assertions');
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = "automation" + randomNum;
 
-test.describe('Create new assistant', () => {
+test.describe('Create new assistant @regression', () => {
     let baseTestInstance;
     let rightMenu;
     let assert;

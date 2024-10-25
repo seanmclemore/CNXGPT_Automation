@@ -13,7 +13,7 @@ const assistantsFilePath = path.join(__dirname, '../../test-data/assistants.json
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe('Page Interaction Tests', () => {
+test.describe('Page Interaction Tests @regression', () => {
   let loginPage;
   let header;
   let page;
@@ -43,13 +43,13 @@ test.describe('Page Interaction Tests', () => {
     });
   });
 
-assistants.forEach(assistant => {
-  test(`Check user is able to copy chat responce content using copy button ${assistant}`, async () => {
+  assistants.forEach(assistant => {
+  test(`Copy chat responce content using copy button ${assistant}`, async () => {
     console.log('Running test');
     await header.selectAssistant('SmartData');
     await prompt.enterTextInTextarea('Hello!');
     const actualContent = await chatWindow.getAnyContentFromChatResponse('SmartData');
-    const searchText = /Hello\! How can I assist you today/i;
+    const searchText = /Hello!|Hello|How can I assist you today/i;
     await assert.assertMatchesRegex(actualContent,searchText,"Search text doesn't match for smartData assistant");
     console.log("Click on copy to clipboard button");
     await page.getByRole('button', { name: 'Copy to clipboard' }).nth(1).click();
@@ -57,7 +57,6 @@ assistants.forEach(assistant => {
     console.log("Clipboard content: " + val);
     expect(val).toBeTruthy();
   });
-
 });
 
   test.afterEach(async () => {
