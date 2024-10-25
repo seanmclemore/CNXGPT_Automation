@@ -9,80 +9,80 @@ let header;
 let prompt;
 export class ChatWindow {
     constructor(page) {
-       this.page = page;
-       this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
-       this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
-       header = new Header(this.page);
-       prompt = new Prompt(this.page);       
+        this.page = page;
+        this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
+        this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
+        header = new Header(this.page);
+        prompt = new Prompt(this.page);
     }
 
-/**
- * Asynchronously retrieves and verifies website content based on a specified URL,
- * title, and text by interacting with a chat assistant interface.
- * 
- * This method waits for the assistant's response to become visible, then clicks
- * on the assistant combobox button. It extracts JSON data from the response,
- * verifies the specified properties, and logs the results.
- * 
- * @param {string} url - The expected URL to verify against the assistant's response.
- * @param {string} title - The expected title to verify against the assistant's response.
- * @param {string} text - The expected starting text to verify against the assistant's response.
- * 
- * @returns {Promise<boolean>} - Returns `true` if all checks (URL, title, and text) 
- *                               pass; otherwise, returns `false`.
- * 
- * @throws {Error} - Throws an error if the JSON parsing fails or if the expected 
- *                   elements are not found within the specified timeout.
- * 
- */
+    /**
+     * Asynchronously retrieves and verifies website content based on a specified URL,
+     * title, and text by interacting with a chat assistant interface.
+     * 
+     * This method waits for the assistant's response to become visible, then clicks
+     * on the assistant combobox button. It extracts JSON data from the response,
+     * verifies the specified properties, and logs the results.
+     * 
+     * @param {string} url - The expected URL to verify against the assistant's response.
+     * @param {string} title - The expected title to verify against the assistant's response.
+     * @param {string} text - The expected starting text to verify against the assistant's response.
+     * 
+     * @returns {Promise<boolean>} - Returns `true` if all checks (URL, title, and text) 
+     *                               pass; otherwise, returns `false`.
+     * 
+     * @throws {Error} - Throws an error if the JSON parsing fails or if the expected 
+     *                   elements are not found within the specified timeout.
+     * 
+     */
     async browseWebsiteReturnContent(url, title, text) {
-        await this.browserWebsite.waitFor({ state: 'visible'});
+        await this.browserWebsite.waitFor({ state: 'visible' });
         await this.browserWebsite.click();
         console.log('Clicked the assistant combobox button.');
-       
+
         const divLocator = this.page.locator('div.max-h-32.overflow-y-auto.rounded-md.p-2.dark\\:bg-gray-700').filter({ hasText: '"URL": "https://www.' });
         await divLocator.waitFor({ state: 'visible' });
 
         const jsonText = await divLocator.innerText();
-        console.log('text to verify: '+jsonText);
+        console.log('text to verify: ' + jsonText);
         const jsonObject = JSON.parse(jsonText);
-      
+
         // Verify the required properties
         const urlCheck = jsonObject.URL === url;
         const titleCheck = jsonObject.TITLE === title;
         const textCheck = jsonObject.TEXT && jsonObject.TEXT.startsWith(text);
         console.log('Whole JSON Object:', JSON.stringify(jsonObject, null, 2));
-        console.log('verified url: '+urlCheck);
-        console.log('verified title: '+titleCheck);
-        console.log('verified text: '+textCheck);
+        console.log('verified url: ' + urlCheck);
+        console.log('verified title: ' + titleCheck);
+        console.log('verified text: ' + textCheck);
 
         return urlCheck && titleCheck && textCheck;
     }
 
-/**
- * Retrieves the content from a chat response for a given assistant by given text.
- *
- * This method searches for the specified text in the chat response for the provided assistant.
- * It waits for the element containing the text to become visible and extracts the inner text content.
- *
- * If the text is found, it logs and returns the content. If not, a warning is logged.
- * Errors encountered during the search process are also logged.
- *
- * @async
- * @param {string} assistantName - The name of the assistant for which to search the translation content.
- * @param {string} searchText - The text to search for in the chat response.
- * @returns {Promise<string>} - The inner text content of the found element, or an empty string if no text is found.
- * @author Sean Mclemore
-*/
+    /**
+     * Retrieves the content from a chat response for a given assistant by given text.
+     *
+     * This method searches for the specified text in the chat response for the provided assistant.
+     * It waits for the element containing the text to become visible and extracts the inner text content.
+     *
+     * If the text is found, it logs and returns the content. If not, a warning is logged.
+     * Errors encountered during the search process are also logged.
+     *
+     * @async
+     * @param {string} assistantName - The name of the assistant for which to search the translation content.
+     * @param {string} searchText - The text to search for in the chat response.
+     * @returns {Promise<string>} - The inner text content of the found element, or an empty string if no text is found.
+     * @author Sean Mclemore
+    */
     async getContentFromChatResponse(assistantName, searchText) {
         let textContent = '';
         console.log('Searching for translation for: ' + assistantName + "...");
-    
+
         const lastSpanLocator = this.page.getByText(searchText).first();
-    
+
         try {
             await lastSpanLocator.waitFor({ state: 'visible' });
-    
+
             const count = await lastSpanLocator.count();
             if (count > 0) {
                 textContent = await lastSpanLocator.innerText();
@@ -93,18 +93,18 @@ export class ChatWindow {
         } catch (error) {
             console.error('Error while searching for text:', error.message);
         }
-        console.log("the text content is: " +textContent);
+        console.log("the text content is: " + textContent);
         return textContent;
     }
 
-/**
- * Retrieves all AI-generated responses from the chat interface associated with the specified assistant name.
- * Combines the visible text from the relevant elements into a single string.
- *
- * @param {string} assistantName - The name of the assistant for which to retrieve the chat responses.
- *                                 This parameter is used for logging purposes.
- * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
- */
+    /**
+     * Retrieves all AI-generated responses from the chat interface associated with the specified assistant name.
+     * Combines the visible text from the relevant elements into a single string.
+     *
+     * @param {string} assistantName - The name of the assistant for which to retrieve the chat responses.
+     *                                 This parameter is used for logging purposes.
+     * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
+     */
     async getAnyContentFromChatResponse(assistantName) {
         console.log('Searching for translation for: ' + assistantName + "...");
         const aiResponseLocators = this.page.locator('.text-message').nth(1).locator('.markdown');
@@ -115,74 +115,80 @@ export class ChatWindow {
         for (let i = 0; i < count; i++) {
             await aiResponseLocators.nth(i).waitFor({ state: 'visible' });
             const responseText = await aiResponseLocators.nth(i).evaluate(el => el.innerText.trim());
-            
+
             aiResponses.push(responseText);
         }
         const combinedResponse = aiResponses.join(' ');
-        
+
         console.log('Combined AI Response:', combinedResponse);
         return combinedResponse;
     }
 
-/**
- * Verifies the chat response based on the provided assistant, code, and search text.
- *
- * This method selects an assistant, enters a code snippet into a text area,
- * retrieves the chat response, and applies a specified assertion method to
- * verify the correctness of the response.
- *
- * @param {string} assistant - The name of the assistant to be selected for the test.
- * @param {string} code - The code snippet to be entered in the prompt.
- * @param {string|RegExp} searchText - The expected text or regular expression to search for in the chat response.
- * @param {Function} assertionMethod - A callback function that takes three parameters: 
- *                                      actualText, searchText, and assistant. This function 
- *                                      is used to assert that the actual response matches the expected criteria.
- *
- * @author Sean Mclemore
- * 
- * @async
- */
-     async  verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
+    /**
+     * Verifies the chat response based on the provided assistant, code, and search text.
+     *
+     * This method selects an assistant, enters a code snippet into a text area,
+     * retrieves the chat response, and applies a specified assertion method to
+     * verify the correctness of the response.
+     *
+     * @param {string} assistant - The name of the assistant to be selected for the test.
+     * @param {string} code - The code snippet to be entered in the prompt.
+     * @param {string|RegExp} searchText - The expected text or regular expression to search for in the chat response.
+     * @param {Function} assertionMethod - A callback function that takes three parameters: 
+     *                                      actualText, searchText, and assistant. This function 
+     *                                      is used to assert that the actual response matches the expected criteria.
+     *
+     * @author Sean Mclemore
+     * 
+     * @async
+     */
+    async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
         console.log('Running test for:', assistant);
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(code);
         const actualText = await this.getContentFromChatResponse(assistant, searchText);
         await assertionMethod(actualText, searchText);
     }
-    
-/**
- * Verifies the chat response generated by the specified assistant.
- * It enters a provided query into a prompt and checks the resulting response against expected text.
- *
- * @param {string} assistant - The name of the assistant to select for the chat interaction.
- * @param {string} query - The query or input text to be entered into the chat prompt.
- * @param {string} searchText - The expected text to verify against the actual chat response.
- * @param {function} assertionMethod - A callback function used for asserting the actual text against the expected text.
- *                                     This function should accept parameters (actualText, searchText, assistant).
- * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
- */
-    async  verifyChatResponse(assistant, query, searchText, assertionMethod) {
+
+    /**
+     * Verifies the chat response generated by the specified assistant.
+     * It enters a provided query into a prompt and checks the resulting response against expected text.
+     *
+     * @param {string} assistant - The name of the assistant to select for the chat interaction.
+     * @param {string} query - The query or input text to be entered into the chat prompt.
+     * @param {string} searchText - The expected text to verify against the actual chat response.
+     * @param {function} assertionMethod - A callback function used for asserting the actual text against the expected text.
+     *                                     This function should accept parameters (actualText, searchText, assistant).
+     * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
+     */
+    async verifyChatResponse(assistant, query, searchText, assertionMethod) {
         console.log('Running test for:', assistant);
         await header.selectAssistant(assistant);
         await prompt.enterTextInTextarea(query);
+        await this.page.waitForTimeout(15000);
         const actualText = await this.getAnyContentFromChatResponse(assistant);
         await assertionMethod(actualText, searchText);
     }
 
-    async uploadFileOnChat(filePath){
+    async uploadFileOnChat(filePath) {
         await this.chatUploadBtn.setInputFiles(filePath);
-      }
+    }
 
-    async captureResponse(promptText){
-       
+    /**    
+    * CaptureResponse just by sending the PromptText
+    * @author Lalitha
+    */
+
+    async captureResponse(promptText) {
+
         try {
             const linkResponse = await this.page.getByText(promptText);
             const capturedText = await linkResponse.innerText(); // Capture the text
-            console.log(capturedText);      
+            console.log(capturedText);
             return capturedText;
-          } catch (error) {
+        } catch (error) {
             console.error("Error finding chat response:", error); // Log the error
-          }
+        }
 
     }
 }

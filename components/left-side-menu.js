@@ -13,18 +13,20 @@ export class LeftSideMenu {
     chatWindow = new ChatWindow(this.page);
     //this.chromeProject = config.projects.find(project => project.name === 'chrome');
     this.newChat = page.locator("(//button[@data-state='closed'])[1]");
-    this.assistantListBtn = page.locator('(//button[@data-state="closed"])[2]');
-    this.assistantListBtn = page.locator('(//div[@title="Assistant"]//following::div)[1]');
-    this.shareButton = page.locator("//button[text()='Share']");
-    this.createLink = page.locator("//button[text()='Create link']");
-    this.copyLink = page.locator("//button[text()='Copy link']");
-    this.exportLink = page.locator("//button[@id='export-share']");
-    this.shareLink = page.locator("//button[text()='Share']");
-    this.profile = page.locator("//div[contains(text(),'S. Lalitha')]");
-    this.settings = page.locator("//a[contains(text(),'Settings')]");
-    this.manage = page.locator("//button[contains(text(),'Manage')]");
-    this.manageFirstLink = page.locator("//a[@data-testid='convo-item'])[3]");
-    this.linkResponseContent = page.locator("//div[contains(text(),'Can you tell me a fun fact?')]");
+    this.leftChatBtn = page.locator('(//button[@data-state="closed"])[2]');
+    this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');
+    this.shareButton = page.getByText('Share');  
+    this.createLink = page.getByText('Create link');   
+    this.copyLink = page.getByText('Copy link');   
+    this.headerLink = page.locator("//button[@id='export-share']");
+    this.updateLink = page.getByText('Update link');    
+    this.profile = page.getByText('S. Lalitha .');
+   // this.settings = page.locator("//a[contains(text(),'Settings')]");
+    this.settings = page.getByText('Settings');
+   // this.manage = page.locator("//button[contains(text(),'Manage')]");
+    this.manage = page.getByText('Manage');
+    this.manageFirstLink = page.getByTestId('convo-item[3]');
+    this.linkResponseContent = page.getByText('Can you tell me a fun fact?');
     this.headerShareBtn  = page.locator("//button[@id='presets-button']");
   }
   async newChatWindow() {
@@ -35,17 +37,20 @@ export class LeftSideMenu {
   async leftPanelShareLink() {
     // Click the assistant list button first (if needed) 
     console.log("entered leftPanelShareLink ")       
-    await this.assistantListBtn.click(); // Assuming this action precedes sharing
+    await this.leftChatBtn.click(); // Assuming this action precedes sharing
   }
 
 
-  async sharedLinkSteps(promptMessage) {
+  async leftSharedLink() {
     await new Promise(resolve => setTimeout(resolve, 2000));
     // Click the share button 
     await this.shareButton.click();
     // Click the Create link
     await this.createLink.click();
     // adding wait time
+  }
+
+  async copyLinkNewWindow(promptMessage){
     await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 second
 
     // Click the Create link
@@ -72,8 +77,8 @@ export class LeftSideMenu {
     //Capture the prompt message
     try {
       const linkResponse = await newPage.locator('text=' + promptMessage);;
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      const capturedText = await linkResponse.innerText(); // Capture the text
+      const capturedText = await linkResponse.innerText();
+      await new Promise(resolve => setTimeout(resolve, 10000)); // Capture the text
       console.log("Actual Text : " + capturedText);      
       return capturedText;
     } catch (error) {
@@ -107,9 +112,13 @@ export class LeftSideMenu {
 
   
   async headerShareLink() {
-    console.log("Method called");
-    await this.headerShareBtn.click();
-    await this.exportLink.click();
+   
+    console.log("headerShareLink method called");
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    await this.leftChatMessage.click();
+    await this.headerLink.click();
+    await this.leftsharedLink(); 
+   
 
   }
 

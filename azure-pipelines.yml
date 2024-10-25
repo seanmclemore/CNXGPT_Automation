@@ -56,6 +56,13 @@ jobs:
     displayName: 'Run Playwright tests on WebKit'
     workingDirectory: '$(Build.SourcesDirectory)'
 
+  - script: |
+      echo "Listing screenshots directory:"
+      ls -la $(Build.SourcesDirectory)/screenshots
+      echo "Listing videos directory:"
+      ls -la $(Build.SourcesDirectory)/videos
+    displayName: 'List Screenshot and Video Directories'
+
   - task: PublishTestResults@2
     inputs:
       testResultsFormat: 'JUnit'
