@@ -17,15 +17,15 @@
  * @author Sumit Agrawal
  */
 
-const { test } = require('@playwright/test');
-const { Assertions } = require('../../../utils/assertions');
-const path = require('path');
-const fs = require('fs');
-const { PageFactory } = require('../../../components/pageFactory');
+import { test } from '@playwright/test';
+import { Assertions } from '../../../utils/assertions';
+import { join } from 'path';
+import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
-const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe('Generate Code @regression', () => {
