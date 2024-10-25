@@ -41,7 +41,7 @@ test.describe('Browse website @regression', () => {
     });
    
     assistants.forEach(assistant => {
-    test.only(`Verify browse website is returning content for ${assistant}`, async () => {
+    test(`Verify browse website is returning content for ${assistant}`, async () => {
     const searchText = /Wikipedia/i;
     const query = 'https://www.wikipedia.org/';
     
