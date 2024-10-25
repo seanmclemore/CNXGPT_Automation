@@ -17,7 +17,7 @@ async function fetchFilePath() {
     }
 }
 
-test.describe('TC: assistant builder-File Search Upload', async () => {
+test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
     let page;
     let loginPage;
     let rightMenu;

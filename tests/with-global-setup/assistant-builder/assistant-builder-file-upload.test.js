@@ -13,7 +13,7 @@ const fileNames = fileNamesData.fileName;
 const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup).toString());
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
-test.describe('Create a private assistant and test file upload functionality', () => {
+test.describe('Create a private assistant and test file upload functionality @smoke', () => {
   test.setTimeout(3 * 60 * 1000);
   let loginPage;
   let page;
@@ -39,6 +39,14 @@ test.describe('Create a private assistant and test file upload functionality', (
     assistantName = "automation" + randomNum;
     console.log('Assistant name: ' + assistantName);
     await page.waitForTimeout(1000);
+
+    //Added check if rigt sidebar is closed, then open it first
+    const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
+    if (openSidebarBtnVisible) {
+      await openSidebarBtn.click();
+    }
+
     // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
     await page.waitForLoadState('domcontentloaded');

@@ -29,7 +29,7 @@ const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json')
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe('Generate Code', () => {
+test.describe('Generate data @regression', () => {
     let loginPage;
     let assert;
     let header;
@@ -94,7 +94,7 @@ test.describe('Generate Code', () => {
     })
 
     assistants.forEach(assistant => {
-        test.only(`Generating Sample Customer Data ${assistant}`, async () => {
+        test(`Generating Sample Customer Data ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
             const code = 'generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history and provide download link too';

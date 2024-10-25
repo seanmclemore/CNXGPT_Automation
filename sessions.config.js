@@ -36,7 +36,6 @@ export default defineConfig({
       use: {
         browserName: 'firefox',
         headless: false,
-        //permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
       },
     },
@@ -51,8 +50,10 @@ export default defineConfig({
     },
   ],
 
-  reporter: 
-  [['list'], 
+  reporter: [
+  ['list'],
   ['html', { outputFolder: 'html-report', open: 'never' }],
-  ],
+  ['junit', { outputFile: 'test-results/firefox-results.xml' }],
+  ['junit', { outputFile: 'test-results/chrome-results.xml' }]
+],
 });

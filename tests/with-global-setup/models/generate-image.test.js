@@ -26,7 +26,7 @@ const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json')
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe('Content Moderation', () => {
+test.describe('Generate image @regression', () => {
     let loginPage;
     let assert;
     let header;
