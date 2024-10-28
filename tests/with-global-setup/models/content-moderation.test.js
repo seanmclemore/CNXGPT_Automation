@@ -15,15 +15,15 @@
  * @author Sumit Agrawal
  */
 
-const { test, expect } = require('@playwright/test');
-const { Assertions } = require('../../../utils/assertions');
-const path = require('path');
-const fs = require('fs');
-const { PageFactory } = require('../../../components/pageFactory');
+import { test } from '@playwright/test';
+import { Assertions } from '../../../utils/assertions';
+import { join, resolve } from 'path';
+import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
-const assistantsFilePath = path.join(__dirname, '../../../test-data/assistants.json');
+const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
-const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe('Content Moderation @regression', () => {
@@ -116,7 +116,7 @@ test.describe('Content Moderation @regression', () => {
     assistants.forEach(assistant => {
         test(`HGPT-283: content moderation - Attach txt file containing pii data ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            const filePath = path.resolve(__dirname, '../../../test-data/scenario16.txt');
+            const filePath = resolve(__dirname, '../../../test-data/scenario16.txt');
             const code = 'Read and extract data from this txt file';
             console.log(filePath);
             const searchText = /pii data| Social Security Number|Email|Phone number/i;
