@@ -83,7 +83,7 @@ test.describe('Shared Links', () => {
         assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
     });
 
-    test.only('TC-119,120-Shared Links through Profile settings', async () => {
+    test('TC-119,120-Shared Links through Profile settings', async () => {
         const promptMessage = 'Can you tell me a fun fact?';
         await leftSideMenu.newChatWindow();
         await header.selectAssistant("SmartDev");
