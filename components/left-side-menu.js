@@ -18,20 +18,20 @@ export class LeftSideMenu {
     this.createLink = page.getByText('Create link');
     this.copyLink = page.getByText('Copy link');
     this.headerLink = page.locator("button#export-share");
-    this.updateLink = page.getByText('Update link');
-    this.profile = page.getByText('S. Lalitha .');
+    this.updateLink = page.getByText('Update link');   
+    this.profile = page.getByTestId('nav-user');
     this.settings = page.getByText('Settings');
-    this.manage = page.getByText('Manage');
-    this.manageFirstLink = page.getByTestId('convo-item[3]');
+    this.manage = page.getByText('Manage');    
+    this.manageFirstLink = page.locator("(//td)[1]");
     this.linkResponseContent = page.getByText('Can you tell me a fun fact?');
     this.headerShareBtn = page.locator("//button[@id='presets-button']");
+    this.closeBtn = page.getByRole('button', { name: 'Close' });
   }
 
   /*
   * This method is to click on new chat window 
   * @author Lalitha 
   */
-
   async newChatWindow() {
     try {
       await this.newChat.click();
@@ -44,7 +44,6 @@ export class LeftSideMenu {
   * This method is to click on new chat in the left side panel
   * @author Lalitha 
   */
-
   async leftPanelShareLink() {
     try {
       await this.leftChatBtn.click();
@@ -59,13 +58,14 @@ export class LeftSideMenu {
   * new chat in the left side panel 
   * @author Lalitha 
   */
-
   async leftSharedLink() {
     try {
       await new Promise(resolve => setTimeout(resolve, 2000));
       await this.shareButton.click();
       await this.createLink.click();
-      console.log("Clicked on the shareButton and createLink")
+      console.log("Clicked on the shareButton and createLink");
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      await this.closeBtn.click();      
     } catch (error) {
       console.error("Error clicking share or create link button:", error);      
     }
@@ -100,22 +100,37 @@ export class LeftSideMenu {
   }
 
   /*
-  * This method is to access shared link through user profile
-  * return prompt message  
+  * This method is to access shared link through user profile by 
+  * creating the link from the left side menu  
+  * @param {string} promptText - Capturing the prompt message in UI 
+  * return prompt message for validation  
   * @author Lalitha 
   */
-  async profileSharedLinkSteps() {
-    await this.profile.waitFor('your-selector', { visible: true });
+  async profileSharedLinkSteps(promptMessage) {
+    await this.leftPanelShareLink();
+    await this.leftSharedLink();    
+    await new Promise(resolve => setTimeout(resolve, 15000));
     await this.profile.click();
     await this.settings.click();
+    await new Promise(resolve => setTimeout(resolve, 5000));
     await this.manage.click();
+    await new Promise(resolve => setTimeout(resolve, 5000));
     await this.manageFirstLink.click();
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    const val = await this.page.evaluate(() => navigator.clipboard.readText());
+    console.log('Clipboard text:', val);
+    const newContext = await this.page.context();
+    const newPage = await newContext.newPage();
+    await newPage.goto(val);
+    await newPage.waitForLoadState('networkidle');
+    console.log("check for the page=" + JSON.stringify(newPage));
+    const content = await newPage.content();
+    console.log(content);    
     try {
-      const newContext = await this.page.context();
-      const newPage = await newContext.newPage();
-      const linkResponse = await newPage.locator('text=' + promptMessage);
-      const capturedText = await linkResponse.innerText(); // Capture the text
-      console.log(capturedText);
+      const linkResponse = await newPage.locator('text=' + promptMessage);;
+      const capturedText = await linkResponse.innerText();
+      await new Promise(resolve => setTimeout(resolve, 10000)); // Capture the text
+      console.log("Actual Text : " + capturedText);
       return capturedText;
     } catch (error) {
       console.error("Error finding chat response:", error); // Log the error

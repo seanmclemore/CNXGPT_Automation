@@ -177,7 +177,7 @@ export class ChatWindow {
     /**    
     * Capture the response just by passing the PromptText as the parameter and 
     * returns the captured response 
-    * @param {string} promptText - The name of the assistant for which to search the translation content.
+    * @param {string} promptText - Capturing the prompt message in UI 
     * @author Lalitha
     */
 
