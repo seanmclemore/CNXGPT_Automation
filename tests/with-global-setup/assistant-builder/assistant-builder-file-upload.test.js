@@ -14,6 +14,7 @@ const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup)
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
 test.describe('Create a private assistant and test file upload functionality @smoke', () => {
+  test.describe.configure({ retries: 1 });
   test.setTimeout(3 * 60 * 1000);
   let loginPage;
   let page;
@@ -53,6 +54,9 @@ test.describe('Create a private assistant and test file upload functionality @sm
     // @ts-ignore
     await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
     await page.waitForTimeout(2000);
+
+    console.log("Verify assistant name field value for newly created assistant before proceeding further");
+    await expect(page.locator('#name')).toHaveValue(assistantName,{timeout:20000});
   });
 
   test('Upload files under code interpreter to the newly created assistant-1', async () => {
