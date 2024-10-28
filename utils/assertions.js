@@ -193,6 +193,7 @@ async assertTrue(condition, message = 'Assertion failed.') {
  * @param {string} [message='Value is not truthy'] - A custom error message to display if the assertion fails.
  * 
  * @throws {Error} Throws an error with the custom message if the assertion fails.
+ * @author Sean Mclemore
  */
   async  assertIsTruthy(value, message = 'Value is not truthy') {
     if (!value) {
