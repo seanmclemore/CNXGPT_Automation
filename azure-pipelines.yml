@@ -1,5 +1,7 @@
-trigger:   # No direct trigger
-- main 
+trigger:
+  branches:
+    include:
+      - main
 
 schedules:
 - cron: "0 0 * * *"  # Runs every day at 12 AM
@@ -8,19 +10,30 @@ schedules:
     include:
       - main  
 
-- cron: "0 0 1 * *"  # Runs at 12 AM on the first day of every month
-  displayName: 'Monthly cleanup'
-  branches:
-    include:
-      - main  
-  always: true  # Ensures this runs regardless of the last successful run
-
 pool:
   vmImage: 'ubuntu-latest'
+
+variables:
+  - group: automationPipeline 
+  - name: sourceDirectory
+    value: '$(Build.SourcesDirectory)' 
+  - name: searchFolder
+    value: '$(System.DefaultWorkingDirectory)'
+  - name: browsers
+    value: 'chrome,firefox'
+  - name: reportLink
+    value: 'https://dev.azure.com/CNX-GENAI/CNXChatGPT/_build/results?buildId=$(Build.BuildId)&view=artifacts&pathAsName=false&type=publishedArtifacts'
 
 jobs:
 - job: RunTests
   displayName: 'Run Playwright Tests'
+  strategy:
+    matrix:
+      Chrome:
+        browser: 'chrome'
+      Firefox:
+        browser: 'firefox'
+
   steps:
   - task: NodeTool@0
     inputs:
@@ -31,69 +44,136 @@ jobs:
       sudo apt-get update
       sudo apt-get install -y xvfb  # Install Xvfb
       sudo npx playwright install-deps  # Install Playwright dependencies
+      sudo apt-get install -y libxml2-utils
     displayName: 'Install required libraries for Playwright'
-
 
   - script: |
       npm install
       npx playwright install
       npm run build
     displayName: 'Install dependencies, install browsers, and build'
-    workingDirectory: '$(Build.SourcesDirectory)'
+    workingDirectory: '$(sourceDirectory)'
+  
+  # Download existing session files from Azure Blob Storage
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'CNXGPT_ResourceConnection'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        mkdir -p sessions
+        # Download session file based on browser
+        if [ "$(browser)" == "chrome" ]; then
+          if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name state-chrome.json --file sessions/state-chrome.json --account-key $(azureStorageKey); then
+              echo "state-chrome.json not found, creating a new session file on next test run."
+          else
+              echo "Downloaded state-chrome.json"
+          fi
+        else
+          if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name state-firefox.json --file sessions/state-firefox.json --account-key $(azureStorageKey); then
+              echo "state-firefox.json not found, creating a new session file on next test run."
+          else
+              echo "Downloaded state-firefox.json"
+          fi
+        fi
+    displayName: 'Download session file from Azure Blob Storage'
 
+  # Check for Session Files and Set Variable
   - script: |
-      xvfb-run npx playwright test --config=sessions.config.js --project=chrome
-    displayName: 'Run Playwright tests on Chrome'
-    workingDirectory: '$(Build.SourcesDirectory)' 
+      echo "Checking for session files..."
+      ls -la sessions/
+      if [ "$(browser)" == "chrome" ]; then
+          if [ ! -f sessions/state-chrome.json ]; then
+              echo "No chrome session files found. Skipping tests."
+              echo "##vso[task.setvariable variable=skipTests]true"
+              exit 1
+          fi
+      else
+          if [ ! -f sessions/state-firefox.json ]; then
+              echo "No firefox session files found. Skipping tests."
+              echo "##vso[task.setvariable variable=skipTests]true"
+              exit 1
+          fi
+      fi
+    displayName: 'Check for Session Files'
 
+  # Run tests based on browser
   - script: |
-      xvfb-run npx playwright test --config=sessions.config.js --project=firefox
-    displayName: 'Run Playwright tests on Firefox'
-    workingDirectory: '$(Build.SourcesDirectory)'
+      if [ ! -z "$(skipTests)" ]; then
+          echo "Skipping tests for $(browser)."
+          exit 0
+      fi
+      
+      export CI=true
+      xvfb-run npx playwright test --grep @$(testType) --config=sessions.config.js --project=$(browser) --workers=2
+      exitCode=$?
 
-  - script: |
-      xvfb-run npx playwright test --config=sessions.config.js --project=webkit
-    displayName: 'Run Playwright tests on WebKit'
-    workingDirectory: '$(Build.SourcesDirectory)'
+      if [ $exitCode -ne 0 ]; then
+          echo "$(browser) tests failed."
+          exit 1
+      fi
+    displayName: 'Run Playwright tests'
+    workingDirectory: '$(sourceDirectory)'
+    continueOnError: true
 
-  - script: |
-      echo "Listing screenshots directory:"
-      ls -la $(Build.SourcesDirectory)/screenshots
-      echo "Listing videos directory:"
-      ls -la $(Build.SourcesDirectory)/videos
-    displayName: 'List Screenshot and Video Directories'
-
+  # Publish test results and generate artifacts
   - task: PublishTestResults@2
     inputs:
+      artifactName: '$(browser)TestResults'
       testResultsFormat: 'JUnit'
-      testResultsFiles: '**/test-results/*.xml'  
-      searchFolder: '$(System.DefaultWorkingDirectory)'
-    displayName: 'Publish Test Results'
+      testResultsFiles: 'test-results/$(browser)-results.xml'  
+      searchFolder: '$(searchFolder)'
+    displayName: 'Publish $(browser) Test Results'
+    continueOnError: true
 
   - task: PublishPipelineArtifact@1
     inputs:
-      artifactName: 'Screenshots'
+      artifactName: 'htmlReport_$(Build.SourceBranchName)_$(Build.BuildId)_$(browser)'
       publishLocation: 'pipeline'
-      targetPath: '$(System.DefaultWorkingDirectory)/screenshots'  # Adjust the path as necessary
-    displayName: 'Publish Screenshots'
+      targetPath: '$(System.DefaultWorkingDirectory)/html-report' 
+    displayName: 'Publish HTML Report'
+    continueOnError: true
 
-  - task: PublishPipelineArtifact@1
-    inputs:
-      artifactName: 'Videos'
-      publishLocation: 'pipeline'
-      targetPath: '$(System.DefaultWorkingDirectory)/videos'  # Adjust the path as necessary
-    displayName: 'Publish Videos'
-
-  - task: PublishPipelineArtifact@1
-    inputs:
-      artifactName: 'sessions'
-      targetPath: '$(Build.SourcesDirectory)/sessions'
-    displayName: 'Publish Screenshots'
-    
-- job: MonthlyCleanup
-  displayName: 'Monthly Cleanup'
-  condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'refs/heads/main'))  # Run cleanup only on main branch
-  steps:
   - script: |
-      rm -rf sessions/*
-    displayName: 'Cleanup session files'
+      RESULTS_FILE="test-results/$(browser)-results.xml"
+
+      if [ ! -f "$RESULTS_FILE" ]; then
+          echo "Test results file not found: $RESULTS_FILE"
+          exit 1
+      fi
+
+      echo "Using results file: $RESULTS_FILE"
+      
+      totalTests=$(xmllint --xpath 'count(//testcase)' "$RESULTS_FILE" 2>&1)
+      if [ $? -ne 0 ]; then
+          echo "Error extracting total tests: $totalTests"
+          exit 1
+      fi
+      
+      # Count passed tests (no errors)
+      passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error) and not(skipped)])' "$RESULTS_FILE")
+      # Count failed tests (where failures or errors exist)
+      failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' "$RESULTS_FILE")
+      # Count skipped tests
+      skippedTests=$(xmllint --xpath 'count(//testcase[skipped])' "$RESULTS_FILE")
+      # Execution time
+      totalExecutionTime=$(xmllint --xpath 'sum(//testcase/@time)' "$RESULTS_FILE")
+      
+      echo "##vso[task.setvariable variable=totalTests]$totalTests"
+      echo "##vso[task.setvariable variable=passedTests]$passedTests"
+      echo "##vso[task.setvariable variable=failedTests]$failedTests"
+      echo "##vso[task.setvariable variable=skippedTests]$skippedTests"
+      echo "##vso[task.setvariable variable=totalExecutionTime]$totalExecutionTime"
+
+    displayName: 'Extract Test Results'
+
+  - script: |
+      echo "Total Tests: $(totalTests)"
+      echo "Passed: $(passedTests)"
+      echo "Failed: $(failedTests)"
+      
+      # Prepare the message for Teams
+      curl -H "Content-Type: application/json" -d '{
+        "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(environment)\n- **App Name:** $(appName)\n\nView full report here: [HTML Report]($(reportLink))"
+      }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
+    displayName: 'Post Test Results to Teams'

@@ -34,7 +34,7 @@ const assistants = assistantsData.assistants;
 
 
 
-test.describe('Online search', () => {
+test.describe('Online search @regression', () => {
    let loginPage;
    let assert;
     let chatWindow;

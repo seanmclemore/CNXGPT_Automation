@@ -45,13 +45,16 @@ export default defineConfig({
       use: {
         browserName: 'webkit',
         headless: false,
+        permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
       },
     },
   ],
 
-  reporter: 
-  [['list'], 
+  reporter: [
+  ['list'],
   ['html', { outputFolder: 'html-report', open: 'never' }],
-  ],
+  ['junit', { outputFile: 'test-results/firefox-results.xml' }],
+  ['junit', { outputFile: 'test-results/chrome-results.xml' }]
+],
 });

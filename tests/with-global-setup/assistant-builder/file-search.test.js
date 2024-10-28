@@ -1,31 +1,29 @@
-const { test } = require('@playwright/test');
-const { Assertions } = require('../../../utils/assertions');
-import {PageFactory} from '../../../components/pageFactory';
-const path = require('path');
-let randomNum = Math.floor(Math.random() * 1000);
-let assistantName = "automation" + randomNum;
+import { test } from '@playwright/test';
+import { PageFactory } from '../../../components/pageFactory';
+import { Assertions } from '../../../utils/assertions';
+import { resolve, join } from 'path';
 
+let randomNum = Math.floor(Math.random() * 1000);
+let assistantName = "automation-FileSearch" + randomNum;
 
 async function fetchFilePath() {
     try {
 
-        const testdataFolderPath = path.resolve(__dirname, '../../../test-data');
+        const testdataFolderPath = resolve(__dirname, '../../../test-data');
         console.log('File paths:', testdataFolderPath);
         // Return file paths for use in test methods
         return testdataFolderPath;
     } catch (error) {
         console.error('Error obtaining file paths:', error);
     }
-
-
 }
 
-test.describe('TC: assistant builder-File Search Upload', async () => {
+test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
+    let page;
     let loginPage;
     let rightMenu;
     let assert;
     let header;
-    let page;
     let factory;
     const fileList = await fetchFilePath();
     console.log(fileList);
@@ -46,6 +44,7 @@ test.describe('TC: assistant builder-File Search Upload', async () => {
         if (openSidebarBtnVisible) {
           await openSidebarBtn.click();
         }
+
         await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
         const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
         assert.assertTrue(isDisplayed, 'Confirmation message was not displayed after creating assistant');
@@ -58,20 +57,18 @@ test.describe('TC: assistant builder-File Search Upload', async () => {
         await page.close();
     });
 
-
-
     test('TC: assistant builder- File Upload and Verify', async () => {
         try {
 
             let listofFiles = ['code.php', 'fileName.json', 'hello_world.ts', 'helloWorld.c', 'linked_list.py']
 
-            console.log(path.join(fileList, 'code.php'));
+            console.log(join(fileList, 'code.php'));
             let listofFilesPath = [
-                path.join(fileList, 'code.php'),
-                path.join(fileList, 'fileName.json'),
-                path.join(fileList, 'hello_world.ts'),
-                path.join(fileList, 'helloWorld.c'),
-                path.join(fileList, 'linked_list.py')
+                join(fileList, 'code.php'),
+                join(fileList, 'fileName.json'),
+                join(fileList, 'hello_world.ts'),
+                join(fileList, 'helloWorld.c'),
+                join(fileList, 'linked_list.py')
             ];
 
             await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
@@ -88,13 +85,13 @@ test.describe('TC: assistant builder-File Search Upload', async () => {
             let listofFiles = ['list.rb', 'Python_Data_Structures_Overview.pptx',
                 'quickSort.js', 'README.md', 'technology_impact.pdf']
 
-            console.log(path.join(fileList, 'code.php'));
+            console.log(join(fileList, 'code.php'));
             let listofFilesPath = [
-                path.join(fileList, 'list.rb'),
-                path.join(fileList, 'Python_Data_Structures_Overview.pptx'),
-                path.join(fileList, 'quickSort.js'),
-                path.join(fileList, 'README.md'),
-                path.join(fileList, 'technology_impact.pdf')
+                join(fileList, 'list.rb'),
+                join(fileList, 'Python_Data_Structures_Overview.pptx'),
+                join(fileList, 'quickSort.js'),
+                join(fileList, 'README.md'),
+                join(fileList, 'technology_impact.pdf')
             ];
             await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
             

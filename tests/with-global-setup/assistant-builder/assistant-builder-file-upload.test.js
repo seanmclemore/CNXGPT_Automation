@@ -1,19 +1,19 @@
 // @ts-check
-const { test, expect } = require('@playwright/test');
-const path = require('path');
-const fs = require('fs');
-const{PageFactory} = require('../../../components/pageFactory');
-const { Assertions } = require('../../../utils/assertions');
+import { test, expect } from '@playwright/test';
+import { join, resolve } from 'path';
+import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
+import { Assertions } from '../../../utils/assertions';
 
 
-const fileNamesPath = path.join(__dirname, '../../../test-data/fileName.json');
-const fileNamesPathFirstGroup = path.join(__dirname, '../../../test-data/fileName1.json');
-const fileNamesData = JSON.parse(fs.readFileSync(fileNamesPath).toString());
+const fileNamesPath = join(__dirname, '../../../test-data/fileName.json');
+const fileNamesPathFirstGroup = join(__dirname, '../../../test-data/fileName1.json');
+const fileNamesData = JSON.parse(readFileSync(fileNamesPath).toString());
 const fileNames = fileNamesData.fileName;
-const fileNamesDataFirstGroup = JSON.parse(fs.readFileSync(fileNamesPathFirstGroup).toString());
+const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup).toString());
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
-test.describe('Create a private assistant and test file upload functionality', () => {
+test.describe('Create a private assistant and test file upload functionality @smoke', () => {
   test.setTimeout(3 * 60 * 1000);
   let loginPage;
   let page;
@@ -39,6 +39,14 @@ test.describe('Create a private assistant and test file upload functionality', (
     assistantName = "automation" + randomNum;
     console.log('Assistant name: ' + assistantName);
     await page.waitForTimeout(1000);
+
+    //Added check if rigt sidebar is closed, then open it first
+    const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
+    if (openSidebarBtnVisible) {
+      await openSidebarBtn.click();
+    }
+
     // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
     await page.waitForLoadState('domcontentloaded');
@@ -68,7 +76,7 @@ test.describe('Create a private assistant and test file upload functionality', (
     console.log('Running test: ' + test.info().title);
     console.log("Assistant name3: " + assistantName);
 
-    filePath = path.resolve(__dirname, '../../../test-data/');
+    filePath = resolve(__dirname, '../../../test-data/');
     filePath = filePath + "/" + "code.php";
     console.log('File path: ' + filePath);
 
@@ -105,7 +113,7 @@ test.describe('Create a private assistant and test file upload functionality', (
    */
  async function verifyFileUpload(fileNamesList){
     for (const fileName of fileNamesList) {
-      filePath = path.resolve(__dirname, '../../../test-data/');
+      filePath = resolve(__dirname, '../../../test-data/');
       filePath = filePath + "/" + fileName;
       console.log('File path: ' + filePath);
       await page.waitForTimeout(2000);

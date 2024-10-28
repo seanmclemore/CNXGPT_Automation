@@ -1,35 +1,32 @@
-const { test } = require('@playwright/test');
-const BaseTest = require('../../../base-test');
-const { RightSideMenu } = require('../../../components/right-side-menu');
-const { Assertions } = require('../../../utils/assertions');
+import { test } from '@playwright/test';
+import { Assertions } from '../../../utils/assertions';
+import { PageFactory } from '../../../components/pageFactory';
+
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = "automation" + randomNum;
 
-test.describe('Create new assistant', () => {
-    let baseTestInstance;
+test.describe('Create new assistant @regression', () => {
+    let loginPage;
+    let page;
     let rightMenu;
     let assert;
+    let factory;
     
-
-    test.beforeEach(async ({ page }) => {
-        const projectName = test.info().project.name; // Get the project name
-        baseTestInstance = new BaseTest(page, projectName);
-        
-        // Initialize BaseTest and load session
-        await baseTestInstance.setup();
-
-        // Initialize page components
-        rightMenu = new RightSideMenu(baseTestInstance.page);
-        assert = new Assertions(baseTestInstance.page);
+    test.beforeEach(async ({  page: p }) => {
+        page = p;
+        factory = new PageFactory(page)
+        loginPage = factory.createComponent('login');
+        rightMenu = factory.createComponent('rightMenu');
+        await loginPage.navigateToLogin();
+        await loginPage.tryClickSignInButton();
+        assert = new Assertions(page);
     });
 
     test.afterEach(async () => {
         if (rightMenu) {
             await rightMenu.deleteAssistant(assistantName);
         }
-        if (baseTestInstance) {
-            await baseTestInstance.teardown();
-        }
+        await page.close();
     });
 
     test('Create a new private assistant', async () => {
