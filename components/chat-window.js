@@ -79,9 +79,12 @@ export class ChatWindow {
     async getContentFromChatResponse(assistantName, searchText) {
         let textContent = '';
         console.log('Searching for translation for: ' + assistantName + "...");
+
         const lastSpanLocator = this.page.getByText(searchText).first();
+
         try {
             await lastSpanLocator.waitFor({ state: 'visible' });
+
             const count = await lastSpanLocator.count();
             if (count > 0) {
                 textContent = await lastSpanLocator.innerText();
@@ -92,7 +95,7 @@ export class ChatWindow {
         } catch (error) {
             console.error('Error while searching for text:', error.message);
         }
-        console.log("the text content is: " +textContent);
+        console.log("the text content is: " + textContent);
         return textContent;
     }
 
