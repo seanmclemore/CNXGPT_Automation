@@ -186,4 +186,20 @@ async assertTrue(condition, message = 'Assertion failed.') {
     }
   }
 
+/**
+ * Asserts that a given value is truthy.
+ *
+ * @param {any} value - The value to be checked for truthiness.
+ * @param {string} [message='Value is not truthy'] - A custom error message to display if the assertion fails.
+ * 
+ * @throws {Error} Throws an error with the custom message if the assertion fails.
+ */
+  async  assertIsTruthy(value, message = 'Value is not truthy') {
+    if (!value) {
+        console.error(message);
+        throw new Error(message);
+    } else {
+        console.log(`Assertion passed: ${value} is truthy.`);
+    }
+}
 }

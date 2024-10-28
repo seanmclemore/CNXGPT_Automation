@@ -13,6 +13,7 @@ export class ChatWindow {
        this.page = page;
        this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
        this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
+       this.alertMsg = page.getByRole('alert');
        header = new Header(this.page);
        prompt = new Prompt(this.page);
     }
