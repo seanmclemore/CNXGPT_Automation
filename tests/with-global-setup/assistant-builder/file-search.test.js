@@ -1,8 +1,6 @@
 const { test } = require('@playwright/test');
-const BaseTest = require('../../../base-test');
-const { RightSideMenu } = require('../../../components/right-side-menu');
 const { Assertions } = require('../../../utils/assertions');
-const { Header } = require('../../../components/header');
+import {PageFactory} from '../../../components/pageFactory';
 const path = require('path');
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = "automation" + randomNum;
@@ -23,39 +21,41 @@ async function fetchFilePath() {
 }
 
 test.describe('TC: assistant builder-File Search Upload', async () => {
-    let baseTestInstance;
+    let loginPage;
     let rightMenu;
     let assert;
     let header;
+    let page;
+    let factory;
     const fileList = await fetchFilePath();
     console.log(fileList);
 
-    test.beforeEach(async ({ page }) => {
-        const projectName = test.info().project.name; // Get the project name
-        baseTestInstance = new BaseTest(page, projectName);
-
-        // Initialize BaseTest and load session
-        await baseTestInstance.setup();
-
-        // Initialize page components
-        rightMenu = new RightSideMenu(baseTestInstance.page);
-        assert = new Assertions(baseTestInstance.page);
-        header = new Header(baseTestInstance.page);
-
-        //Calling Create new private assistant
-
+    test.beforeEach(async ({ page: p  }) => {
+        page = p;
+        factory = new PageFactory(page);
+        loginPage = factory.createComponent('login');
+        rightMenu = factory.createComponent('rightMenu');
+        header = factory.createComponent('header');      
+        assert = new Assertions(page);    
+        
+        await loginPage.navigateToLogin();
+        await loginPage.tryClickSignInButton();
+       
+        const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+        const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
+        if (openSidebarBtnVisible) {
+          await openSidebarBtn.click();
+        }
         await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
         const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
         assert.assertTrue(isDisplayed, 'Confirmation message was not displayed after creating assistant');
     });
 
     test.afterEach(async () => {
-        if (rightMenu) {
-            await rightMenu.deleteAssistant(assistantName);
-        }
-        if (baseTestInstance) {
-            await baseTestInstance.teardown();
-        }
+        await page.waitForTimeout(3000);
+        await rightMenu.clickDeleteButton(assistantName);
+        console.log("Assistant deleted");
+        await page.close();
     });
 
 

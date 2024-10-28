@@ -175,12 +175,13 @@ export class ChatWindow {
     }
 
     /**    
-    * CaptureResponse just by sending the PromptText
+    * Capture the response just by passing the PromptText as the parameter and 
+    * returns the captured response 
+    * @param {string} promptText - The name of the assistant for which to search the translation content.
     * @author Lalitha
     */
 
     async captureResponse(promptText) {
-
         try {
             const linkResponse = await this.page.getByText(promptText);
             const capturedText = await linkResponse.innerText(); // Capture the text
