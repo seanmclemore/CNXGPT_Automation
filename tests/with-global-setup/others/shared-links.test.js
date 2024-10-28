@@ -19,7 +19,7 @@ import { Assertions } from '../../../utils/assertions';
 import { PageFactory } from '../../../components/pageFactory';
 
 
-test.describe('Shared Links', () => {
+test.describe('Shared Links @regression', () => {
     let loginPage;
     let assert;
     let header;
@@ -47,19 +47,15 @@ test.describe('Shared Links', () => {
         await page.close();
     });
 
-    test('TC-122-Shared Links through left panel', async () => {
-        // console.log('Running test for:', assistant);
+    test('TC-122-Shared Links through left panel', async () => { 
+        test.setTimeout(2 * 60 * 1000);      
         const promptMessage = 'Can you tell me a fun fact?';
-        await leftSideMenu.newChatWindow();
-        test.setTimeout(1 * 60 * 1000);
+        await leftSideMenu.newChatWindow();        
         await header.selectAssistant("SmartDev");
-        await prompt.enterTextInTextarea(promptMessage);
-        test.setTimeout(1 * 60 * 1000);
+        await prompt.enterTextInTextarea(promptMessage);        
         const chatResponse = await chatWindow.captureResponse(promptMessage);
-        console.log(chatResponse);
-        test.setTimeout(2 * 60 * 1000);
-        await leftSideMenu.leftPanelShareLink();
-        test.setTimeout(2 * 60 * 1000);
+        console.log(chatResponse);        
+        await leftSideMenu.leftPanelShareLink();        
         await leftSideMenu.leftSharedLink(promptMessage);
         const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage)
         console.log(linkResponse);
@@ -68,30 +64,27 @@ test.describe('Shared Links', () => {
     });
 
     test('TC-123-Shared Links through Export Menu', async () => {
+        test.setTimeout(2 * 60 * 1000);
         const promptMessage = 'Can you tell me a fun fact?';
         await leftSideMenu.newChatWindow();
         await header.selectAssistant("SmartDev");
-        await prompt.enterTextInTextarea(promptMessage);
-        test.setTimeout(2 * 60 * 1000);
+        await prompt.enterTextInTextarea(promptMessage);        
         const chatResponse = await chatWindow.captureResponse(promptMessage);
-        console.log(chatResponse);
-        test.setTimeout(2 * 60 * 1000);
-        await leftSideMenu.headerShareLink();
-        test.setTimeout(2 * 60 * 1000);
+        console.log(chatResponse);        
+        await leftSideMenu.headerShareLink();       
         const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage)
         console.log(linkResponse);
         assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
     });
 
     test('TC-119,120-Shared Links through Profile settings', async () => {
+        test.setTimeout(2 * 60 * 1000);
         const promptMessage = 'Can you tell me a fun fact?';
         await leftSideMenu.newChatWindow();
         await header.selectAssistant("SmartDev");
-        await prompt.enterTextInTextarea(promptMessage);
-        test.setTimeout(2 * 60 * 1000);
+        await prompt.enterTextInTextarea(promptMessage);        
         const chatResponse = await chatWindow.captureResponse(promptMessage);
-        console.log(chatResponse);
-        test.setTimeout(2 * 60 * 1000);
+        console.log(chatResponse);        
         const linkResponse = await leftSideMenu.profileSharedLinkSteps(promptMessage);
         console.log(linkResponse);
         assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
