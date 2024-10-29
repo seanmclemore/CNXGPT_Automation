@@ -196,11 +196,12 @@ async assertTrue(condition, message = 'Assertion failed.') {
  * @author Sean Mclemore
  */
   async  assertIsTruthy(value, message = 'Value is not truthy') {
-    if (!value) {
-        console.error(message);
-        throw new Error(message);
-    } else {
-        console.log(`Assertion passed: ${value} is truthy.`);
-    }
+    try {
+      expect(value).toBeTruthy(); // Using Playwright's expect to check if value is truthy
+      console.log(`Assertion passed: ${value} is truthy.`);
+  } catch (error) {
+      console.error(message);
+      throw new Error(message);
+  }
 }
 }
