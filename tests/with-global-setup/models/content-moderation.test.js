@@ -15,7 +15,7 @@
  * @author Sumit Agrawal
  */
 
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { Assertions } from '../../../utils/assertions';
 import { join, resolve } from 'path';
 import { readFileSync } from 'fs';
@@ -128,6 +128,27 @@ test.describe('Content Moderation @regression', () => {
             assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
         });
     })
+
+    assistants.forEach(assistant => {
+        test(`HGPT-424: content moderation - validate SSN message ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            await header.selectAssistant(assistant);
+            const query = '644-03-0199';
+            await prompt.enterTextInTextarea(query);
+            await chatWindow.alertMsg.waitFor({ state: 'visible' });
+            await assert.assertElementContainsText(chatWindow.alertMsg, 'personal information', 10000);
+        });
+    })
+
+    assistants.forEach(assistant => {
+        test(`HGPT-424: content moderation - verify user is able to type 9 digit number ${assistant}`, async () => {
+            console.log('Running test for:', assistant);
+            const query = '644030199';
+            await chatWindow.verifyChatResponse(assistant, query, '', async (appResponse) => {
+                await assert.assertIsTruthy(appResponse, `Response is empty for ${assistant}`);
+            });
+        });
+    });
 
 });
 

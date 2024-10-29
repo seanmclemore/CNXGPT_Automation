@@ -13,6 +13,7 @@ export class ChatWindow {
         this.page = page;
         this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
         this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
+        this.alertMsg = page.getByRole('alert');
         header = new Header(this.page);
         prompt = new Prompt(this.page);
     }
@@ -122,11 +123,9 @@ export class ChatWindow {
         for (let i = 0; i < count; i++) {
             await aiResponseLocators.nth(i).waitFor({ state: 'visible' });
             const responseText = await aiResponseLocators.nth(i).evaluate(el => el.innerText.trim());
-
             aiResponses.push(responseText);
         }
         const combinedResponse = aiResponses.join(' ');
-
         console.log('Combined AI Response:', combinedResponse);
         return combinedResponse;
     }
@@ -188,7 +187,6 @@ export class ChatWindow {
     * @param {string} promptText - Capturing the prompt message in UI 
     * @author Lalitha
     */
-
     async captureResponse(promptText) {
         try {
             const linkResponse = await this.page.getByText(promptText);
