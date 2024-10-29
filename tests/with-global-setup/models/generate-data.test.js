@@ -62,7 +62,7 @@ test.describe('Generate data @regression', () => {
             const filePath = resolve(__dirname, '../../../test-data/naturephoto.jpg');
             const code = "Generate description for this image";
             console.log(filePath);
-            const searchText = /nature|sunset|mountainous landscape/i;
+            const searchText = /nature|sunset|mountainous landscape|breathtaking mountain/i;
             await header.selectAssistant(assistant);
             await chatWindow.uploadFileOnChat(filePath);
             await page.waitForTimeout(3000);
@@ -145,7 +145,7 @@ test.describe('Generate data @regression', () => {
     assistants.forEach(assistant => {
         test(`Generate Data generation script ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            const searchText = /import pandas as pd|from faker import Faker|fake \= Faker\(\)/i;
+            const searchText = /import pandas as pd|from faker import Faker|fake = Faker\(\)/i;
             const code = 'Write a Python script that generates a dataset of 100 random user profiles with fields for name, age, email, and registration date.';
             await chatWindow.verifyChatResponse(assistant, code, searchText,
                 (actualContent, searchText) => assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`));

@@ -17,7 +17,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-
+  fullyParallel:false,
   testDir: 'tests/with-global-setup',
   retries: 0,
   timeout: 120000,
