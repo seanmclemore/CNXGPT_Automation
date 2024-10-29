@@ -112,7 +112,7 @@ async assertElementAttribute(locator, attribute, value, timeout = 30000) {
  * @throws {Error} Throws an error if the page title does not match the expected title.
  * @author Sean Mclemore
  */
-async assertPageTitle(expectedTitle, timeout = 30000) {
+async assertPageTitle(expectedTitle) {
     try {
         await expect(this.page.title()).resolves.toBe(expectedTitle);
         console.log(`Page title is "${expectedTitle}"`);
@@ -132,7 +132,7 @@ async assertPageTitle(expectedTitle, timeout = 30000) {
  * @throws {Error} Throws an error if the input field's value does not match the expected value.
  * @author Sean Mclemore
  */
-async assertInputValue(selector, expectedValue, timeout = 30000) {
+async assertInputValue(selector, expectedValue) {
     try {
         const value = await this.page.locator(selector).inputValue();
         expect(value).toBe(expectedValue);
@@ -156,6 +156,7 @@ async assertTrue(condition, message = 'Assertion failed.') {
       console.log('Assertion passed: The condition is true.');
     } catch (error) {
       console.error(message);
+      console.error(error);
       throw new Error(message); // Re-throw the error with a custom message
     }
   }
@@ -182,6 +183,7 @@ async assertTrue(condition, message = 'Assertion failed.') {
       console.log('Assertion passed: The text matches the regex.');
     } catch (error) {
       console.error(message);
+      console.error(error);
       throw new Error(message);
     }
   }
@@ -201,6 +203,7 @@ async assertTrue(condition, message = 'Assertion failed.') {
       console.log(`Assertion passed: ${value} is truthy.`);
   } catch (error) {
       console.error(message);
+      console.error(error);
       throw new Error(message);
   }
 }

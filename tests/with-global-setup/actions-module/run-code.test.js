@@ -19,8 +19,6 @@
 import { test } from '@playwright/test';
 import { LoginPage } from '../../../pages/login-page';
 import { Assertions } from '../../../utils/assertions';
-import { Header } from '../../../components/header';
-import { Prompt } from '../../../components/prompt';
 import { ChatWindow } from '../../../components/chat-window';
 import { join } from 'path';
 import { readFileSync } from 'fs';
@@ -33,16 +31,12 @@ const assistants = assistantsData.assistants;
 test.describe('Run code @regression', () => {
    let loginPage;
    let assert;
-    let header;
-    let prompt;
     let chatWindow;
     let page;
 
     test.beforeEach(async ({ page: p }) => {
     page = p;
     loginPage = new LoginPage(page);
-    header = new Header(page); 
-    prompt = new Prompt(page); 
     assert = new Assertions(page); 
     chatWindow = new ChatWindow(page); 
     await loginPage.navigateToLogin();
