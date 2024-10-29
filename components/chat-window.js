@@ -13,6 +13,9 @@ export class ChatWindow {
         this.page = page;
         this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
         this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
+        this.alertMsg = page.getByRole('alert');
+        this.loadingIcon = page.locator('svg.text-brand-purple');
+        
         header = new Header(this.page);
         prompt = new Prompt(this.page);
     }
@@ -198,6 +201,44 @@ export class ChatWindow {
         } catch (error) {
             console.error("Error finding chat response:", error); // Log the error
         }
-
     }
+
+    /**
+    * Selects an assistant and sends a message in the chat.
+    *
+    * @param {string} assistant - The assistant to be selected.
+    * @param {string} message - The message to be sent to the assistant.
+    * @author Sean Mclemore
+    */
+    async sendMessageToAssistant(assistant, message) {
+       await header.selectAssistant(assistant);
+       await prompt.enterTextInTextarea(message);
+    }
+
+    /**
+    * Validates that an image is visible in the chat message view after a request is made.
+    *
+    * @param {import('playwright').Page} page - The Playwright page object.
+    * @param {number} timeout - The timeout duration for waiting for the image to be visible (in milliseconds).
+    * 
+    * @throws {Error} Throws an error if the image is not visible within the timeout.
+    * @author Sean Mclemore
+    */
+    async validateGeneratedImage(page, timeout = 30000) {
+        console.log('waiting for image progress bar to complete..');
+        await this.loadingIcon.waitFor({ state: 'visible', timeout });
+        await this.loadingIcon.waitFor({ state: 'hidden', timeout });
+        console.log('progress bar completed...');
+        const imageLocator = page.locator('#cnx-chat-message-view button img');
+        try {
+            console.log('Verifying image is being generated');
+            await imageLocator.waitFor({ state: 'visible', timeout });
+            const isVisible = await imageLocator.isVisible();
+            console.log('Image status: '+ isVisible);
+            return isVisible;
+        } catch (error) {
+            console.error(`Error while checking visibility of image. Error: ${error.message}`);
+       return false;
+   }
+}
 }

@@ -31,6 +31,7 @@ test.describe('Generate image @regression', () => {
     let assert;
     let header;
     let prompt;
+    let chatWindow;
     let page;
     let factory;
 
@@ -40,6 +41,7 @@ test.describe('Generate image @regression', () => {
         header = factory.createComponent('header');
         prompt = factory.createComponent('prompt');
         loginPage = factory.createComponent('login');
+        chatWindow = factory.createComponent('chatWindow');
         assert = new Assertions(page);
         // @ts-ignore
         await loginPage.navigateToLogin();
