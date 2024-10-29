@@ -144,8 +144,8 @@ test.describe('Content Moderation @regression', () => {
         test(`HGPT-424: content moderation - verify user is able to type 9 digit number ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const query = '644030199';
-            await chatWindow.verifyChatResponse(assistant, query, '', async (actualContent) => {
-                await assert.assertIsTruthy(actualContent, `Response is empty for ${assistant}`);
+            await chatWindow.verifyChatResponse(assistant, query, '', async (appResponse) => {
+                await assert.assertIsTruthy(appResponse, `Response is empty for ${assistant}`);
             });
         });
     });
