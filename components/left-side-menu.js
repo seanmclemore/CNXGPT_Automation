@@ -26,6 +26,7 @@ export class LeftSideMenu {
     this.linkResponseContent = page.getByText('Can you tell me a fun fact?');
     this.headerShareBtn = page.locator("//button[@id='presets-button']");
     this.closeBtn = page.getByRole('button', { name: 'Close' });
+    this.newChatTxt= page.getByRole('link', { name: 'New Chat' }).nth(1);
   }
 
   /*
@@ -45,7 +46,9 @@ export class LeftSideMenu {
   * @author Lalitha 
   */
   async leftPanelShareLink() {
-    try {
+    try{
+      //to do with new chat text logic 
+      await new Promise(resolve => setTimeout(resolve, 10000));
       await this.leftChatBtn.click();
       console.log("Clicked on the new chat in the left side panel");
     } catch (error) {
@@ -64,8 +67,7 @@ export class LeftSideMenu {
       await this.shareButton.click();
       await this.createLink.click();
       console.log("Clicked on the shareButton and createLink");
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      await this.closeBtn.click();      
+      await new Promise(resolve => setTimeout(resolve, 5000));           
     } catch (error) {
       console.error("Error clicking share or create link button:", error);      
     }
@@ -108,7 +110,8 @@ export class LeftSideMenu {
   */
   async profileSharedLinkSteps(promptMessage) {
     await this.leftPanelShareLink();
-    await this.leftSharedLink();    
+    await this.leftSharedLink(); 
+    await this.closeBtn.click();    
     await new Promise(resolve => setTimeout(resolve, 15000));
     await this.profile.click();
     await this.settings.click();
