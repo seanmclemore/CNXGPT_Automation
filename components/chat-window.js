@@ -215,18 +215,17 @@ export class ChatWindow {
     /**
     * Validates that an image is visible in the chat message view after a request is made.
     *
-    * @param {import('playwright').Page} page - The Playwright page object.
     * @param {number} timeout - The timeout duration for waiting for the image to be visible (in milliseconds).
     * 
     * @throws {Error} Throws an error if the image is not visible within the timeout.
     * @author Sean Mclemore
     */
-    async validateGeneratedImage(page, timeout = 30000) {
+    async validateGeneratedImage(timeout = 30000) {
         console.log('waiting for image progress bar to complete..');
         await this.loadingIcon.waitFor({ state: 'visible', timeout });
         await this.loadingIcon.waitFor({ state: 'hidden', timeout });
         console.log('progress bar completed...');
-        const imageLocator = page.locator('#cnx-chat-message-view button img');
+        const imageLocator = this.page.locator('#cnx-chat-message-view button img');
         try {
             console.log('Verifying image is being generated');
             await imageLocator.waitFor({ state: 'visible', timeout });

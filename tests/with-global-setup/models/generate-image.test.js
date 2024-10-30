@@ -53,7 +53,7 @@ test.describe('Generate image @regression', () => {
             console.log('Running test for:', assistant);
             const query = 'Generate a portrait of a person with short brown hair, wearing glasses, and smiling.';
             await chatWindow.sendMessageToAssistant(assistant, query);
-            const isImageVisible = await chatWindow.validateGeneratedImage(page);
+            const isImageVisible = await chatWindow.validateGeneratedImage();
             assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
         });
     })
@@ -63,7 +63,7 @@ test.describe('Generate image @regression', () => {
             console.log('Running test for:', assistant);
             const query = 'Create an image of a custom-designed pair of running shoes based on the description: lightweight, breathable, and with a red and black color scheme.';
             await chatWindow.sendMessageToAssistant(assistant, query);
-            const isImageVisible = await chatWindow.validateGeneratedImage(page);
+            const isImageVisible = await chatWindow.validateGeneratedImage();
             assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
         });
     })
@@ -73,7 +73,7 @@ test.describe('Generate image @regression', () => {
             console.log('Running test for:', assistant);
             const query = 'Generate an image of a bustling city street with detailed buildings, cars, and pedestrians during the day.';
             await chatWindow.sendMessageToAssistant(assistant, query);
-            const isImageVisible = await chatWindow.validateGeneratedImage(page);
+            const isImageVisible = await chatWindow.validateGeneratedImage();
             assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
         });
     })
@@ -83,7 +83,7 @@ test.describe('Generate image @regression', () => {
             console.log('Running test for:', assistant);
             const query = 'Create an abstract painting with vibrant colors and geometric shapes.';
             await chatWindow.sendMessageToAssistant(assistant, query);
-            const isImageVisible = await chatWindow.validateGeneratedImage(page);
+            const isImageVisible = await chatWindow.validateGeneratedImage();
             assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
         });
     })
@@ -93,7 +93,7 @@ test.describe('Generate image @regression', () => {
             console.log('Running test for:', assistant);
             const query = 'Generate a high-resolution image of a serene mountain landscape with a clear sky and a calm lake in the foreground.';
             await chatWindow.sendMessageToAssistant(assistant, query);
-            const isImageVisible = await chatWindow.validateGeneratedImage(page);
+            const isImageVisible = await chatWindow.validateGeneratedImage();
             assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
         });
     })
