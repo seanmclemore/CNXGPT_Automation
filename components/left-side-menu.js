@@ -64,8 +64,7 @@ export class LeftSideMenu {
       await this.shareButton.click();
       await this.createLink.click();
       console.log("Clicked on the shareButton and createLink");
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      await this.closeBtn.click();      
+      await new Promise(resolve => setTimeout(resolve, 5000));           
     } catch (error) {
       console.error("Error clicking share or create link button:", error);      
     }
@@ -108,7 +107,8 @@ export class LeftSideMenu {
   */
   async profileSharedLinkSteps(promptMessage) {
     await this.leftPanelShareLink();
-    await this.leftSharedLink();    
+    await this.leftSharedLink(); 
+    await this.closeBtn.click();    
     await new Promise(resolve => setTimeout(resolve, 15000));
     await this.profile.click();
     await this.settings.click();

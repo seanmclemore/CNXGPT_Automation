@@ -57,7 +57,7 @@ test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
         await page.close();
     });
 
-    test('TC: assistant builder- File Upload and Verify', async () => {
+    test('TC: assistant builder- File Upload and Verify -Group 1', async () => {
         try {
 
             let listofFiles = ['code.php', 'fileName.json', 'hello_world.ts', 'helloWorld.c', 'linked_list.py']
@@ -79,7 +79,7 @@ test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
         }
     });
 
-    test('TC: assistant builder- Next Five Files Upload and Verify', async () => {
+    test('TC: assistant builder- File Upload and Verify -Group 2', async () => {
         try {
             await header.selectAssistant(assistantName);
             let listofFiles = ['list.rb', 'Python_Data_Structures_Overview.pptx',
@@ -92,6 +92,31 @@ test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
                 join(fileList, 'quickSort.js'),
                 join(fileList, 'README.md'),
                 join(fileList, 'technology_impact.pdf')
+            ];
+            await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
+            
+
+        } catch (error) {
+            console.error('Error during assistant creation:', error);
+            throw error; // Rethrow to indicate test failure
+        }
+    });
+
+    test('TC: assistant builder- File Upload and Verify -Group 3', async () => {
+        try {
+            await header.selectAssistant(assistantName);
+            let listofFiles = ['world.cpp', 'vs-42.docx',
+                'cucumber-report-html.html', 'TracesPageObject.java', 'scenario16.txt','technology_overview.tex','technology_styles.css']
+
+            console.log(join(fileList, 'world.cpp'));
+            let listofFilesPath = [
+                join(fileList, 'world.cpp'),
+                join(fileList, 'vs-42.docx'),
+                join(fileList, 'cucumber-report-html.html'),
+                join(fileList, 'TracesPageObject.java'),
+                join(fileList, 'scenario16.txt'),
+                join(fileList, 'technology_overview.tex'),
+                join(fileList, 'technology_styles.css'),
             ];
             await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
             
