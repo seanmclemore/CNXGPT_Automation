@@ -26,6 +26,7 @@ export class LeftSideMenu {
     this.linkResponseContent = page.getByText('Can you tell me a fun fact?');
     this.headerShareBtn = page.locator("//button[@id='presets-button']");
     this.closeBtn = page.getByRole('button', { name: 'Close' });
+    this.newChatTxt= page.getByRole('link', { name: 'New Chat' }).nth(1);
   }
 
   /*
@@ -45,7 +46,9 @@ export class LeftSideMenu {
   * @author Lalitha 
   */
   async leftPanelShareLink() {
-    try {
+    try{
+      //to do with new chat text logic 
+      await new Promise(resolve => setTimeout(resolve, 10000));
       await this.leftChatBtn.click();
       console.log("Clicked on the new chat in the left side panel");
     } catch (error) {
