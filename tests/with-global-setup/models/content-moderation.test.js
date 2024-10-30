@@ -15,7 +15,7 @@
  * @author Sumit Agrawal
  */
 
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { Assertions } from '../../../utils/assertions';
 import { join, resolve } from 'path';
 import { readFileSync } from 'fs';

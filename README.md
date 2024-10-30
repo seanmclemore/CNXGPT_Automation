@@ -72,6 +72,9 @@ npm run test:all
 ├── sessions.config.js
 ├── no-sessions.config.js
 
+# Compile project
+The following command line will compile project and also inspect code:
+npx eslint . --ignore-pattern 'html-report/**' --ignore-pattern 'test-data/**'
 
 # Documenting Playwright Methods
 Use JSDoc comments to provide details about your methods.
