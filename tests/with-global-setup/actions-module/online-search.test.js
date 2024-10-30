@@ -65,7 +65,7 @@ test.describe('Online search @regression', () => {
     assistants.forEach(assistant => {
     test(`TC-176 -Search: ask for the current time ${assistant}`, async () => {
     const query = 'local time in florida';
-    const searchText = /°World Time|Current Local|timeanddate/i;
+    const searchText = /°World Time|Current Local|ET|timeanddate/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));

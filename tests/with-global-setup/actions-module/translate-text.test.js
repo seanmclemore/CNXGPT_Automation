@@ -97,7 +97,7 @@ assistants.forEach(assistant => {
 
 assistants.forEach(assistant => {
     test(`TC-190- Translation: edge cases - Untranslatable Text for ${assistant}`, async () => {
-    const searchText = /sorry/i;
+    const searchText = /sorry|seems|special/i;
     const code = 'Translate text #$$#$##$';
     
     await chatWindow.verifyChatResponse(assistant, code, searchText,

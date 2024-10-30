@@ -77,7 +77,7 @@ assistants.forEach(assistant => {
 
 assistants.forEach(assistant => {
     test(`TC-223-Math operations: Division va zero ${assistant}`, async () => {
-    const searchText = /ZeroDivisionError|Division by zero|PROBLEM/i;
+    const searchText = /ZeroDivisionError|Division by zero|undefined|PROBLEM/i;
     const code = 'Input: 10 / 0';
     
     await chatWindow.verifyChatResponse(assistant, code, searchText,

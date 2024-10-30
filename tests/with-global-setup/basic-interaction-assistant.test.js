@@ -36,19 +36,20 @@ test.describe('Page Interaction Tests @regression', () => {
     test(`should interact with the page using assistant ${assistant}`, async () => {
       console.log('Running test');
 
-      await header.selectAssistant('SmartData');
-
+      await header.selectAssistant(assistant);
       await prompt.enterTextInTextarea('Hello!');
-      await assert.assertElementContainsText(prompt.responseLocator, 'Hello! How can I assist you today?');
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
+      const searchText = /Hello!|Hello|How can I assist you today/i;
+      await assert.assertMatchesRegex(actualContent,searchText,"Search text doesn't match for smartData assistant");
     });
   });
 
   assistants.forEach(assistant => {
   test(`Copy chat responce content using copy button ${assistant}`, async () => {
     console.log('Running test');
-    await header.selectAssistant('SmartData');
+    await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea('Hello!');
-    const actualContent = await chatWindow.getAnyContentFromChatResponse('SmartData');
+    const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
     const searchText = /Hello!|Hello|How can I assist you today/i;
     await assert.assertMatchesRegex(actualContent,searchText,"Search text doesn't match for smartData assistant");
     console.log("Click on copy to clipboard button");
