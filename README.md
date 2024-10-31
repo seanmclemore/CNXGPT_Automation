@@ -13,10 +13,8 @@ This framework is designed for end-to-end testing using Playwright with JavaScri
 
 # Configuration:
 1. Update the credentials.json file with your login credentials.
-2. # Global setups
+2. # Global setup
 global-setup.js will generate session files for each browser all at once for one particular user account(credentials.json).You can use the existing session files. If required you can generate a new one by deleting the existing one, run the existing sample test located in tests/ chat.specs.js. Durign this process when the test script takes you to the DUO page, provide the code, and click on the next button till you complete the Auth process. If for any reason you fail logging in, please delete the generated state.json file and retry. 
-
-no-lobal-setup.js will allow the user to run tests without using any created sessions, It will launch the desired browser.
 
 # Run tests
 Using global-setup.js:
@@ -26,36 +24,28 @@ Execute your tests using Playwright's test runner to run tests with global-setup
 3. To run all tests using webKit: npx playwright test --config=sessions.config.js --project=webkit
 4. To run all tests using firefox: npx playwright test --config=sessions.config.js --project=firefox
 
-5. To run by class name: npx playwright test tests/with-global-setup/basic-interaction-assistant.test.js --config=sessions.config.js --project=Chrome
+5. To run by class name: npx playwright test tests/cnx-chat/basic-interaction-assistant.test.js --config=sessions.config.js --project=Chrome
 
-Using no-global-setup.js:
-Execute your tests using Playwright's test runner to run tests with no-global-setup
-1. To run all tests using chrome, firefox and webkit: npx playwright test --config=no-sessions.config.js
-2. To run all tests using chrome: npx playwright test --config=no-sessions.config.js --project=chrome 
-3. To run all tests using webKit: npx playwright test --config=no-sessions.config.js --project=webkit
-4. To run all tests using firefox: npx playwright test --config=no-sessions.config.js --project=firefox
-
-5. To run by class name: npx playwright test tests/without-global-setup/yourtest.test.js --config=sessions.config.js --project=Chrome
+5. To run by class name: npx playwright test tests/cnx-chat/yourtest.test.js --config=sessions.config.js --project=Chrome
 
 Running test with UI mode:
-Use the 2 commands to run group with sessions, and group without sessions:
-1. using sessions: npx playwright test --config=sessions.config.js --ui
-2. without the sessions: npx playwright test --config=no-sessions.config.js --ui
+Use the following command to run group with sessions, and group without sessions:
+npx playwright test --config=sessions.config.js --ui
 
 Run all tests including the ones without any global setup:
 npm run test:all
 
+Running all tests using workers and generate html report:
+CNXGPT_Automation % npx playwright test tests/cnx-chat/  --config=sessions.config.js --project=chrome --reporter=html --workers=2
+
 # Project Structure (Design pattern: Component-Based Page Object Model)
 
-├── global-setups
-    ├── global-setup.js
-    ├── no-global-setup.js
 ├── tests
-│   ├── with-global-setup
+│   ├── cnx-chat
 │   │   ├── login.spec.js
 │   │   └── anyOther.spec.js
-│   ├── without-global-setup
-│   │   └── standalone.spec.js
+│   ├── admin-center
+│   │   └── yourtest.test.js
 │   └── ...  // other test files
 ├── components
     ├── header
@@ -64,13 +54,13 @@ npm run test:all
     ├── right-menu
 ├── pages
 │   ├── login.page.js
-│   └── dashboard.page.js
+│   └── otherpage.page.js
 └── utils
     ├── helper.js
     ├── Assertions.js
     └── ...  // other utility files
 ├── sessions.config.js
-├── no-sessions.config.js
+├── global-setup.js
 
 # Compile project
 The following command line will compile project and also inspect code:
