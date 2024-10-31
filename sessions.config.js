@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import path from 'path';
 
 export default defineConfig({
-  globalSetup: path.resolve(__dirname, './global-setups/global-setup.js'),
+  globalSetup: path.resolve(__dirname, './global-setup.js'),
 
   use: {
     storageState: null,
@@ -18,7 +18,7 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
   fullyParallel:false,
-  testDir: 'tests/with-global-setup',
+  testDir: 'tests/',
   retries: 0,
   timeout: 120000,
   
