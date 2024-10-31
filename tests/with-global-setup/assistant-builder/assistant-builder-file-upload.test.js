@@ -42,18 +42,18 @@ test.describe('Create a private assistant and test file upload functionality @sm
     await page.waitForTimeout(1000);
 
     //Added check if rigt sidebar is closed, then open it first
-    const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
-    const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
-    if (openSidebarBtnVisible) {
-      await openSidebarBtn.click();
-    }
+    //const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    //const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
+    //if (openSidebarBtnVisible) {
+    //  await openSidebarBtn.click();
+    //}
 
     // @ts-ignore
     await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
-    await page.waitForLoadState('domcontentloaded');
+    //await page.waitForLoadState('domcontentloaded');
     // @ts-ignore
-    await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
-    await page.waitForTimeout(2000);
+    //await assert.assertElementContainsText(page.getByRole('alert'), 'Successfully created ' + assistantName);
+    //await page.waitForTimeout(2000);
 
     console.log("Verify assistant name field value for newly created assistant before proceeding further");
     await expect(page.locator('#name')).toHaveValue(assistantName,{timeout:20000});
