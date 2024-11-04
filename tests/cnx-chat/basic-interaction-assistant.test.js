@@ -1,11 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/login-page';
-import { Header } from '../../components/header';
-import { Prompt } from '../../components/prompt';
 import { Assertions } from '../../utils/assertions';
 import { join } from 'path';
 import { readFileSync } from 'fs';
-import { ChatWindow } from '../../components/chat-window';
+const { PageFactory } = require('../../components/pageFactory');
 
 // Load the assistants from the JSON file
 const assistantsFilePath = join(__dirname, '../../test-data/assistants.json');
@@ -20,14 +17,16 @@ test.describe('Page Interaction Tests @regression', () => {
   let prompt;
   let assert;
   let chatWindow;
+  let factory;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
-    loginPage = new LoginPage(page);
-    header = new Header(page); 
-    prompt = new Prompt(page); 
+    factory = new PageFactory(page)
+    loginPage = factory.createComponent('login');
+    chatWindow = factory.createComponent('chatWindow');
+    prompt = factory.createComponent('prompt');
+    header = factory.createComponent('header');
     assert = new Assertions(page); 
-    chatWindow = new ChatWindow(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });

@@ -1,5 +1,5 @@
 //@ts-check
-const { LoginPage } = require('../pages/login-page');
+const { CnxLoginPage } = require('../pages/cnx-chat/login-page');
 const { Header } = require('./header');
 const { Prompt } = require('./prompt');
 const { RightSideMenu } = require('./right-side-menu');
@@ -15,7 +15,7 @@ export class PageFactory {
     createComponent(type) {
         switch (type) {
             case 'login':
-                return new LoginPage(this.page);
+                return new CnxLoginPage(this.page);
             case 'header':
                 return new Header(this.page);
             case 'rightMenu':

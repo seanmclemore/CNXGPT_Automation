@@ -14,13 +14,12 @@
  */
 
 import { test } from '@playwright/test';
-import { LoginPage } from '../../../pages/login-page';
 import { Assertions } from '../../../utils/assertions';
-import { Header } from '../../../components/header';
 import { Prompt } from '../../../components/prompt';
 import { ChatWindow } from '../../../components/chat-window';
 import { join } from 'path';
 import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
 const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
@@ -34,11 +33,14 @@ test.describe('Analize data @regression', () => {
     let prompt;
     let chatWindow;
     let page;
+    let factory;
 
     test.beforeEach(async ({ page: p }) => {
     page = p;
-    loginPage = new LoginPage(page);
-    header = new Header(page); 
+    factory = new PageFactory(page);
+    loginPage = factory.createComponent('login');
+    header = factory.createComponent('header');
+    prompt = factory.createComponent('prompt');
     prompt = new Prompt(page); 
     assert = new Assertions(page); 
     chatWindow = new ChatWindow(page); 

@@ -1,4 +1,4 @@
-import config from '../sessions.config.js';
+import config from './sessions.config.js';
 const { baseURL } = config.use;
 const { chromium, firefox, webkit } = require('@playwright/test');
 const fs = require('fs');
@@ -7,11 +7,11 @@ const path = require('path');
 // Define browser types and user data
 // TODO: Generate session files for multiple users.
 const browsers = {
-  chromium: { instance: chromium, statePath: path.resolve(__dirname, '../sessions/state-chrome.json') },
-  firefox: { instance: firefox, statePath: path.resolve(__dirname, '../sessions/state-firefox.json') },
-  webkit: { instance: webkit, statePath: path.resolve(__dirname, '../sessions/state-webkit.json') },
+  chromium: { instance: chromium, statePath: path.resolve(__dirname, 'sessions/state-chrome.json') },
+  firefox: { instance: firefox, statePath: path.resolve(__dirname, 'sessions/state-firefox.json') },
+  webkit: { instance: webkit, statePath: path.resolve(__dirname, 'sessions/state-webkit.json') },
 };
-const credentialsPath = path.resolve(__dirname, '../credentials.json');
+const credentialsPath = path.resolve(__dirname, 'credentials.json');
  
  
 // Function to read credentials from a JSON file
@@ -85,17 +85,11 @@ async function performLogin(page) {
         await page.locator('button[type="submit"]').click();
         await page.waitForTimeout(20000);
         await page.getByRole('button', { name: 'Yes' }).click();
-      } else if (auth === "pipeline") {
-        await page.locator('#username').fill(email);
-        await page.locator('button[type="submit"]').click();
-        await page.locator('#passwordInput').waitFor({ state: 'visible', timeout: 100000 });
-        await page.fill('#passwordInput', password);
-        await page.click('#submitButton');
-      } else {
+      } 
+        else {
         console.log("Login failed: Unsupported authentication method");
         return false;
       }
-
       // Wait for an element to confirm login success
       await page.getByTestId('presets-button').waitFor({ state: 'visible' });
       return true; // Return true if login was successful
