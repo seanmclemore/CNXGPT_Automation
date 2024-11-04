@@ -41,14 +41,14 @@ const filesToUploadGroup4 = [
 ];
 
 async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) {
-    const assert = new Assertions(page); // Create a new instance of Assertions
-    const fileList = await fetchFilePath(); // Fetch the file path here
+    const assert = new Assertions(page);
+    const fileList = await fetchFilePath();
 
     for (const file of groupFiles) {
         const filePath = join(fileList, file);
         await rightMenu.fileSearchUpload(assistantName, [file], [filePath]);
         const errorMessage = await rightMenu.verifyUploadedFiles([file], assistantName);
-        assert.softAssert(errorMessage); // Use softAssert to capture any errors
+        assert.softAssert(errorMessage);
     }
     assert.checkErrors(); 
 }
