@@ -18,13 +18,10 @@
  */
 
 import { test } from '@playwright/test';
-import { LoginPage } from '../../../pages/login-page';
 import { Assertions } from '../../../utils/assertions';
-import { Header } from '../../../components/header';
-import { Prompt } from '../../../components/prompt';
-import { ChatWindow } from '../../../components/chat-window';
 import { join } from 'path';
 import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
 const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
@@ -38,14 +35,16 @@ test.describe('Translate content @regression', () => {
     let prompt;
     let chatWindow;
     let page;
+    let factory;
 
-    test.beforeEach(async ({ page: p }) => {
+    test.beforeEach(async ({ page: p }) => { 
     page = p;
-    loginPage = new LoginPage(page);
-    header = new Header(page); 
-    prompt = new Prompt(page); 
+    factory = new PageFactory(page)   
+    loginPage = factory.createComponent('login');
+    chatWindow = factory.createComponent('chatWindow');
+    header = factory.createComponent('header');
+    prompt = factory.createComponent('prompt');
     assert = new Assertions(page); 
-    chatWindow = new ChatWindow(page); 
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
     });

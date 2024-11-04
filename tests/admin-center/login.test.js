@@ -1,8 +1,8 @@
 import { test } from '@playwright/test';
-import { LoginPage } from '../../pages/login-page';
-
+import { CnxLoginPage } from '../../pages/cnx-chat/login-page';
+//TODO: Create and call login steps for admin center
 test('should login and verify success element is visible', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+  const loginPage = new CnxLoginPage(page);
 
   // Navigate to the login page
   await loginPage.navigateToLogin();

@@ -19,13 +19,11 @@
  * 
  * @author Sean Mclemore
  */
-
 import { test } from '@playwright/test';
-import { LoginPage } from '../../../pages/login-page';
 import { Assertions } from '../../../utils/assertions';
-import { ChatWindow } from '../../../components/chat-window';
 import { join } from 'path';
 import { readFileSync } from 'fs';
+import { PageFactory } from '../../../components/pageFactory';
 
 const assistantsFilePath = join(__dirname, '../../../test-data/assistants.json');
 
@@ -35,16 +33,18 @@ const assistants = assistantsData.assistants;
 
 
 test.describe('Online search @regression', () => {
-   let loginPage;
-   let assert;
+    let factory;
+    let loginPage;
+    let assert;
     let chatWindow;
     let page;
 
     test.beforeEach(async ({ page: p }) => {
     page = p;
-    loginPage = new LoginPage(page);
+    factory = new PageFactory(page)    
+    loginPage = factory.createComponent('login');
+    chatWindow = factory.createComponent('chatWindow');
     assert = new Assertions(page); 
-    chatWindow = new ChatWindow(page); 
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
     });
@@ -65,7 +65,7 @@ test.describe('Online search @regression', () => {
     assistants.forEach(assistant => {
     test(`TC-176 -Search: ask for the current time ${assistant}`, async () => {
     const query = 'local time in florida';
-    const searchText = /°World Time|Current Local|ET|timeanddate/i;
+    const searchText = /°World Time|Current Local|ET|EST|timeanddate/i;
     
     await chatWindow.verifyChatResponse(assistant, query, searchText,
     (actualContent, searchText) => assert.assertMatchesRegex(actualContent,searchText, `The text does not match. search text: ${searchText} 'and content:${actualContent}`));
