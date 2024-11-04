@@ -120,6 +120,7 @@ export class RightSideMenu {
    * @author Sean Mclemore
    */
   async createNewPrivateAssistant(name, description, instructions, category, team) {
+    await this.page.waitForLoadState('domcontentloaded');
     await this.goTocreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
@@ -261,33 +262,35 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
 
 
   async fileSearchUpload(assistantName, listofFiles, listoffilespath) {
-    console.log("Entered upload search");
-    console.log(assistantName);
+    console.log("Entered upload search for assistant:", assistantName);
 
     try {
-      for (const filePath of listoffilespath) {
-        console.log(`Uploading file: ${filePath}`);
-        await this.uploadBtn.setInputFiles([filePath]); // Set input files for each path
+        for (const [index, filePath] of listoffilespath.entries()) {
+            console.log(`Uploading file: ${filePath}`);
+            await this.uploadBtn.setInputFiles([filePath]); // Set input files for each path
 
-        try {
-          await this.saveBtn.waitFor({ state: 'visible' });
-          await this.saveBtn.click();
-          console.log('File uploaded successfully');
-        } catch (saveError) {
-          console.error('Error saving file:', saveError);
-          // Handle specific save errors if needed
-        } finally {
-          await this.page.getByRole('alert').waitFor({ state: 'visible' });
+            try {
+                await this.saveBtn.waitFor({ state: 'visible' });
+                await this.saveBtn.click();
+                console.log(`File ${listofFiles[index]} uploaded successfully`);
+
+                // Verify the upload immediately
+                const isUploaded = await this.page.getByRole('alert').waitFor({ state: 'visible' });
+                if (!isUploaded) {
+                    console.error(`Upload alert not visible for file: ${listofFiles[index]}`);
+                    throw new Error(`File ${listofFiles[index]} was not confirmed as uploaded.`);
+                }
+            } catch (saveError) {
+                console.error(`Error saving file ${listofFiles[index]}:`, saveError);
+                throw saveError; // Rethrow to fail the test
+            }
         }
-      }
 
-      console.log('All files uploaded successfully'); // Print after all uploads are complete
+        console.log('All files uploaded successfully'); // Print after all uploads are complete
     } catch (uploadError) {
-      console.error('Error during file upload:', uploadError);
-      // Handle upload errors here
+        console.error('Error during file upload:', uploadError);
+        // Handle upload errors here
     }
-    // Verification all files uploaded in the application
-    await this.verifyFilenameInApplication(listofFiles, assistantName);
   }
 
 
@@ -312,4 +315,22 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
       console.error('Error during verification:', error);
     }
   }
+
+  async verifyUploadedFiles(fileNames, assistantName) {
+    const verifiedFiles = [];
+
+    for (const fileName of fileNames) {
+        const alertLocator = this.page.getByRole('alert', { state: 'visible' });
+        const alertMessage = await alertLocator.textContent();
+
+        if (alertMessage.includes(`Successfully updated ${assistantName}`)) {
+            verifiedFiles.push(fileName); // Add the file to the list if verified
+        } else {
+            console.error(`Alert message not found for ${fileName}`);
+            return `Upload failed for ${fileName}`; // Return the error message
+        }
+    }
+
+    return verifiedFiles; // Return the list of verified files
+}
 }

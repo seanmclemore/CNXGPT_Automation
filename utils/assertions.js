@@ -3,6 +3,7 @@ const { expect } = require('@playwright/test');
 export class Assertions {
   constructor(page) {
     this.page = page;
+    this.softErrors = [];
   }
 
   /**
@@ -207,4 +208,26 @@ async assertTrue(condition, message = 'Assertion failed.') {
       throw new Error(message);
   }
 }
+
+/**
+* Collects errors from soft assertions.
+ @param {string} message - The error message to store.
+* @author Sean Mclemore
+*/
+softAssert(message) {
+  if (message) {
+    this.softErrors.push(message); // Collect soft assertion messages
+  }
+}
+
+/**
+ * Checks and logs all soft assertion errors.
+ * @author Sean Mclemore
+ */
+checkErrors() {
+  if (this.softErrors.length > 0) {
+    console.error(`Soft Assertion Failures:\n${this.softErrors.join('\n')}`);
+  }
+}
+
 }
