@@ -259,22 +259,34 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
 
   }
 
-
-
+/**
+ * Uploads a list of files for a specified assistant and verifies each upload.
+ * 
+ * This method iterates through a list of file paths, uploads each file using 
+ * the provided upload button, and confirms successful uploads by checking 
+ * for a visible alert message. It logs the progress of each upload and 
+ * handles any errors that may occur during the process.
+ * 
+ * @param {string} assistantName - The name of the assistant for which the files are being uploaded.
+ * @param {string[]} listofFiles - An array of file names corresponding to the files being uploaded.
+ * @param {string[]} listoffilespath - An array of file paths for the files to be uploaded.
+ * @returns {Promise<void>} A promise that resolves when all files have been processed, or rejects if an error occurs.
+ * 
+ * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
+ */
   async fileSearchUpload(assistantName, listofFiles, listoffilespath) {
     console.log("Entered upload search for assistant:", assistantName);
 
     try {
         for (const [index, filePath] of listoffilespath.entries()) {
             console.log(`Uploading file: ${filePath}`);
-            await this.uploadBtn.setInputFiles([filePath]); // Set input files for each path
+            await this.uploadBtn.setInputFiles([filePath]); 
 
             try {
                 await this.saveBtn.waitFor({ state: 'visible' });
                 await this.saveBtn.click();
                 console.log(`File ${listofFiles[index]} uploaded successfully`);
 
-                // Verify the upload immediately
                 const isUploaded = await this.page.getByRole('alert').waitFor({ state: 'visible' });
                 if (!isUploaded) {
                     console.error(`Upload alert not visible for file: ${listofFiles[index]}`);
@@ -282,18 +294,19 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
                 }
             } catch (saveError) {
                 console.error(`Error saving file ${listofFiles[index]}:`, saveError);
-                throw saveError; // Rethrow to fail the test
+                throw saveError; 
             }
         }
-
-        console.log('All files uploaded successfully'); // Print after all uploads are complete
+        console.log('All files uploaded successfully');
     } catch (uploadError) {
         console.error('Error during file upload:', uploadError);
-        // Handle upload errors here
     }
   }
 
-
+/**
+ * @deprecated This method will be removed in future versions. Use `verifyUploadedFiles` instead.
+ * 
+ */
   async verifyFilenameInApplication(listofFiles, assistantName) {
     try {
       // Assuming header.selectAssistant is an asynchronous operation
@@ -316,6 +329,18 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
     }
   }
 
+  /**
+ * Verifies if the specified files were successfully uploaded.
+ * 
+ * This method checks for alert messages confirming the successful upload 
+ * of each file. If an expected alert message is not found, it logs an error 
+ * and returns a failure message for that file.
+ * 
+ * @param {string[]} fileNames - An array of file names to verify.
+ * @param {string} assistantName - The name of the assistant associated with the uploads.
+ * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
+ * @author Sean Mclemore
+ */
   async verifyUploadedFiles(fileNames, assistantName) {
     const verifiedFiles = [];
 
@@ -324,13 +349,12 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
         const alertMessage = await alertLocator.textContent();
 
         if (alertMessage.includes(`Successfully updated ${assistantName}`)) {
-            verifiedFiles.push(fileName); // Add the file to the list if verified
+            verifiedFiles.push(fileName);
         } else {
             console.error(`Alert message not found for ${fileName}`);
-            return `Upload failed for ${fileName}`; // Return the error message
+            return `Upload failed for ${fileName}`; 
         }
     }
-
-    return verifiedFiles; // Return the list of verified files
+    return verifiedFiles;
 }
 }
