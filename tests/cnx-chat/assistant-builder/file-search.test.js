@@ -53,7 +53,7 @@ async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) 
     assert.checkErrors(); 
 }
 
-test.describe('TC: assistant builder-File Search Upload @smoke', () => {
+test.describe('TC: assistant builder-File Search Upload @regression', () => {
     let page;
     let loginPage;
     let rightMenu;
