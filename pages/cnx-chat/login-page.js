@@ -62,6 +62,8 @@ export class CnxLoginPage {
       console.error('Error during sign-in process:', error.message);
       // Handle the error as needed, such as logging or further actions
     }
+    const productivityMessage = this.page.locator('div.text-token-text-secondary', { hasText: 'Accelerating productivity to transform CX' });
+    await productivityMessage.waitFor({ state: 'visible' });
   }
 
 

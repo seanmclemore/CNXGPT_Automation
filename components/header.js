@@ -22,6 +22,7 @@ export class Header {
  * @param {string} assistantName - The name of the assistant to be selected.
  */
       async selectAssistant(assistantName) {
+        await this.page.waitForLoadState('domcontentloaded');
         await this.comboboxButton.waitFor({ state: 'visible'});
         await this.page.waitForLoadState('networkidle');
         await this.comboboxButton.click();
