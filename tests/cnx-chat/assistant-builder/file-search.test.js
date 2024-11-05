@@ -46,14 +46,14 @@ async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) 
 
     for (const file of groupFiles) {
         const filePath = join(fileList, file);
-        await rightMenu.fileSearchUpload(assistantName, [file], [filePath]);
+        await rightMenu.fileSearchUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
         const errorMessage = await rightMenu.verifyUploadedFiles([file], assistantName);
         assert.softAssert(errorMessage);
     }
     assert.checkErrors(); 
 }
 
-test.describe('TC: assistant builder-File Search Upload @regression', () => {
+test.describe('TC: assistant builder-Code interpreter file upload @regression', () => {
     let page;
     let loginPage;
     let rightMenu;

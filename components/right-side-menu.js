@@ -21,7 +21,7 @@ export class RightSideMenu {
     this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
     this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
     this.fileUploadCodeInterpreterBtn = page.locator('button input').first();
-    this.uploadBtn = page.locator('(//input[@type="file"])[3]');
+    this.fileSearchuploadBtn = page.locator('button input').last();
     this.saveBtn = page.getByText('Save');
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
   }
@@ -274,13 +274,13 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
  * 
  * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
  */
-  async fileSearchUpload(assistantName, listofFiles, listoffilespath) {
+  async fileSearchUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
     console.log("Entered upload search for assistant:", assistantName);
 
     try {
         for (const [index, filePath] of listoffilespath.entries()) {
             console.log(`Uploading file: ${filePath}`);
-            await this.uploadBtn.setInputFiles([filePath]); 
+            await uploadBtnLocator.setInputFiles([filePath]); 
 
             try {
                 await this.saveBtn.waitFor({ state: 'visible' });
