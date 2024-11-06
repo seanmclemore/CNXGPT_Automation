@@ -227,7 +227,9 @@ softAssert(message) {
 checkErrors() {
   if (this.softErrors.length > 0) {
     console.error(`Soft Assertion Failures:\n${this.softErrors.join('\n')}`);
-  }
+    throw new Error("Test failed due to soft assertion errors");
+  }else {
+    console.log("All files uploaded successfully without any errors.");
 }
-
+}
 }

@@ -47,8 +47,11 @@ async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) 
     for (const file of groupFiles) {
         const filePath = join(fileList, file);
         await rightMenu.fileSearchUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
-        const errorMessage = await rightMenu.verifyUploadedFiles([file], assistantName);
+        const errorMessage = await rightMenu.verifyUploadedFiles([file]);
+        console.log("ERROR MESSAGES COUNT::"+ errorMessage.length);
+        if (errorMessage.length > 0) {
         assert.softAssert(errorMessage);
+        }
     }
     assert.checkErrors(); 
 }

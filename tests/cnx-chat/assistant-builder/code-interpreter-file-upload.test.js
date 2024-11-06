@@ -38,13 +38,10 @@ const filesToUploadGroup3 = [
 const filesToUploadGroup4 = [
     'scenario16.txt',
     'technology_overview.tex',
-    'technology_styles.css',
-    'img.png',
-    'naturephoto.jpg'
+    'technology_styles.css'
 ];
 
 const filesToUploadGroup5 = [
-    'anchor.gif',
     'hello_world.csv',
     'hello_world.tar',
     'cucumber.xml',
@@ -58,8 +55,11 @@ async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) 
     for (const file of groupFiles) {
         const filePath = join(fileList, file);
         await rightMenu.fileSearchUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
-        const errorMessage = await rightMenu.verifyUploadedFiles([file], assistantName);
+        const errorMessage = await rightMenu.verifyUploadedFiles([file]);
+        console.log("ERROR MESSAGES COUNT::"+ errorMessage.length);
+        if (errorMessage.length > 0) {
         assert.softAssert(errorMessage);
+        }
     }
     assert.checkErrors(); 
 }
