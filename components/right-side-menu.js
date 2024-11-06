@@ -345,11 +345,11 @@ async fileSearchUpload(assistantName, listofFiles, listoffilespath, uploadBtnLoc
  * @author Sean Mclemore
  */
   async verifyUploadedFiles(fileNames) {
-    const errorMessages = [];  // Collecting errors
+    const errorMessages = []; 
 
     for (const fileName of fileNames) {
         try {
-            const fileElement = this.page.locator(`text=${fileName}`);  // Search for file name text
+            const fileElement = this.page.locator(`text=${fileName}`);
             await fileElement.waitFor({ state: 'visible' , timeout: 10000});
             const isVisible = await fileElement.isVisible();
             
@@ -359,7 +359,6 @@ async fileSearchUpload(assistantName, listofFiles, listoffilespath, uploadBtnLoc
                 console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
                 errorMessages.push(`Upload failed for ${fileName}`);
             }
-
         } catch (error) {
             console.error(`Error while verifying upload for ${fileName}:`, error);
             errorMessages.push(`Upload failed for ${fileName}`);
