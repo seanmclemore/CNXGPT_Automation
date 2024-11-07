@@ -47,6 +47,7 @@ test.describe('TC: assistant builder code interpreter Upload @regression', () =>
     let rightMenu;
     let factory;
     let assertionsHelper;
+    let uploadCodeInterpreterBtn;
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
@@ -54,6 +55,7 @@ test.describe('TC: assistant builder code interpreter Upload @regression', () =>
         loginPage = factory.createComponent('login');
         rightMenu = factory.createComponent('rightMenu');
         assertionsHelper = new AssertionsHelper(page);
+        uploadCodeInterpreterBtn= rightMenu.fileUploadCodeInterpreterBtn;
         await loginPage.navigateToLogin();
         await loginPage.tryClickSignInButton();
         
@@ -68,22 +70,22 @@ test.describe('TC: assistant builder code interpreter Upload @regression', () =>
     });
 
     test('TC: Code interpreter: Upload all files in Group 1', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
     });
 
     test('TC: Code interpreter: Upload all files in Group 2', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
     });
 
     test('TC: Code interpreter: Upload all files in Group 3', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
     });
 
     test('TC: Code interpreter: Upload all files in Group 4', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
     });
 
     test('TC: Code interpreter: Upload all files in Group 5', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
     });
 });

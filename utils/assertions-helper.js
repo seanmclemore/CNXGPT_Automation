@@ -26,13 +26,13 @@ export class AssertionsHelper {
  * @throws {Error} Throws an error if there are any soft assertion failures after the uploads are completed.
  *@author Sean Mclemore
   */
-  async  uploadAndVerifyFiles(groupFiles, assistantName) {
+  async  uploadAndVerifyFiles(groupFiles, assistantName, uploadBtn) {
     for (const file of groupFiles) {
         const filePath = join(fileList, file);  // Get the full file path
         console.log(`Uploading file: ${filePath}`);
 
         // Trigger the upload for the current file
-        await rightMenu.fileUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
+        await rightMenu.fileUpload(assistantName, [file], [filePath], uploadBtn);
 
         // Verify the file upload was successful or not
         const errorMessage = await rightMenu.verifyUploadedFiles([file]);

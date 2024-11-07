@@ -40,12 +40,14 @@ test.describe('TC: assistant builder-Code interpreter file upload @regression', 
     let rightMenu;
     let factory;
     let assertionsHelper;
+    let uploadFileSearchBtn;
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page);
         loginPage = factory.createComponent('login');
         rightMenu = factory.createComponent('rightMenu');
+        uploadFileSearchBtn = rightMenu.fileSearchuploadBtn;
         assertionsHelper = new AssertionsHelper(page);
         await loginPage.navigateToLogin();
         await loginPage.tryClickSignInButton();
@@ -61,18 +63,18 @@ test.describe('TC: assistant builder-Code interpreter file upload @regression', 
     });
 
     test('TC: Upload all files in Group 1 and verify', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName );
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName,uploadFileSearchBtn);
     });
 
     test('TC: Upload all files in Group 2 and verify', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName,uploadFileSearchBtn);
     });
 
     test('TC: Upload all files in Group 3 and verify', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName,uploadFileSearchBtn);
     });
 
     test('TC: Upload all files in Group 4 and verify', async () => {
-        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName,uploadFileSearchBtn);
     });
 });
