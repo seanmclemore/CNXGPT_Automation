@@ -41,7 +41,21 @@ const filesToUploadGroup5 = [
     'hello_world.xlsx'
 ];
 
-test.describe('TC: assistant builder code interpreter Upload @regression', () => {
+const filesToUploadSmokeTest = [
+    'world.cpp',
+    'vs-42.docx',
+    'cucumber-report-html.html',
+    'scenario16.txt',
+    'technology_overview.tex',
+    'technology_styles.css',
+    'hello_world.csv',
+    'hello_world.tar',
+    'cucumber.xml',
+    'hello_world.xlsx'
+];
+
+test.describe('TC: assistant builder code interpreter Upload', () => {
+    test.use({ tags: ['@regression'] });
     let page;
     let loginPage;
     let rightMenu;
@@ -69,23 +83,29 @@ test.describe('TC: assistant builder code interpreter Upload @regression', () =>
         await page.close();
     });
 
-    test('TC: Code interpreter: Upload all files in Group 1', async () => {
+    test('TC: Code interpreter: Upload all files in Group 1 @regression', async () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload all files in Group 2', async () => {
+    test('TC: Code interpreter: Upload all files in Group 2 @regression', async () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload all files in Group 3', async () => {
+    test('TC: Code interpreter: Upload all files in Group 3 @regression', async () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload all files in Group 4', async () => {
+    test('TC: Code interpreter: Upload all files in Group 4 @regression', async () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload all files in Group 5', async () => {
+    test('TC: Code interpreter: Upload all files in Group 5 @regression', async () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
+    });
+
+    test('TC: Code interpreter: Upload 5 files', async ({ page }) => {
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn, page);
+    }, {
+        tags: ['smoke']
     });
 });
