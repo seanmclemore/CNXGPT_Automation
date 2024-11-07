@@ -30,6 +30,7 @@ export default defineConfig({
         headless: false,
         permissions: ["clipboard-read"],
         storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
+        viewport: { width: 1360, height: 633 }
       },
     },
     {
@@ -38,6 +39,7 @@ export default defineConfig({
         browserName: 'firefox',
         headless: false,
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
+        viewport: { width: 1360, height: 633 }
       },
     },
     {
