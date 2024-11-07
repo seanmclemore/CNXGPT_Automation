@@ -55,7 +55,6 @@ const filesToUploadSmokeTest = [
 ];
 
 test.describe('TC: assistant builder code interpreter Upload', () => {
-    //test.use({ tags: ['@regression11'] });
     let page;
     let loginPage;
     let rightMenu;
