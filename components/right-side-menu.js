@@ -20,8 +20,8 @@ export class RightSideMenu {
     this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
     this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
     this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
-    this.fileUploadCodeInterpreterBtn = page.locator('button input').first();
-    this.fileSearchuploadBtn = page.locator('button input').last();
+    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
+    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
     this.saveBtn = page.getByText('Save');
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
   }
