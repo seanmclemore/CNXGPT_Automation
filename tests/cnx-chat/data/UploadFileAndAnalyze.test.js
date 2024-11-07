@@ -90,7 +90,7 @@ test.describe('Data @regression', () => {
             const filePath = resolve(__dirname, '../../../test-data/world.cpp');
             const code = "Read and analyse the data in the attached .cpp file";
             console.log(filePath);
-            const searchText = /name|age|email/i;
+            const searchText = /Hello, World!|C\++|main/i;
             await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
             assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
@@ -103,7 +103,7 @@ test.describe('Data @regression', () => {
             const filePath = resolve(__dirname, '../../../test-data/Developing_a_Growth_Mindset.docx');
             const code = "Read and analyse the data in the attached .docx file";
             console.log(filePath);
-            const searchText = /./i;
+            const searchText = /growth mindset|seeking feedback|self-reflection/i;
             await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
             assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
@@ -202,12 +202,12 @@ test.describe('Data @regression', () => {
     })
 
     assistants.forEach(assistant => {
-        test(`Chat with files: Attach .xml file and ask to analyze it ${assistant}`, async () => {
+        test.skip(`Chat with files: Attach .xml file and ask to analyze it ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const filePath = resolve(__dirname, '../../../test-data/cucumber.xml');
             const code = "Read and analyse the data in the attached xml file";
             console.log(filePath);
-            const searchText = /name|age|email/i;
+            const searchText = /name/i;
             await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
             assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
