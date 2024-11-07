@@ -114,7 +114,7 @@ export class ChatWindow {
         const aiResponseLocators = this.page.locator('.text-message').nth(1).locator('.markdown');
         await this.page.waitForLoadState();
         try {
-            await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: 'visible',timeout:60000});
+            await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: 'visible', timeout: 60000 });
         } catch (error) {
             console.error('copy to clipboard element not found', error.message);
         }
@@ -208,8 +208,8 @@ export class ChatWindow {
     * @author Sean Mclemore
     */
     async sendMessageToAssistant(assistant, message) {
-       await header.selectAssistant(assistant);
-       await prompt.enterTextInTextarea(message);
+        await header.selectAssistant(assistant);
+        await prompt.enterTextInTextarea(message);
     }
 
     /**
@@ -230,11 +230,21 @@ export class ChatWindow {
             console.log('Verifying image is being generated');
             await imageLocator.waitFor({ state: 'visible', timeout });
             const isVisible = await imageLocator.isVisible();
-            console.log('Image status: '+ isVisible);
+            console.log('Image status: ' + isVisible);
             return isVisible;
         } catch (error) {
             console.error(`Error while checking visibility of image. Error: ${error.message}`);
-       return false;
-   }
-}
+            return false;
+        }
+
+    }
+
+    async selectAssistantAndUploadFile(assistant,filePath,text) {
+        await header.selectAssistant(assistant);
+        await this.uploadFileOnChat(filePath);
+        await this.page.waitForTimeout(4000);
+        await prompt.enterTextInTextarea(text);
+    }
+
+
 }

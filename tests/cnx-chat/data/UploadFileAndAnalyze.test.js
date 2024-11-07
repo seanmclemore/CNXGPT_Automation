@@ -50,7 +50,7 @@ test.describe('Data @regression', () => {
         assert = new Assertions(page);
         // @ts-ignore
         await loginPage.navigateToLogin();
-         // @ts-ignore
+        // @ts-ignore
         await loginPage.tryClickSignInButton();
     });
 
@@ -65,12 +65,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached csv file";
             console.log(filePath);
             const searchText = /name|age|email/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -81,12 +78,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached .py file";
             console.log(filePath);
             const searchText = /Linked List|python/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -97,12 +91,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached .cpp file";
             console.log(filePath);
             const searchText = /name|age|email/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -113,28 +104,22 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached .docx file";
             console.log(filePath);
             const searchText = /./i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
     assistants.forEach(assistant => {
         test(`Chat with files: Attach .html file and ask to analyze it ${assistant}`, async () => {
             console.log('Running test for:', assistant);
-            const filePath = resolve(__dirname, '../../../test-data/cucumber-report-html.html');
-            const code = "Read and analyse the data in the attached .html file";
+            const filePath = resolve(__dirname, '../../../test-data/cal.html');
+            const code = "extract and read the data from the attached .html file";
             console.log(filePath);
-            const searchText = /name|age|email/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            const searchText = /Calculator Application|JavaScript|css/i;
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -142,15 +127,12 @@ test.describe('Data @regression', () => {
         test(`Chat with files: Attach image file and ask to analyze it ${assistant}`, async () => {
             console.log('Running test for:', assistant);
             const filePath = resolve(__dirname, '../../../test-data/istockphoto.jpg');
-            const code = "Read and analyse the data in the attached .jpg file";
+            const code = "Read and describe the attached .jpg image";
             console.log(filePath);
-            const searchText = /name|age|email/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            const searchText = /sunset|mountain ranges|green forest/i;
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -161,12 +143,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached .java file";
             console.log(filePath);
             const searchText = /page object|Selenium|Java code/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -177,12 +156,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached .json file";
             console.log(filePath);
             const searchText = /name|age|location|address|city/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -193,12 +169,9 @@ test.describe('Data @regression', () => {
             const code = "Read and extract the data from the attached PDF file";
             console.log(filePath);
             const searchText = / impact of technology|Access to Information/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -209,12 +182,9 @@ test.describe('Data @regression', () => {
             const code = "Read and extract the data in the attached php file";
             console.log(filePath);
             const searchText = /MySQL database|servername|mysqli library/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -225,12 +195,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached xlsx file";
             console.log(filePath);
             const searchText = /Employee Name|Daily work hours/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -241,12 +208,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached xml file";
             console.log(filePath);
             const searchText = /name|age|email/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 
@@ -257,12 +221,9 @@ test.describe('Data @regression', () => {
             const code = "Read and analyse the data in the attached zip file";
             console.log(filePath);
             const searchText = /Playwright Test Report|content in the HTML report/i;
-            await header.selectAssistant(assistant);
-            await chatWindow.uploadFileOnChat(filePath);
-            await page.waitForTimeout(3000);
-            await prompt.enterTextInTextarea(code);
+            await chatWindow.selectAssistantAndUploadFile(assistant,filePath,code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-            assert.assertMatchesRegex(actualText,searchText, `Search text doesn't match for ${assistant}`);
+            assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
         });
     })
 });
