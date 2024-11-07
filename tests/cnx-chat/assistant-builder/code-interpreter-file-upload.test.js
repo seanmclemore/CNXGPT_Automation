@@ -55,7 +55,7 @@ const filesToUploadSmokeTest = [
 ];
 
 test.describe('TC: assistant builder code interpreter Upload', () => {
-    test.use({ tags: ['@regression'] });
+    //test.use({ tags: ['@regression11'] });
     let page;
     let loginPage;
     let rightMenu;
@@ -103,9 +103,8 @@ test.describe('TC: assistant builder code interpreter Upload', () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload 10 files', async ({ page }) => {
+    test('TC: Code interpreter: Upload 10 files @smoke', async ({ page }) => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn, page);
-    }, {
-        tags: ['smoke']
     });
+    
 });
