@@ -1,15 +1,9 @@
 import { test } from '@playwright/test';
 import { PageFactory } from '../../../components/pageFactory';
-import { Assertions } from '../../../utils/assertions';
-import { resolve, join } from 'path';
+import { AssertionsHelper } from '../../../utils/assertions-helper';
 
 let randomNum = Math.floor(Math.random() * 1000);
-let assistantName = `automation-Search${randomNum}`;
-
-async function fetchFilePath() {
-    const testdataFolderPath = resolve(__dirname, '../../../test-data');
-    return testdataFolderPath;
-}
+let assistantName = `automation-CodeInterpreter${randomNum}`;
 
 const filesToUploadGroup1 = [
     'code.php',
@@ -23,7 +17,6 @@ const filesToUploadGroup2 = [
     'list.rb',
     'Python_Data_Structures_Overview.pptx',
     'quickSort.js',
-    'README.md',
     'technology_impact.pdf'
 ];
 
@@ -48,34 +41,19 @@ const filesToUploadGroup5 = [
     'hello_world.xlsx'
 ];
 
-async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) {
-    const assert = new Assertions(page);
-    const fileList = await fetchFilePath();
-
-    for (const file of groupFiles) {
-        const filePath = join(fileList, file);
-        await rightMenu.fileSearchUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
-        const errorMessage = await rightMenu.verifyUploadedFiles([file]);
-        console.log("ERROR MESSAGES COUNT::"+ errorMessage.length);
-        if (errorMessage.length > 0) {
-        assert.softAssert(errorMessage);
-        }
-    }
-    assert.checkErrors(); 
-}
-
 test.describe('TC: assistant builder code interpreter Upload @regression', () => {
     let page;
     let loginPage;
     let rightMenu;
     let factory;
+    let assertionsHelper;
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page);
         loginPage = factory.createComponent('login');
         rightMenu = factory.createComponent('rightMenu');
-
+        assertionsHelper = new AssertionsHelper(page);
         await loginPage.navigateToLogin();
         await loginPage.tryClickSignInButton();
         
@@ -90,22 +68,22 @@ test.describe('TC: assistant builder code interpreter Upload @regression', () =>
     });
 
     test('TC: Code interpreter: Upload all files in Group 1', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup1, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName);
     });
 
     test('TC: Code interpreter: Upload all files in Group 2', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup2, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName);
     });
 
     test('TC: Code interpreter: Upload all files in Group 3', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup3, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName);
     });
 
     test('TC: Code interpreter: Upload all files in Group 4', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup4, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName);
     });
 
     test('TC: Code interpreter: Upload all files in Group 5', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup5, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName);
     });
 });

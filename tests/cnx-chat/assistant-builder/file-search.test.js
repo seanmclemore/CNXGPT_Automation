@@ -1,15 +1,9 @@
 import { test } from '@playwright/test';
 import { PageFactory } from '../../../components/pageFactory';
-import { Assertions } from '../../../utils/assertions';
-import { resolve, join } from 'path';
+import { AssertionsHelper } from '../../../utils/assertions-helper';
 
 let randomNum = Math.floor(Math.random() * 1000);
 let assistantName = `automation-FileSearch${randomNum}`;
-
-async function fetchFilePath() {
-    const testdataFolderPath = resolve(__dirname, '../../../test-data');
-    return testdataFolderPath;
-}
 
 const filesToUploadGroup1 = [
     'code.php',
@@ -40,34 +34,19 @@ const filesToUploadGroup4 = [
     'technology_styles.css'
 ];
 
-async function uploadAndVerifyFiles(groupFiles, assistantName, rightMenu, page) {
-    const assert = new Assertions(page);
-    const fileList = await fetchFilePath();
-
-    for (const file of groupFiles) {
-        const filePath = join(fileList, file);
-        await rightMenu.fileSearchUpload(assistantName, [file], [filePath], rightMenu.fileUploadCodeInterpreterBtn);
-        const errorMessage = await rightMenu.verifyUploadedFiles([file]);
-        console.log("ERROR MESSAGES COUNT::"+ errorMessage.length);
-        if (errorMessage.length > 0) {
-        assert.softAssert(errorMessage);
-        }
-    }
-    assert.checkErrors(); 
-}
-
 test.describe('TC: assistant builder-Code interpreter file upload @regression', () => {
     let page;
     let loginPage;
     let rightMenu;
     let factory;
+    let assertionsHelper;
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page);
         loginPage = factory.createComponent('login');
         rightMenu = factory.createComponent('rightMenu');
-
+        assertionsHelper = new AssertionsHelper(page);
         await loginPage.navigateToLogin();
         await loginPage.tryClickSignInButton();
         
@@ -82,18 +61,18 @@ test.describe('TC: assistant builder-Code interpreter file upload @regression', 
     });
 
     test('TC: Upload all files in Group 1 and verify', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup1, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName );
     });
 
     test('TC: Upload all files in Group 2 and verify', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup2, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName);
     });
 
     test('TC: Upload all files in Group 3 and verify', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup3, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName);
     });
 
     test('TC: Upload all files in Group 4 and verify', async () => {
-        await uploadAndVerifyFiles(filesToUploadGroup4, assistantName, rightMenu, page);
+        await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName);
     });
 });

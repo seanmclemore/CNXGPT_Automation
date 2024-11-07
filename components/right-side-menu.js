@@ -274,7 +274,7 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
  * 
  * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
  */
-async fileSearchUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
+async fileUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
   console.log("Started uploading files for assistant:", assistantName);
 
   try {
