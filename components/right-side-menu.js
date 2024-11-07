@@ -20,8 +20,8 @@ export class RightSideMenu {
     this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
     this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
     this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
-    this.fileUploadCodeInterpreterBtn = page.locator('button input').first();
-    this.uploadBtn = page.locator('(//input[@type="file"])[3]');
+    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
+    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
     this.saveBtn = page.getByText('Save');
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
   }
@@ -274,34 +274,38 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
  * 
  * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
  */
-  async fileSearchUpload(assistantName, listofFiles, listoffilespath) {
-    console.log("Entered upload search for assistant:", assistantName);
+async fileUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
+  console.log("Started uploading files for assistant:", assistantName);
 
-    try {
-        for (const [index, filePath] of listoffilespath.entries()) {
-            console.log(`Uploading file: ${filePath}`);
-            await this.uploadBtn.setInputFiles([filePath]); 
+  try {
+      for (const [index, filePath] of listoffilespath.entries()) {
+          const fileName = listofFiles[index];
+          console.log(`Uploading file: ${filePath}`);
 
-            try {
-                await this.saveBtn.waitFor({ state: 'visible' });
-                await this.saveBtn.click();
-                console.log(`File ${listofFiles[index]} uploaded successfully`);
+          try {
+              await uploadBtnLocator.setInputFiles([filePath]);
+              console.log(`File ${fileName} uploaded.`);
 
-                const isUploaded = await this.page.getByRole('alert').waitFor({ state: 'visible' });
-                if (!isUploaded) {
-                    console.error(`Upload alert not visible for file: ${listofFiles[index]}`);
-                    throw new Error(`File ${listofFiles[index]} was not confirmed as uploaded.`);
-                }
-            } catch (saveError) {
-                console.error(`Error saving file ${listofFiles[index]}:`, saveError);
-                throw saveError; 
-            }
-        }
-        console.log('All files uploaded successfully');
-    } catch (uploadError) {
-        console.error('Error during file upload:', uploadError);
-    }
+              if (this.saveBtn) {
+                  await this.saveBtn.waitFor({ state: 'visible' });
+                  await this.saveBtn.click();
+                  console.log(`Save button clicked after uploading ${fileName}.`);
+              } else {
+                  console.error('Save button not found.');
+              }
+
+          } catch (uploadError) {
+              console.error(`Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`);
+          }
+
+          continue;
+      }
+
+      console.log('File upload process completed.');
+  } catch (overallError) {
+      console.error('Unexpected error during file upload process:', overallError);
   }
+}
 
 /**
  * @deprecated This method will be removed in future versions. Use `verifyUploadedFiles` instead.
@@ -319,7 +323,6 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
         if (filenameElement) {
           
           console.log(`Verification successful: ${uploadedFileName} found in the application`);
-          //await expect.soft(this.page.getByText(uploadedFileName)).toHaveText(filenameElement);
         } else {
           console.error(`Verification failed: ${uploadedFileName} not found in the application`);
         }
@@ -341,20 +344,31 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
  * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
  * @author Sean Mclemore
  */
-  async verifyUploadedFiles(fileNames, assistantName) {
-    const verifiedFiles = [];
+  async verifyUploadedFiles(fileNames) {
+    const errorMessages = []; 
 
     for (const fileName of fileNames) {
-        const alertLocator = this.page.getByRole('alert', { state: 'visible' });
-        const alertMessage = await alertLocator.textContent();
-
-        if (alertMessage.includes(`Successfully updated ${assistantName}`)) {
-            verifiedFiles.push(fileName);
-        } else {
-            console.error(`Alert message not found for ${fileName}`);
-            return `Upload failed for ${fileName}`; 
+        try {
+            const fileElement = this.page.locator(`text=${fileName}`);
+            await fileElement.waitFor({ state: 'visible' , timeout: 10000});
+            const isVisible = await fileElement.isVisible();
+            
+            if (isVisible) {
+                console.log(`File ${fileName} verified as uploaded.`);
+            } else {
+                console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
+                errorMessages.push(`Upload failed for ${fileName}`);
+            }
+        } catch (error) {
+            console.error(`Error while verifying upload for ${fileName}:`, error);
+            errorMessages.push(`Upload failed for ${fileName}`);
         }
     }
-    return verifiedFiles;
+
+    return errorMessages;
 }
+
+   
+
+   
 }
