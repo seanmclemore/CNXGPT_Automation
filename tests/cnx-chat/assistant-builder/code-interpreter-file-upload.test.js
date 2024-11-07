@@ -103,7 +103,7 @@ test.describe('TC: assistant builder code interpreter Upload', () => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test('TC: Code interpreter: Upload 5 files', async ({ page }) => {
+    test('TC: Code interpreter: Upload 10 files', async ({ page }) => {
         await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn, page);
     }, {
         tags: ['smoke']
