@@ -139,7 +139,7 @@ test.describe('Data @regression', () => {
 
     fileTestArray.forEach(fileObj => {
         assistants.forEach(assistant => {
-            test.only(`Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`, async () => {
+            test(`Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`, async () => {
                 console.log('Running test for:', assistant);
                 await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
                 const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
