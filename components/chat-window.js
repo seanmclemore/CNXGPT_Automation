@@ -239,10 +239,13 @@ export class ChatWindow {
 
     }
 
-    async selectAssistantAndUploadFile(assistant,filePath,text) {
+    async selectAssistantAndUploadFile(assistant, filePath, text) {
         await header.selectAssistant(assistant);
         await this.uploadFileOnChat(filePath);
-        await this.page.waitForTimeout(4000);
+        const fileName = filePath.split('\\').pop();
+        console.log(fileName);
+        const fileNameLocator = this.page.getByText(fileName);
+        await fileNameLocator.waitFor({ state: 'visible', timeout: 10000 });
         await prompt.enterTextInTextarea(text);
     }
 
