@@ -105,12 +105,12 @@ const assistants = assistantsData.assistants;
     searchText: /impact of technology|Access to Information/i
 },
 //bug raised HGPT-576
-// {
-//     extension: '.xml',
-//     filePath: resolve(__dirname, '../../../test-data/cal.html'),
-//     code: "extract and read the data from the attached .html file",
-//     searchText: /Calculator Application|JavaScript|css/i
-// },
+{
+    extension: '.xml',
+    filePath: resolve(__dirname, '../../../test-data/cucumber.xml'),
+    code: "extract and read the data from the attached .xml file",
+    searchText: /cucumber|tests|testcase/i
+}
 ]
 
 
