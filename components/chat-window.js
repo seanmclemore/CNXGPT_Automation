@@ -5,7 +5,7 @@
  */
 const { Header } = require('../components/header');
 const { Prompt } = require('../components/prompt');
-
+const path = require('path');
 let header;
 let prompt;
 export class ChatWindow {
@@ -242,7 +242,7 @@ export class ChatWindow {
     async selectAssistantAndUploadFile(assistant, filePath, text) {
         await header.selectAssistant(assistant);
         await this.uploadFileOnChat(filePath);
-        const fileName = filePath.split('\\').pop();
+        const fileName = path.basename(filePath);
         console.log(fileName);
         const fileNameLocator = this.page.getByText(fileName);
         await fileNameLocator.waitFor({ state: 'visible', timeout: 10000 });
