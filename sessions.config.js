@@ -16,47 +16,44 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    headless: true,
   },
-  fullyParallel:false,
+  fullyParallel: false,
   testDir: 'tests/',
   retries: 0,
   timeout: 120000,
-  
   projects: [
     {
       name: 'chrome',
       use: {
         ...devices['Desktop Chrome'],
-        headless: false,
-        permissions: ["clipboard-read"],
+        permissions: ['clipboard-read'],
         storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
-        viewport: { width: 1360, height: 633 }
+        viewport: { width: 1360, height: 633 },
       },
     },
     {
       name: 'firefox',
       use: {
         browserName: 'firefox',
-        headless: false,
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
-        viewport: { width: 1360, height: 633 }
+        viewport: { width: 1360, height: 633 },
       },
     },
     {
       name: 'webKit',
       use: {
         browserName: 'webkit',
-        headless: false,
-        permissions: ["clipboard-read"],
+        permissions: ['clipboard-read'],
         storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
       },
     },
   ],
 
   reporter: [
-  ['list'],
-  ['html', { outputFolder: 'html-report', open: 'never' }],
-  ['junit', { outputFile: 'test-results/firefox-results.xml' }],
-  ['junit', { outputFile: 'test-results/chrome-results.xml' }]
-],
+    ['list'],
+    ['html', { outputFolder: 'html-report', open: 'never' }],
+    ['junit', { outputFile: 'test-results/firefox-results.xml' }],
+    ['junit', { outputFile: 'test-results/chrome-results.xml' }],
+  ],
 });
