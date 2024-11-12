@@ -2,46 +2,68 @@
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
-const { Header } = require('../components/header');
+const { Header } = require("../components/header");
 let header;
 
 export class RightSideMenu {
   constructor(page) {
     this.page = page;
     header = new Header(this.page);
-    this.assistantBuilderBtn = page.getByRole('button', { name: 'Assistant Builder' })
-    this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
-    this.assistantName = page.locator('#name');
-    this.assistantDescription = page.locator('#description');
-    this.assistantInstructions = page.locator('#instructions');
+    this.assistantBuilderBtn = page.getByRole("button", {
+      name: "Assistant Builder",
+    });
+    this.assistantListBtn = page
+      .locator('[data-testid="select-dropdown-button"]')
+      .first();
+    this.assistantName = page.locator("#name");
+    this.assistantDescription = page.locator("#description");
+    this.assistantInstructions = page.locator("#instructions");
     this.listbox = page.locator('ul[role="listbox"]');
-    this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
-    this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
-    this.createBtn = page.getByRole('button', { name: 'Create', exact: true });
-    this.deleteButton = page.getByRole('menuitem', { name: 'Delete Assistant' });
-    this.createAssistantBtn = page.locator('.ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100').filter({ hasText: 'Create Assistant' });
-    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
-    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
-    this.saveBtn = page.getByText('Save');
-    this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    this.categoryListBtn = page
+      .locator('[data-testid="select-dropdown-button"]')
+      .nth(1);
+    this.sharedWithListBtn = page
+      .locator('[data-testid="select-dropdown-button"]')
+      .nth(2);
+    this.createBtn = page.getByRole("button", { name: "Create", exact: true });
+    this.deleteButton = page.getByRole("menuitem", {
+      name: "Delete Assistant",
+    });
+    this.createAssistantBtn = page
+      .locator(
+        ".ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100"
+      )
+      .filter({ hasText: "Create Assistant" });
+    this.fileUploadCodeInterpreterBtn = page.locator(
+      'button#code-interpreter-upload-button input[type="file"]'
+    );
+    this.fileSearchuploadBtn = page.locator(
+      'button#file-search-upload-button input[type="file"]'
+    );
+    this.saveBtn = page.getByText("Save");
+    this.openSidebarBtn = page
+      .locator('div.transition-transform button[data-state="closed"]')
+      .nth(1);
   }
 
   async goTocreateNewAssistantForm() {
-    const openSidebarBtnVisible = await this.openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
+    const openSidebarBtnVisible = await this.openSidebarBtn
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
     if (openSidebarBtnVisible) {
-        await this.openSidebarBtn.click();
-      }
-    await this.assistantBuilderBtn.waitFor({ state: 'visible' });
+      await this.openSidebarBtn.click();
+    }
+    await this.assistantBuilderBtn.waitFor({ state: "visible" });
     await this.assistantBuilderBtn.click();
-    console.log('Clicked the assistantBuilderBtn button.');
+    console.log("Clicked the assistantBuilderBtn button.");
 
-    await this.assistantListBtn.waitFor({ state: 'visible' });
+    await this.assistantListBtn.waitFor({ state: "visible" });
     await this.assistantListBtn.click();
-    console.log('Clicked the assistantListBtn button.');
+    console.log("Clicked the assistantListBtn button.");
 
-    await this.createAssistantBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await this.createAssistantBtn.waitFor({ state: "visible", timeout: 5000 });
     await this.createAssistantBtn.click();
-    console.log('Clicked the createAssistantBtn button.');
+    console.log("Clicked the createAssistantBtn button.");
   }
 
   /**
@@ -62,13 +84,13 @@ export class RightSideMenu {
    */
   async fillNewAssistantForm(name, description, instructions) {
     await this.assistantName.fill(name);
-    console.log('Entered name');
+    console.log("Entered name");
 
     await this.assistantDescription.fill(description);
-    console.log('Entered description');
+    console.log("Entered description");
 
     await this.assistantInstructions.fill(instructions);
-    console.log('Entered instructions');
+    console.log("Entered instructions");
   }
 
   /**
@@ -87,17 +109,16 @@ export class RightSideMenu {
    */
   async selectCategory(category) {
     await this.categoryListBtn.click();
-    await this.page.getByRole('option', { name: category }).click();
-    console.log('Selected category: ' + category);
-    await this.page.getByTestId('select-dropdown-button').nth(1).press('Tab');
+    await this.page.getByRole("option", { name: category }).click();
+    console.log("Selected category: " + category);
+    await this.page.getByTestId("select-dropdown-button").nth(1).press("Tab");
   }
-
 
   async selectSharedWith(team) {
     await this.sharedWithListBtn.click();
-    await this.page.getByRole('option', { name: team }).click();
-    console.log('selected shared with: ' + team);
-    await this.page.getByTestId('select-dropdown-button').nth(2).press('Tab');
+    await this.page.getByRole("option", { name: team }).click();
+    console.log("selected shared with: " + team);
+    await this.page.getByTestId("select-dropdown-button").nth(2).press("Tab");
   }
 
   /**
@@ -119,8 +140,14 @@ export class RightSideMenu {
    * @returns {Promise<void>} - Resolves when the assistant has been created.
    * @author Sean Mclemore
    */
-  async createNewPrivateAssistant(name, description, instructions, category, team) {
-    await this.page.waitForLoadState('domcontentloaded');
+  async createNewPrivateAssistant(
+    name,
+    description,
+    instructions,
+    category,
+    team
+  ) {
+    await this.page.waitForLoadState("domcontentloaded");
     await this.goTocreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
@@ -128,19 +155,21 @@ export class RightSideMenu {
     await this.createBtn.click();
     const isDisplayed = await this.isConfirmationBannerDisplayed(name, 5000);
     if (!isDisplayed) {
-        throw new Error('Confirmation message was not displayed after creating the assistant');
+      throw new Error(
+        "Confirmation message was not displayed after creating the assistant"
+      );
     }
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForLoadState("domcontentloaded");
   }
 
   /**
    * Checks if the confirmation banner is displayed for the creation of a new assistant.
    *
-   * This method searches for a confirmation message indicating that the assistant 
-   * has been successfully created. It waits for the message to become visible 
+   * This method searches for a confirmation message indicating that the assistant
+   * has been successfully created. It waits for the message to become visible
    * within the specified timeout.
    *
-   * If the message is found, it logs the confirmation and returns `true`. 
+   * If the message is found, it logs the confirmation and returns `true`.
    * Otherwise, it returns `false`.
    *
    * @async
@@ -152,48 +181,52 @@ export class RightSideMenu {
   async isConfirmationBannerDisplayed(assistantName, timeout = 10000) {
     const confirmationText = "Successfully created " + assistantName;
 
-    console.log('searching message: ' + confirmationText);
+    console.log("searching message: " + confirmationText);
     const parentDivLocator = this.page.locator('div[role="alert"]');
 
     try {
-      const nestedDivLocator = parentDivLocator.locator(`div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`);
-      await nestedDivLocator.waitFor({ state: 'visible', timeout });
-      console.log('Found confirmation message:' + confirmationText);
+      const nestedDivLocator = parentDivLocator.locator(
+        `div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`
+      );
+      await nestedDivLocator.waitFor({ state: "visible", timeout });
+      console.log("Found confirmation message:" + confirmationText);
       return true;
     } catch (error) {
-      console.error("Error: " +error);
-      return false; 
+      console.error("Error: " + error);
+      return false;
     }
   }
 
   /**
- * Checks if the "Successfully updated" confirmation banner is displayed for the given assistant.
- *
- * This method searches for a confirmation message that includes the assistant's name within an alert banner.
- * It waits for the message to become visible within the specified timeout.
- *
- * If the message is found, it logs the confirmation and returns `true`. Otherwise, it returns `false`.
- *
- * @async
- * @param {string} assistantName - The name of the assistant in the confirmation message.
- * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
- * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
- * @author Sean Mclemore
- */
+   * Checks if the "Successfully updated" confirmation banner is displayed for the given assistant.
+   *
+   * This method searches for a confirmation message that includes the assistant's name within an alert banner.
+   * It waits for the message to become visible within the specified timeout.
+   *
+   * If the message is found, it logs the confirmation and returns `true`. Otherwise, it returns `false`.
+   *
+   * @async
+   * @param {string} assistantName - The name of the assistant in the confirmation message.
+   * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
+   * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
+   * @author Sean Mclemore
+   */
 
-  async isupdatedConfirmationBannerDisplayed(assistantName,timeout = 10000){
-    const confirmationText = "Successfully updated "+assistantName;
+  async isupdatedConfirmationBannerDisplayed(assistantName, timeout = 10000) {
+    const confirmationText = "Successfully updated " + assistantName;
 
-    console.log('searching message: '+confirmationText);
-const parentDivLocator = this.page.locator('div[role="alert"]');  
+    console.log("searching message: " + confirmationText);
+    const parentDivLocator = this.page.locator('div[role="alert"]');
 
     try {
-      const nestedDivLocator = parentDivLocator.locator(`div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`);
-      await nestedDivLocator.waitFor({ state: 'visible', timeout });
-      console.log('Found confirmation message:' + confirmationText);
+      const nestedDivLocator = parentDivLocator.locator(
+        `div.whitespace-pre-wrap.text-left:has-text("${confirmationText}")`
+      );
+      await nestedDivLocator.waitFor({ state: "visible", timeout });
+      console.log("Found confirmation message:" + confirmationText);
       return true;
     } catch (error) {
-      console.error('Error :', error);
+      console.error("Error :", error);
       return false;
     }
   }
@@ -216,11 +249,16 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
     await header.selectAssistant(assistantName);
     //assitant panel is hidden
     //it is clicking on save button instead of delete menu
-    await this.page.locator('div').filter({ hasText: /^Save$/ }).getByRole('button').first().click();
-    await this.deleteButton.waitFor({ state: 'visible' });
+    await this.page
+      .locator("div")
+      .filter({ hasText: /^Save$/ })
+      .getByRole("button")
+      .first()
+      .click();
+    await this.deleteButton.waitFor({ state: "visible" });
     await this.deleteButton.click();
-    await this.page.getByRole('button', { name: 'Delete' }).click();
-    console.log('Deleted assistant:' + assistantName);
+    await this.page.getByRole("button", { name: "Delete" }).click();
+    console.log("Deleted assistant:" + assistantName);
   }
 
   async uploadFileUnderCodeInterpreter(filePath) {
@@ -228,89 +266,109 @@ const parentDivLocator = this.page.locator('div[role="alert"]');
   }
 
   async searchAndSelectAssistant(assistantName) {
-    await this.assistantListBtn.waitFor({ state: 'visible' });
+    await this.assistantListBtn.waitFor({ state: "visible" });
     await this.assistantListBtn.click();
-    await this.page.getByRole('button', { name: 'Create Assistant' }).click();
-    await this.page.getByPlaceholder('Search assistants by name').fill(assistantName);
-    await this.page.locator('span', { hasText: assistantName }).nth(1).click();
+    await this.page.getByRole("button", { name: "Create Assistant" }).click();
+    await this.page
+      .getByPlaceholder("Search assistants by name")
+      .fill(assistantName);
+    await this.page.locator("span", { hasText: assistantName }).nth(1).click();
   }
-
 
   /**
    * This method will delete the private assistant
    * @param {string} assistantName - assistant name
    */
   async clickDeleteButton(assistantName) {
-    await this.page.locator("//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']").click();
-    await this.deleteButton.waitFor({ state: 'visible' });
+    await this.page
+      .locator(
+        "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
+      )
+      .click();
+    await this.deleteButton.waitFor({ state: "visible" });
     await this.deleteButton.click();
-    await this.page.getByRole('button', { name: 'Delete' }).click();
-    console.log("deleted assistant: "+assistantName);
+    await this.page.getByRole("button", { name: "Delete" }).click();
+    console.log("deleted assistant: " + assistantName);
   }
 
-
   async deleteUploadedFile() {
-    await this.page.locator('//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]').click();
+    await this.page
+      .locator(
+        '//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]'
+      )
+      .click();
   }
 
   async checkFileCount() {
-    const fileCount = await this.page.locator('//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]').count();
+    const fileCount = await this.page
+      .locator(
+        '//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]'
+      )
+      .count();
     return fileCount;
-
   }
 
-/**
- * Uploads a list of files for a specified assistant and verifies each upload.
- * 
- * This method iterates through a list of file paths, uploads each file using 
- * the provided upload button, and confirms successful uploads by checking 
- * for a visible alert message. It logs the progress of each upload and 
- * handles any errors that may occur during the process.
- * 
- * @param {string} assistantName - The name of the assistant for which the files are being uploaded.
- * @param {string[]} listofFiles - An array of file names corresponding to the files being uploaded.
- * @param {string[]} listoffilespath - An array of file paths for the files to be uploaded.
- * @returns {Promise<void>} A promise that resolves when all files have been processed, or rejects if an error occurs.
- * 
- * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
- */
-async fileUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
-  console.log("Started uploading files for assistant:", assistantName);
+  /**
+   * Uploads a list of files for a specified assistant and verifies each upload.
+   *
+   * This method iterates through a list of file paths, uploads each file using
+   * the provided upload button, and confirms successful uploads by checking
+   * for a visible alert message. It logs the progress of each upload and
+   * handles any errors that may occur during the process.
+   *
+   * @param {string} assistantName - The name of the assistant for which the files are being uploaded.
+   * @param {string[]} listofFiles - An array of file names corresponding to the files being uploaded.
+   * @param {string[]} listoffilespath - An array of file paths for the files to be uploaded.
+   * @returns {Promise<void>} A promise that resolves when all files have been processed, or rejects if an error occurs.
+   *
+   * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
+   */
+  async fileUpload(
+    assistantName,
+    listofFiles,
+    listoffilespath,
+    uploadBtnLocator
+  ) {
+    console.log("Started uploading files for assistant:", assistantName);
 
-  try {
+    try {
       for (const [index, filePath] of listoffilespath.entries()) {
-          const fileName = listofFiles[index];
-          console.log(`Uploading file: ${filePath}`);
+        const fileName = listofFiles[index];
+        console.log(`Uploading file: ${filePath}`);
 
-          try {
-              await uploadBtnLocator.setInputFiles([filePath]);
-              console.log(`File ${fileName} uploaded.`);
+        try {
+          await uploadBtnLocator.setInputFiles([filePath]);
+          console.log(`File ${fileName} uploaded.`);
 
-              if (this.saveBtn) {
-                  await this.saveBtn.waitFor({ state: 'visible' });
-                  await this.saveBtn.click();
-                  console.log(`Save button clicked after uploading ${fileName}.`);
-              } else {
-                  console.error('Save button not found.');
-              }
-
-          } catch (uploadError) {
-              console.error(`Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`);
+          if (this.saveBtn) {
+            await this.saveBtn.waitFor({ state: "visible" });
+            await this.saveBtn.click();
+            console.log(`Save button clicked after uploading ${fileName}.`);
+          } else {
+            console.error("Save button not found.");
           }
+        } catch (uploadError) {
+          console.error(
+            `Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`
+          );
+        }
 
-          continue;
+        continue;
       }
 
-      console.log('File upload process completed.');
-  } catch (overallError) {
-      console.error('Unexpected error during file upload process:', overallError);
+      console.log("File upload process completed.");
+    } catch (overallError) {
+      console.error(
+        "Unexpected error during file upload process:",
+        overallError
+      );
+    }
   }
-}
 
-/**
- * @deprecated This method will be removed in future versions. Use `verifyUploadedFiles` instead.
- * 
- */
+  /**
+   * @deprecated This method will be removed in future versions. Use `verifyUploadedFiles` instead.
+   *
+   */
   async verifyFilenameInApplication(listofFiles, assistantName) {
     try {
       // Assuming header.selectAssistant is an asynchronous operation
@@ -321,54 +379,55 @@ async fileUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) 
         console.log(filenameElement);
 
         if (filenameElement) {
-          
-          console.log(`Verification successful: ${uploadedFileName} found in the application`);
+          console.log(
+            `Verification successful: ${uploadedFileName} found in the application`
+          );
         } else {
-          console.error(`Verification failed: ${uploadedFileName} not found in the application`);
+          console.error(
+            `Verification failed: ${uploadedFileName} not found in the application`
+          );
         }
       }
     } catch (error) {
-      console.error('Error during verification:', error);
+      console.error("Error during verification:", error);
     }
   }
 
   /**
- * Verifies if the specified files were successfully uploaded.
- * 
- * This method checks for alert messages confirming the successful upload 
- * of each file. If an expected alert message is not found, it logs an error 
- * and returns a failure message for that file.
- * 
- * @param {string[]} fileNames - An array of file names to verify.
- * @param {string} assistantName - The name of the assistant associated with the uploads.
- * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
- * @author Sean Mclemore
- */
+   * Verifies if the specified files were successfully uploaded.
+   *
+   * This method checks for alert messages confirming the successful upload
+   * of each file. If an expected alert message is not found, it logs an error
+   * and returns a failure message for that file.
+   *
+   * @param {string[]} fileNames - An array of file names to verify.
+   * @param {string} assistantName - The name of the assistant associated with the uploads.
+   * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
+   * @author Sean Mclemore
+   */
   async verifyUploadedFiles(fileNames) {
-    const errorMessages = []; 
+    const errorMessages = [];
 
     for (const fileName of fileNames) {
-        try {
-            const fileElement = this.page.locator(`text=${fileName}`);
-            await fileElement.waitFor({ state: 'visible' , timeout: 10000});
-            const isVisible = await fileElement.isVisible();
-            
-            if (isVisible) {
-                console.log(`File ${fileName} verified as uploaded.`);
-            } else {
-                console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
-                errorMessages.push(`Upload failed for ${fileName}`);
-            }
-        } catch (error) {
-            console.error(`Error while verifying upload for ${fileName}:`, error);
-            errorMessages.push(`Upload failed for ${fileName}`);
+      try {
+        const fileElement = this.page.locator(`text=${fileName}`);
+        await fileElement.waitFor({ state: "visible", timeout: 10000 });
+        const isVisible = await fileElement.isVisible();
+
+        if (isVisible) {
+          console.log(`File ${fileName} verified as uploaded.`);
+        } else {
+          console.warn(
+            `File ${fileName} did not appear after upload (possibly invalid or failed upload).`
+          );
+          errorMessages.push(`Upload failed for ${fileName}`);
         }
+      } catch (error) {
+        console.error(`Error while verifying upload for ${fileName}:`, error);
+        errorMessages.push(`Upload failed for ${fileName}`);
+      }
     }
 
     return errorMessages;
-}
-
-   
-
-   
+  }
 }

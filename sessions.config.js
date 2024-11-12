@@ -1,8 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import { defineConfig, devices } from "@playwright/test";
+import path from "path";
 
 export default defineConfig({
-  globalSetup: path.resolve(__dirname, './global-setup.js'),
+  globalSetup: path.resolve(__dirname, "./global-setup.js"),
 
   use: {
     storageState: null,
@@ -24,7 +24,7 @@ export default defineConfig({
   timeout: 120000,
   projects: [
     {
-      name: 'chrome',
+      name: "chrome",
       use: {
         ...devices['Desktop Chrome'],
         permissions: ['clipboard-read'],
@@ -33,7 +33,7 @@ export default defineConfig({
       },
     },
     {
-      name: 'firefox',
+      name: "firefox",
       use: {
         browserName: 'firefox',
         storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
@@ -41,7 +41,7 @@ export default defineConfig({
       },
     },
     {
-      name: 'webKit',
+      name: "webKit",
       use: {
         browserName: 'webkit',
         permissions: ['clipboard-read'],
