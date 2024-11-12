@@ -66,6 +66,9 @@ CNXGPT_Automation % npx playwright test tests/cnx-chat/  --config=sessions.confi
 The following command line will compile project and also inspect code:
 npx eslint . --ignore-pattern 'html-report/**' --ignore-pattern 'test-data/**'
 
+# Run test by given group
+npx playwright test --grep @smoke --headed --config=sessions.config.js
+
 # Documenting Playwright Methods
 Use JSDoc comments to provide details about your methods.
 
