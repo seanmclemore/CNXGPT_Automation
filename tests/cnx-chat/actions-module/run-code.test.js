@@ -72,7 +72,7 @@ test.describe("Run code @regression", () => {
     test(`TC-211-Run code: Submit a Python script with a syntax error ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Syntax|SyntaxError|missing|incomplete|looks like/i;
-      const code = 'Input: print("Hello World';
+      const code = 'Error Input: print("Hello World';
 
       await chatWindow.verifyChatResponse(
         assistant,
