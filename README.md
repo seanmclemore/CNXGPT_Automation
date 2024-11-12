@@ -69,9 +69,27 @@ npx eslint . --ignore-pattern 'html-report/**' --ignore-pattern 'test-data/**'
 # Run test by given group
 npx playwright test --grep @smoke --headed --config=sessions.config.js
 
+# Linting
+This project uses ESLint for linting JavaScript code. You can run the following scripts to check and fix linting issues:
+
+- Scripts
+Lint: Run the linter to check for issues in the code.
+`npm run lint`
+
+Lint and Fix: Run the linter and automatically fix issues where possible.
+`npm run lint:fix`
+
+- Ignored Folders
+The following folders are ignored by ESLint:
+`test-data/`
+`html-report/`
+`sessions/`
+`test-results/`
+
 # Documenting Playwright Methods
 Use JSDoc comments to provide details about your methods.
 
 This framework simplifies the process of managing browser state and performing complex interactions, allowing you to focus on writing and maintaining your test cases.
 
 For more details, refer to the documentation provided within this repository.
+
