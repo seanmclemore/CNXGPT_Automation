@@ -9,16 +9,20 @@ const path = require("path");
 let header;
 let prompt;
 export class ChatWindow {
-    constructor(page) {
-        this.page = page;
-        this.browserWebsite = page.getByRole('button', { name: 'Ran browsewebsite' });
-        this.chatUploadBtn = page.locator('#cnx-chatview-container .flex input');
-        this.alertMsg = page.getByRole('alert');
-        this.loadingIcon = page.locator('svg.text-brand-purple');
-        this.readAloudBtn = page.getByRole('button', { name: 'Read aloud' }).first();
-        this.readStopBtn = page.getByRole('button', { name: 'Stop' }).first();
-        this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
-        this.readStopTwoBtn = page.getByRole('button', { name: 'Stop' }).last();
+  constructor(page) {
+    this.page = page;
+    this.browserWebsite = page.getByRole("button", {
+      name: "Ran browsewebsite",
+    });
+    this.chatUploadBtn = page.locator("#cnx-chatview-container .flex input");
+    this.alertMsg = page.getByRole("alert");
+    this.loadingIcon = page.locator("svg.text-brand-purple");
+    this.readAloudBtn = page
+      .getByRole("button", { name: "Read aloud" })
+      .first();
+    this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
+    this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
+    this.readStopTwoBtn = page.getByRole("button", { name: "Stop" }).last();
 
     header = new Header(this.page);
     prompt = new Prompt(this.page);
