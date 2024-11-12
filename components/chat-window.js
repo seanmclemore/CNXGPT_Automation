@@ -17,7 +17,7 @@ export class ChatWindow {
     this.chatUploadBtn = page.locator("#cnx-chatview-container .flex input");
     this.alertMsg = page.getByRole("alert");
     this.loadingIcon = page.locator("svg.text-brand-purple");
-    this.readAloud = page.getByRole("button", { name: "Read aloud" })
+    this.readAloud = page.getByRole("button", { name: "Read aloud" });
     this.readAloudBtn = this.readAloud.first();
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
     this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
@@ -197,7 +197,7 @@ export class ChatWindow {
     console.log("Running test for:", assistant);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(query);
-    await this.readAloud.nth(1).waitFor({ state: 'visible' });
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
   }
