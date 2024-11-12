@@ -37,4 +37,5 @@ export default {
   plugins: {
     prettier,
   },
+  ignores: ["test-data/**", "html-report/**", "sessions/**", "test-results/**"],
 };
