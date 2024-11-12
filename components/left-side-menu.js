@@ -1,38 +1,40 @@
 /**
  * Represents the left side menu section of the web application.
  * Provides methods to interact with elements within the sidebar.
- * Validate share link for the chat conversation 
-* In this class there is a constructor for the LeftSideMenu class
-* Takes a Playwright page object as input
-* Define element locators for various UI elements in the left side menu
-* @author Lalitha
-*/
+ * Validate share link for the chat conversation
+ * In this class there is a constructor for the LeftSideMenu class
+ * Takes a Playwright page object as input
+ * Define element locators for various UI elements in the left side menu
+ * @author Lalitha
+ */
 
 export class LeftSideMenu {
   constructor(page) {
-    this.page = page;    
+    this.page = page;
     this.newChat = page.locator("button[data-state='closed']").first();
     this.leftChatBtn = page.locator("button[data-state='closed']").nth(1);
-    this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');    
-    this.shareButton = page.getByText('Share');
-    this.createLink = page.getByText('Create link');
-    this.copyLink = page.getByText('Copy link');
+    this.leftChatMessage = page.locator(
+      '(//div[@title="Assistant"]//following::div)[1]'
+    );
+    this.shareButton = page.getByText("Share");
+    this.createLink = page.getByText("Create link");
+    this.copyLink = page.getByText("Copy link");
     this.headerLink = page.locator("button#export-share");
-    this.updateLink = page.getByText('Update link');   
-    this.profile = page.getByTestId('nav-user');
-    this.settings = page.getByText('Settings');
-    this.manage = page.getByText('Manage');    
+    this.updateLink = page.getByText("Update link");
+    this.profile = page.getByTestId("nav-user");
+    this.settings = page.getByText("Settings");
+    this.manage = page.getByText("Manage");
     this.manageFirstLink = page.locator("(//td)[1]");
-    this.linkResponseContent = page.getByText('Can you tell me a fun fact?');
+    this.linkResponseContent = page.getByText("Can you tell me a fun fact?");
     this.headerShareBtn = page.locator("//button[@id='presets-button']");
-    this.closeBtn = page.getByRole('button', { name: 'Close' });
-    this.newChatTxt= page.getByRole('link', { name: 'New Chat' }).nth(1);
+    this.closeBtn = page.getByRole("button", { name: "Close" });
+    this.newChatTxt = page.getByRole("link", { name: "New Chat" }).nth(1);
   }
 
   /*
-  * This method is to click on new chat window 
-  * @author Lalitha 
-  */
+   * This method is to click on new chat window
+   * @author Lalitha
+   */
   async newChatWindow() {
     try {
       await this.newChat.click();
@@ -42,13 +44,13 @@ export class LeftSideMenu {
   }
 
   /*
-  * This method is to click on new chat in the left side panel
-  * @author Lalitha 
-  */
+   * This method is to click on new chat in the left side panel
+   * @author Lalitha
+   */
   async leftPanelShareLink() {
-    try{
-      //to do with new chat text logic 
-      await new Promise(resolve => setTimeout(resolve, 10000));
+    try {
+      //to do with new chat text logic
+      await new Promise((resolve) => setTimeout(resolve, 10000));
       await this.leftChatBtn.click();
       console.log("Clicked on the new chat in the left side panel");
     } catch (error) {
@@ -57,43 +59,43 @@ export class LeftSideMenu {
   }
 
   /*
-  * This method is to click on share button and create link from the 
-  * new chat in the left side panel 
-  * @author Lalitha 
-  */
+   * This method is to click on share button and create link from the
+   * new chat in the left side panel
+   * @author Lalitha
+   */
   async leftSharedLink() {
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
       await this.shareButton.click();
       await this.createLink.click();
       console.log("Clicked on the shareButton and createLink");
-      await new Promise(resolve => setTimeout(resolve, 5000));           
+      await new Promise((resolve) => setTimeout(resolve, 5000));
     } catch (error) {
-      console.error("Error clicking share or create link button:", error);      
+      console.error("Error clicking share or create link button:", error);
     }
   }
 
   /*
-  * This method is to copy the link and open a window to 
-  * validate the prompt message 
-  * @author Lalitha 
-  */
+   * This method is to copy the link and open a window to
+   * validate the prompt message
+   * @author Lalitha
+   */
   async copyLinkNewWindow(promptMessage) {
-    await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 second
+    await new Promise((resolve) => setTimeout(resolve, 2000)); // Wait 2 second
     await this.copyLink.click();
     const val = await this.page.evaluate(() => navigator.clipboard.readText());
-    console.log('Clipboard text:', val);
+    console.log("Clipboard text:", val);
     const newContext = await this.page.context();
     const newPage = await newContext.newPage();
     await newPage.goto(val);
-    await newPage.waitForLoadState('networkidle');
+    await newPage.waitForLoadState("networkidle");
     console.log("check for the page=" + JSON.stringify(newPage));
     const content = await newPage.content();
-    console.log(content);    
+    console.log(content);
     try {
-      const linkResponse = await newPage.locator('text=' + promptMessage);;
+      const linkResponse = await newPage.locator("text=" + promptMessage);
       const capturedText = await linkResponse.innerText();
-      await new Promise(resolve => setTimeout(resolve, 10000)); // Capture the text
+      await new Promise((resolve) => setTimeout(resolve, 10000)); // Capture the text
       console.log("Actual Text : " + capturedText);
       return capturedText;
     } catch (error) {
@@ -102,37 +104,37 @@ export class LeftSideMenu {
   }
 
   /*
-  * This method is to access shared link through user profile by 
-  * creating the link from the left side menu  
-  * @param {string} promptText - Capturing the prompt message in UI 
-  * return prompt message for validation  
-  * @author Lalitha 
-  */
+   * This method is to access shared link through user profile by
+   * creating the link from the left side menu
+   * @param {string} promptText - Capturing the prompt message in UI
+   * return prompt message for validation
+   * @author Lalitha
+   */
   async profileSharedLinkSteps(promptMessage) {
     await this.leftPanelShareLink();
-    await this.leftSharedLink(); 
-    await this.closeBtn.click();    
-    await new Promise(resolve => setTimeout(resolve, 15000));
+    await this.leftSharedLink();
+    await this.closeBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 15000));
     await this.profile.click();
     await this.settings.click();
-    await new Promise(resolve => setTimeout(resolve, 5000));
+    await new Promise((resolve) => setTimeout(resolve, 5000));
     await this.manage.click();
-    await new Promise(resolve => setTimeout(resolve, 5000));
+    await new Promise((resolve) => setTimeout(resolve, 5000));
     await this.manageFirstLink.click();
-    await new Promise(resolve => setTimeout(resolve, 5000));
+    await new Promise((resolve) => setTimeout(resolve, 5000));
     const val = await this.page.evaluate(() => navigator.clipboard.readText());
-    console.log('Clipboard text:', val);
+    console.log("Clipboard text:", val);
     const newContext = await this.page.context();
     const newPage = await newContext.newPage();
     await newPage.goto(val);
-    await newPage.waitForLoadState('networkidle');
+    await newPage.waitForLoadState("networkidle");
     console.log("check for the page=" + JSON.stringify(newPage));
     const content = await newPage.content();
-    console.log(content);    
+    console.log(content);
     try {
-      const linkResponse = await newPage.locator('text=' + promptMessage);;
+      const linkResponse = await newPage.locator("text=" + promptMessage);
       const capturedText = await linkResponse.innerText();
-      await new Promise(resolve => setTimeout(resolve, 10000)); // Capture the text
+      await new Promise((resolve) => setTimeout(resolve, 10000)); // Capture the text
       console.log("Actual Text : " + capturedText);
       return capturedText;
     } catch (error) {
@@ -141,22 +143,20 @@ export class LeftSideMenu {
   }
 
   /*
-  * This method is to click on the left chat message and header link for the share button
-  * Calling the method leftsharedLink
-  * @author Lalitha 
-  */
+   * This method is to click on the left chat message and header link for the share button
+   * Calling the method leftsharedLink
+   * @author Lalitha
+   */
   async headerShareLink() {
     try {
-      await new Promise(resolve => setTimeout(resolve, 5000));
+      await new Promise((resolve) => setTimeout(resolve, 5000));
       await this.leftChatMessage.click();
       await this.headerLink.click();
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      await this.leftSharedLink(); 
-      console.log(" Calling leftsharedLink method ")
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+      await this.leftSharedLink();
+      console.log(" Calling leftsharedLink method ");
     } catch (error) {
       console.error("Error clicking elements for sharing:", error);
     }
   }
-
 }
-
