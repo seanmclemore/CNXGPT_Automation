@@ -33,9 +33,8 @@ test.describe('Read text @regression', () => {
     retries: 1,
   });
 
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page)
+  test.beforeEach(async ({ page }) => {
+    factory = new PageFactory(page);
     loginPage = factory.createComponent('login');
     chatWindow = factory.createComponent('chatWindow');
     prompt = factory.createComponent('prompt');
@@ -47,7 +46,7 @@ test.describe('Read text @regression', () => {
 
   assistants.forEach(assistant => {
     test(`HGPT-373: Verify user is able to read text after typing and sending a message ${assistant}`, async () => {
-      console.log('Running test');
+        console.log(`Running test for assistant: ${assistant}`);
 
       await header.selectAssistant(assistant);
       await prompt.enterTextInTextarea('Hello!');
@@ -63,7 +62,7 @@ test.describe('Read text @regression', () => {
 
   assistants.forEach(assistant => {
     test(`HGPT-374: Verify user is able to read text from the response ${assistant}`, async () => {
-      console.log('Running test');
+      console.log(`Running test for assistant: ${assistant}`);
 
       await header.selectAssistant(assistant);
       await prompt.enterTextInTextarea('Hello!');
@@ -77,7 +76,7 @@ test.describe('Read text @regression', () => {
     });
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({page}) => {
     await page.close();
   });
 
