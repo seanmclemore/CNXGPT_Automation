@@ -16,19 +16,11 @@
  * @author Sean Mclemore
  */
 
-<<<<<<< HEAD
-import { test } from '@playwright/test';
-import { Assertions } from '../../../utils/assertions';
-import { join } from 'path';
-import { readFileSync } from 'fs';
-import { PageFactory } from '../../../components/pageFactory';
-=======
 import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
->>>>>>> main
 
 const assistantsFilePath = join(
   __dirname,
