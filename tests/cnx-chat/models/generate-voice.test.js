@@ -24,7 +24,6 @@ const assistants = assistantsData.assistants;
 test.describe('Read text @regression', () => {
   let loginPage;
   let header;
-  let page;
   let prompt;
   let assert;
   let chatWindow;

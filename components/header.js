@@ -4,8 +4,10 @@
  */
 export class Header {
     constructor(page) {
-        this.page = page;
+       this.page = page;
        this.comboboxButton = page.getByRole('combobox', { name: 'assistant' });
+       this.presetBtn = page.locator('#shadcn-button');
+       this.savePresetBtn = page.locator('button', { hasText: 'Save As Preset' });
     }
    
 /**
@@ -43,4 +45,13 @@ export class Header {
         console.log('Selected assistant: '+assistantName);
       }
 
+      async savePreset(presetName) {
+        await this.page.waitForTimeout(5000);
+        await this.presetBtn.waitFor({ state: 'visible'});
+        await this.presetBtn.click();
+        await this.page.waitForTimeout(5000);
+        await this.savePresetBtn.waitFor({ state: 'visible'});
+        await this.savePresetBtn.click();
+
+      }
   }

@@ -18,7 +18,6 @@
 
 import { test } from '@playwright/test';
 import { Assertions } from '../../../utils/assertions';
-import { ChatWindow } from '../../../components/chat-window';
 import { join } from 'path';
 import { readFileSync } from 'fs';
 import { PageFactory } from '../../../components/pageFactory';
