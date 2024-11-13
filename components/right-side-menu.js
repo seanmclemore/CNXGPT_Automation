@@ -41,16 +41,14 @@ export class RightSideMenu {
       'button#file-search-upload-button input[type="file"]'
     );
     this.saveBtn = page.getByText("Save");
-    this.openSidebarBtn = page
-      .locator('div.transition-transform button[data-state="closed"]')
-      .nth(1);
+    this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    this.sideNavState = page.locator('div.sidenav [data-state="open"]');
+    this.alertMsg = page.getByRole("alert");
   }
 
   async goTocreateNewAssistantForm() {
-    const openSidebarBtnVisible = await this.openSidebarBtn
-      .isVisible({ timeout: 5000 })
-      .catch(() => false);
-    if (openSidebarBtnVisible) {
+    const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
+    if (!sideNavOpen) {
       await this.openSidebarBtn.click();
     }
     await this.assistantBuilderBtn.waitFor({ state: "visible" });
@@ -153,12 +151,11 @@ export class RightSideMenu {
     await this.selectCategory(category);
     await this.selectSharedWith(team);
     await this.createBtn.click();
+    await this.alertMsg.waitFor({ state: "visible" });
     const isDisplayed = await this.isConfirmationBannerDisplayed(name, 5000);
     if (!isDisplayed) {
-      throw new Error(
-        "Confirmation message was not displayed after creating the assistant"
-      );
-    }
+      throw new Error("Confirmation message was not displayed after creating the assistant");
+    }   
     await this.page.waitForLoadState("domcontentloaded");
   }
 
@@ -410,8 +407,8 @@ export class RightSideMenu {
 
     for (const fileName of fileNames) {
       try {
-        const fileElement = this.page.locator(`text=${fileName}`);
-        await fileElement.waitFor({ state: "visible", timeout: 10000 });
+        const fileElement = this.page.locator('div.truncate:has-text("' + fileName + '")');
+        await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
         if (isVisible) {

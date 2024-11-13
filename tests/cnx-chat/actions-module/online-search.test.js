@@ -56,7 +56,8 @@ test.describe("Online search @regression", () => {
 
   assistants.forEach((assistant) => {
     test(`TC-175 -Search: simple query - Weather ${assistant}`, async () => {
-      const query = "todays weather forecast in San Diego, California";
+
+      const query = "Today's weather forecast in San Diego, California " + new Date().toLocaleDateString();
       const searchText = /°F|cloudy|current weather|mild/i;
 
       await chatWindow.verifyChatResponse(

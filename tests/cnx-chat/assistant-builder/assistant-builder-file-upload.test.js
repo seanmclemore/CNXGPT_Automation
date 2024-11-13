@@ -63,7 +63,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test("Upload files under code interpreter to the newly created assistant-1", async () => {
-    await page.waitForTimeout(4000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name1: " + assistantName);
     await verifyFileUpload(fileNames);
@@ -71,7 +70,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test(`Upload file to the newly created assistant-2`, async () => {
-    await page.waitForTimeout(4000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name2: " + assistantName);
     await verifyFileUpload(fileNames1);
@@ -79,7 +77,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test("Delete Uploaded file from the assistant and save it", async () => {
-    await page.waitForTimeout(3000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name3: " + assistantName);
 
@@ -109,7 +106,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test.afterEach(async () => {
-    await page.waitForTimeout(3000);
     await rightMenu.clickDeleteButton(assistantName);
     console.log("Assistant deleted");
     await page.close();

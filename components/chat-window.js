@@ -121,6 +121,7 @@ export class ChatWindow {
    * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
    */
   async getAnyContentFromChatResponse(assistantName) {
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
     console.log("Searching for translation for: " + assistantName + "...");
     const aiResponseLocators = this.page
       .locator(".text-message")
@@ -197,7 +198,6 @@ export class ChatWindow {
     console.log("Running test for:", assistant);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(query);
-    await this.readAloud.nth(1).waitFor({ state: "visible" });
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
   }
@@ -268,8 +268,7 @@ export class ChatWindow {
     await this.uploadFileOnChat(filePath);
     const fileName = path.basename(filePath);
     console.log(fileName);
-    const fileNameLocator = this.page.getByText(fileName);
-    await fileNameLocator.waitFor({ state: "visible", timeout: 10000 });
+    await this.alertMsg.waitFor({ state: "visible", timeout: 10000 });
     await prompt.enterTextInTextarea(text);
   }
 }
