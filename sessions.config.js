@@ -1,8 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import { defineConfig, devices } from "@playwright/test";
+import path from "path";
 
 export default defineConfig({
-  globalSetup: path.resolve(__dirname, './global-setup.js'),
+  globalSetup: path.resolve(__dirname, "./global-setup.js"),
 
   use: {
     storageState: null,
@@ -12,48 +12,48 @@ export default defineConfig({
     2. Stagins: https://hello-staging.ixplatform.ai/
     3. Prod: https://hello.ixplatform.ai/c/new
     */
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/c/new',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    baseURL: "https://cnxgpt-qa.azurewebsites.net/c/new",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
     headless: true,
   },
   fullyParallel: false,
-  testDir: 'tests/',
+  testDir: "tests/",
   retries: 0,
   timeout: 120000,
   projects: [
     {
-      name: 'chrome',
+      name: "chrome",
       use: {
-        ...devices['Desktop Chrome'],
-        permissions: ['clipboard-read'],
-        storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
+        ...devices["Desktop Chrome"],
+        permissions: ["clipboard-read"],
+        storageState: path.resolve(__dirname, "./sessions/state-chrome.json"),
         viewport: { width: 1360, height: 633 },
       },
     },
     {
-      name: 'firefox',
+      name: "firefox",
       use: {
-        browserName: 'firefox',
-        storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
+        browserName: "firefox",
+        storageState: path.resolve(__dirname, "./sessions/state-firefox.json"),
         viewport: { width: 1360, height: 633 },
       },
     },
     {
-      name: 'webKit',
+      name: "webKit",
       use: {
-        browserName: 'webkit',
-        permissions: ['clipboard-read'],
-        storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
+        browserName: "webkit",
+        permissions: ["clipboard-read"],
+        storageState: path.resolve(__dirname, "./sessions/state-webkit.json"),
       },
     },
   ],
 
   reporter: [
-    ['list'],
-    ['html', { outputFolder: 'html-report', open: 'never' }],
-    ['junit', { outputFile: 'test-results/firefox-results.xml' }],
-    ['junit', { outputFile: 'test-results/chrome-results.xml' }],
+    ["list"],
+    ["html", { outputFolder: "html-report", open: "never" }],
+    ["junit", { outputFile: "test-results/firefox-results.xml" }],
+    ["junit", { outputFile: "test-results/chrome-results.xml" }],
   ],
 });

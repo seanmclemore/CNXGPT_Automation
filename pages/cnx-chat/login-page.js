@@ -1,7 +1,6 @@
-import { expect } from '@playwright/test';
-import config from '../../sessions.config.js';
+import { expect } from "@playwright/test";
+import config from "../../sessions.config.js";
 const { baseURL } = config.use;
-
 
 /**
  * Represents the login section of the web application.
@@ -10,13 +9,13 @@ const { baseURL } = config.use;
 export class CnxLoginPage {
   constructor(page) {
     this.page = page;
-    this.signInButton = page.getByTestId('openid');
-    this.heading = page.getByRole('heading');
+    this.signInButton = page.getByTestId("openid");
+    this.heading = page.getByRole("heading");
   }
 
   async navigateToLogin() {
     await this.page.goto(baseURL); // Base URL is automatically prefixed
-    console.log('Navigated to the login page.');
+    console.log("Navigated to the login page.");
   }
 
   async clickSignInButton() {
@@ -27,44 +26,45 @@ export class CnxLoginPage {
     await expect(this.heading).toBeVisible();
   }
 
-  
   async tryClickSignInButton() {
-    const homePageIcon = this.page.getByTestId('presets-button'); // Using data-testid for the homepage icon
-  
+    const homePageIcon = this.page.getByTestId("presets-button"); // Using data-testid for the homepage icon
+
     // Wait for the page to fully load
-    await this.page.waitForLoadState('load');
+    await this.page.waitForLoadState("load");
     await this.page.waitForTimeout(1000);
-  
+
     // Check if the homepage icon is already visible, this validation is needed when running a test
     //for the first time without having an existing session file.
-    const isHomePageVisible = await homePageIcon.isVisible({ timeout: 5000 }).catch(() => false);
+    const isHomePageVisible = await homePageIcon
+      .isVisible({ timeout: 5000 })
+      .catch(() => false);
     if (isHomePageVisible) {
-      console.log('Already on the homepage, skipping sign-in step.');
+      console.log("Already on the homepage, skipping sign-in step.");
       return; // If already on homepage, skip sign-in
     }
-  
+
     try {
       // Wait for the sign-in button to be visible, and ensure that there are no ongoing requests.
-      await this.page.waitForLoadState('networkidle');
-      await this.signInButton.waitFor({ state: 'visible' });
+      await this.page.waitForLoadState("networkidle");
+      await this.signInButton.waitFor({ state: "visible" });
       await this.signInButton.click();
       console.log('Clicked the "Sign In" button.');
-  
+
       // Wait for navigation to complete
-      await this.page.waitForNavigation({ waitUntil: 'load' });
-      console.log('Navigation to homepage completed.');
-  
+      await this.page.waitForNavigation({ waitUntil: "load" });
+      console.log("Navigation to homepage completed.");
+
       // Wait for the homepage icon to be visible
-      await homePageIcon.waitFor({ state: 'visible' });
-      console.log('Homepage icon is visible.');
-  
+      await homePageIcon.waitFor({ state: "visible" });
+      console.log("Homepage icon is visible.");
     } catch (error) {
-      console.error('Error during sign-in process:', error.message);
+      console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions
     }
-    const productivityMessage = this.page.locator('div.text-token-text-secondary', { hasText: 'Accelerating productivity to transform CX' });
-    await productivityMessage.waitFor({ state: 'visible' });
+    const productivityMessage = this.page.locator(
+      "div.text-token-text-secondary",
+      { hasText: "Accelerating productivity to transform CX" }
+    );
+    await productivityMessage.waitFor({ state: "visible" });
   }
-
-
 }
