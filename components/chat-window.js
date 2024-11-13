@@ -99,9 +99,7 @@ export class ChatWindow {
       const count = await lastSpanLocator.count();
       if (count > 0) {
         textContent = await lastSpanLocator.innerText();
-        console.log(
-          "Text content found in span for " + assistantName + ": " + textContent
-        );
+        console.log("Text content found in span for " + assistantName + ": " + textContent);
       } else {
         console.warn("No text found for " + searchText);
       }
@@ -123,16 +121,10 @@ export class ChatWindow {
   async getAnyContentFromChatResponse(assistantName) {
     await this.readAloud.nth(1).waitFor({ state: "visible" });
     console.log("Searching for translation for: " + assistantName + "...");
-    const aiResponseLocators = this.page
-      .locator(".text-message")
-      .nth(1)
-      .locator(".markdown");
+    const aiResponseLocators = this.page.locator(".text-message").nth(1).locator(".markdown");
     await this.page.waitForLoadState();
     try {
-      await this.page
-        .locator("button[title='Copy to clipboard']")
-        .nth(1)
-        .waitFor({ state: "visible", timeout: 60000 });
+      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 60000 });
     } catch (error) {
       console.error("copy to clipboard element not found", error.message);
     }
@@ -142,9 +134,7 @@ export class ChatWindow {
     const aiResponses = [];
     for (let i = 0; i < count; i++) {
       await aiResponseLocators.nth(i).waitFor({ state: "visible" });
-      const responseText = await aiResponseLocators
-        .nth(i)
-        .evaluate((el) => el.innerText.trim());
+      const responseText = await aiResponseLocators.nth(i).evaluate((el) => el.innerText.trim());
       aiResponses.push(responseText);
     }
     const combinedResponse = aiResponses.join(" ");
@@ -256,9 +246,7 @@ export class ChatWindow {
       console.log("Image status: " + isVisible);
       return isVisible;
     } catch (error) {
-      console.error(
-        `Error while checking visibility of image. Error: ${error.message}`
-      );
+      console.error(`Error while checking visibility of image. Error: ${error.message}`);
       return false;
     }
   }

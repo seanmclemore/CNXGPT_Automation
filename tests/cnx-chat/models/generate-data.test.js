@@ -24,10 +24,7 @@ import { join, resolve } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
@@ -65,22 +62,14 @@ test.describe("Generate data @regression", () => {
       const filePath = resolve(__dirname, "../../../test-data/naturephoto.jpg");
       const code = "Generate description for this image";
       console.log(filePath);
-      const searchText =
-        /nature|sunset|mountainous landscape|breathtaking mountain/i;
+      const searchText = /nature|sunset|mountainous landscape|breathtaking mountain/i;
       await header.selectAssistant(assistant);
       await chatWindow.uploadFileOnChat(filePath);
       await page.waitForTimeout(3000);
       await prompt.enterTextInTextarea(code);
       await page.waitForTimeout(20000);
-      const actualText = await chatWindow.getAnyContentFromChatResponse(
-        assistant,
-        searchText
-      );
-      assert.assertMatchesRegex(
-        actualText,
-        searchText,
-        `Search text doesn't match for ${assistant}`
-      );
+      const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
+      assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
     });
   });
 
@@ -89,18 +78,9 @@ test.describe("Generate data @regression", () => {
       console.log("Running test for:", assistant);
       const searchText =
         /SELECT \*\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;|SELECT product_name, price\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;/i;
-      const code =
-        "generate an SQL query to retrieve the top 10 most expensive products from an 'inventory' table.";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      const code = "generate an SQL query to retrieve the top 10 most expensive products from an 'inventory' table.";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -112,16 +92,8 @@ test.describe("Generate data @regression", () => {
         /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
       const code =
         "JSON object representing a user profile, including fields for firstname, lastName, age, and a list of purchased items.";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -129,20 +101,11 @@ test.describe("Generate data @regression", () => {
   assistants.forEach((assistant) => {
     test(`Generating Sample Customer Data ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const searchText =
-        /Customer Information Dataset|customer information|Download Customer Data CSV/i;
+      const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
       const code =
         "generate a dataset with 100 entries of customer information, including name, age,email, address, and purchase history and provide download link too";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
 
       await page.waitForTimeout(5000);
@@ -151,10 +114,7 @@ test.describe("Generate data @regression", () => {
       });
       // Start waiting for download before clicking. Note no await.
       const downloadPromise = page.waitForEvent("download");
-      await page
-        .locator(".text-message .markdown a")
-        .nth(0)
-        .click({ timeout: 5000 });
+      await page.locator(".text-message .markdown a").nth(0).click({ timeout: 5000 });
       const download = await downloadPromise;
       // Wait for the download process to complete and save the downloaded file somewhere.
       await download.saveAs("test-results/" + download.suggestedFilename());
@@ -167,16 +127,8 @@ test.describe("Generate data @regression", () => {
       const searchText = /Month|Projected Sales|Growth Rate/i;
       const code =
         "generate a table of monthly sales forecasts for the next year for a retail store, including columns for month, projected sales, and growth rate.";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -187,16 +139,8 @@ test.describe("Generate data @regression", () => {
       const searchText = /User ID|Username|Password|Profile Picture URL/i;
       const code =
         "Create synthetic user data to test a web application, including fields for user ID, username, password, and profile picture URL";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -204,20 +148,11 @@ test.describe("Generate data @regression", () => {
   assistants.forEach((assistant) => {
     test(`Generate a product description ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const searchText =
-        /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
+      const searchText = /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
       const code =
         "generate a product description for a new smartwatch that includes features like heart rate monitoring, GPS, and long battery life.";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -225,20 +160,11 @@ test.describe("Generate data @regression", () => {
   assistants.forEach((assistant) => {
     test(`Generate Data generation script ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const searchText =
-        /import pandas as pd|from faker import Faker|fake = Faker\(\)/i;
+      const searchText = /import pandas as pd|from faker import Faker|fake = Faker\(\)/i;
       const code =
         "Write a Python script that generates a dataset of 100 random user profiles with fields for name, age, email, and registration date.";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });

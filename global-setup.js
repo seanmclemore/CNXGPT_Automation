@@ -83,9 +83,7 @@ async function performLogin(page) {
       if (auth === "duo") {
         await page.locator("#username").fill(email);
         await page.locator('button[type="submit"]').click();
-        await page
-          .locator("#passwordInput")
-          .waitFor({ state: "visible", timeout: 100000 });
+        await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
         await page.fill("#passwordInput", password);
         await page.click("#submitButton");
         await page.getByRole("button", { name: "Yes" }).click();
@@ -140,18 +138,14 @@ async function saveAuthState(context, statePath) {
 
 async function globalSetup() {
   // Check if running in CI environment or if session files already exist
-  const skipGlobalSetup =
-    process.env.CI ||
-    Object.values(browsers).every(({ statePath }) => fs.existsSync(statePath));
+  const skipGlobalSetup = process.env.CI || Object.values(browsers).every(({ statePath }) => fs.existsSync(statePath));
 
   if (skipGlobalSetup) {
     console.log("Skipping global setup.");
     return; // Skip global setup
   }
 
-  for (const [browserName, { instance, statePath }] of Object.entries(
-    browsers
-  )) {
+  for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
     // Skip WebKit on Windows
     if (browserName === "webkit" && process.platform === "win32") {
       console.log("Skipping WebKit setup on Windows.");
@@ -159,9 +153,7 @@ async function globalSetup() {
     }
     // Check if the state file already exists
     if (fs.existsSync(statePath)) {
-      console.log(
-        `Session state file already exists for ${browserName}. Skipping login.`
-      );
+      console.log(`Session state file already exists for ${browserName}. Skipping login.`);
       continue; // Skip to the next browser if the state file exists
     }
 
@@ -179,9 +171,7 @@ async function globalSetup() {
       if (loginSuccessful) {
         await saveAuthState(context, statePath);
       } else {
-        console.log(
-          `Login failed for ${browserName}. Session state file will not be created.`
-        );
+        console.log(`Login failed for ${browserName}. Session state file will not be created.`);
       }
 
       await page.close();

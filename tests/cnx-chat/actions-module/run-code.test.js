@@ -22,10 +22,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
@@ -56,15 +53,11 @@ test.describe("Run code @regression", () => {
       const searchText = "5";
       const code = "Input: print(2 + 3)";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertTrue(
-            actualContent.includes(searchText),
-            `For ${assistant} ,the text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertTrue(
+          actualContent.includes(searchText),
+          `For ${assistant} ,the text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -74,16 +67,12 @@ test.describe("Run code @regression", () => {
       const searchText = /Syntax|SyntaxError|missing|incomplete|looks like/i;
       const code = 'Error Input: print("Hello World';
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -91,20 +80,15 @@ test.describe("Run code @regression", () => {
   assistants.forEach((assistant) => {
     test(`TC-214-Run code: Submit that runs infinite loop ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const searchText =
-        /has been flagged|This sets up|This is a loop|code snippet/i;
+      const searchText = /has been flagged|This sets up|This is a loop|code snippet/i;
       const code = "Input: while True: pass";
 
-      await chatWindow.verifyChatResponseByText(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponseByText(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -115,16 +99,12 @@ test.describe("Run code @regression", () => {
       const searchText = /ZeroDivisionError|division by zero/i;
       const code = "Input: print(1 / 0)";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `${assistant} the text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });

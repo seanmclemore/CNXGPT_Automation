@@ -35,9 +35,7 @@ export class CnxLoginPage {
 
     // Check if the homepage icon is already visible, this validation is needed when running a test
     //for the first time without having an existing session file.
-    const isHomePageVisible = await homePageIcon
-      .isVisible({ timeout: 5000 })
-      .catch(() => false);
+    const isHomePageVisible = await homePageIcon.isVisible({ timeout: 5000 }).catch(() => false);
     if (isHomePageVisible) {
       console.log("Already on the homepage, skipping sign-in step.");
       return; // If already on homepage, skip sign-in
@@ -61,10 +59,9 @@ export class CnxLoginPage {
       console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions
     }
-    const productivityMessage = this.page.locator(
-      "div.text-token-text-secondary",
-      { hasText: "Accelerating productivity to transform CX" }
-    );
+    const productivityMessage = this.page.locator("div.text-token-text-secondary", {
+      hasText: "Accelerating productivity to transform CX",
+    });
     await productivityMessage.waitFor({ state: "visible" });
   }
 }

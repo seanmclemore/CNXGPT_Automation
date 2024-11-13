@@ -6,15 +6,10 @@ import { PageFactory } from "../../../components/pageFactory";
 import { Assertions } from "../../../utils/assertions";
 
 const fileNamesPath = join(__dirname, "../../../test-data/fileName.json");
-const fileNamesPathFirstGroup = join(
-  __dirname,
-  "../../../test-data/fileName1.json"
-);
+const fileNamesPathFirstGroup = join(__dirname, "../../../test-data/fileName1.json");
 const fileNamesData = JSON.parse(readFileSync(fileNamesPath).toString());
 const fileNames = fileNamesData.fileName;
-const fileNamesDataFirstGroup = JSON.parse(
-  readFileSync(fileNamesPathFirstGroup).toString()
-);
+const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup).toString());
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
 test.describe("Create a private assistant and test file upload functionality @smoke", () => {
@@ -46,17 +41,9 @@ test.describe("Create a private assistant and test file upload functionality @sm
     await page.waitForTimeout(1000);
 
     // @ts-ignore
-    await rightMenu.createNewPrivateAssistant(
-      assistantName,
-      assistantName,
-      assistantName,
-      "CX",
-      "Private"
-    );
+    await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
     // @ts-ignore
-    console.log(
-      "Verify assistant name field value for newly created assistant before proceeding further"
-    );
+    console.log("Verify assistant name field value for newly created assistant before proceeding further");
     await expect(page.locator("#name")).toHaveValue(assistantName, {
       timeout: 20000,
     });
@@ -87,10 +74,7 @@ test.describe("Create a private assistant and test file upload functionality @sm
     await rightMenu.uploadFileUnderCodeInterpreter(filePath);
     console.log("File uploaded successfully");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await assert.assertElementContainsText(
-      page.getByRole("alert"),
-      "Successfully updated " + assistantName
-    );
+    await assert.assertElementContainsText(page.getByRole("alert"), "Successfully updated " + assistantName);
     console.log("Assistant updated Successfully");
 
     await rightMenu.deleteUploadedFile();
@@ -127,10 +111,7 @@ test.describe("Create a private assistant and test file upload functionality @sm
       console.log("File uploaded successfully");
       console.log("Click on save button");
       await page.getByRole("button", { name: "Save", exact: true }).click();
-      await assert.assertElementContainsText(
-        page.getByRole("alert"),
-        "Successfully updated " + assistantName
-      );
+      await assert.assertElementContainsText(page.getByRole("alert"), "Successfully updated " + assistantName);
     }
   }
 });
