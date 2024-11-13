@@ -50,7 +50,7 @@ test.describe('TC: Admin center - Teams module @smoke', async () => {
         console.log("Add team Test Completed");
     });
 
-    test('HGPT 536- Rename team', async () => {
+    test('HGPT 110- Rename team', async () => {
         test.setTimeout(2 * 60 * 1000);
         await adminCenterTeamPage.EditTeam(teamName, renameTeam);
         await expect(page.getByText('Team ' + renameTeam + ' renamed.')).toBeVisible();
@@ -58,13 +58,16 @@ test.describe('TC: Admin center - Teams module @smoke', async () => {
         console.log("Rename team Test Completed");
     });
 
-    test('HGPT 536- Delete team', async () => {
+    test('HGPT 113- Delete team', async () => {
         test.setTimeout(2 * 60 * 1000);
         await adminCenterTeamPage.DeleteTeam(renameTeam);
         await expect(page.getByText(renameTeam + ' was deleted.')).toBeVisible();
         await expect(page.getByText(renameTeam, { exact: true })).not.toBeVisible();
         console.log("Delete team Test Completed");
     });
+
+    
+ 
 });
 
 
