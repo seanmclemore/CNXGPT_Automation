@@ -1,8 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
-import path from 'path';
+import { defineConfig, devices } from "@playwright/test";
+import path from "path";
 
 export default defineConfig({
-  globalSetup: path.resolve(__dirname, './global-setup.js'),
+  globalSetup: path.resolve(__dirname, "./global-setup.js"),
 
   use: {
     storageState: null,
@@ -12,6 +12,7 @@ export default defineConfig({
     2. Stagins: https://hello-staging.ixplatform.ai/
     3. Prod: https://hello.ixplatform.ai/c/new
     */
+
     baseURL: 'https://cnxgpt-qa.azurewebsites.net/c/new',
     adminURL: 'https://cnxchatadmincenter-qa.azurewebsites.net',
     trace: 'on-first-retry',
@@ -23,40 +24,38 @@ export default defineConfig({
   testDir: 'tests/',
   retries: 0,
   timeout: 120000,
-  
   projects: [
     {
-      name: 'chrome',
+      name: "chrome",
       use: {
-        ...devices['Desktop Chrome'],
-        headless: false,
+        ...devices["Desktop Chrome"],
         permissions: ["clipboard-read"],
-        storageState: path.resolve(__dirname, './sessions/state-chrome.json'),
+        storageState: path.resolve(__dirname, "./sessions/state-chrome.json"),
+        viewport: { width: 1360, height: 633 },
       },
     },
     {
-      name: 'firefox',
+      name: "firefox",
       use: {
-        browserName: 'firefox',
-        headless: false,
-        storageState: path.resolve(__dirname, './sessions/state-firefox.json'),
+        browserName: "firefox",
+        storageState: path.resolve(__dirname, "./sessions/state-firefox.json"),
+        viewport: { width: 1360, height: 633 },
       },
     },
     {
-      name: 'webKit',
+      name: "webKit",
       use: {
-        browserName: 'webkit',
-        headless: false,
+        browserName: "webkit",
         permissions: ["clipboard-read"],
-        storageState: path.resolve(__dirname, './sessions/state-webkit.json'),
+        storageState: path.resolve(__dirname, "./sessions/state-webkit.json"),
       },
     },
   ],
 
   reporter: [
-  ['list'],
-  ['html', { outputFolder: 'html-report', open: 'never' }],
-  ['junit', { outputFile: 'test-results/firefox-results.xml' }],
-  ['junit', { outputFile: 'test-results/chrome-results.xml' }]
-],
+    ["list"],
+    ["html", { outputFolder: "html-report", open: "never" }],
+    ["junit", { outputFile: "test-results/firefox-results.xml" }],
+    ["junit", { outputFile: "test-results/chrome-results.xml" }],
+  ],
 });

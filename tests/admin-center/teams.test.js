@@ -29,8 +29,8 @@ test.describe('TC: Admin center - Teams module @smoke', async () => {
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page);
-        adminCenterloginPage = factory.createPages('adminCenterlogin');
-        adminCenterTeamPage = factory.createPages('adminCenterTeams');
+        adminCenterloginPage = factory.createPage('adminCenterlogin');
+        adminCenterTeamPage = factory.createPage('adminCenterTeams');
 
         // @ts-ignore
         await adminCenterloginPage.navigateToAdminLogin();

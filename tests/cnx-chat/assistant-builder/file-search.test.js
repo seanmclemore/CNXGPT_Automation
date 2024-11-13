@@ -1,129 +1,102 @@
-import { test } from '@playwright/test';
-import { PageFactory } from '../../../components/pageFactory';
-import { Assertions } from '../../../utils/assertions';
-import { resolve, join } from 'path';
+import { test } from "@playwright/test";
+import { PageFactory } from "../../../components/pageFactory";
+import { AssertionsHelper } from "../../../utils/assertions-helper";
 
-let randomNum = Math.floor(Math.random() * 1000);
-let assistantName = "automation-FileSearch" + randomNum;
+const randomNum = Math.floor(Math.random() * 1000);
+const assistantName = `automation-FileSearch${randomNum}`;
 
-async function fetchFilePath() {
-    try {
+const filesToUploadGroup1 = [
+  "code.php",
+  "fileName.json",
+  "hello_world.ts",
+  "helloWorld.c",
+  "linked_list.py",
+];
 
-        const testdataFolderPath = resolve(__dirname, '../../../test-data');
-        console.log('File paths:', testdataFolderPath);
-        // Return file paths for use in test methods
-        return testdataFolderPath;
-    } catch (error) {
-        console.error('Error obtaining file paths:', error);
-    }
-}
+const filesToUploadGroup2 = [
+  "list.rb",
+  "Python_Data_Structures_Overview.pptx",
+  "quickSort.js",
+  "README.md",
+  "technology_impact.pdf",
+];
 
-test.describe('TC: assistant builder-File Search Upload @smoke', async () => {
-    let page;
-    let loginPage;
-    let rightMenu;
-    let assert;
-    let header;
-    let factory;
-    const fileList = await fetchFilePath();
-    console.log(fileList);
+const filesToUploadGroup3 = [
+  "world.cpp",
+  "vs-42.docx",
+  "cucumber-report-html.html",
+  "TracesPageObject.java",
+];
 
-    test.beforeEach(async ({ page: p  }) => {
-        page = p;
-        factory = new PageFactory(page);
-        loginPage = factory.createComponent('login');
-        rightMenu = factory.createComponent('rightMenu');
-        header = factory.createComponent('header');      
-        assert = new Assertions(page);    
-        
-        await loginPage.navigateToLogin();
-        await loginPage.tryClickSignInButton();
-       
-        const openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
-        const openSidebarBtnVisible = await openSidebarBtn.isVisible({ timeout: 5000 }).catch(() => false);
-        if (openSidebarBtnVisible) {
-          await openSidebarBtn.click();
-        }
+const filesToUploadGroup4 = [
+  "scenario16.txt",
+  "technology_overview.tex",
+  "technology_styles.css",
+];
 
-        await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
-        const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
-        assert.assertTrue(isDisplayed, 'Confirmation message was not displayed after creating assistant');
-    });
+test.describe("TC: assistant builder-Code interpreter file upload @regression", () => {
+  let page;
+  let loginPage;
+  let rightMenu;
+  let factory;
+  let assertionsHelper;
+  let uploadFileSearchBtn;
 
-    test.afterEach(async () => {
-        await page.waitForTimeout(3000);
-        await rightMenu.clickDeleteButton(assistantName);
-        console.log("Assistant deleted");
-        await page.close();
-    });
+  test.beforeEach(async ({ page: p }) => {
+    page = p;
+    factory = new PageFactory(page);
+    loginPage = factory.createComponent("login");
+    rightMenu = factory.createComponent("rightMenu");
+    uploadFileSearchBtn = rightMenu.fileSearchuploadBtn;
+    assertionsHelper = new AssertionsHelper(page);
+    await loginPage.navigateToLogin();
+    await loginPage.tryClickSignInButton();
 
-    test('TC: assistant builder- File Upload and Verify -Group 1', async () => {
-        try {
+    await rightMenu.createNewPrivateAssistant(
+      assistantName,
+      "test",
+      "test",
+      "CX",
+      "Private"
+    );
+  });
 
-            let listofFiles = ['code.php', 'fileName.json', 'hello_world.ts', 'helloWorld.c', 'linked_list.py']
+  test.afterEach(async () => {
+    await page.waitForTimeout(3000);
+    await rightMenu.clickDeleteButton(assistantName);
+    console.log("Assistant deleted");
+    await page.close();
+  });
 
-            console.log(join(fileList, 'code.php'));
-            let listofFilesPath = [
-                join(fileList, 'code.php'),
-                join(fileList, 'fileName.json'),
-                join(fileList, 'hello_world.ts'),
-                join(fileList, 'helloWorld.c'),
-                join(fileList, 'linked_list.py')
-            ];
+  test("TC: Upload all files in Group 1 and verify", async () => {
+    await assertionsHelper.uploadAndVerifyFiles(
+      filesToUploadGroup1,
+      assistantName,
+      uploadFileSearchBtn
+    );
+  });
 
-            await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
+  test("TC: Upload all files in Group 2 and verify", async () => {
+    await assertionsHelper.uploadAndVerifyFiles(
+      filesToUploadGroup2,
+      assistantName,
+      uploadFileSearchBtn
+    );
+  });
 
-        } catch (error) {
-            console.error('Error during assistant creation:', error);
-            throw error; // Rethrow to indicate test failure
-        }
-    });
+  test("TC: Upload all files in Group 3 and verify", async () => {
+    await assertionsHelper.uploadAndVerifyFiles(
+      filesToUploadGroup3,
+      assistantName,
+      uploadFileSearchBtn
+    );
+  });
 
-    test('TC: assistant builder- File Upload and Verify -Group 2', async () => {
-        try {
-            await header.selectAssistant(assistantName);
-            let listofFiles = ['list.rb', 'Python_Data_Structures_Overview.pptx',
-                'quickSort.js', 'README.md', 'technology_impact.pdf']
-
-            console.log(join(fileList, 'code.php'));
-            let listofFilesPath = [
-                join(fileList, 'list.rb'),
-                join(fileList, 'Python_Data_Structures_Overview.pptx'),
-                join(fileList, 'quickSort.js'),
-                join(fileList, 'README.md'),
-                join(fileList, 'technology_impact.pdf')
-            ];
-            await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
-            
-
-        } catch (error) {
-            console.error('Error during assistant creation:', error);
-            throw error; // Rethrow to indicate test failure
-        }
-    });
-
-    test('TC: assistant builder- File Upload and Verify -Group 3', async () => {
-        try {
-            await header.selectAssistant(assistantName);
-            let listofFiles = ['world.cpp', 'vs-42.docx',
-                'cucumber-report-html.html', 'TracesPageObject.java', 'scenario16.txt','technology_overview.tex','technology_styles.css']
-
-            console.log(join(fileList, 'world.cpp'));
-            let listofFilesPath = [
-                join(fileList, 'world.cpp'),
-                join(fileList, 'vs-42.docx'),
-                join(fileList, 'cucumber-report-html.html'),
-                join(fileList, 'TracesPageObject.java'),
-                join(fileList, 'scenario16.txt'),
-                join(fileList, 'technology_overview.tex'),
-                join(fileList, 'technology_styles.css'),
-            ];
-            await rightMenu.fileSearchUpload(assistantName, listofFiles, listofFilesPath);
-            
-
-        } catch (error) {
-            console.error('Error during assistant creation:', error);
-            throw error; // Rethrow to indicate test failure
-        }
-    });
+  test("TC: Upload all files in Group 4 and verify", async () => {
+    await assertionsHelper.uploadAndVerifyFiles(
+      filesToUploadGroup4,
+      assistantName,
+      uploadFileSearchBtn
+    );
+  });
 });

@@ -9,10 +9,9 @@ import { AdminCenterLoginPage } from '../pages/admin-center/login-page';
 const { ChatWindow } = require('./chat-window');
 
 export class PageFactory {
-
-    constructor(page) {
-        this.page = page;
-    }
+  constructor(page) {
+    this.page = page;
+  }
 
     createComponent(type) {
         switch (type) {
@@ -30,7 +29,7 @@ export class PageFactory {
                 throw new Error(`Unknown page type: ${type}`);
         }
     }
-    createPages(type) {
+    createPage(type) {
         switch (type) {
             case 'login':
                 return new CnxLoginPage(this.page);
