@@ -37,14 +37,9 @@ test.describe("Page Interaction Tests @regression", () => {
 
       await header.selectAssistant(assistant);
       await prompt.enterTextInTextarea("Hello!");
-      const actualContent =
-        await chatWindow.getAnyContentFromChatResponse(assistant);
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
       const searchText = /Hello!|Hello|How can I assist you today/i;
-      await assert.assertMatchesRegex(
-        actualContent,
-        searchText,
-        "Search text doesn't match for smartData assistant"
-      );
+      await assert.assertMatchesRegex(actualContent, searchText, "Search text doesn't match for smartData assistant");
     });
   });
 
@@ -53,19 +48,11 @@ test.describe("Page Interaction Tests @regression", () => {
       console.log("Running test");
       await header.selectAssistant(assistant);
       await prompt.enterTextInTextarea("Hello!");
-      const actualContent =
-        await chatWindow.getAnyContentFromChatResponse(assistant);
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
       const searchText = /Hello!|Hello|How can I assist you today/i;
-      await assert.assertMatchesRegex(
-        actualContent,
-        searchText,
-        "Search text doesn't match for smartData assistant"
-      );
+      await assert.assertMatchesRegex(actualContent, searchText, "Search text doesn't match for smartData assistant");
       console.log("Click on copy to clipboard button");
-      await page
-        .getByRole("button", { name: "Copy to clipboard" })
-        .nth(1)
-        .click();
+      await page.getByRole("button", { name: "Copy to clipboard" }).nth(1).click();
       const val = await page.evaluate(() => navigator.clipboard.readText());
       console.log("Clipboard content: " + val);
       expect(val).toBeTruthy();

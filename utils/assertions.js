@@ -39,9 +39,7 @@ export class Assertions {
       await expect(locator).toBeHidden({ timeout });
       console.log(`Element with locator ${locator} is not visible`);
     } catch (error) {
-      console.error(
-        `Assertion failed for element with locator ${locator}. Error: ${error.message}`
-      );
+      console.error(`Assertion failed for element with locator ${locator}. Error: ${error.message}`);
       throw error;
     }
   }
@@ -58,9 +56,7 @@ export class Assertions {
   async assertElementContainsText(locator, text, timeout = 30000) {
     try {
       await expect(locator).toContainText(text, { timeout });
-      console.log(
-        `Element with locator ${locator} contains the expected text "${text}"`
-      );
+      console.log(`Element with locator ${locator} contains the expected text "${text}"`);
     } catch (error) {
       console.error(
         `Assertion failed for element with locator ${locator}. Expected text: "${text}". Error: ${error.message}`
@@ -108,9 +104,7 @@ export class Assertions {
       const actualValue = await locator.getAttribute(attribute);
 
       expect(actualValue).toBe(value);
-      console.log(
-        `Element with locator ${locator} has attribute "${attribute}" with value "${value}"`
-      );
+      console.log(`Element with locator ${locator} has attribute "${attribute}" with value "${value}"`);
     } catch (error) {
       console.error(
         `Assertion failed for element with locator ${locator}. Expected attribute "${attribute}" to be "${value}". Error: ${error.message}`
@@ -132,9 +126,7 @@ export class Assertions {
       await expect(this.page.title()).resolves.toBe(expectedTitle);
       console.log(`Page title is "${expectedTitle}"`);
     } catch (error) {
-      console.error(
-        `Assertion failed. Expected page title to be "${expectedTitle}". Error: ${error.message}`
-      );
+      console.error(`Assertion failed. Expected page title to be "${expectedTitle}". Error: ${error.message}`);
       throw error; // Re-throw the error to ensure the test fails
     }
   }
@@ -152,9 +144,7 @@ export class Assertions {
     try {
       const value = await this.page.locator(selector).inputValue();
       expect(value).toBe(expectedValue);
-      console.log(
-        `Input field with selector ${selector} contains value "${expectedValue}"`
-      );
+      console.log(`Input field with selector ${selector} contains value "${expectedValue}"`);
     } catch (error) {
       console.error(
         `Assertion failed for input field with selector ${selector}. Expected value "${expectedValue}". Error: ${error.message}`
@@ -196,11 +186,7 @@ export class Assertions {
    * await customAssertions.assertMatchesRegex('Some text here', /text/, 'Text does not match the expected pattern.');
    * @author Sean Mclemore
    */
-  async assertMatchesRegex(
-    actualText,
-    regex,
-    message = "Assertion failed: Text does not match the regex."
-  ) {
+  async assertMatchesRegex(actualText, regex, message = "Assertion failed: Text does not match the regex.") {
     try {
       const condition = regex.test(actualText);
       expect(condition).toBe(true);

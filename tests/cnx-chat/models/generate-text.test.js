@@ -22,14 +22,9 @@ const path = require("path");
 const fs = require("fs");
 const { PageFactory } = require("../../../components/pageFactory");
 
-const assistantsFilePath = path.join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = path.join(__dirname, "../../../test-data/assistants.json");
 
-const assistantsData = JSON.parse(
-  fs.readFileSync(assistantsFilePath).toString()
-);
+const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe("Generate text @regression", () => {
@@ -64,16 +59,8 @@ test.describe("Generate text @regression", () => {
       console.log("Running test for:", assistant);
       const searchText = /28 states/i;
       const code = "How many states are there in India";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -83,16 +70,8 @@ test.describe("Generate text @regression", () => {
       console.log("Running test for:", assistant);
       const searchText = /macos|User Interface/i;
       const code = "Explain macOS operating system and its features";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -100,10 +79,7 @@ test.describe("Generate text @regression", () => {
   assistants.forEach((assistant) => {
     test(`Summarize text ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const filePath = path.resolve(
-        __dirname,
-        "../../../test-data/ReactJS.txt"
-      );
+      const filePath = path.resolve(__dirname, "../../../test-data/ReactJS.txt");
       const code = "summarize text from attached file in 100 words";
       console.log(filePath);
       const searchText = /JavaScript library|React|facebook/i;
@@ -112,15 +88,8 @@ test.describe("Generate text @regression", () => {
       await page.waitForTimeout(3000);
       await prompt.enterTextInTextarea(code);
       await page.waitForTimeout(10000);
-      const actualText = await chatWindow.getAnyContentFromChatResponse(
-        assistant,
-        searchText
-      );
-      assert.assertMatchesRegex(
-        actualText,
-        searchText,
-        `Search text doesn't match for ${assistant}`
-      );
+      const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
+      assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
     });
   });
 
@@ -129,16 +98,8 @@ test.describe("Generate text @regression", () => {
       console.log("Running test for:", assistant);
       const searchText = /Homebrew|brew install node|Open Terminal/i;
       const code = "how to install nodejs in macbook air m2 laptop";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });
@@ -146,20 +107,10 @@ test.describe("Generate text @regression", () => {
   assistants.forEach((assistant) => {
     test(`Text Completion - Type an unfinished sentence ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const searchText =
-        /in a land far away|where everyone lived in harmony|village|sorry/i;
-      const code =
-        'complete this sentence "Once upon a time, in a land far away, there was a village where"';
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `Search text doesn't match for ${assistant}`
-          )
+      const searchText = /in a land far away|where everyone lived in harmony|village|sorry/i;
+      const code = 'complete this sentence "Once upon a time, in a land far away, there was a village where"';
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
   });

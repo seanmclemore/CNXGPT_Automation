@@ -17,10 +17,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 const { PageFactory } = require("../../../components/pageFactory");
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
