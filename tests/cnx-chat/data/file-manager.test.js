@@ -169,10 +169,8 @@ test.describe("Data @regression", () => {
         await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
           assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
         );
-
-        await page.waitForTimeout(5000);
         const downloadLink = page.locator(".text-message .markdown a").nth(0);
-        const isLinkVisible = await downloadLink.isVisible({  timeout: 20000}).catch(()=> false);
+        const isLinkVisible = await downloadLink.isVisible();
 
         //In some cases, direct download link is not provided by model hence if block added
         if(isLinkVisible){
