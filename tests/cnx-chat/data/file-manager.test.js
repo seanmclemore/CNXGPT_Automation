@@ -75,7 +75,7 @@ test.describe("Data @regression", () => {
     },
     {
       extension: ".cpp",
-      code: "Generate cpp file with sample code and provide download link",
+      code: "Generate cpp file with array example and provide download link",
       searchText: /cpp|download/i,
     },
     {
@@ -162,7 +162,7 @@ test.describe("Data @regression", () => {
 
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
-      test.only(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
+      test(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
         console.log("Running test for:", assistant);
         const searchText = fileObj.searchText;
         const code = fileObj.code;
