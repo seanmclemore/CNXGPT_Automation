@@ -5,10 +5,7 @@ import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
 // Load the assistants from the JSON file
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
@@ -38,16 +35,12 @@ test.describe("Browse website @regression", () => {
       const searchText = /Wikipedia/i;
       const query = "https://www.wikipedia.org/";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        query,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -58,16 +51,12 @@ test.describe("Browse website @regression", () => {
       const query =
         "https://www.walmart.com/ip/Hyper-Tough-16-Ounce-Claw-Hammer-with-Fiberglass-Handle-2124V/312771942?classType=REGULAR&athbdg=L1200";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        query,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });

@@ -23,10 +23,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
@@ -55,18 +52,13 @@ test.describe("Math operations @regression", () => {
   assistants.forEach((assistant) => {
     test(`TC-226 - Complex math expressions - ${assistant}`, async () => {
       const searchText = /-12.0|-12|Evaluate/i;
-      const code =
-        "Evaluate the following expression: Input: (3 + 5) * (2 - 8) / 4";
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      const code = "Evaluate the following expression: Input: (3 + 5) * (2 - 8) / 4";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -76,36 +68,27 @@ test.describe("Math operations @regression", () => {
       const searchText = /12.0|12/i;
       const code = "Input: -3 * (-4)";
 
-      await chatWindow.verifyChatResponseByText(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponseByText(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
 
   assistants.forEach((assistant) => {
     test(`TC-223-Math operations: Division va zero ${assistant}`, async () => {
-      const searchText =
-        /ZeroDivisionError|Division by zero|undefined|PROBLEM/i;
+      const searchText = /ZeroDivisionError|Division by zero|undefined|PROBLEM/i;
       const code = "Input: 10 / 0";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -115,16 +98,12 @@ test.describe("Math operations @regression", () => {
       const searchText = /42|42./i;
       const code = "Input: 6 * 7";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
