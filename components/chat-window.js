@@ -122,10 +122,7 @@ export class ChatWindow {
    */
   async getAnyContentFromChatResponse(assistantName) {
     console.log("Searching for translation for: " + assistantName + "...");
-    const aiResponseLocators = this.page
-      .locator(".text-message")
-      .nth(1)
-      .locator(".markdown");
+    const aiResponseLocators = this.page.locator(".text-message .markdown .markdown");
     await this.page.waitForLoadState();
     try {
       await this.page
