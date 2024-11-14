@@ -1,8 +1,8 @@
 //@ts-check
 /**
- * @module Data - Chat with Files
+ * @module Data - Generate files using prompt and download it
  *
- * This module tests the generate code using various assistants.
+ * This module tests the generate different types of files using various assistants.
  * The test suite includes:
  * 1. **Setup**: Initializes a session and page components before each test.
  * 2. **Test Cases Covered**:
@@ -164,8 +164,8 @@ test.describe("Data @regression", () => {
     assistants.forEach((assistant) => {
       test.only(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
         console.log("Running test for:", assistant);
-        const searchText = fileObj.searchText
-        const code = fileObj.code; 
+        const searchText = fileObj.searchText;
+        const code = fileObj.code;
         await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
           assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
         );
