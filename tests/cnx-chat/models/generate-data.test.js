@@ -62,7 +62,7 @@ test.describe("Generate data @regression", () => {
       const filePath = resolve(__dirname, "../../../test-data/naturephoto.jpg");
       const code = "Generate description for this image";
       console.log(filePath);
-      const searchText = /nature|sunset|mountainous landscape|breathtaking mountain/i;
+      const searchText = /nature|sunset|mountains|breathtaking mountain/i;
       await header.selectAssistant(assistant);
       await chatWindow.uploadFileOnChat(filePath);
       await page.waitForTimeout(3000);

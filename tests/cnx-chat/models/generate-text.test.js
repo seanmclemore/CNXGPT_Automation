@@ -33,7 +33,6 @@ test.describe("Generate text @regression", () => {
   let chatWindow;
   let page;
   let factory;
-  let prompt;
   let header;
 
   test.beforeEach(async ({ page: p }) => {
@@ -41,7 +40,6 @@ test.describe("Generate text @regression", () => {
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
-    prompt = factory.createComponent("prompt");
     header = factory.createComponent("header");
     assert = new Assertions(page);
     // @ts-ignore
@@ -84,10 +82,7 @@ test.describe("Generate text @regression", () => {
       console.log(filePath);
       const searchText = /JavaScript library|React|facebook/i;
       await header.selectAssistant(assistant);
-      await chatWindow.uploadFileOnChat(filePath);
-      await page.waitForTimeout(3000);
-      await prompt.enterTextInTextarea(code);
-      await page.waitForTimeout(10000);
+      await chatWindow.uploadFileAndEnterTextOnChat(filePath, code);
       const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
       assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
     });

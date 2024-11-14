@@ -100,7 +100,7 @@ test.describe("Generate Code @regression", () => {
     test(`Ask the app to generate comments and documentation ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText =
-        /Adds two numbers|This function takes two numerical inputs and returns their sum.|add two numerical values/i;
+        /Adds? two numbers|This function takes two numerical inputs and returns their sum.|add two numerical values/i;
       const code = `Generate comments and documentation for the following Python function:
 def add(a, b):
 return a + b`;

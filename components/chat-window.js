@@ -161,7 +161,7 @@ export class ChatWindow {
    * @async
    */
   async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with code: ${code}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(code);
     // @ts-ignore
@@ -185,11 +185,25 @@ export class ChatWindow {
    * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
    */
   async verifyChatResponse(assistant, query, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with query: ${query}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(query);
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
+  }
+
+  /**
+   * Uploads a file and sends a message in the chat.
+   *
+   * @param {string} filePath - The path to the file to be uploaded.
+   * @param {string} query - The message to be sent in the chat after the file is uploaded.
+   * @author Ricci
+   */
+  async uploadFileAndEnterTextOnChat(filePath, query) {
+    await this.uploadFileOnChat(filePath);
+    await this.alertMsg.waitFor({ state: "visible" });
+    await prompt.enterTextInTextarea(query);
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
   async uploadFileOnChat(filePath) {
