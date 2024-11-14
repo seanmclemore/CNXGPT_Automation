@@ -161,7 +161,7 @@ export class ChatWindow {
    * @async
    */
   async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with code: ${code}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(code);
     // @ts-ignore
@@ -185,11 +185,18 @@ export class ChatWindow {
    * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
    */
   async verifyChatResponse(assistant, query, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with query: ${query}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(query);
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
+  }
+
+  async uploadFileAndEnterTextOnChat(filePath, code) {
+    await this.uploadFileOnChat(filePath);
+    await this.alertMsg.waitFor({ state: "visible" });
+    await prompt.enterTextInTextarea(code);
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
   async uploadFileOnChat(filePath) {

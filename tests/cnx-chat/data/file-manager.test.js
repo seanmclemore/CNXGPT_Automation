@@ -13,7 +13,7 @@
  * @author Sumit Agrawal
  */
 
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { join } from "path";
 import { readFileSync } from "fs";
@@ -173,7 +173,7 @@ test.describe("Data @regression", () => {
         const isLinkVisible = await downloadLink.isVisible();
 
         //In some cases, direct download link is not provided by model hence if block added
-        if(isLinkVisible){
+        if (isLinkVisible) {
           console.log("download link is visible");
           const downloadPromise = page.waitForEvent("download");
           await downloadLink.click({ timeout: 5000 });
