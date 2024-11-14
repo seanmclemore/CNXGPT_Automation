@@ -192,10 +192,17 @@ export class ChatWindow {
     await assertionMethod(actualText, searchText);
   }
 
-  async uploadFileAndEnterTextOnChat(filePath, code) {
+  /**
+   * Uploads a file and sends a message in the chat.
+   *
+   * @param {string} filePath - The path to the file to be uploaded.
+   * @param {string} query - The message to be sent in the chat after the file is uploaded.
+   * @author Ricci
+   */
+  async uploadFileAndEnterTextOnChat(filePath, query) {
     await this.uploadFileOnChat(filePath);
     await this.alertMsg.waitFor({ state: "visible" });
-    await prompt.enterTextInTextarea(code);
+    await prompt.enterTextInTextarea(query);
     await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
