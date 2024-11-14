@@ -182,7 +182,6 @@ test.describe("Data @regression", () => {
           const download = await downloadPromise;
           await download.saveAs("test-results/" + download.suggestedFilename());
         }
-        await page.pause();
       });
     });
   });
