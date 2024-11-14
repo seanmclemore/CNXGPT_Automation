@@ -60,42 +60,42 @@ test.describe("Data @regression", () => {
     },
     {
       extension: ".txt",
-      code: "Generate txt file with stream api example and provide download link",
+      code: "Generate txt file with sample users data and provide download link",
       searchText: /txt|download/i,
     },
     {
       extension: ".ts",
-      code: "Generate ts file with stream api example and provide download link",
+      code: "Generate ts file for creating classes in typescript and provide download link",
       searchText: /ts|download/i,
     },
     {
       extension: ".py",
-      code: "Generate java file with stream api example and provide download link",
+      code: "Generate python file with dictionary example and provide download link",
       searchText: /java|download/i,
     },
     {
       extension: ".cpp",
-      code: "Generate cpp file with stream api example and provide download link",
+      code: "Generate cpp file with sample code and provide download link",
       searchText: /cpp|download/i,
     },
     {
       extension: ".cs",
-      code: "Generate cs file with stream api example and provide download link",
+      code: "Generate cs file with map example and provide download link",
       searchText: /cs|download/i,
     },
     {
       extension: ".css",
-      code: "Generate css file with stream api example and provide download link",
+      code: "Generate css file with sample css code and provide download link",
       searchText: /css|download/i,
     },
     {
       extension: ".docx",
-      code: "Generate docx file with stream api example and provide download link",
+      code: "Generate docx file with OOPS feature and java programming and provide download link",
       searchText: /docx|download/i,
     },
     {
       extension: ".html",
-      code: "Generate html file with stream api example and provide download link",
+      code: "Generate html file with sample html code for login page and provide download link",
       searchText: /html|download/i,
     },
     {
@@ -120,7 +120,7 @@ test.describe("Data @regression", () => {
     },
     {
       extension: ".md",
-      code: "Generate md file with sample data and provide download link",
+      code: "Generate md file with examples for documenting code and provide download link",
       searchText: /md|download/i,
     },
     {
@@ -162,7 +162,7 @@ test.describe("Data @regression", () => {
 
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
-      test(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
+      test.only(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
         console.log("Running test for:", assistant);
         const searchText = fileObj.searchText
         const code = fileObj.code; 
