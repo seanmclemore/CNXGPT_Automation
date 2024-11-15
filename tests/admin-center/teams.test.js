@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @module Admin Center - Team
  * 
@@ -16,58 +15,56 @@
 
 import { test, expect } from '@playwright/test';
 import { PageFactory } from '../../components/pageFactory';
+import { Assertions } from "../../utils/assertions";
 
 
-test.describe('TC: Admin center - Teams module @smoke', async () => {
+test.describe('Admin center - Teams module @smoke', async () => {
     let page;
     let adminCenterloginPage;
     let adminCenterTeamPage;
-    let factory;
-    const teamName = 'AdminTestQA';
+    let factory; 
+    let assert;  
+    const randomNum = Math.floor(Math.random() * 1000);
+    const teamName = `QA-NewTeam${randomNum}`;
     const renameTeam = 'AdminTestTEAM';
+    
 
     test.beforeEach(async ({ page: p }) => {
         page = p;
         factory = new PageFactory(page);
         adminCenterloginPage = factory.createPage('adminCenterlogin');
         adminCenterTeamPage = factory.createPage('adminCenterTeams');
-
-        // @ts-ignore
+        assert = new Assertions(page);
+        
         await adminCenterloginPage.navigateToAdminLogin();
+        
+    //     // TC -'HGPT 116- Add team' 
+         await adminCenterTeamPage.addTeam(teamName);        
+         const teamVerify = page.locator('text=Team ' + teamName + ' created.');
+         await assert.assertElementVisible(teamVerify);       
+         await page.reload();
+         const teamIsVisible = page.getByText(teamName, { exact: true });
+         await assert.assertElementVisible(teamIsVisible);       
+         await new Promise(resolve => setTimeout(resolve, 5000));       
+
     });
 
     test.afterEach(async () => {
-        await page.close();
+        await adminCenterTeamPage.deleteTeam(renameTeam);
+         const deleteVerify = page.getByText(renameTeam + ' was deleted.'); 
+         await assert.assertElementVisible(deleteVerify);      
+         const teamNotVisible = page.getByText(renameTeam, { exact: true });
+         await assert.assertElementNotVisible(teamNotVisible);        
+         await page.close();
     });
 
-    test('HGPT 116- Add team', async () => {
-        test.setTimeout(2 * 60 * 1000);
-        await adminCenterTeamPage.AddTeam(teamName);
-        await expect(page.getByText('Team ' + teamName + ' created.')).toBeVisible();
-        await page.reload();
-        await expect(page.getByText(teamName, { exact: true })).toBeVisible();
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        console.log("Add team Test Completed");
+    test('HGPT 110- Rename team', async () => {              
+        await adminCenterTeamPage.editTeam(teamName, renameTeam);
+        const teamRenameVerify = page.getByText('Team ' + renameTeam + ' renamed.'); 
+        await assert.assertElementVisible(teamRenameVerify);       
+        const teamRenameIsVisible = page.getByText(renameTeam, { exact: true }); 
+        await assert.assertElementVisible(teamRenameIsVisible);       
+        
     });
-
-    test('HGPT 110- Rename team', async () => {
-        test.setTimeout(2 * 60 * 1000);
-        await adminCenterTeamPage.EditTeam(teamName, renameTeam);
-        await expect(page.getByText('Team ' + renameTeam + ' renamed.')).toBeVisible();
-        await expect(page.getByText(renameTeam, { exact: true })).toBeVisible();
-        console.log("Rename team Test Completed");
-    });
-
-    test('HGPT 113- Delete team', async () => {
-        test.setTimeout(2 * 60 * 1000);
-        await adminCenterTeamPage.DeleteTeam(renameTeam);
-        await expect(page.getByText(renameTeam + ' was deleted.')).toBeVisible();
-        await expect(page.getByText(renameTeam, { exact: true })).not.toBeVisible();
-        console.log("Delete team Test Completed");
-    });
-
-    
  
 });
-
-

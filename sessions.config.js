@@ -13,15 +13,15 @@ export default defineConfig({
     3. Prod: https://hello.ixplatform.ai/c/new
     */
 
-    baseURL: 'https://cnxgpt-qa.azurewebsites.net/c/new',
-    adminURL: 'https://cnxchatadmincenter-qa.azurewebsites.net',
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    baseURL: "https://cnxgpt-qa.azurewebsites.net/c/new",
+    adminURL: "https://cnxchatadmincenter-qa.azurewebsites.net",
+    trace: "on-first-retry",
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
   },
 
-  fullyParallel:false,
-  testDir: 'tests/',
+  fullyParallel: false,
+  testDir: "tests/",
   retries: 0,
   timeout: 120000,
   projects: [
