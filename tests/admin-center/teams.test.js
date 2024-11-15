@@ -17,7 +17,7 @@ import { test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
 import { Assertions } from "../../utils/assertions";
 
-test.describe("Admin center - Teams module @smoke", async () => {
+test.describe("Admin center - Teams module @adminCenterRegression", async () => {
   let page;
   let adminCenterloginPage;
   let adminCenterTeamPage;
