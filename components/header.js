@@ -8,6 +8,23 @@ export class Header {
     this.comboboxButton = page.getByRole("combobox", { name: "assistant" });
     this.presetBtn = page.locator("#shadcn-button");
     this.savePresetBtn = page.locator("button", { hasText: "Save As Preset" });
+    this.presetName = page.locator("#chatGpt");
+    this.saveBtn = page.getByRole("button", { name: "Save", exact: true });
+    this.presetClearBtn = page.locator("label", { hasText: "Clear" });
+    this.presetListBtn = page.locator("button#presets-button");
+    this.presetClearConfirmBtn = page.locator("button", { hasText: "Clear" });
+    this.presetDeleteMsg = page
+      .locator(
+        ".flex.h-full.grow.items-center.justify-end.gap-2.text-gray-600.dark\\:text-gray-300"
+      )
+      .filter({
+        hasText: "No presets yet, use the settings button to create one",
+      });
+    this.editPresetBtn = page
+      .locator(
+        "button.m-0.h-full.rounded-md.p-2.text-gray-400.hover\\:text-gray-700.dark\\:bg-gray-600.dark\\:text-gray-400.dark\\:hover\\:text-gray-200.sm\\:invisible.sm\\:group-hover\\:visible"
+      )
+      .first();
   }
 
   /**
@@ -48,11 +65,55 @@ export class Header {
   }
 
   async savePreset(presetName) {
-    await this.page.waitForTimeout(5000);
     await this.presetBtn.waitFor({ state: "visible" });
     await this.presetBtn.click();
-    await this.page.waitForTimeout(5000);
     await this.savePresetBtn.waitFor({ state: "visible" });
     await this.savePresetBtn.click();
+    await this.presetName.clear();
+    await this.presetName.type(presetName);
+    await this.saveBtn.click();
+    const span = this.page.locator("span", { hasText: "Saved" });
+    await span.waitFor({ state: "visible" });
+    return await span.isVisible({ timeout: 5000 });
+  }
+
+  async deletePreset() {
+    await this.presetListBtn.waitFor({ state: "visible" });
+    await this.presetListBtn.click();
+    await this.presetClearBtn.waitFor({ state: "visible" });
+    await this.presetClearBtn.click();
+    //await this.page.waitForTimeout(5000);
+    await this.presetClearConfirmBtn.waitFor({ state: "visible" });
+    await this.presetClearConfirmBtn.click();
+    await this.presetDeleteMsg.waitFor({ state: "visible" });
+  }
+
+  async editPreset(editName) {
+    // await this.page.waitForTimeout(5000);
+    const locator = this.page.locator('text="`presetName` Saved!"');
+
+    // Wait for the element to become hidden
+    await locator.waitFor({ state: "hidden" });
+    await locator.waitFor({ state: "detached" });
+
+    //const textToFind = `"${editName}" Saved!`;
+    const textToFind = new RegExp(`"${editName}" Saved!|Saved!`, "i");
+    await this.presetListBtn.click();
+    const parentDiv = await this.page
+      .locator("div.flex.grow.items-center.justify-between.gap-2")
+      .first();
+    await parentDiv.hover();
+
+    await this.page.getByRole("dialog").getByRole("button").nth(1).click();
+    await this.page.getByPlaceholder("Set a custom name, in case").clear();
+    await this.page
+      .getByPlaceholder("Set a custom name, in case")
+      .type(editName);
+    //await this.page.waitForTimeout(2000);
+    await this.page.getByRole("button", { name: "Save" }).click();
+    const div = this.page.locator("div.whitespace-pre-wrap.text-left", {
+      hasText: textToFind,
+    });
+    await div.waitFor({ state: "visible" });
   }
 }

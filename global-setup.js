@@ -4,8 +4,6 @@ const { chromium, firefox, webkit } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
 
-// Define browser types and user data
-// TODO: Generate session files for multiple users.
 const browsers = {
   chromium: {
     instance: chromium,
@@ -23,7 +21,6 @@ const browsers = {
 const credentialsPath = path.resolve(__dirname, "credentials.json");
 
 // Function to read credentials from a JSON file
-
 function readCredentials() {
   if (fs.existsSync(credentialsPath)) {
     return JSON.parse(fs.readFileSync(credentialsPath, "utf8"));

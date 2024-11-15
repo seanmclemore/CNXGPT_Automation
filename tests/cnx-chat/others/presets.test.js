@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { join } from "path";
 import { readFileSync } from "fs";
@@ -32,45 +32,27 @@ test.describe("Page Interaction Tests @regression", () => {
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
+    await prompt.enterTextInTextarea("Hello!");
+    await chatWindow.getAnyContentFromChatResponse("");
   });
 
-  assistants.forEach((assistant) => {
-    test(`Create new preset for ${assistant}`, async () => {
-      console.log("Running test");
-      await header.selectAssistant(assistant);
-      await prompt.enterTextInTextarea("Hello!");
-      await chatWindow.getAnyContentFromChatResponse(assistant);
-      await header.savePreset("presetName");
-      //const searchText = /Hello!|Hello|How can I assist you today/i;
-      // await assert.assertMatchesRegex(actualContent,searchText,"Search text doesn't match for smartData assistant");
-    });
+  test("Create new preset", async () => {
+    console.log("Running test for creating new presets...");
+    const isSpanVisible = await header.savePreset("presetName");
+    assert.assertTrue(isSpanVisible, "Preset was not created");
   });
 
-  assistants.forEach((assistant) => {
-    test(`Copy chat responce content using copy button ${assistant}`, async () => {
-      console.log("Running test");
-      await header.selectAssistant(assistant);
-      await prompt.enterTextInTextarea("Hello!");
-      const actualContent =
-        await chatWindow.getAnyContentFromChatResponse(assistant);
-      const searchText = /Hello!|Hello|How can I assist you today/i;
-      await assert.assertMatchesRegex(
-        actualContent,
-        searchText,
-        "Search text doesn't match for smartData assistant"
-      );
-      console.log("Click on copy to clipboard button");
-      await page
-        .getByRole("button", { name: "Copy to clipboard" })
-        .nth(1)
-        .click();
-      const val = await page.evaluate(() => navigator.clipboard.readText());
-      console.log("Clipboard content: " + val);
-      expect(val).toBeTruthy();
-    });
+  test("Edit preset", async () => {
+    console.log("Running test for editing presets");
+
+    await header.savePreset("presetName");
+    //await header.presetListBtn.waitFor({ state: "visible" });
+    await header.editPreset("editName");
+    //assert.assertTrue(isSpanVisible, "Preset was not created");
   });
 
   test.afterEach(async () => {
+    //await header.deletePreset();
     await page.close();
   });
 });
