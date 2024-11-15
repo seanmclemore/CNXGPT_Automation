@@ -12,12 +12,14 @@ export default defineConfig({
     2. Stagins: https://hello-staging.ixplatform.ai/
     3. Prod: https://hello.ixplatform.ai/c/new
     */
+
     baseURL: "https://cnxgpt-qa.azurewebsites.net/c/new",
+    adminURL: "https://cnxchatadmincenter-qa.azurewebsites.net",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
-    headless: true,
   },
+
   fullyParallel: false,
   testDir: "tests/",
   retries: 0,

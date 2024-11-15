@@ -4,6 +4,8 @@ const { Header } = require("./header");
 const { Prompt } = require("./prompt");
 const { RightSideMenu } = require("./right-side-menu");
 import { LeftSideMenu } from "./left-side-menu";
+import { AdminCenterTeamPage } from "../pages/admin-center/teams-page";
+import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
 const { ChatWindow } = require("./chat-window");
 
 export class PageFactory {
@@ -13,6 +15,7 @@ export class PageFactory {
 
   createComponent(type) {
     switch (type) {
+      //TODO: Removing case "login"- will be refactored in separate pr
       case "login":
         return new CnxLoginPage(this.page);
       case "header":
@@ -25,6 +28,18 @@ export class PageFactory {
         return new Prompt(this.page);
       case "chatWindow":
         return new ChatWindow(this.page);
+      default:
+        throw new Error(`Unknown page type: ${type}`);
+    }
+  }
+  createPage(type) {
+    switch (type) {
+      case "login":
+        return new CnxLoginPage(this.page);
+      case "adminCenterlogin":
+        return new AdminCenterLoginPage(this.page);
+      case "adminCenterTeams":
+        return new AdminCenterTeamPage(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }
