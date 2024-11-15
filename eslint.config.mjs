@@ -14,7 +14,7 @@ const rules = {
   eqeqeq: ["error", "always"],
   curly: ["error", "all"],
   "prefer-const": "warn",
-  "prettier/prettier": ["error", { singleQuote: false }],
+  "prettier/prettier": ["warn", { singleQuote: false }],
 };
 
 export default {

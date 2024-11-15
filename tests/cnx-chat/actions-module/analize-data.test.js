@@ -21,10 +21,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
@@ -61,18 +58,10 @@ test.describe("Analize data @regression", () => {
 
       await header.selectAssistant(assistant);
 
-      await prompt.enterTextInTextarea(
-        '{"analysis": "positive", "confidence": 0.95} extract value of confidence'
-      );
+      await prompt.enterTextInTextarea('{"analysis": "positive", "confidence": 0.95} extract value of confidence');
       const searchText = "0.95";
-      const actualText = await chatWindow.getContentFromChatResponse(
-        assistant,
-        searchText
-      );
-      assert.assertTrue(
-        actualText.includes(searchText),
-        `translation doesn't match for ${assistant}`
-      );
+      const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
+      assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
     });
   });
 });

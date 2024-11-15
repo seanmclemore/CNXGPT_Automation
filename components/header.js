@@ -14,9 +14,7 @@ export class Header {
     this.presetListBtn = page.locator("button#presets-button");
     this.presetClearConfirmBtn = page.locator("button", { hasText: "Clear" });
     this.presetDeleteMsg = page
-      .locator(
-        ".flex.h-full.grow.items-center.justify-end.gap-2.text-gray-600.dark\\:text-gray-300"
-      )
+      .locator(".flex.h-full.grow.items-center.justify-end.gap-2.text-gray-600.dark\\:text-gray-300")
       .filter({
         hasText: "No presets yet, use the settings button to create one",
       });
@@ -25,6 +23,7 @@ export class Header {
         "button.m-0.h-full.rounded-md.p-2.text-gray-400.hover\\:text-gray-700.dark\\:bg-gray-600.dark\\:text-gray-400.dark\\:hover\\:text-gray-200.sm\\:invisible.sm\\:group-hover\\:visible"
       )
       .first();
+    this.assistantsDialog = page.getByRole("dialog", { name: "assistants" });
   }
 
   /**
@@ -48,7 +47,8 @@ export class Header {
     console.log("Clicked the assistant combobox button.");
 
     // Wait for the input field to become visible after clicking
-    const inputLocator = this.page.locator('input[role="combobox"]');
+    await this.assistantsDialog.waitFor({ state: "visible" });
+    const inputLocator = this.assistantsDialog.locator('input[role="combobox"]');
     await inputLocator.waitFor({ state: "visible" });
 
     // Clear any previous input if necessary
@@ -56,9 +56,7 @@ export class Header {
     await inputLocator.fill(assistantName);
     console.log("Entered text into the assistant input.");
 
-    const assistantLocator = this.page
-      .getByLabel(assistantName)
-      .getByText(assistantName);
+    const assistantLocator = this.page.getByLabel(assistantName).getByText(assistantName);
     await assistantLocator.waitFor({ state: "visible" });
     await assistantLocator.click();
     console.log("Selected assistant: " + assistantName);
@@ -99,16 +97,12 @@ export class Header {
     //const textToFind = `"${editName}" Saved!`;
     const textToFind = new RegExp(`"${editName}" Saved!|Saved!`, "i");
     await this.presetListBtn.click();
-    const parentDiv = await this.page
-      .locator("div.flex.grow.items-center.justify-between.gap-2")
-      .first();
+    const parentDiv = await this.page.locator("div.flex.grow.items-center.justify-between.gap-2").first();
     await parentDiv.hover();
 
     await this.page.getByRole("dialog").getByRole("button").nth(1).click();
     await this.page.getByPlaceholder("Set a custom name, in case").clear();
-    await this.page
-      .getByPlaceholder("Set a custom name, in case")
-      .type(editName);
+    await this.page.getByPlaceholder("Set a custom name, in case").type(editName);
     //await this.page.waitForTimeout(2000);
     await this.page.getByRole("button", { name: "Save" }).click();
     const div = this.page.locator("div.whitespace-pre-wrap.text-left", {

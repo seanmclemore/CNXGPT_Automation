@@ -99,9 +99,7 @@ export class ChatWindow {
       const count = await lastSpanLocator.count();
       if (count > 0) {
         textContent = await lastSpanLocator.innerText();
-        console.log(
-          "Text content found in span for " + assistantName + ": " + textContent
-        );
+        console.log("Text content found in span for " + assistantName + ": " + textContent);
       } else {
         console.warn("No text found for " + searchText);
       }
@@ -121,17 +119,12 @@ export class ChatWindow {
    * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
    */
   async getAnyContentFromChatResponse(assistantName) {
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
     console.log("Searching for translation for: " + assistantName + "...");
-    const aiResponseLocators = this.page
-      .locator(".text-message")
-      .nth(1)
-      .locator(".markdown");
+    const aiResponseLocators = this.page.locator(".text-message .markdown .markdown");
     await this.page.waitForLoadState();
     try {
-      await this.page
-        .locator("button[title='Copy to clipboard']")
-        .nth(1)
-        .waitFor({ state: "visible", timeout: 60000 });
+      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 60000 });
     } catch (error) {
       console.error("copy to clipboard element not found", error.message);
     }
@@ -141,9 +134,7 @@ export class ChatWindow {
     const aiResponses = [];
     for (let i = 0; i < count; i++) {
       await aiResponseLocators.nth(i).waitFor({ state: "visible" });
-      const responseText = await aiResponseLocators
-        .nth(i)
-        .evaluate((el) => el.innerText.trim());
+      const responseText = await aiResponseLocators.nth(i).evaluate((el) => el.innerText.trim());
       aiResponses.push(responseText);
     }
     const combinedResponse = aiResponses.join(" ");
@@ -170,7 +161,7 @@ export class ChatWindow {
    * @async
    */
   async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with code: ${code}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(code);
     // @ts-ignore
@@ -194,12 +185,25 @@ export class ChatWindow {
    * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
    */
   async verifyChatResponse(assistant, query, searchText, assertionMethod) {
-    console.log("Running test for:", assistant);
+    console.log(`Running test for: ${assistant} with query: ${query}`);
     await header.selectAssistant(assistant);
     await prompt.enterTextInTextarea(query);
-    await this.readAloud.nth(1).waitFor({ state: "visible" });
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
+  }
+
+  /**
+   * Uploads a file and sends a message in the chat.
+   *
+   * @param {string} filePath - The path to the file to be uploaded.
+   * @param {string} query - The message to be sent in the chat after the file is uploaded.
+   * @author Ricci
+   */
+  async uploadFileAndEnterTextOnChat(filePath, query) {
+    await this.uploadFileOnChat(filePath);
+    await this.alertMsg.waitFor({ state: "visible" });
+    await prompt.enterTextInTextarea(query);
+    await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
   async uploadFileOnChat(filePath) {
@@ -256,9 +260,7 @@ export class ChatWindow {
       console.log("Image status: " + isVisible);
       return isVisible;
     } catch (error) {
-      console.error(
-        `Error while checking visibility of image. Error: ${error.message}`
-      );
+      console.error(`Error while checking visibility of image. Error: ${error.message}`);
       return false;
     }
   }
@@ -268,8 +270,7 @@ export class ChatWindow {
     await this.uploadFileOnChat(filePath);
     const fileName = path.basename(filePath);
     console.log(fileName);
-    const fileNameLocator = this.page.getByText(fileName);
-    await fileNameLocator.waitFor({ state: "visible", timeout: 10000 });
+    await this.alertMsg.waitFor({ state: "visible", timeout: 10000 });
     await prompt.enterTextInTextarea(text);
   }
 }
