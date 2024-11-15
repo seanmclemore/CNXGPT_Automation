@@ -24,6 +24,9 @@ export class Header {
       )
       .first();
     this.assistantsDialog = page.getByRole("dialog", { name: "assistants" });
+    this.editBtn = page.getByRole("dialog").getByRole("button").nth(1);
+    this.defaultPresetBtn = page.getByRole("dialog").getByRole("button").nth(0);
+    this.presetFirstOption = page.locator("div.flex.grow.items-center.justify-between.gap-2").first();
   }
 
   /**
@@ -70,7 +73,7 @@ export class Header {
     await this.presetName.clear();
     await this.presetName.type(presetName);
     await this.saveBtn.click();
-    const span = this.page.locator("span", { hasText: "Saved" });
+    const span = this.page.locator(`text="\`${presetName}\` Saved!"`);
     await span.waitFor({ state: "visible" });
     return await span.isVisible({ timeout: 5000 });
   }
@@ -80,33 +83,40 @@ export class Header {
     await this.presetListBtn.click();
     await this.presetClearBtn.waitFor({ state: "visible" });
     await this.presetClearBtn.click();
-    //await this.page.waitForTimeout(5000);
     await this.presetClearConfirmBtn.waitFor({ state: "visible" });
     await this.presetClearConfirmBtn.click();
     await this.presetDeleteMsg.waitFor({ state: "visible" });
   }
 
-  async editPreset(editName) {
-    // await this.page.waitForTimeout(5000);
-    const locator = this.page.locator('text="`presetName` Saved!"');
-
-    // Wait for the element to become hidden
+  async editPreset(presetName, editName) {
+    const locator = this.page.locator(`text="\`${presetName}\` Saved!"`);
     await locator.waitFor({ state: "hidden" });
-    await locator.waitFor({ state: "detached" });
 
-    //const textToFind = `"${editName}" Saved!`;
     const textToFind = new RegExp(`"${editName}" Saved!|Saved!`, "i");
     await this.presetListBtn.click();
-    const parentDiv = await this.page.locator("div.flex.grow.items-center.justify-between.gap-2").first();
-    await parentDiv.hover();
+    await this.presetFirstOption.hover();
 
-    await this.page.getByRole("dialog").getByRole("button").nth(1).click();
+    await this.editBtn.click();
     await this.page.getByPlaceholder("Set a custom name, in case").clear();
     await this.page.getByPlaceholder("Set a custom name, in case").type(editName);
-    //await this.page.waitForTimeout(2000);
+    await this.page.waitForTimeout(1000); // None of the wait states worked, if this is removed after clicking on save it will show the wrong message.
     await this.page.getByRole("button", { name: "Save" }).click();
     const div = this.page.locator("div.whitespace-pre-wrap.text-left", {
       hasText: textToFind,
+    });
+    await div.waitFor({ state: "visible" });
+  }
+
+  async selectDefaultPreset(presetName) {
+    const locator = this.page.locator(`text="\`${presetName}\` Saved!"`);
+    await locator.waitFor({ state: "hidden" });
+
+    await this.presetListBtn.click();
+    await this.presetFirstOption.hover();
+
+    await this.defaultPresetBtn.click();
+    const div = this.page.locator("div.whitespace-pre-wrap.text-left", {
+      hasText: "default",
     });
     await div.waitFor({ state: "visible" });
   }

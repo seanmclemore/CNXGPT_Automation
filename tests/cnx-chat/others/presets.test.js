@@ -1,29 +1,16 @@
 import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
-import { join } from "path";
-import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
-
-// Load the assistants from the JSON file
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
-
-const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
-const assistants = assistantsData.assistants;
 
 test.describe("Page Interaction Tests @regression", () => {
   let loginPage;
   let header;
-  let page;
   let prompt;
   let assert;
   let chatWindow;
   let factory;
 
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
+  test.beforeEach(async ({ page }) => {
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
@@ -46,13 +33,18 @@ test.describe("Page Interaction Tests @regression", () => {
     console.log("Running test for editing presets");
 
     await header.savePreset("presetName");
-    //await header.presetListBtn.waitFor({ state: "visible" });
-    await header.editPreset("editName");
-    //assert.assertTrue(isSpanVisible, "Preset was not created");
+    await header.editPreset("presetName", "editName");
   });
 
-  test.afterEach(async () => {
-    //await header.deletePreset();
+  test("Select default preset", async () => {
+    console.log("Running test for editing presets");
+
+    await header.savePreset("presetName");
+    await header.selectDefaultPreset("presetName");
+  });
+
+  test.afterEach(async ({ page }) => {
+    await header.deletePreset();
     await page.close();
   });
 });
