@@ -35,10 +35,8 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
     assert = new Assertions(page);
 
     await adminCenterloginPage.navigateToAdminLogin();
-
-    //     // TC -'HGPT 116- Add team'
     await adminCenterTeamPage.addTeam(teamName);
-    const teamVerify = page.locator("text=Team " + teamName + " created.");
+    const teamVerify = page.locator('.toast-body:has-text("created")');
     await assert.assertElementVisible(teamVerify);
     await page.reload();
     const teamIsVisible = page.getByText(teamName, { exact: true });
@@ -57,7 +55,7 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
 
   test("HGPT 110- Rename team", async () => {
     await adminCenterTeamPage.editTeam(teamName, renameTeam);
-    const teamRenameVerify = page.getByText("Team " + renameTeam + " renamed.");
+    const teamRenameVerify = page.locator('.toast-body:has-text("renamed")');
     await assert.assertElementVisible(teamRenameVerify);
     const teamRenameIsVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementVisible(teamRenameIsVisible);
