@@ -21,10 +21,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
@@ -54,14 +51,10 @@ test.describe("Generate image @regression", () => {
   assistants.forEach((assistant) => {
     test(`Customized Portraits ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const query =
-        "Generate a portrait of a person with short brown hair, wearing glasses, and smiling.";
+      const query = "Generate a portrait of a person with short brown hair, wearing glasses, and smiling.";
       await chatWindow.sendMessageToAssistant(assistant, query);
       const isImageVisible = await chatWindow.validateGeneratedImage();
-      assert.assertTrue(
-        isImageVisible,
-        `Expected image to be visible, but it is not.`
-      );
+      assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
     });
   });
 
@@ -72,10 +65,7 @@ test.describe("Generate image @regression", () => {
         "Create an image of a custom-designed pair of running shoes based on the description: lightweight, breathable, and with a red and black color scheme.";
       await chatWindow.sendMessageToAssistant(assistant, query);
       const isImageVisible = await chatWindow.validateGeneratedImage();
-      assert.assertTrue(
-        isImageVisible,
-        `Expected image to be visible, but it is not.`
-      );
+      assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
     });
   });
 
@@ -86,24 +76,17 @@ test.describe("Generate image @regression", () => {
         "Generate an image of a bustling city street with detailed buildings, cars, and pedestrians during the day.";
       await chatWindow.sendMessageToAssistant(assistant, query);
       const isImageVisible = await chatWindow.validateGeneratedImage();
-      assert.assertTrue(
-        isImageVisible,
-        `Expected image to be visible, but it is not.`
-      );
+      assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
     });
   });
 
   assistants.forEach((assistant) => {
     test(`Abstract Art Generation ${assistant}`, async () => {
       console.log("Running test for:", assistant);
-      const query =
-        "Create an abstract painting with vibrant colors and geometric shapes.";
+      const query = "Create an abstract painting with vibrant colors and geometric shapes.";
       await chatWindow.sendMessageToAssistant(assistant, query);
       const isImageVisible = await chatWindow.validateGeneratedImage();
-      assert.assertTrue(
-        isImageVisible,
-        `Expected image to be visible, but it is not.`
-      );
+      assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
     });
   });
 
@@ -114,10 +97,7 @@ test.describe("Generate image @regression", () => {
         "Generate a high-resolution image of a serene mountain landscape with a clear sky and a calm lake in the foreground.";
       await chatWindow.sendMessageToAssistant(assistant, query);
       const isImageVisible = await chatWindow.validateGeneratedImage();
-      assert.assertTrue(
-        isImageVisible,
-        `Expected image to be visible, but it is not.`
-      );
+      assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
     });
   });
 });

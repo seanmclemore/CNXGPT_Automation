@@ -58,10 +58,7 @@ test.describe("Shared Links @regression", () => {
     await leftSideMenu.leftSharedLink(promptMessage);
     const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage);
     console.log(linkResponse);
-    assert.assertTrue(
-      chatResponse.includes(linkResponse),
-      `Prompt response matches`
-    );
+    assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
 
   test("TC-123-Shared Links through Export Menu", async () => {
@@ -75,10 +72,7 @@ test.describe("Shared Links @regression", () => {
     await leftSideMenu.headerShareLink();
     const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage);
     console.log(linkResponse);
-    assert.assertTrue(
-      chatResponse.includes(linkResponse),
-      `Prompt response matches`
-    );
+    assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
 
   test("TC-119,120-Shared Links through Profile settings", async () => {
@@ -89,12 +83,8 @@ test.describe("Shared Links @regression", () => {
     await prompt.enterTextInTextarea(promptMessage);
     const chatResponse = await chatWindow.captureResponse(promptMessage);
     console.log(chatResponse);
-    const linkResponse =
-      await leftSideMenu.profileSharedLinkSteps(promptMessage);
+    const linkResponse = await leftSideMenu.profileSharedLinkSteps(promptMessage);
     console.log(linkResponse);
-    assert.assertTrue(
-      chatResponse.includes(linkResponse),
-      `Prompt response matches`
-    );
+    assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
 });

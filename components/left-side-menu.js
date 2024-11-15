@@ -13,9 +13,7 @@ export class LeftSideMenu {
     this.page = page;
     this.newChat = page.locator("button[data-state='closed']").first();
     this.leftChatBtn = page.locator("button[data-state='closed']").nth(1);
-    this.leftChatMessage = page.locator(
-      '(//div[@title="Assistant"]//following::div)[1]'
-    );
+    this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');
     this.shareButton = page.getByText("Share");
     this.createLink = page.getByText("Create link");
     this.copyLink = page.getByText("Copy link");

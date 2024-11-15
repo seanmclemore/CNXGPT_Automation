@@ -26,10 +26,7 @@ import { join, resolve } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
@@ -61,10 +58,7 @@ const fileTestArray = [
   },
   {
     extension: ".docx",
-    filePath: resolve(
-      __dirname,
-      "../../../test-data/Developing_a_Growth_Mindset.docx"
-    ),
+    filePath: resolve(__dirname, "../../../test-data/Developing_a_Growth_Mindset.docx"),
     code: "Read and analyse the data in the attached .docx file",
     searchText: /growth mindset|seeking feedback|self-reflection/i,
   },
@@ -146,18 +140,9 @@ test.describe("Data @regression", () => {
     assistants.forEach((assistant) => {
       test(`Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`, async () => {
         console.log("Running test for:", assistant);
-        await chatWindow.selectAssistantAndUploadFile(
-          assistant,
-          fileObj.filePath,
-          fileObj.code
-        );
-        const actualText =
-          await chatWindow.getAnyContentFromChatResponse(assistant);
-        assert.assertMatchesRegex(
-          actualText,
-          fileObj.searchText,
-          `Search text doesn't match for ${assistant}`
-        );
+        await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
+        const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
+        assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
       });
     });
   });

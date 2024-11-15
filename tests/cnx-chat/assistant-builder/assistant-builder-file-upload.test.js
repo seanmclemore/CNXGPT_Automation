@@ -6,15 +6,10 @@ import { PageFactory } from "../../../components/pageFactory";
 import { Assertions } from "../../../utils/assertions";
 
 const fileNamesPath = join(__dirname, "../../../test-data/fileName.json");
-const fileNamesPathFirstGroup = join(
-  __dirname,
-  "../../../test-data/fileName1.json"
-);
+const fileNamesPathFirstGroup = join(__dirname, "../../../test-data/fileName1.json");
 const fileNamesData = JSON.parse(readFileSync(fileNamesPath).toString());
 const fileNames = fileNamesData.fileName;
-const fileNamesDataFirstGroup = JSON.parse(
-  readFileSync(fileNamesPathFirstGroup).toString()
-);
+const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup).toString());
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
 test.describe("Create a private assistant and test file upload functionality @smoke", () => {
@@ -46,24 +41,15 @@ test.describe("Create a private assistant and test file upload functionality @sm
     await page.waitForTimeout(1000);
 
     // @ts-ignore
-    await rightMenu.createNewPrivateAssistant(
-      assistantName,
-      assistantName,
-      assistantName,
-      "CX",
-      "Private"
-    );
+    await rightMenu.createNewPrivateAssistant(assistantName, assistantName, assistantName, "CX", "Private");
     // @ts-ignore
-    console.log(
-      "Verify assistant name field value for newly created assistant before proceeding further"
-    );
+    console.log("Verify assistant name field value for newly created assistant before proceeding further");
     await expect(page.locator("#name")).toHaveValue(assistantName, {
       timeout: 20000,
     });
   });
 
   test("Upload files under code interpreter to the newly created assistant-1", async () => {
-    await page.waitForTimeout(4000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name1: " + assistantName);
     await verifyFileUpload(fileNames);
@@ -71,7 +57,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test(`Upload file to the newly created assistant-2`, async () => {
-    await page.waitForTimeout(4000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name2: " + assistantName);
     await verifyFileUpload(fileNames1);
@@ -79,7 +64,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test("Delete Uploaded file from the assistant and save it", async () => {
-    await page.waitForTimeout(3000);
     console.log("Running test: " + test.info().title);
     console.log("Assistant name3: " + assistantName);
 
@@ -90,10 +74,7 @@ test.describe("Create a private assistant and test file upload functionality @sm
     await rightMenu.uploadFileUnderCodeInterpreter(filePath);
     console.log("File uploaded successfully");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await assert.assertElementContainsText(
-      page.getByRole("alert"),
-      "Successfully updated " + assistantName
-    );
+    await assert.assertElementContainsText(page.getByRole("alert"), "Successfully updated " + assistantName);
     console.log("Assistant updated Successfully");
 
     await rightMenu.deleteUploadedFile();
@@ -109,7 +90,6 @@ test.describe("Create a private assistant and test file upload functionality @sm
   });
 
   test.afterEach(async () => {
-    await page.waitForTimeout(3000);
     await rightMenu.clickDeleteButton(assistantName);
     console.log("Assistant deleted");
     await page.close();
@@ -131,10 +111,7 @@ test.describe("Create a private assistant and test file upload functionality @sm
       console.log("File uploaded successfully");
       console.log("Click on save button");
       await page.getByRole("button", { name: "Save", exact: true }).click();
-      await assert.assertElementContainsText(
-        page.getByRole("alert"),
-        "Successfully updated " + assistantName
-      );
+      await assert.assertElementContainsText(page.getByRole("alert"), "Successfully updated " + assistantName);
     }
   }
 });

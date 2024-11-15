@@ -12,45 +12,31 @@ export class RightSideMenu {
     this.assistantBuilderBtn = page.getByRole("button", {
       name: "Assistant Builder",
     });
-    this.assistantListBtn = page
-      .locator('[data-testid="select-dropdown-button"]')
-      .first();
+    this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
     this.assistantName = page.locator("#name");
     this.assistantDescription = page.locator("#description");
     this.assistantInstructions = page.locator("#instructions");
     this.listbox = page.locator('ul[role="listbox"]');
-    this.categoryListBtn = page
-      .locator('[data-testid="select-dropdown-button"]')
-      .nth(1);
-    this.sharedWithListBtn = page
-      .locator('[data-testid="select-dropdown-button"]')
-      .nth(2);
+    this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
+    this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
     this.createBtn = page.getByRole("button", { name: "Create", exact: true });
     this.deleteButton = page.getByRole("menuitem", {
       name: "Delete Assistant",
     });
     this.createAssistantBtn = page
-      .locator(
-        ".ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100"
-      )
+      .locator(".ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100")
       .filter({ hasText: "Create Assistant" });
-    this.fileUploadCodeInterpreterBtn = page.locator(
-      'button#code-interpreter-upload-button input[type="file"]'
-    );
-    this.fileSearchuploadBtn = page.locator(
-      'button#file-search-upload-button input[type="file"]'
-    );
+    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
+    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
     this.saveBtn = page.getByText("Save");
-    this.openSidebarBtn = page
-      .locator('div.transition-transform button[data-state="closed"]')
-      .nth(1);
+    this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
+    this.sideNavState = page.locator('div.sidenav [data-state="open"]');
+    this.alertMsg = page.getByRole("alert");
   }
 
   async goTocreateNewAssistantForm() {
-    const openSidebarBtnVisible = await this.openSidebarBtn
-      .isVisible({ timeout: 5000 })
-      .catch(() => false);
-    if (openSidebarBtnVisible) {
+    const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
+    if (!sideNavOpen) {
       await this.openSidebarBtn.click();
     }
     await this.assistantBuilderBtn.waitFor({ state: "visible" });
@@ -140,24 +126,17 @@ export class RightSideMenu {
    * @returns {Promise<void>} - Resolves when the assistant has been created.
    * @author Sean Mclemore
    */
-  async createNewPrivateAssistant(
-    name,
-    description,
-    instructions,
-    category,
-    team
-  ) {
+  async createNewPrivateAssistant(name, description, instructions, category, team) {
     await this.page.waitForLoadState("domcontentloaded");
     await this.goTocreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
     await this.selectSharedWith(team);
     await this.createBtn.click();
+    await this.alertMsg.waitFor({ state: "visible" });
     const isDisplayed = await this.isConfirmationBannerDisplayed(name, 5000);
     if (!isDisplayed) {
-      throw new Error(
-        "Confirmation message was not displayed after creating the assistant"
-      );
+      throw new Error("Confirmation message was not displayed after creating the assistant");
     }
     await this.page.waitForLoadState("domcontentloaded");
   }
@@ -269,9 +248,7 @@ export class RightSideMenu {
     await this.assistantListBtn.waitFor({ state: "visible" });
     await this.assistantListBtn.click();
     await this.page.getByRole("button", { name: "Create Assistant" }).click();
-    await this.page
-      .getByPlaceholder("Search assistants by name")
-      .fill(assistantName);
+    await this.page.getByPlaceholder("Search assistants by name").fill(assistantName);
     await this.page.locator("span", { hasText: assistantName }).nth(1).click();
   }
 
@@ -281,9 +258,7 @@ export class RightSideMenu {
    */
   async clickDeleteButton(assistantName) {
     await this.page
-      .locator(
-        "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
-      )
+      .locator("//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']")
       .click();
     await this.deleteButton.waitFor({ state: "visible" });
     await this.deleteButton.click();
@@ -293,17 +268,13 @@ export class RightSideMenu {
 
   async deleteUploadedFile() {
     await this.page
-      .locator(
-        '//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]'
-      )
+      .locator('//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]')
       .click();
   }
 
   async checkFileCount() {
     const fileCount = await this.page
-      .locator(
-        '//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]'
-      )
+      .locator('//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]')
       .count();
     return fileCount;
   }
@@ -323,12 +294,7 @@ export class RightSideMenu {
    *
    * @throws {Error} Throws an error if any file upload fails or if the upload alert is not visible.
    */
-  async fileUpload(
-    assistantName,
-    listofFiles,
-    listoffilespath,
-    uploadBtnLocator
-  ) {
+  async fileUpload(assistantName, listofFiles, listoffilespath, uploadBtnLocator) {
     console.log("Started uploading files for assistant:", assistantName);
 
     try {
@@ -348,9 +314,7 @@ export class RightSideMenu {
             console.error("Save button not found.");
           }
         } catch (uploadError) {
-          console.error(
-            `Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`
-          );
+          console.error(`Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`);
         }
 
         continue;
@@ -358,10 +322,7 @@ export class RightSideMenu {
 
       console.log("File upload process completed.");
     } catch (overallError) {
-      console.error(
-        "Unexpected error during file upload process:",
-        overallError
-      );
+      console.error("Unexpected error during file upload process:", overallError);
     }
   }
 
@@ -379,13 +340,9 @@ export class RightSideMenu {
         console.log(filenameElement);
 
         if (filenameElement) {
-          console.log(
-            `Verification successful: ${uploadedFileName} found in the application`
-          );
+          console.log(`Verification successful: ${uploadedFileName} found in the application`);
         } else {
-          console.error(
-            `Verification failed: ${uploadedFileName} not found in the application`
-          );
+          console.error(`Verification failed: ${uploadedFileName} not found in the application`);
         }
       }
     } catch (error) {
@@ -410,16 +367,14 @@ export class RightSideMenu {
 
     for (const fileName of fileNames) {
       try {
-        const fileElement = this.page.locator(`text=${fileName}`);
-        await fileElement.waitFor({ state: "visible", timeout: 10000 });
+        const fileElement = this.page.locator('div.truncate:has-text("' + fileName + '")');
+        await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
         if (isVisible) {
           console.log(`File ${fileName} verified as uploaded.`);
         } else {
-          console.warn(
-            `File ${fileName} did not appear after upload (possibly invalid or failed upload).`
-          );
+          console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
           errorMessages.push(`Upload failed for ${fileName}`);
         }
       } catch (error) {

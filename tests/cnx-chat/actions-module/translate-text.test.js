@@ -23,10 +23,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
 
-const assistantsFilePath = join(
-  __dirname,
-  "../../../test-data/assistants.json"
-);
+const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
@@ -59,19 +56,14 @@ test.describe("Translate content @regression", () => {
   assistants.forEach((assistant) => {
     test(`TC-186-Perform basic translation ${assistant}`, async () => {
       const searchText = /Hola mundo|Hola, mundo/i;
-      const code =
-        "Translate from english to spanish the following: Hello world";
+      const code = "Translate from english to spanish the following: Hello world";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -82,16 +74,12 @@ test.describe("Translate content @regression", () => {
       const code =
         'Translate "kick the bucket" from English to Spanish and verify if the translation reflects the idiomatic meaning or literal meaning.';
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
@@ -104,35 +92,17 @@ test.describe("Translate content @regression", () => {
         'Translate "Good morning" from English to Japanese, Russian, and Arabic to verify correctness.'
       );
 
-      const actualText = await chatWindow.getContentFromChatResponse(
-        assistant,
-        "おはよう"
-      );
+      const actualText = await chatWindow.getContentFromChatResponse(assistant, "おはよう");
       console.log("Actual text in test class:" + actualText);
-      await assert.assertTrue(
-        actualText.includes("おはよう"),
-        `translation doesn't match for ${assistant}`
-      );
+      await assert.assertTrue(actualText.includes("おはよう"), `translation doesn't match for ${assistant}`);
 
-      const actualRussianText = await chatWindow.getContentFromChatResponse(
-        assistant,
-        "Доброе"
-      );
+      const actualRussianText = await chatWindow.getContentFromChatResponse(assistant, "Доброе");
       console.log("Russian text in test class:" + actualRussianText);
-      await assert.assertTrue(
-        actualRussianText.includes("Доброе"),
-        `translation doesn't match for ${assistant}`
-      );
+      await assert.assertTrue(actualRussianText.includes("Доброе"), `translation doesn't match for ${assistant}`);
 
-      const actualArabicText = await chatWindow.getContentFromChatResponse(
-        assistant,
-        "صباح الخير"
-      );
+      const actualArabicText = await chatWindow.getContentFromChatResponse(assistant, "صباح الخير");
       console.log("Actual text in test class:" + actualArabicText);
-      await assert.assertTrue(
-        actualArabicText.includes("صباح الخير"),
-        `translation doesn't match for ${assistant}`
-      );
+      await assert.assertTrue(actualArabicText.includes("صباح الخير"), `translation doesn't match for ${assistant}`);
     });
   });
 
@@ -141,16 +111,12 @@ test.describe("Translate content @regression", () => {
       const searchText = /sorry|seems|special/i;
       const code = "Translate text #$$#$##$";
 
-      await chatWindow.verifyChatResponse(
-        assistant,
-        code,
-        searchText,
-        (actualContent, searchText) =>
-          assert.assertMatchesRegex(
-            actualContent,
-            searchText,
-            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-          )
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(
+          actualContent,
+          searchText,
+          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+        )
       );
     });
   });
