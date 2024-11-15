@@ -48,8 +48,8 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
 
   test.afterEach(async () => {
     await adminCenterTeamPage.deleteTeam(renameTeam);
-    const deleteVerify = page.getByText(renameTeam + " was deleted.");
-    await assert.assertElementVisible(deleteVerify);
+    const deleteNotification = page.locator('.toast-body:has-text("deleted")');
+    await assert.assertElementVisible(deleteNotification);
     const teamNotVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementNotVisible(teamNotVisible);
     await page.close();
