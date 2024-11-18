@@ -13,11 +13,7 @@ export class Header {
     this.presetClearBtn = page.locator("label", { hasText: "Clear" });
     this.presetListBtn = page.locator("button#presets-button");
     this.presetClearConfirmBtn = page.locator("button", { hasText: "Clear" });
-    this.presetDeleteMsg = page
-      .locator(".flex.h-full.grow.items-center.justify-end.gap-2.text-gray-600.dark\\:text-gray-300")
-      .filter({
-        hasText: "No presets yet, use the settings button to create one",
-      });
+    this.presetDeleteMsg = page.getByRole("menuitem").last();
     this.editPresetBtn = page
       .locator(
         "button.m-0.h-full.rounded-md.p-2.text-gray-400.hover\\:text-gray-700.dark\\:bg-gray-600.dark\\:text-gray-400.dark\\:hover\\:text-gray-200.sm\\:invisible.sm\\:group-hover\\:visible"
