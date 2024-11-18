@@ -6,7 +6,18 @@ export class Header {
   constructor(page) {
     this.page = page;
     this.comboboxButton = page.getByRole("combobox", { name: "assistant" });
+    this.presetBtn = page.locator("#shadcn-button");
+    this.savePresetBtn = page.locator("button", { hasText: "Save As Preset" });
+    this.presetName = page.locator("#chatGpt");
+    this.saveBtn = page.getByRole("button", { name: "Save", exact: true });
+    this.presetClearBtn = page.locator("label", { hasText: "Clear" });
+    this.presetListBtn = page.locator("button#presets-button");
+    this.presetClearConfirmBtn = page.locator("button", { hasText: "Clear" });
+    this.presetDeleteMsg = page.getByRole("menuitem").last();
     this.assistantsDialog = page.getByRole("dialog", { name: "assistants" });
+    this.editBtn = page.getByRole("dialog").getByRole("button").nth(1);
+    this.defaultPresetBtn = page.getByRole("dialog").getByRole("button").nth(0);
+    this.presetFirstOption = page.locator("div[type=button] div[role=menuitem]").first();
   }
 
   /**
@@ -43,5 +54,104 @@ export class Header {
     await assistantLocator.waitFor({ state: "visible" });
     await assistantLocator.click();
     console.log("Selected assistant: " + assistantName);
+  }
+
+  /**
+   * Saves a preset with a specified name and waits for the success message to appear.
+   * @param presetName - The name of the preset to save.
+   * @author Sean McLemore
+   */
+  async savePreset(presetName) {
+    await this.waitAndClick(this.presetBtn);
+    await this.waitAndClick(this.savePresetBtn);
+    await this.typeInField(this.presetName, presetName);
+    await this.saveBtn.click();
+    return this.waitForText(this.page, presetName);
+  }
+
+  /**
+   * Deletes the preset after confirming the action.
+   * @author Sean McLemore
+   */
+  async deletePreset() {
+    await this.waitAndClick(this.presetListBtn);
+    await this.waitAndClick(this.presetClearBtn);
+    await this.waitAndClick(this.presetClearConfirmBtn);
+    await this.presetDeleteMsg.waitFor({ state: "visible" });
+  }
+
+  /**
+   * Edits the name of an existing preset and waits for the success message to appear.
+   * @param presetName - The current name of the preset to edit.
+   * @param editName - The new name to set for the preset.
+   * @author Sean McLemore
+   */
+  async editPreset(presetName, editName) {
+    const locator = this.page.locator(`text="\`${presetName}\` Saved!"`);
+    await locator.waitFor({ state: "hidden" });
+
+    const textToFind = new RegExp(`"${editName}" Saved!|Saved!`, "i");
+    await this.presetListBtn.click();
+    await this.presetFirstOption.hover();
+    await this.waitAndClick(this.editBtn);
+
+    const inputField = await this.page.getByPlaceholder("Set a custom name, in case");
+    await this.typeInField(inputField, editName);
+    await this.page.waitForTimeout(1000); // This is still a workaround, None of the waits worked.
+    await this.page.getByRole("button", { name: "Save" }).click();
+
+    const div = this.page.locator("role=alert", { hasText: textToFind });
+    await div.waitFor({ state: "visible" });
+  }
+
+  /**
+   * Selects a preset as the default by clicking the appropriate button.
+   * @param presetName - The name of the preset to set as default.
+   * @author Sean McLemore
+   */
+  async selectDefaultPreset(presetName) {
+    const locator = this.page.locator(`text="\`${presetName}\` Saved!"`);
+    await locator.waitFor({ state: "hidden" });
+
+    await this.waitAndClick(this.presetListBtn);
+    await this.presetFirstOption.hover();
+    await this.waitAndClick(this.defaultPresetBtn);
+
+    const div = this.page.locator("role=alert", { hasText: "default" });
+    await div.waitFor({ state: "visible" });
+  }
+
+  /**
+   * Helper function to wait for an element to be visible and then click it.
+   * @param locator - The locator of the element to wait for and click.
+   * @author Sean McLemore
+   */
+  async waitAndClick(locator) {
+    await locator.waitFor({ state: "visible" });
+    await locator.click();
+  }
+
+  /**
+   * Helper function to clear an input field and type a new text value.
+   * @param locator - The locator of the input field.
+   * @param text - The text to type into the input field.
+   * @author Sean McLemore
+   */
+  async typeInField(locator, text) {
+    await locator.clear();
+    await locator.type(text);
+  }
+
+  /**
+   * Helper function to wait for a specific text to appear in an element.
+   * @param locator - The locator of the element to check for the text.
+   * @param text - The text to wait for.
+   * @returns {boolean} - Returns true if the element with the given text is visible, otherwise false.
+   * @author Sean McLemore
+   */
+  async waitForText(locator, text) {
+    const span = locator.locator(`text="\`${text}\` Saved!"`);
+    await span.waitFor({ state: "visible" });
+    return await span.isVisible({ timeout: 5000 });
   }
 }

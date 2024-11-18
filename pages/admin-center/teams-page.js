@@ -20,7 +20,7 @@ export class AdminCenterTeamPage {
     // this.removeBtn = page.getByText('Remove');
     // this.activeAssistant = page.getByText('Active assistants');
 
-    this.addteamBtn = page.getByText("Add Team");    
+    this.addteamBtn = page.getByText("Add Team");
     this.admincenterlink = page.getByText("Admin Center");
     this.enterteamname = page.locator('input[name="model.TeamName"]');
     this.updateBtn = page.getByText("Update");
@@ -30,11 +30,11 @@ export class AdminCenterTeamPage {
     this.renameBtn = page.getByText("Rename Team");
     this.addTeamMemberBtn = page.getByText("Add Team Member");
     this.memberSearch = page.locator(".form-control");
-    this.addmemberSearch = page.getByRole("button", { name: "Add",exact: true});
+    this.addmemberSearch = page.getByRole("button", { name: "Add", exact: true });
     this.itemsperpage = page.getByRole("textbox", { name: "Items per page" });
     this.gotopage = page.getByRole("textbox", { name: "Go to page" });
-   //this.itemsperpage = page.locator('div:has-text("Items per page") input');
-    this.itemsperpage =page.getByRole('Textbox').nth(2);
+    //this.itemsperpage = page.locator('div:has-text("Items per page") input');
+    this.itemsperpage = page.getByRole("Textbox").nth(2);
   }
 
   /*
@@ -42,15 +42,14 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async addTeam(teamname) {
-    console.log("entered add team method");  
-    await new Promise((resolve) => setTimeout(resolve, 3000));      
-    await this.addteamBtn.click();    
+    console.log("entered add team method");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await this.addteamBtn.click();
     await this.enterteamname.waitFor({ state: "visible" });
     await this.enterteamname.click();
     await this.page.locator('input[name="model.TeamName"]').fill(teamname);
     await this.enterteamname.waitFor({ state: "visible" });
     await this.updateBtn.click();
-    
   }
 
   /*
@@ -60,19 +59,15 @@ export class AdminCenterTeamPage {
    */
   async editTeam(teamName, renameTeam) {
     try {
-      const isTeamPresent = await this.page
-        .getByText(teamName, { exact: true })
-        .isVisible();
+      const isTeamPresent = await this.page.getByText(teamName, { exact: true }).isVisible();
 
       if (isTeamPresent) {
-        console.log(`Team "${teamName}" found. Proceeding with rename.`);        
-        await this.page.getByText(teamName, { exact: true }).click();        
+        console.log(`Team "${teamName}" found. Proceeding with rename.`);
+        await this.page.getByText(teamName, { exact: true }).click();
         await this.renameBtn.waitFor({ state: "visible" });
         await this.renameBtn.click();
-        await this.page
-          .locator('input[name="model.TeamName"]')
-          .fill(renameTeam);
-        await this.updateBtn.waitFor({ state: "visible" });       
+        await this.page.locator('input[name="model.TeamName"]').fill(renameTeam);
+        await this.updateBtn.waitFor({ state: "visible" });
         await this.updateBtn.click();
         console.log(`Team renamed to "${renameTeam}" successfully.`);
       } else {
@@ -92,16 +87,14 @@ export class AdminCenterTeamPage {
   async deleteTeam(renameTeam) {
     try {
       await this.goBackBtn.waitFor({ state: "visible" });
-      await this.goBackBtn.click();     
-      const isTeamPresent = await this.page
-        .getByText(renameTeam, { exact: true })
-        .isVisible();
+      await this.goBackBtn.click();
+      const isTeamPresent = await this.page.getByText(renameTeam, { exact: true }).isVisible();
 
       if (isTeamPresent) {
-        console.log(`"Rename Team" element found. Proceeding with deletion.`);       
-        await this.page.getByText(renameTeam, { exact: true }).click();        
+        console.log(`"Rename Team" element found. Proceeding with deletion.`);
+        await this.page.getByText(renameTeam, { exact: true }).click();
         await this.deleteBtn.waitFor({ state: "visible" });
-        await this.deleteBtn.click();       
+        await this.deleteBtn.click();
         await this.deleteConfirmBtn.waitFor({ state: "visible" });
         await this.deleteConfirmBtn.click();
         console.log(`Team "${renameTeam}" successfully deleted.`);
@@ -113,5 +106,4 @@ export class AdminCenterTeamPage {
     }
     console.log("Delete team Test Completed");
   }
-  
 }
