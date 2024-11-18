@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "build": "eslint components/**/*.js pages/**/*.js tests/**/*.js",
     "test:all": "npx playwright test --config=no-sessions.config.js && npx playwright test --config=sessions.config.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"

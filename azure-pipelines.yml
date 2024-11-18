@@ -2,7 +2,7 @@ trigger:
   branches:
     include:
       - main
-
+      
 schedules:
 - cron: "0 0 * * *"  # Runs every day at 12 AM
   displayName: 'Daily test run'
@@ -23,7 +23,8 @@ variables:
     value: 'chrome,firefox'
   - name: reportLink
     value: 'https://dev.azure.com/CNX-GENAI/CNXChatGPT/_build/results?buildId=$(Build.BuildId)&view=artifacts&pathAsName=false&type=publishedArtifacts'
-
+ 
+     
 jobs:
 - job: RunTests
   displayName: 'Run Playwright Tests'
@@ -41,17 +42,28 @@ jobs:
     displayName: 'Install Node.js'
 
   - script: |
+      echo "Test Run Logic for specific Buil Reason($(Build.Reason))."
+      # check trigger event
+      if [ "$(Build.Reason)" == "Schedule" ]; then
+        echo "##vso[task.setvariable variable=testTag;]regression"
+      elif [ "$(Build.Reason)" == "Manual" ]; then
+        echo "##vso[task.setvariable variable=testTag;]$(testType)"
+      else
+        echo "##vso[task.setvariable variable=testTag;]smoke"
+      fi
+    displayName: 'Process Build Reason logic'
+
+  - script: |
       sudo apt-get update
-      sudo apt-get install -y xvfb  # Install Xvfb
       sudo npx playwright install-deps  # Install Playwright dependencies
       sudo apt-get install -y libxml2-utils
     displayName: 'Install required libraries for Playwright'
 
   - script: |
-      npm install
+      npm ci
       npx playwright install
-      npm run build
-    displayName: 'Install dependencies, install browsers, and build'
+      npm run lint
+    displayName: 'Install dependencies, install browsers, and lint'
     workingDirectory: '$(sourceDirectory)'
   
   # Download existing session files from Azure Blob Storage
@@ -103,16 +115,15 @@ jobs:
           echo "Skipping tests for $(browser)."
           exit 0
       fi
-      
       export CI=true
-      xvfb-run npx playwright test --grep @$(testType) --config=sessions.config.js --project=$(browser) --workers=2
+      npx playwright test --grep @$(testTag) --config=sessions.config.js --project=$(browser) --workers=2
       exitCode=$?
 
       if [ $exitCode -ne 0 ]; then
           echo "$(browser) tests failed."
           exit 1
       fi
-    displayName: 'Run Playwright tests'
+    displayName: 'Run Playwright tests - $(Build.Reason)'
     workingDirectory: '$(sourceDirectory)'
     continueOnError: true
 
@@ -174,6 +185,6 @@ jobs:
       
       # Prepare the message for Teams
       curl -H "Content-Type: application/json" -d '{
-        "text": "Pipeline Test Results Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(environment)\n- **App Name:** $(appName)\n\nView full report here: [HTML Report]($(reportLink))"
+        "text": "Pipeline Test Results($(Build.Reason)) Summary for $(browser):\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(environment)\n- **App Name:** $(appName)\n\nView full report here: [HTML Report]($(reportLink))"
       }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
     displayName: 'Post Test Results to Teams'
