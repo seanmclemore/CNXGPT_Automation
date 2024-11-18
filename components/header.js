@@ -17,7 +17,7 @@ export class Header {
     this.assistantsDialog = page.getByRole("dialog", { name: "assistants" });
     this.editBtn = page.getByRole("dialog").getByRole("button").nth(1);
     this.defaultPresetBtn = page.getByRole("dialog").getByRole("button").nth(0);
-    this.presetFirstOption = page.locator("div.flex.grow.items-center.justify-between.gap-2").first();
+    this.presetFirstOption = page.locator("div[type=button] div[role=menuitem]").first();
   }
 
   /**
@@ -100,7 +100,7 @@ export class Header {
     await this.page.waitForTimeout(1000); // This is still a workaround, None of the waits worked.
     await this.page.getByRole("button", { name: "Save" }).click();
 
-    const div = this.page.locator("div.whitespace-pre-wrap.text-left", { hasText: textToFind });
+    const div = this.page.locator("role=alert", { hasText: textToFind });
     await div.waitFor({ state: "visible" });
   }
 
@@ -117,7 +117,7 @@ export class Header {
     await this.presetFirstOption.hover();
     await this.waitAndClick(this.defaultPresetBtn);
 
-    const div = this.page.locator("div.whitespace-pre-wrap.text-left", { hasText: "default" });
+    const div = this.page.locator("role=alert", { hasText: "default" });
     await div.waitFor({ state: "visible" });
   }
 
