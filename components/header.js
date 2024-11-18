@@ -14,11 +14,6 @@ export class Header {
     this.presetListBtn = page.locator("button#presets-button");
     this.presetClearConfirmBtn = page.locator("button", { hasText: "Clear" });
     this.presetDeleteMsg = page.getByRole("menuitem").last();
-    this.editPresetBtn = page
-      .locator(
-        "button.m-0.h-full.rounded-md.p-2.text-gray-400.hover\\:text-gray-700.dark\\:bg-gray-600.dark\\:text-gray-400.dark\\:hover\\:text-gray-200.sm\\:invisible.sm\\:group-hover\\:visible"
-      )
-      .first();
     this.assistantsDialog = page.getByRole("dialog", { name: "assistants" });
     this.editBtn = page.getByRole("dialog").getByRole("button").nth(1);
     this.defaultPresetBtn = page.getByRole("dialog").getByRole("button").nth(0);
