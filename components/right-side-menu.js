@@ -108,6 +108,57 @@ export class RightSideMenu {
   }
 
   /**
+   * This method selects a team from the teams dropdown by interacting with the page's UI elements.
+   * It clicks the dropdown to open it and selects the team option that matches the provided team name.
+   *
+   * It performs the following actions:
+   * 1. Clicks the teams dropdown to open it.
+   * 2. Waits for the option matching the provided team name.
+   * 3. Clicks the matching team option.
+   * 4. Logs the selected team name.
+   *
+   * @param {string} teamName - The name of the team to select from the dropdown.
+   * @returns {Promise<void>} A promise that resolves once the team is selected.
+   *
+   * @author Sean McLemore
+   */
+  async selectTeam(teamName) {
+    console.log("Try to select team: " + teamName);
+    await this.page.locator("#teams").click();
+    await this.page.getByRole("option", { name: teamName }).click();
+    console.log("selected team: " + teamName);
+  }
+
+  /**
+   * This method validates the selected team from the teams dropdown by interacting with the
+   * page's UI elements. It waits for the dropdown items to be loaded and then returns the
+   * selected team's name.
+   *
+   * It performs the following actions:
+   * 1. Waits for the selected team span element to be visible.
+   * 2. Clicks the dropdown to open it.
+   * 3. Waits for the first item in the dropdown to become visible.
+   * 4. Logs and returns the selected team's name.
+   *
+   * @returns {Promise<string>} The name of the selected team.
+   * @throws {Error} If elements are not found or visible within the expected timeout.
+   *
+   * @author Sean McLemore
+   */
+  async getSelectedTextTeam() {
+    console.log("Validating selected team...");
+    const selectedTeam = this.page.locator("#teams span").nth(1);
+    await selectedTeam.waitFor({ state: "visible" });
+    await this.page.waitForTimeout(2000); // teams combobox needs some time to load, none of the waits worked
+    console.log("Found selected team: " + selectedTeam.textContent());
+    return await selectedTeam.textContent();
+  }
+
+  /**
+   *@deprecated This method is outdated and will be removed.
+   * Please use 'createNewPrivateAssistant()' instead.
+   * @see createNewPrivateAssistant()
+   *
    * Creates a new private assistant by filling out the form and submitting it.
    *
    * This method performs the following actions:
@@ -126,12 +177,12 @@ export class RightSideMenu {
    * @returns {Promise<void>} - Resolves when the assistant has been created.
    * @author Sean Mclemore
    */
-  async createNewPrivateAssistant(name, description, instructions, category, team) {
+  async createNewPrivateAssistant(name, description, instructions, category, sharedWith) {
     await this.page.waitForLoadState("domcontentloaded");
     await this.goTocreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
-    await this.selectSharedWith(team);
+    await this.selectSharedWith(sharedWith);
     await this.createBtn.click();
     await this.alertMsg.waitFor({ state: "visible" });
     const isDisplayed = await this.isConfirmationBannerDisplayed(name, 5000);
@@ -139,6 +190,51 @@ export class RightSideMenu {
       throw new Error("Confirmation message was not displayed after creating the assistant");
     }
     await this.page.waitForLoadState("domcontentloaded");
+  }
+
+  /**
+   * Creates a new assistant with the specified details.
+   * This method handles the process of creating a new assistant by filling out the required form fields
+   * and optionally associating the assistant with a specified team. If no team name is provided, the assistant
+   * will be created without a team association.
+   *
+   * @param name The name of the assistant to create.
+   * @param description A brief description of the assistant.
+   * @param instructions Instructions for the assistant.
+   * @param category The category to which the assistant belongs.
+   * @param sharedWith The user(s) or group(s) with whom the assistant is shared.
+   * @param teamName (Optional) The name of the team to associate the assistant with. Defaults to an empty string
+   * if not provided.
+   * @return {@code true} if the assistant is successfully created and a confirmation message is displayed;
+   *         {@code false} otherwise.
+   *
+   * @throws InterruptedException If the operation is interrupted while waiting for elements.
+   *
+   * @author Sean McLemore
+   */
+  async createNewAssistant(name, description, instructions, category, sharedWith, teamName = "") {
+    await this.page.waitForLoadState("domcontentloaded");
+    await this.goTocreateNewAssistantForm();
+    await this.fillNewAssistantForm(name, description, instructions);
+    await this.selectCategory(category);
+    await this.selectSharedWith(sharedWith);
+
+    if (teamName) {
+      await this.selectTeam(teamName);
+    }
+    await this.createBtn.click();
+
+    const div = this.page.locator("role=alert", { hasText: "Successfully created" });
+    await div.waitFor({ state: "visible" });
+
+    const isDisplayed = await div.isVisible();
+    if (!isDisplayed) {
+      console.error("Confirmation message was not displayed after creating the assistant");
+      return false;
+    } else {
+      await div.waitFor({ state: "hidden" });
+      return true;
+    }
   }
 
   /**

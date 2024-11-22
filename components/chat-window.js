@@ -273,4 +273,24 @@ export class ChatWindow {
     await this.alertMsg.waitFor({ state: "visible", timeout: 10000 });
     await prompt.enterTextInTextarea(text);
   }
+
+  /**
+   * This method verifies if an assistant's name is visible on the page.
+   * It performs the following actions:
+   * 1. Locates the element containing the assistant's name within a div with specific text styling.
+   * 2. Waits for the element to become visible.
+   * 3. Returns a boolean indicating whether the assistant's name is visible.
+   *
+   * @param {string} assistantName - The name of the assistant to verify visibility for.
+   * @returns {Promise<boolean>} A promise that resolves to a boolean indicating whether the assistant's name is visible.
+   *
+   * @author Sean McLemore
+   */
+  async verifyAssistantNameIsVisible(assistantName) {
+    const assistant = this.page.locator("div.text-center.text-2xl.font-medium.dark\\:text-white", {
+      hasText: assistantName,
+    });
+    await assistant.waitFor({ state: "visible" });
+    return assistant.isVisible();
+  }
 }

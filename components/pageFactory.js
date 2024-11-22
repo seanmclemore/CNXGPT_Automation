@@ -5,7 +5,13 @@ const { Prompt } = require("./prompt");
 const { RightSideMenu } = require("./right-side-menu");
 import { LeftSideMenu } from "./left-side-menu";
 import { AdminCenterTeamPage } from "../pages/admin-center/teams-page";
+import { TeamAssistantsPage } from "../pages/admin-center/team-assistants-page";
+import { ManageAssistantsPage } from "../pages/admin-center/manage-assistants-page";
 import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
+
+//Admin center components
+import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
+
 const { ChatWindow } = require("./chat-window");
 
 export class PageFactory {
@@ -28,18 +34,25 @@ export class PageFactory {
         return new Prompt(this.page);
       case "chatWindow":
         return new ChatWindow(this.page);
+      case "adminCenterLeftPanel":
+        return new AdminCenterLeftPanel(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }
   }
+
   createPage(type) {
     switch (type) {
-      case "login":
+      case "cnxchatlogin":
         return new CnxLoginPage(this.page);
       case "adminCenterlogin":
         return new AdminCenterLoginPage(this.page);
       case "adminCenterTeams":
         return new AdminCenterTeamPage(this.page);
+      case "teamAssistantPage":
+        return new TeamAssistantsPage(this.page);
+      case "manageAssistantPage":
+        return new ManageAssistantsPage(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }

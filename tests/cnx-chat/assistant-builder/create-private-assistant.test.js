@@ -30,13 +30,7 @@ test.describe("Create new assistant @regression", () => {
   });
 
   test("Create a new private assistant", async () => {
-    try {
-      await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
-      const isDisplayed = await rightMenu.isConfirmationBannerDisplayed(assistantName, 5000);
-      assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
-    } catch (error) {
-      console.error("Error during assistant creation:", error);
-      throw error; // Rethrow to indicate test failure
-    }
+    const isDisplayed = await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
+    assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
   });
 });

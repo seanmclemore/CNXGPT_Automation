@@ -172,6 +172,25 @@ export class Assertions {
   }
 
   /**
+   * Asserts that a value is equals using expect.
+   * @param {boolean} expectedValue - The expectedValue to be checked.
+   * * @param {boolean} actualValue - The actualValue to be checked.
+   * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
+   * @throws {Error} - Throws an error if the condition is false.
+   * @author Sean Mclemore
+   */
+  async assertEquals(expectedValue, actualValue, message = "Assertion failed.") {
+    try {
+      expect(expectedValue).toBe(actualValue);
+      console.log("Assertion passed: The condition is true.");
+    } catch (error) {
+      console.error(message);
+      console.error(error + " Expected: " + expectedValue + "Actual: " + actualValue);
+      throw new Error(message);
+    }
+  }
+
+  /**
    * Asserts that a given string matches a specified regular expression.
    *
    * @param {string} actualText - The string to be tested against the regex.
