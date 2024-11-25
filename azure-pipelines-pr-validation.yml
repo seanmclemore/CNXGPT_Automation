@@ -1,0 +1,89 @@
+trigger: none  # TODO: to enable once test is done
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  - group: automationPipeline 
+
+jobs:
+- job: PRValidation
+  displayName: 'PR Validation'
+  pool:
+    vmImage: 'ubuntu-latest'  # Use an appropriate VM image
+
+  steps:
+  - checkout: self 
+    persistCredentials: true
+
+  - script: |
+      npm ci 
+    displayName: 'Install Dependencies'
+
+  - script: |
+      echo "Running linter..."
+      npm run lint
+    displayName: 'Run Linter'
+
+  - script: |
+      echo "Installing Playwright Chrome browsers..."
+      npx playwright install chromium 
+    displayName: 'Install Playwright Chrome Browsers'
+
+  # Download existing session files from Azure Blob Storage
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'CNXGPT_ResourceConnection'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        mkdir -p sessions
+        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name state-chrome.json --file sessions/state-chrome.json --account-key $(azureStorageKey); then
+            echo "state-chrome.json not found, creating a new session file on next test run."
+        else
+            echo "Downloaded state-chrome.json"
+        fi
+    displayName: 'Download session file from Azure Blob Storage'
+
+  - script: |
+      echo "Running Playwright tests for changed files..."
+      echo "Source:: $(System.PullRequest.SourceBranch)"
+      
+      # Fetch both branches explicitly
+      git fetch origin $(System.PullRequest.SourceBranch):source_branch
+      git fetch origin $(System.PullRequest.TargetBranch):target_branch
+
+      # Checkout the branches
+      git checkout target_branch
+      echo "Checked out target branch: $(System.PullRequest.TargetBranch)"
+
+      git checkout source_branch
+      echo "Checked out source branch: $(System.PullRequest.SourceBranch)"
+
+      # Find changed files between the branches
+      CHANGED_FILES=$(git diff --name-only target_branch source_branch -- tests/)
+      echo "Changed files: $CHANGED_FILES"
+
+      TEST_FILES=()
+      for file in $CHANGED_FILES; do
+        if [[ $file == *".test.js" ]]; then
+          echo "Found changed test file: $file"
+          TEST_FILES+=("$file")  
+        fi
+      done
+
+      # Output test files
+      echo "Test files to run: ${TEST_FILES[@]}"
+      if [ ${#TEST_FILES[@]} -gt 0 ]; then
+        export CI=true
+        npx playwright test "${TEST_FILES[@]}" --project="chrome" --config="sessions.config.js"
+      else
+        echo "No changed test files found."
+      fi
+    displayName: 'Run Playwright Tests for Changed Files on Chrome'
+    env:
+      TEAM_ORG: "CNX-GENAI"
+      System.AccessToken: $(System.AccessToken)
+

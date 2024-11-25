@@ -69,7 +69,7 @@ npx eslint . --ignore-pattern 'html-report/**' --ignore-pattern 'test-data/**'
 # Run test by given group
 npx playwright test --grep @smoke --headed --config=sessions.config.js
 
-# Linting
+# Code Quality and Linting
 This project uses ESLint for linting JavaScript code and Prettier for code formatting. You can run the following scripts to check for issues and format the code:
 
 - Scripts
@@ -85,6 +85,30 @@ The following folders are ignored by ESLint:
 `html-report/`
 `sessions/`
 `test-results/`
+
+# Git Hooks 
+This project uses **Husky** and **lint-staged** to maintain code quality.
+
+## Setup
+1. **Install Dependencies**  
+   Make sure you have all the required dependencies.
+2. **Make Pre-Commit Hooks Executable**  
+   Run the following command based on your operating system:
+   - **macOS:**
+     ```bash
+     chmod +x .husky/pre-commit
+     ```
+   - **Windows:**
+     ```bash
+     icacls ".husky\*" /grant $($USERNAME):F /T
+     ```
+## How It Works
+Whenever you try to commit changes, Husky will run `lint-staged` to check and format your files. If there are any issues, the commit will be blocked until you fix them.
+
+   - If you really want to skip the checking and know what you are doing, you can skip the verify process 
+     ```bash
+      git commit -m "Your commit message" --no-verify 
+     ``` 
 
 # Documenting Playwright Methods
 Use JSDoc comments to provide details about your methods.

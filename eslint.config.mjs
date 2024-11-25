@@ -7,14 +7,14 @@ const recommendedJsRules = pluginJs.configs.recommended.rules;
 // Combine rules
 const rules = {
   ...recommendedJsRules,
-  "no-undef": "warn",
-  "no-unused-vars": "warn",
-  "no-unreachable": "warn",
+  "no-undef": "error",
+  "no-unused-vars": "error",
+  "no-unreachable": "error",
   semi: ["error", "always"],
   eqeqeq: ["error", "always"],
   curly: ["error", "all"],
   "prefer-const": "warn",
-  "prettier/prettier": ["warn", { singleQuote: false }],
+  "prettier/prettier": ["error", { singleQuote: false }],
 };
 
 export default {

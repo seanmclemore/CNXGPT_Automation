@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const browsers = {
-  chromium: {
+  chrome: {
     instance: chromium,
     statePath: path.resolve(__dirname, "sessions/state-chrome.json"),
   },
@@ -135,6 +135,9 @@ async function saveAuthState(context, statePath) {
 
 async function globalSetup() {
   // Check if running in CI environment or if session files already exist
+  const projectName = process.env.PW_PROJECT_NAME;
+
+  // Check if running in CI environment or if session files already exist
   const skipGlobalSetup = process.env.CI || Object.values(browsers).every(({ statePath }) => fs.existsSync(statePath));
 
   if (skipGlobalSetup) {
@@ -143,6 +146,11 @@ async function globalSetup() {
   }
 
   for (const [browserName, { instance, statePath }] of Object.entries(browsers)) {
+    if (process.env.CI && browserName !== projectName) {
+      console.log(`Skipping setup for ${browserName} as it does not match the project: ${projectName} (running in CI)`);
+      continue; // Skip to the next browser
+    }
+
     // Skip WebKit on Windows
     if (browserName === "webkit" && process.platform === "win32") {
       console.log("Skipping WebKit setup on Windows.");

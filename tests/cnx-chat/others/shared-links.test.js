@@ -47,6 +47,7 @@ test.describe("Shared Links @regression", () => {
   });
 
   test("TC-122-Shared Links through left panel", async () => {
+    console.log("test");
     test.setTimeout(2 * 60 * 1000);
     const promptMessage = "Can you tell me a fun fact?";
     await leftSideMenu.newChatWindow();
