@@ -21,7 +21,6 @@ test.describe("Page Interaction Tests @regression", () => {
     await loginPage.tryClickSignInButton();
     await prompt.enterTextInTextarea("Hello!");
     await chatWindow.getAnyContentFromChatResponse("");
-    console.log("test");
   });
 
   test("Create new preset", async () => {

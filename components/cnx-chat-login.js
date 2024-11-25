@@ -1,10 +1,6 @@
 import { Assertions } from "../utils/assertions";
 
-export async function testPolicyPrivacySubscriptionLinks(
-  page,
-  linkText,
-  expectedUrlEndpoint
-) {
+export async function testPolicyPrivacySubscriptionLinks(page, linkText, expectedUrlEndpoint) {
   const assert = new Assertions(page);
 
   try {
@@ -16,10 +12,7 @@ export async function testPolicyPrivacySubscriptionLinks(
     const newTab = await popupEvent;
 
     await newTab.waitForLoadState();
-    await assert.assertMatchesRegex(
-      newTab.url(),
-      new RegExp(expectedUrlEndpoint)
-    );
+    await assert.assertMatchesRegex(newTab.url(), new RegExp(expectedUrlEndpoint));
     await newTab.close();
 
     return true;

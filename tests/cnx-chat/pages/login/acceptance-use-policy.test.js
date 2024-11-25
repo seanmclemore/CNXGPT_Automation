@@ -18,11 +18,7 @@ test.describe("Test Acceptance Use Policy @regression", () => {
   });
 
   test("should display the Acceptance Use Policy pdf", async ({ page }) => {
-    const isSuccess = await testPolicyPrivacySubscriptionLinks(
-      page,
-      "Acceptance Use Policy",
-      "AcceptanceUsePolicy"
-    );
+    const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Acceptance Use Policy", "AcceptanceUsePolicy");
     await assert.assertTrue(isSuccess);
   });
 });

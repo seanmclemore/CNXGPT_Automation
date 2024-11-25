@@ -18,11 +18,7 @@ test.describe("Test Privacy Policy @regression", () => {
   });
 
   test("should display the Privacy Policy pdf", async ({ page }) => {
-    const isSuccess = await testPolicyPrivacySubscriptionLinks(
-      page,
-      "Privacy Policy",
-      "PrivacyPolicy"
-    );
+    const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Privacy Policy", "PrivacyPolicy");
     await assert.assertTrue(isSuccess);
   });
 });

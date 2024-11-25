@@ -18,11 +18,7 @@ test.describe("Test Subscription Policy @regression", () => {
   });
 
   test("should display the Subscription Policy pdf", async ({ page }) => {
-    const isSuccess = await testPolicyPrivacySubscriptionLinks(
-      page,
-      "Subscription Agreement",
-      "SubscriptionAgreement"
-    );
+    const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Subscription Agreement", "SubscriptionAgreement");
     await assert.assertTrue(isSuccess);
   });
 });

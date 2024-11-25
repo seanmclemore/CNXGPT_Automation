@@ -30,12 +30,10 @@ test.describe("Test CNX Chat Login Page @regression", () => {
 
       // Verify that the expected background image is rendered
       const backgroundLogo = page.locator("div.bg-cover");
-      const isBackgroundLogoVisible = await backgroundLogo.evaluate(
-        (element) => {
-          const bgImage = getComputedStyle(element).backgroundImage;
-          return bgImage.includes("/assets/Image_Background_ixHello.png");
-        }
-      );
+      const isBackgroundLogoVisible = await backgroundLogo.evaluate((element) => {
+        const bgImage = getComputedStyle(element).backgroundImage;
+        return bgImage.includes("/assets/Image_Background_ixHello.png");
+      });
       await assert.assertTrue(isBackgroundLogoVisible);
 
       // Perform the login ang verify that 2fa is working as expected by waiting the page to load
