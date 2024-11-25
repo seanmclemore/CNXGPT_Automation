@@ -32,6 +32,7 @@ export class RightSideMenu {
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
     this.sideNavState = page.locator('div.sidenav [data-state="open"]');
     this.alertMsg = page.getByRole("alert");
+    this.fileManagerBtn = page.locator("#files-manager-button");
   }
 
   async goTocreateNewAssistantForm() {

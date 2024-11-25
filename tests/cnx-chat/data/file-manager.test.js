@@ -6,9 +6,28 @@
  * The test suite includes:
  * 1. **Setup**: Initializes a session and page components before each test.
  * 2. **Test Cases Covered**:
- * **File Manager: Ask the assistant go create a java file and try to download it**: - Test Case
- * **Chat with files: Attach .py file and ask to analyze it** - Test Case HGPT-344
- * **Chat with files: Attach .docx file and ask to analyze it** - Test Case
+ * **File Manager: Ask the assistant go create a xml file and try to download it**: - Test Case
+ * **File Manager: Ask the assistant go create a java file and try to download it** - Test Case HGPT-247
+ * **File Manager: Ask the assistant go create a txt file and try to download it** - Test Case HGPT-231
+ * **File Manager: Ask the assistant go create a ts file and try to download it** - Test Case HGPT-233
+ * **File Manager: Ask the assistant go create a py file and try to download it** - Test Case HGPT-334
+ * **File Manager: Ask the assistant go create a cpp file and try to download it** - Test Case HGPT-253
+ * **File Manager: Ask the assistant go create a cs file and try to download it** - Test Case HGPT-252
+ * **File Manager: Ask the assistant go create a css file and try to download it** - Test Case HGPT-251
+ * **File Manager: Ask the assistant go create a docx file and try to download it** - Test Case HGPT-250
+ * **File Manager: Ask the assistant go create a html file and try to download it** - Test Case HGPT-248
+ * **File Manager: Ask the assistant go create a jpg file and try to download it** - Test Case HGPT-245
+ * **File Manager: Ask the assistant go create a jpeg file and try to download it** - Test Case HGPT-246
+ * **File Manager: Ask the assistant go create a js file and try to download it** - Test Case HGPT-244
+ * **File Manager: Ask the assistant go create a json file and try to download it** - Test Case  HGPT-243
+ * **File Manager: Ask the assistant go create a md file and try to download it** - Test Case  HGPT-242
+ * **File Manager: Ask the assistant go create a pdf file and try to download it** - Test Case HGPT-241
+ * **File Manager: Ask the assistant go create a png file and try to download it** - Test Case HGPT-239
+ * **File Manager: Ask the assistant go create a pptx file and try to download it** - Test Case HGPT-238
+ * **File Manager: Ask the assistant go create a rb file and try to download it** - Test Case HGPT-237
+ * **File Manager: Ask the assistant go create a sh file and try to download it** - Test Case HGPT-236
+ * **File Manager: Ask the assistant go create a zip file and try to download it** - Test Case HGPT-230
+ * 
 
  * @author Sumit Agrawal
  */
@@ -18,6 +37,7 @@ import { Assertions } from "../../../utils/assertions";
 import { join } from "path";
 import { readFileSync } from "fs";
 import { PageFactory } from "../../../components/pageFactory";
+import { Actions } from "../../../utils/actions";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
@@ -30,13 +50,17 @@ test.describe("Data @regression", () => {
   let chatWindow;
   let page;
   let factory;
+  let rightMenu;
+  let action;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
+    rightMenu = factory.createComponent("rightMenu");
     assert = new Assertions(page);
+    action = new Actions(page);
     // @ts-ignore
     await loginPage.navigateToLogin();
     // @ts-ignore
@@ -178,9 +202,38 @@ test.describe("Data @regression", () => {
           const downloadPromise = page.waitForEvent("download");
           await downloadLink.click({ timeout: 5000 });
           const download = await downloadPromise;
-          await download.saveAs("test-results/" + download.suggestedFilename());
+          const fileName = download.suggestedFilename();
+          await action.downloadFile(download, fileName);
         }
       });
+    });
+  });
+
+  assistants.forEach((assistant) => {
+    test(`HGPT-241:Verify downloaded file in the file manager section ${assistant}`, async () => {
+      console.log("Running test for:", assistant);
+      const query = "Generate pdf file with sample employees data and provide download link";
+      await chatWindow.sendMessageToAssistant(assistant, query);
+      await chatWindow.readAloud.nth(1).waitFor({ state: "visible" });
+      const downloadLink = page.locator(".text-message .markdown a").nth(0);
+      await downloadLink.waitFor({ state: "visible", timeout: 10000 });
+      const isLinkVisible = await downloadLink.isVisible();
+
+      if (isLinkVisible) {
+        console.log("download link is visible");
+        const downloadPromise = page.waitForEvent("download");
+        await downloadLink.click({ timeout: 5000 });
+        const download = await downloadPromise;
+        const fileName = download.suggestedFilename();
+        await action.downloadFile(download, fileName);
+
+        const sideNavOpen = await rightMenu.sideNavState.isVisible({ timeout: 5000 });
+        if (!sideNavOpen) {
+          await rightMenu.openSidebarBtn.click();
+        }
+        await rightMenu.fileManagerBtn.click();
+        await assert.assertElementVisible(page.locator("#data-table-files-panel tr:nth-child(1) td[id$='filename']"));
+      }
     });
   });
 });

@@ -11,4 +11,13 @@ export class Actions {
       window.scrollBy(0, window.innerHeight);
     });
   }
+
+  /**
+   * This method will download the file under test-results folder
+   * @param {object} download object
+   * @param {string} fileName provide filename
+   */
+  async downloadFile(download, fileName) {
+    await download.saveAs("test-results/" + fileName);
+  }
 }

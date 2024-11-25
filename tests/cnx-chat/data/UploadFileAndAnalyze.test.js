@@ -6,17 +6,27 @@
  * The test suite includes:
  * 1. **Setup**: Initializes a session and page components before each test.
  * 2. **Test Cases Covered**:
- * **Chat with files: Attach .csv file and ask to analyze it**: - Test Case
+ * **Chat with files: Attach .csv file and ask to analyze it**: - Test Case HGPT-314
  * **Chat with files: Attach .py file and ask to analyze it** - Test Case HGPT-344
- * **Chat with files: Attach .docx file and ask to analyze it** - Test Case
- * **Chat with files: Attach .html file and ask to analyze it** - test Case
- * **Chat with files: Attach image file and ask to analyze it** - Test Case
- * **Chat with files: Attach .java file and ask to analyze it** - Test Case
- * **Chat with files: Attach .json file and ask to analyze it** - Test Case
- * **Chat with files: Attach .pdf file and ask to analyze it ** - Test Case
- * **Chat with files: Attach .xlsx file and ask to analyze it** - Test Case
- * **Chat with files: Attach .xml file and ask to analyze it** - Test Case
- * **Chat with files: Attach .zip file and ask to analyze it** - Test Case
+ * **Chat with files: Attach .docx file and ask to analyze it** - Test Case HGPT-315
+ * **Chat with files: Attach .html file and ask to analyze it** - test Case HGPT-317
+ * **Chat with files: Attach image file and ask to analyze it** - Test Case HGPT-318
+ * **Chat with files: Attach .java file and ask to analyze it** - Test Case HGPT-319
+ * **Chat with files: Attach .json file and ask to analyze it** - Test Case HGPT-320
+ * **Chat with files: Attach .pdf file and ask to analyze it ** - Test Case HGPT-321
+ * **Chat with files: Attach .xlsx file and ask to analyze it** - Test Case HGPT-324
+ * **Chat with files: Attach .xml file and ask to analyze it** - Test Case HGPT-325
+ * **Chat with files: Attach .zip file and ask to analyze it** - Test Case HGPT-326
+ * **Chat with files: Attach .c file and ask to analyze it** - Test Case HGPT-178
+ * **Chat with files: Attach .png file and ask to analyze it** - Test Case HGPT-323
+ * **Chat with files: Attach .gif file and ask to analyze it** - Test Case HGPT-316
+ * **Chat with files: Attach .pptx file and ask to analyze it** - Test Case HGPT-169
+ * **Chat with files: Attach .txt file and ask to analyze it** - Test Case HGPT-168
+ * **Chat with files: Attach .css file and ask to analyze it** - Test Case HGPT-176
+ * **Chat with files: Attach .js file and ask to analyze it** - Test Case
+ * **Chat with files: Attach .md file and ask to analyze it** - Test Case HGPT-172
+ * **Chat with files: Attach .rb file and ask to analyze it** - Test Case
+ * **Chat with files: Attach .ts file and ask to analyze it** - Test Case
  * @author Sumit Agrawal
  */
 
@@ -110,6 +120,66 @@ const fileTestArray = [
     filePath: resolve(__dirname, "../../../test-data/cucumber.xml"),
     code: "extract and read the data from the attached .xml file",
     searchText: /cucumber|tests|testcase/i,
+  },
+  {
+    extension: ".txt",
+    filePath: resolve(__dirname, "../../../test-data/ReactJS.txt"),
+    code: "extract and read the data from the attached .txt file",
+    searchText: /react|JavaScript library|Facebook/i,
+  },
+  {
+    extension: ".c",
+    filePath: resolve(__dirname, "../../../test-data/helloWorld.c"),
+    code: "extract and read the data from the attached .c file",
+    searchText: /hello|world/i,
+  },
+  {
+    extension: ".css",
+    filePath: resolve(__dirname, "../../../test-data/technology_styles.css"),
+    code: "extract and read the data from the attached .css file",
+    searchText: /css|webpage|Arial|Headers/i,
+  },
+  {
+    extension: ".js",
+    filePath: resolve(__dirname, "../../../test-data/quickSort.js"),
+    code: "extract and read the data from the attached .js ",
+    searchText: /quick|sort/i,
+  },
+  {
+    extension: ".gif",
+    filePath: resolve(__dirname, "../../../test-data/anchor.gif"),
+    code: "Read and describe the attached .gif image",
+    searchText: /gif|nature/i,
+  },
+  {
+    extension: ".png",
+    filePath: resolve(__dirname, "../../../test-data/img.png"),
+    code: "Read and describe the attached .png image",
+    searchText: /flag of the United States|50 states|13 stripes/i,
+  },
+  {
+    extension: ".pptx",
+    filePath: resolve(__dirname, "../../../test-data/Python_Data_Structures_Overview.pptx"),
+    code: "extract and read the data from the attached .pptx file",
+    searchText: /data structures in Python|Tuples|Lists/i,
+  },
+  {
+    extension: ".md",
+    filePath: resolve(__dirname, "../../../test-data/README.md"),
+    code: "extract and read the data from the attached .md file",
+    searchText: /TestNG|Java|RestAssured/i,
+  },
+  {
+    extension: ".rb",
+    filePath: resolve(__dirname, "../../../test-data/list.rb"),
+    code: "extract and read the data from the attached .rb file",
+    searchText: /list|adding|removing/i,
+  },
+  {
+    extension: ".ts",
+    filePath: resolve(__dirname, "../../../test-data/hello_world.ts"),
+    code: "extract and read the data from the attached .ts file",
+    searchText: /TypeScript|Hello, World|console/i,
   },
 ];
 
