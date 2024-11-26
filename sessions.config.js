@@ -5,7 +5,7 @@ export default defineConfig({
   globalSetup: path.resolve(__dirname, "./global-setup.js"),
 
   use: {
-    storageState: null,
+    storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
     /*
     URLs:
     1. QA: https://cnxgpt-qa.azurewebsites.net/
@@ -31,7 +31,6 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         permissions: ["clipboard-read"],
-        storageState: path.resolve(__dirname, "./sessions/state-chrome.json"),
         viewport: { width: 1360, height: 633 },
       },
     },
@@ -39,7 +38,6 @@ export default defineConfig({
       name: "firefox",
       use: {
         browserName: "firefox",
-        storageState: path.resolve(__dirname, "./sessions/state-firefox.json"),
         viewport: { width: 1360, height: 633 },
       },
     },
@@ -48,7 +46,6 @@ export default defineConfig({
       use: {
         browserName: "webkit",
         permissions: ["clipboard-read"],
-        storageState: path.resolve(__dirname, "./sessions/state-webkit.json"),
       },
     },
   ],

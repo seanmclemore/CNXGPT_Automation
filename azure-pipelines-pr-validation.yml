@@ -40,10 +40,10 @@ jobs:
       scriptLocation: 'inlineScript'
       inlineScript: |
         mkdir -p sessions
-        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name state-chrome.json --file sessions/state-chrome.json --account-key $(azureStorageKey); then
-            echo "state-chrome.json not found, creating a new session file on next test run."
+        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name browser-session.json --file sessions/browser-session.json --account-key $(azureStorageKey); then
+            echo "browser-session.json not found, creating a new session file on next test run."
         else
-            echo "Downloaded state-chrome.json"
+            echo "Downloaded browser-session.json"
         fi
     displayName: 'Download session file from Azure Blob Storage'
 
