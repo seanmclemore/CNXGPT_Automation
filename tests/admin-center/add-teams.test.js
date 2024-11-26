@@ -1,5 +1,5 @@
 /**
- * @module Admin Center - Team
+ * @module Admin Center - Team -Add Team
  *
  * This module includes test cases of Add , Rename and Delete team
  *
@@ -7,7 +7,7 @@
  *
  * 1. **Setup**: Initializes a session, pages and components before each test.
  *
- * 2. **Test Cases Covered**: HGPT-110, HGPT-116
+ * 2. **Test Cases Covered**:
  *    - **Team**: checks whether user is able to add , rename and delete team functionalities
  *
  * @author Lalitha
@@ -17,7 +17,7 @@ import { test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
 import { Assertions } from "../../utils/assertions";
 
-test.describe("Admin center - Teams module @adminCenterRegression", async () => {
+test.describe("Admin center - Teams -Add Team module @adminCenterRegression", async () => {
   let page;
   let adminCenterloginPage;
   let adminCenterTeamPage;
@@ -25,7 +25,7 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
   let assert;
   const randomNum = Math.floor(Math.random() * 1000);
   const teamName = `QA-NewTeam${randomNum}`;
-  const renameTeam = "AdminTestTEAM";
+  const renameTeam = `QA-RenameTeam${randomNum}`;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -35,19 +35,21 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
     assert = new Assertions(page);
 
     await adminCenterloginPage.navigateToAdminLogin();
+
+    //Precondition - Add Team
     await adminCenterTeamPage.addTeam(teamName);
-    const teamVerify = page.locator('.toast-body:has-text("created")');
+    const teamVerify = page.locator("text=Team " + teamName + " created.");
     await assert.assertElementVisible(teamVerify);
     await page.reload();
     const teamIsVisible = page.getByText(teamName, { exact: true });
     await assert.assertElementVisible(teamIsVisible);
-    await new Promise((resolve) => setTimeout(resolve, 5000));
   });
 
   test.afterEach(async () => {
+    //Precondition - Delete Team
     await adminCenterTeamPage.deleteTeam(renameTeam);
-    const deleteNotification = page.locator('.toast-body:has-text("deleted")');
-    await assert.assertElementVisible(deleteNotification);
+    const deleteVerify = page.getByText(renameTeam + " was deleted.");
+    await assert.assertElementVisible(deleteVerify);
     const teamNotVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementNotVisible(teamNotVisible);
     await page.close();
@@ -55,9 +57,10 @@ test.describe("Admin center - Teams module @adminCenterRegression", async () => 
 
   test("HGPT 110- Rename team", async () => {
     await adminCenterTeamPage.editTeam(teamName, renameTeam);
-    const teamRenameVerify = page.locator('.toast-body:has-text("renamed")');
+    const teamRenameVerify = page.getByText("Team " + renameTeam + " renamed.");
     await assert.assertElementVisible(teamRenameVerify);
     const teamRenameIsVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementVisible(teamRenameIsVisible);
+    await adminCenterTeamPage.goBack();
   });
 });

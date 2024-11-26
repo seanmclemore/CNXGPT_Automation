@@ -260,4 +260,24 @@ export class Assertions {
       console.log("All assertions passed!.");
     }
   }
+
+  /**
+   * Assert that an element's actual array of text's matches expected array of text's
+   *
+   * @param {string} text - The expected text should match the actual text captured from UI.
+   * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
+   * @throws {Error} Throws an error if the captured element's text does not match the expected value.
+   * @author Lalitha
+   */
+  async assertArrayContainsAllElements(expectedArray, actualArray, timeout = 30000) {
+    try {
+      await expect(actualArray).toEqual(expect.arrayContaining(expectedArray), { timeout });
+      console.log(`Array contains all expected elements: ${expectedArray}`);
+    } catch (error) {
+      console.error(
+        `Assertion failed. Expected array to contain ${expectedArray}, but found ${actualArray}. Error: ${error.message}`
+      );
+      throw error;
+    }
+  }
 }
