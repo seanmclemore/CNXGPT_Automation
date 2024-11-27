@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { PageFactory } from "../../../components/pageFactory";
 
-test.describe("Page Interaction Tests @regression", () => {
+test.describe("Preset Tests @cnxchatRegression", () => {
   let loginPage;
   let header;
   let prompt;

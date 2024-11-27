@@ -16,6 +16,7 @@
 import { test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
 import { Assertions } from "../../utils/assertions";
+import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 
 test.describe("Admin center - Teams -Add Team module @adminCenterRegression", async () => {
   let page;
@@ -38,8 +39,8 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
 
     //Precondition - Add Team
     await adminCenterTeamPage.addTeam(teamName);
-    const teamVerify = page.locator("text=Team " + teamName + " created.");
-    await assert.assertElementVisible(teamVerify);
+    const teamVerify = await validateToastAlertMessage(page, teamName + " created.");
+    await assert.assertTrue(teamVerify);
     await page.reload();
     const teamIsVisible = page.getByText(teamName, { exact: true });
     await assert.assertElementVisible(teamIsVisible);
@@ -48,8 +49,10 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
   test.afterEach(async () => {
     //Precondition - Delete Team
     await adminCenterTeamPage.deleteTeam(renameTeam);
-    const deleteVerify = page.getByText(renameTeam + " was deleted.");
-    await assert.assertElementVisible(deleteVerify);
+    const validationMsg = renameTeam + " was deleted.";
+    const deleteNotification = await validateToastAlertMessage(page, validationMsg);
+    await assert.assertTrue(deleteNotification);
+
     const teamNotVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementNotVisible(teamNotVisible);
     await page.close();
@@ -57,10 +60,10 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
 
   test("HGPT 110- Rename team", async () => {
     await adminCenterTeamPage.editTeam(teamName, renameTeam);
-    const teamRenameVerify = page.getByText("Team " + renameTeam + " renamed.");
-    await assert.assertElementVisible(teamRenameVerify);
+    const validationMsg = "Team " + renameTeam + " renamed.";
+    const teamRenameVerify = await validateToastAlertMessage(page, validationMsg);
+    await assert.assertTrue(teamRenameVerify);
     const teamRenameIsVisible = page.getByText(renameTeam, { exact: true });
     await assert.assertElementVisible(teamRenameIsVisible);
-    await adminCenterTeamPage.goBack();
   });
 });

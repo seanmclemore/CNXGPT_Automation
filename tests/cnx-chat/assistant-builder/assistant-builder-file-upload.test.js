@@ -12,7 +12,7 @@ const fileNames = fileNamesData.fileName;
 const fileNamesDataFirstGroup = JSON.parse(readFileSync(fileNamesPathFirstGroup).toString());
 const fileNames1 = fileNamesDataFirstGroup.fileName;
 
-test.describe("Create a private assistant and test file upload functionality @smoke", () => {
+test.describe("Create a private assistant and test file upload functionality", () => {
   test.describe.configure({ retries: 1 });
   test.setTimeout(3 * 60 * 1000);
   let loginPage;

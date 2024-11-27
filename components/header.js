@@ -2,6 +2,7 @@
  * Represents the header section of the web application.
  * Provides methods to interact with elements within the header.
  */
+import { validateAlertMessage } from "../utils/e-alerts-helper";
 export class Header {
   constructor(page) {
     this.page = page;
@@ -66,7 +67,7 @@ export class Header {
     await this.waitAndClick(this.savePresetBtn);
     await this.typeInField(this.presetName, presetName);
     await this.saveBtn.click();
-    return this.waitForText(this.page, presetName);
+    return await validateAlertMessage(this.page, "Saved!");
   }
 
   /**
@@ -100,8 +101,7 @@ export class Header {
     await this.page.waitForTimeout(1000); // This is still a workaround, None of the waits worked.
     await this.page.getByRole("button", { name: "Save" }).click();
 
-    const div = this.page.locator("role=alert", { hasText: textToFind });
-    await div.waitFor({ state: "visible" });
+    await validateAlertMessage(this.page, textToFind);
   }
 
   /**
@@ -117,8 +117,7 @@ export class Header {
     await this.presetFirstOption.hover();
     await this.waitAndClick(this.defaultPresetBtn);
 
-    const div = this.page.locator("role=alert", { hasText: "default" });
-    await div.waitFor({ state: "visible" });
+    await validateAlertMessage(this.page, "default");
   }
 
   /**
@@ -140,18 +139,5 @@ export class Header {
   async typeInField(locator, text) {
     await locator.clear();
     await locator.type(text);
-  }
-
-  /**
-   * Helper function to wait for a specific text to appear in an element.
-   * @param locator - The locator of the element to check for the text.
-   * @param text - The text to wait for.
-   * @returns {boolean} - Returns true if the element with the given text is visible, otherwise false.
-   * @author Sean McLemore
-   */
-  async waitForText(locator, text) {
-    const span = locator.locator(`text="\`${text}\` Saved!"`);
-    await span.waitFor({ state: "visible" });
-    return await span.isVisible({ timeout: 5000 });
   }
 }

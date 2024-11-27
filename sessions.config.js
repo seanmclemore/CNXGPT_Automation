@@ -1,20 +1,33 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "path";
+// Define environment-specific URLs
+const env = process.env.ENVIRONMENT || "qa"; // Default to 'qa' if no environment is set
+
+const urls = {
+  qa: {
+    baseURL: "https://cnxgpt-qa.azurewebsites.net/c/new",
+    adminURL: "https://cnxchatadmincenter-qa.azurewebsites.net",
+  },
+  staging: {
+    baseURL: "https://hello-staging.ixplatform.ai/",
+    adminURL: "https://cnxgptadmincenter-staging.azurewebsites.net",
+  },
+  prod: {
+    baseURL: "https://hello.ixplatform.ai/c/new",
+    adminURL: "https://cnxgptadmincenter.azurewebsites.net",
+  },
+};
+
+// Select the correct URLs based on the environment
+const { baseURL, adminURL } = urls[env] || urls.qa;
 
 export default defineConfig({
   globalSetup: path.resolve(__dirname, "./global-setup.js"),
 
   use: {
     storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
-    /*
-    URLs:
-    1. QA: https://cnxgpt-qa.azurewebsites.net/
-    2. Stagins: https://hello-staging.ixplatform.ai/
-    3. Prod: https://hello.ixplatform.ai/c/new
-    */
-
-    baseURL: "https://cnxgpt-qa.azurewebsites.net/c/new",
-    adminURL: "https://cnxchatadmincenter-qa.azurewebsites.net",
+    baseURL,
+    adminURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

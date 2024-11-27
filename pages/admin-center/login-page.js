@@ -11,6 +11,7 @@ export class AdminCenterLoginPage {
   }
 
   async navigateToAdminLogin() {
+    console.log("Environment: " + adminURL);
     await this.page.goto(adminURL); // Base URL is automatically prefixed
     console.log("Navigated to the login page.");
   }

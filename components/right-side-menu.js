@@ -2,13 +2,14 @@
  * Represents the right sidebar section of the web application.
  * Provides methods to interact with elements within the sidebar.
  */
+import { validateAlertMessage } from "../utils/e-alerts-helper";
 const { Header } = require("../components/header");
 let header;
 
 export class RightSideMenu {
   constructor(page) {
     this.page = page;
-    header = new Header(this.page);
+    header = new Header(page);
     this.assistantBuilderBtn = page.getByRole("button", {
       name: "Assistant Builder",
     });
@@ -26,8 +27,8 @@ export class RightSideMenu {
     this.createAssistantBtn = page
       .locator(".ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100")
       .filter({ hasText: "Create Assistant" });
-    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
-    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
+    this.fileUploadCodeInterpreterBtn = page.getByTestId("code-files-upload-input");
+    this.fileSearchuploadBtn = page.getByTestId("vector-stores-upload-input");
     this.saveBtn = page.getByText("Save");
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
     this.sideNavState = page.locator('div.sidenav [data-state="open"]');
@@ -174,7 +175,7 @@ export class RightSideMenu {
    * @param {string} description - A brief description of the assistant.
    * @param {string} instructions - Instructions for the assistant.
    * @param {string} category - The category to assign to the assistant.
-   * @param {string} team - The team or group to share the assistant with.
+   * @param {string} sharedWith - The team or group to share the assistant with.
    * @returns {Promise<void>} - Resolves when the assistant has been created.
    * @author Sean Mclemore
    */
@@ -224,18 +225,7 @@ export class RightSideMenu {
       await this.selectTeam(teamName);
     }
     await this.createBtn.click();
-
-    const div = this.page.locator("role=alert", { hasText: "Successfully created" });
-    await div.waitFor({ state: "visible" });
-
-    const isDisplayed = await div.isVisible();
-    if (!isDisplayed) {
-      console.error("Confirmation message was not displayed after creating the assistant");
-      return false;
-    } else {
-      await div.waitFor({ state: "hidden" });
-      return true;
-    }
+    return await validateAlertMessage(this.page, "Successfully created");
   }
 
   /**

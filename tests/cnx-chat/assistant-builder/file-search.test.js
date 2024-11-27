@@ -19,7 +19,7 @@ const filesToUploadGroup3 = ["world.cpp", "vs-42.docx", "cucumber-report-html.ht
 
 const filesToUploadGroup4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.css"];
 
-test.describe("TC: assistant builder-Code interpreter file upload @regression", () => {
+test.describe("TC: assistant builder-Code interpreter file upload @cnxchatRegression", () => {
   let page;
   let loginPage;
   let rightMenu;
@@ -36,8 +36,7 @@ test.describe("TC: assistant builder-Code interpreter file upload @regression", 
     assertionsHelper = new AssertionsHelper(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
-
-    await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
+    await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
   });
 
   test.afterEach(async () => {

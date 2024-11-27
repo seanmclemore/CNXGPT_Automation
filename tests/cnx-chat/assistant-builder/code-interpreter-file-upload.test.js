@@ -56,8 +56,7 @@ test.describe("TC: assistant builder code interpreter Upload", () => {
     uploadCodeInterpreterBtn = rightMenu.fileUploadCodeInterpreterBtn;
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
-
-    await rightMenu.createNewPrivateAssistant(assistantName, "test", "test", "CX", "Private");
+    await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
   });
 
   test.afterEach(async () => {
@@ -67,27 +66,27 @@ test.describe("TC: assistant builder code interpreter Upload", () => {
     await page.close();
   });
 
-  test("TC: Code interpreter: Upload all files in Group 1 @regression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 1 @cnxchatRegression", async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 2 @regression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 2 @cnxchatRegression @cnxchatSmoke", async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 3 @regression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 3 @cnxchatRegression", async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 4 @regression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 4 @cnxchatRegression", async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 5 @regression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 5 @cnxchatRegression", async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload 10 files @smoke", async ({ page }) => {
-    await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn, page);
+  test("TC: Code interpreter: Upload 10 files", async () => {
+    await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn);
   });
 });

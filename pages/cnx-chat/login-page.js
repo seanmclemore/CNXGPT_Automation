@@ -14,6 +14,7 @@ export class CnxLoginPage {
   }
 
   async navigateToLogin() {
+    console.log("Environment: " + baseURL);
     await this.page.goto(baseURL); // Base URL is automatically prefixed
     console.log("Navigated to the login page.");
   }
