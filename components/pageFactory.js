@@ -8,6 +8,9 @@ import { AdminCenterTeamPage } from "../pages/admin-center/teams-page";
 import { TeamAssistantsPage } from "../pages/admin-center/team-assistants-page";
 import { ManageAssistantsPage } from "../pages/admin-center/manage-assistants-page";
 import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
+import { TeamConfigurationsPage } from "../pages/admin-center/team-configurations-page";
+import { TokenRequestsPage } from "../pages/admin-center/token-requests-page";
+import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
 
 //Admin center components
 import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
@@ -53,6 +56,12 @@ export class PageFactory {
         return new TeamAssistantsPage(this.page);
       case "manageAssistantPage":
         return new ManageAssistantsPage(this.page);
+      case "teamConfigurationsPage":
+        return new TeamConfigurationsPage(this.page);
+      case "tokenRequestsPage":
+        return new TokenRequestsPage(this.page);
+      case "redisCachePage":
+        return new RedisCachePage(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }
