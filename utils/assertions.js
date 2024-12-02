@@ -140,14 +140,15 @@ export class Assertions {
    * @throws {Error} Throws an error if the input field's value does not match the expected value.
    * @author Sean Mclemore
    */
-  async assertInputValue(selector, expectedValue) {
+  async assertInputValue(locator, expectedValue) {
     try {
-      const value = await this.page.locator(selector).inputValue();
+      //const value = await this.page.locator(selector).inputValue();
+      const value = await locator.inputValue();
       expect(value).toBe(expectedValue);
-      console.log(`Input field with selector ${selector} contains value "${expectedValue}"`);
+      console.log(`Input field with selector ${locator} contains value "${expectedValue}"`);
     } catch (error) {
       console.error(
-        `Assertion failed for input field with selector ${selector}. Expected value "${expectedValue}". Error: ${error.message}`
+        `Assertion failed for input field with selector ${locator}. Expected value "${expectedValue}". Error: ${error.message}`
       );
       throw error; // Re-throw the error to ensure the test fails
     }

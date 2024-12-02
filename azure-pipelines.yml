@@ -76,7 +76,7 @@ jobs:
         mkdir -p sessions
         # Download session file based on browser
         if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name browser-session.json --file sessions/browser-session.json --account-key $(azureStorageKey); then
-            echo "state-chrome.json not found, creating a new session file on next test run."
+            echo "browser-session.json not found, creating a new session file on next test run."
         else
             echo "Downloaded browser-session.json"
         fi
@@ -87,19 +87,19 @@ jobs:
   - script: |
       echo "Checking for session files..."
       ls -la sessions/
-      if [ "$(browser)" == "chrome" ]; then
-          if [ ! -f sessions/state-chrome.json ]; then
-              echo "No chrome session files found. Skipping tests."
-              echo "##vso[task.setvariable variable=skipTests]true"
-              exit 1
-          fi
-      else
-          if [ ! -f sessions/state-firefox.json ]; then
-              echo "No firefox session files found. Skipping tests."
-              echo "##vso[task.setvariable variable=skipTests]true"
-              exit 1
-          fi
+      # if [ "$(browser)" == "chrome" ]; then
+      if [ ! -f sessions/browser-session.json ]; then
+            echo "No chrome session files found. Skipping tests."
+            echo "##vso[task.setvariable variable=skipTests]true"
+            exit 1
       fi
+      # else
+      #     if [ ! -f sessions/state-firefox.json ]; then
+      #         echo "No firefox session files found. Skipping tests."
+      #         echo "##vso[task.setvariable variable=skipTests]true"
+      #         exit 1
+      #     fi
+      # fi
     displayName: 'Check for Session Files'
 
   # Run tests based on browser

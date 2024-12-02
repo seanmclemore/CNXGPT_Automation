@@ -14,6 +14,7 @@ import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
 
 //Admin center components
 import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
+import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 
 const { ChatWindow } = require("./chat-window");
 
@@ -56,6 +57,8 @@ export class PageFactory {
         return new TeamAssistantsPage(this.page);
       case "manageAssistantPage":
         return new ManageAssistantsPage(this.page);
+      case "addAssistantPage":
+        return new AddAssistantPage(this.page);
       case "teamConfigurationsPage":
         return new TeamConfigurationsPage(this.page);
       case "tokenRequestsPage":
