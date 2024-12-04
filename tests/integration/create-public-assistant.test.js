@@ -8,7 +8,7 @@
  *
  ***Test Cases Covered**: HGPT-540 Search assistant, HGPT-452 and 457 for delete. HGPT-672,HGPT-673, HGPT-674 for assigning assistants to different teams
  *
- * @author Lalitha
+ * @author Sean Mclemore
  */
 
 import { test } from "@playwright/test";

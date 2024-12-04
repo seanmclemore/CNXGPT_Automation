@@ -46,12 +46,8 @@ CNXGPT_Automation % npx playwright test tests/cnx-chat/ --config=sessions.config
 
 # Running test passing envitonment var
 
-To run the tests locally for a specific environment, set the ENVIRONMENT variable when running the tests.
-For Staging Environment: ENVIRONMENT=staging npx playwright test
-For Prod Environment: ENVIRONMENT=prod npx playwright test
-
-If you're on Windows, use set to define the environment variable:
-set ENVIRONMENT=staging && npx playwright test
+To run the tests locally for a specific environment, create an .env file, and copy/paste the content from the .env.example file.
+Uncomment the urls you want to use.
 
 # Project Structure (Design pattern: Component-Based Page Object Model)
 

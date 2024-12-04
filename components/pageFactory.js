@@ -1,4 +1,6 @@
 //@ts-check
+import { VoiceworxHeader } from "./voicework/voiceworx-header";
+
 const { CnxLoginPage } = require("../pages/cnx-chat/login-page");
 const { Header } = require("./header");
 const { Prompt } = require("./prompt");
@@ -11,6 +13,7 @@ import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
 import { TeamConfigurationsPage } from "../pages/admin-center/team-configurations-page";
 import { TokenRequestsPage } from "../pages/admin-center/token-requests-page";
 import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
+import { VoiceworxLoginPage } from "../pages/voiceworx/voiceworx-login-page";
 
 //Admin center components
 import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
@@ -28,6 +31,7 @@ export class PageFactory {
       //TODO: Removing case "login"- will be refactored in separate pr
       case "login":
         return new CnxLoginPage(this.page);
+      //cnxchat components:
       case "header":
         return new Header(this.page);
       case "rightMenu":
@@ -40,6 +44,9 @@ export class PageFactory {
         return new ChatWindow(this.page);
       case "adminCenterLeftPanel":
         return new AdminCenterLeftPanel(this.page);
+      //voiceworks components:
+      case "voiceworxHeader":
+        return new VoiceworxHeader(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }
@@ -47,8 +54,10 @@ export class PageFactory {
 
   createPage(type) {
     switch (type) {
+      //cnxchat pages:
       case "cnxchatlogin":
         return new CnxLoginPage(this.page);
+      //Admin center pages:
       case "adminCenterlogin":
         return new AdminCenterLoginPage(this.page);
       case "adminCenterTeams":
@@ -65,6 +74,9 @@ export class PageFactory {
         return new TokenRequestsPage(this.page);
       case "redisCachePage":
         return new RedisCachePage(this.page);
+      //Voiceworx pages:
+      case "voiceworxSignInPage":
+        return new VoiceworxLoginPage(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }

@@ -26,7 +26,7 @@ test.describe("Preset Tests @cnxchatRegression", () => {
   test("Create new preset", async () => {
     console.log("Running test for creating new presets...");
     const isSpanVisible = await header.savePreset("presetName");
-    assert.assertTrue(isSpanVisible, "Preset was not created");
+    await assert.assertTrue(isSpanVisible, "Preset was not created");
   });
 
   test("Edit preset", async () => {

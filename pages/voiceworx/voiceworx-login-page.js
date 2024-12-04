@@ -1,0 +1,47 @@
+import * as dotenv from "dotenv";
+import config from "../../sessions.config.js";
+const { voiceworxURL } = config.use;
+
+dotenv.config();
+/**
+ * Represents the login section of the web application.
+ * Provides methods to interact with elements within the login page.
+ */
+export class VoiceworxLoginPage {
+  constructor(page) {
+    this.page = page;
+    this.email = page.locator("#Email");
+    this.password = page.locator("#Password");
+    this.signInButton = page.locator('input[type="button"]');
+  }
+
+  /**
+   * Signs in to the Voiceworx platform using credentials stored in environment variables.
+   * The method navigates to the login page, fills in the email and password fields,
+   * and clicks the sign-in button. It waits for navigation to complete after the sign-in.
+   *
+   * @async
+   * @throws {Error} Throws an error if the email or password environment variables are missing.
+   *
+   * @author Sean McLemore
+   */
+  async signInToVoiceworx() {
+    const userName = process.env.email;
+    const password = process.env.password;
+    if (!userName || !password) {
+      throw new Error("Missing environment variables: email or password");
+    }
+    console.log("Environment: " + voiceworxURL);
+    await this.page.goto(voiceworxURL);
+    console.log("Navigated to the login page.");
+
+    await this.signInButton.waitFor({ state: "visible" });
+    await this.email.fill(userName);
+    console.log("Filled email");
+    await this.password.fill(password);
+    console.log("Filled password");
+
+    await Promise.all([this.signInButton.click(), this.page.waitForNavigation({ waitUntil: "load" })]);
+    console.log("Signed in to voiceworx page");
+  }
+}
