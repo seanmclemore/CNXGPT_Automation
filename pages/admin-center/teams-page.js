@@ -35,7 +35,6 @@ export class AdminCenterTeamPage {
     this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
     this.okBtn = page.getByRole("button", { name: "Ok" });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
-    this.emailCheckboxLabel = page.getByRole("row", { name: "Email" }).locator("label");
   }
 
   /*
@@ -316,25 +315,40 @@ export class AdminCenterTeamPage {
   }
 
   /*
-   * This method is to show/ hide the columns in the team member table
-   * checks for both show and hide condition based on the locator and returns the column name
+   * This method is to show/ hide the columns in the team member and team assistant table
+   * @param {string} checkStatus - checkStatus carries "True" or "False" condition to see the column names are checked or not
+   * @param {string} columnNames - passing column names as an array that checks for every column names
    * @author Lalitha
    */
-  async showOrHide(showStatus) {
-    let emailColumnHeaderLocator = null;
+  async showOrHide(checkStatus, columnNames) {
+    if (!Array.isArray(columnNames)) {
+      throw new Error("columnNames must be an array of strings");
+    }
+    await this.showOrHideBtn.waitFor({ state: "visible" });
     await this.showOrHideBtn.click();
-    await this.emailCheckboxLabel.click();
-    this.okBtn.waitFor({ state: "visible" });
-    await this.okBtn.click();
 
-    // Verify visibility based on showStatus
+    for (const columnName of columnNames) {
+      this.columnCheckbox = this.page.locator(`input[type="checkbox"][id*="${columnName}"]`);
+      await this.columnCheckbox.waitFor({ state: "visible" });
+      await this.columnCheckbox.setChecked(checkStatus);
+    }
+    await this.okBtn.waitFor({ state: "visible" });
+    await this.okBtn.click();
+  }
+
+  /*
+   * This method is to return the column header locator to perform verification steps n the team member and team assistant table
+   * @param {string} showStatus - checks for both "Hide" and "Show" locators in the same method
+   * @param {string} columnNames - passing column names one by one and perform validation.
+   * @author Lalitha
+   */
+  async getColumnHeaderLocator(showStatus, columnName) {
     if (showStatus === "Hide") {
-      emailColumnHeaderLocator = this.page.getByRole("button", { name: "Email" });
+      return this.page.getByRole("button", { name: columnName });
     } else if (showStatus === "Show") {
-      emailColumnHeaderLocator = this.page.locator(".divTableHeading .divTableRow .divTableHead").nth(2);
+      return this.page.locator(`button.header-link:has-text("${columnName}")`);
     } else {
       throw new Error(`Invalid showStatus: ${showStatus}`);
     }
-    return emailColumnHeaderLocator;
   }
 }

@@ -27,6 +27,10 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
   const teamName = `QA-NewTeam${randomNum}`;
   const expectedRoleChange = "Admin";
   const teamMembers = ["Naga Preethi K", "S. Lalitha .", "Sean McLemore", "Sumit Agrawal"];
+  const hideStatus = "Hide";
+  const showStatus = "Show";
+  const columnNames = ["Email", "Role", "TokenBalance", "IsTokenRequestPending"];
+  const columnTitles = ["Email", "Role", "Token Balance", "Token Request Pending"];
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -54,7 +58,7 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
   });
 
   test.afterEach(async () => {
-    //Precondition - Delete Team
+    //Precondition -HGPT -113- Delete Team
     await adminCenterTeamPage.deleteTeam(teamName);
     const deleteVerify = page.getByText(teamName + " was deleted.");
     await assert.assertElementVisible(deleteVerify);
@@ -110,12 +114,20 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     await assert.assertElementVisible(deleteMemberVerify);
   });
 
-  test("HGPT 649- Show/Hide Email field", async () => {
-    const hideStatus = "Hide";
-    const showStatus = "Show";
-    const emailColumnHeaderHidden = await adminCenterTeamPage.showOrHide(hideStatus);
-    await assert.assertElementNotVisible(emailColumnHeaderHidden);
-    const emailColumnHeaderVisible = await adminCenterTeamPage.showOrHide(showStatus);
-    await assert.assertElementVisible(emailColumnHeaderVisible);
+  test("HGPT 649-652 - Show/Hide all column names in Teams page", async () => {
+    //Hide all the column names
+    await adminCenterTeamPage.showOrHide(false, columnNames);
+    for (const columnName of columnTitles) {
+      const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
+      await assert.assertElementNotVisible(columnHeaderLocator);
+    }
+
+    //Show all the column names
+    await adminCenterTeamPage.showOrHide(true, columnNames);
+    for (const columnName of columnTitles) {
+      const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);
+      console.log(columnHeaderLocator);
+      await assert.assertElementContainsText(columnHeaderLocator, columnName);
+    }
   });
 });
