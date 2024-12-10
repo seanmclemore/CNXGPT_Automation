@@ -35,6 +35,8 @@ export class AdminCenterTeamPage {
     this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
     this.okBtn = page.getByRole("button", { name: "Ok" });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
+    this.emailCheckboxLabel = page.getByRole("row", { name: "Email" }).locator("label");
+    this.addCnxToAllBtn = page.locator('button:has-text("Add CNX to All")');
   }
 
   /*

@@ -9,9 +9,14 @@ const { adminURL } = config.use;
 export class AdminCenterLeftPanel {
   constructor(page) {
     this.page = page;
-    this.teamsMenu = page.getByText("Teams");
+    //this.teamsMenu = page.getByText("Teams");
+    this.teamsMenu = page.getByRole("link", { name: "Teams" });
     this.teamAssistantMenu = page.getByRole("link", { name: "Team Assistants" });
     this.teamConfigMenu = page.getByRole("link", { name: "Team Configurations" });
+    this.manageAssistantsMenu = page.getByRole("link", { name: "Manage Assistants" });
+    this.tokenRequestsMenu = page.getByRole("link", { name: "Token Requests" });
+    this.redisCacheMenu = page.getByRole("link", { name: "Redis Cache" });
+    this.analyticsMenu = page.getByRole("link", { name: "Analytics" });
   }
 
   /*
@@ -112,5 +117,19 @@ export class AdminCenterLeftPanel {
     await this.page.waitForLoadState("domcontentloaded");
     await pageTableRow.waitFor({ state: "visible" });
     console.log("navigation to manage assistants completed.");
+  }
+
+  /**
+   * Clicks a menu item based on the provided name.
+   * @param {string} menuName - The name of the menu to click.
+   */
+  async navigateToMenuByText(menuName) {
+    try {
+      const menu = this.page.getByRole("link", { name: menuName });
+      await menu.click();
+    } catch (error) {
+      console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);
+      throw error;
+    }
   }
 }

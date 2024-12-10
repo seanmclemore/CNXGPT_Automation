@@ -13,6 +13,7 @@ export class TeamAssistantsPage {
     this.newAssistantsTab = page.locator("//div[@class='cnx-tabs' and contains(text(), 'New assistants')]");
     this.approveAssistantconfirmationBtn = page.locator("button.btn.btn-primary", { hasText: "Approve" });
     this.approvedMsg = page.locator("div.modalfinal-header", { hasText: "Approved Successfully" });
+    this.refreshBtn = page.locator('button[title="Refresh"]');
   }
 
   /**
