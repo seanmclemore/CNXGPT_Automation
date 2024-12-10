@@ -13,10 +13,10 @@
  * Validate confirmation pop up after create/update/delete action
  * @author Sumit Agrawal
  */
-
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
 import { ManageAssisantHelper } from "../../utils/manage-assistant-helper";
+import { Assertions } from "../../utils/assertions";
 
 test.describe("Check manage assistant functionality", { tag: "@regression" }, () => {
   let adminLoginPage;
@@ -29,6 +29,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
   let addAssistantPage;
   let manageAssistantHelper;
   let assistantFieldsObj;
+  let assert;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -37,6 +38,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
 
     adminCenterLeftMenu = factory.createComponent("adminCenterLeftPanel");
     manageAssistantPage = factory.createPage("manageAssistantPage");
+    assert = new Assertions(page);
 
     manageAssistantHelper = new ManageAssisantHelper(page);
     assistantFieldsObj = {
@@ -58,6 +60,10 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     console.log("Navigate to admin center login page");
     // @ts-ignore
     await adminLoginPage.navigateToAdminLogin();
+
+    console.log("navigate to admin portal amanage assistant page");
+    // @ts-ignore
+    await adminCenterLeftMenu.navigateToManageAssistantsUrl();
   });
 
   test.afterEach(async () => {
@@ -65,8 +71,6 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
   });
 
   test("Create new team assistant using manage assistant page", async () => {
-    console.log("navigate to admin portal amanage assistant page");
-    await adminCenterLeftMenu.navigateToManageAssistantsUrl();
     assistantFieldsObj.name = assistantName;
     assistantFieldsObj.teams = ["CNX", "Engineering"];
     console.log(assistantFieldsObj);
@@ -79,9 +83,6 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
   });
 
   test("Create new private assistant using manage assistant page", async () => {
-    console.log("navigate to admin portal amanage assistant page");
-    await adminCenterLeftMenu.navigateToManageAssistantsUrl();
-
     console.log("Create new assistant assistant");
     assistantFieldsObj.name = assistantName;
     assistantFieldsObj.sharedWith = "Private";
@@ -94,8 +95,6 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
   });
 
   test("Update existing assistant using manage assistant page", async () => {
-    console.log("navigate to admin portal amanage assistant page");
-    await adminCenterLeftMenu.navigateToManageAssistantsUrl();
     console.log("Fetch first assistant name from the list");
     const assistName = await page.locator(".divTableRow:nth-of-type(1) div.divTableCell:nth-of-type(2)").textContent();
     console.log("Assistant name " + assistName);
@@ -106,6 +105,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     assistantFieldsObj.category = "";
     assistantFieldsObj.sharedWith = "";
     assistantFieldsObj.teams = "";
+    assistantFieldsObj.ownerName = "";
     console.log("Click on edit assistant link");
     await page.locator("div.divTableCell i.fa-pen-to-square").nth(0).click();
 
@@ -120,14 +120,143 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     await addAssistantPage.model.selectOption("gpt-4o-mini");
 
     console.log("Update owner field");
-    await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).click();
-    await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).fill("sum");
+    const owner = page.locator("div.modal-content div.mb-3 div.scroll-div").first().textContent();
+    if (owner === "") {
+      await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).click();
+      await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).fill("sum");
 
-    await page.getByLabel("Sumit Agrawal").check();
+      await page.getByLabel("Sumit Agrawal").check();
+    }
 
     console.log("Click on Update button");
     await addAssistantPage.UpdateBtn.waitFor({ state: "visible" });
     await addAssistantPage.UpdateBtn.click();
     await manageAssistantHelper.verifyFieldValueOnAssistant(assistantFieldsObj);
+  });
+
+  test("Verify confirmation pop up on delete action", async () => {
+    console.log("Click on delete assistant link");
+    await page.locator(".divTableRow  i.fa-trash").nth(4).click();
+    await assert.assertElementVisible(page.locator(".modal-dialog button.btn.btn-secondary"));
+    await assert.assertElementVisible(manageAssistantPage.removeAssistantconfirmationBtn);
+    await assert.assertElementVisible(page.locator("button.btn-close"));
+    await assert.assertElementContainsText(
+      page.locator(".modal-body p"),
+      "Are you sure you want to remove this assistant?"
+    );
+    await page.locator(".modal-dialog button.btn.btn-secondary").click();
+  });
+
+  const searchKeywords = [
+    { name: "CX", index: 3 },
+    { name: "gpt-4o-mini", index: 4 },
+    { name: "Sumit Agrawal", index: 5 },
+    { name: "Private", index: 6 },
+    { name: "CNX, Engineering", index: 7 },
+  ];
+  searchKeywords.forEach((keyword) => {
+    test(`Verify filtering assistant functionality: ${keyword.name}`, async () => {
+      console.log("navigate to admin portal amanage assistant page");
+      await manageAssistantPage.selectAllBtn.waitFor({ state: "visible" });
+      await manageAssistantPage.selectAllBtn.click();
+      await manageAssistantPage.showHideBtn.click();
+      await page.locator("table td input[id*='TeamsDisplay']").waitFor({ state: "visible" });
+
+      for (const value of ["TeamsDisplay", "OwnersDisplay", "SharedWith"]) {
+        try {
+          const inputLocator = page.locator(`input[id$='${value}']`);
+          await inputLocator.waitFor();
+          await inputLocator.check();
+        } catch (error) {
+          console.error(`Failed to check input with id ending in '${value}':`, error);
+        }
+      }
+
+      await page.getByRole("button", { name: "Ok" }).click();
+      await manageAssistantPage.searchAssistant(keyword.name);
+      const rows = page.locator(`.divTableRow .divTableCell:nth-of-type(${keyword.index})`);
+      const count = await rows.count();
+      console.log(count);
+      for (let i = 0; i < count; i++) {
+        await expect(rows.nth(i)).toHaveText(keyword.name);
+      }
+    });
+  });
+
+  test("Verify bulk operation functionality on manage assistant page", async () => {
+    await manageAssistantPage.itemsPerPage.waitFor({ state: "visible" });
+    await manageAssistantPage.itemsPerPage.fill("2");
+    await page.locator("i.fa-solid.fa-arrow-right").click();
+
+    await manageAssistantPage.selectAllBtn.click();
+
+    await manageAssistantPage.bulkModelUpdateBtn.click();
+    await page.locator("#modelSelect").selectOption("gpt-4o-mini");
+    await page.getByRole("button", { name: "Assign Model" }).click();
+
+    const modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(4)");
+    const count = await modelColumnsCount.count();
+    for (let i = 0; i < count; ++i) {
+      await expect(modelColumnsCount.nth(i)).toHaveText("gpt-4o-mini");
+    }
+  });
+
+  test("Verify bulk delete functionality on manage assistant page", async () => {
+    console.log("Create two new assistant");
+    for (let i = 1; i < 3; i++) {
+      assistantFieldsObj.name = assistantName.concat("temp") + i;
+      console.log("Assistant name: " + assistantFieldsObj.name);
+      assistantFieldsObj.teams = ["CNX", "Engineering"];
+      console.log(assistantFieldsObj);
+      await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
+    }
+
+    console.log("Search for the assistant using search box");
+    await manageAssistantPage.searchAssistant("temp");
+
+    await manageAssistantPage.selectAllBtn.waitFor({ state: "visible" });
+    await manageAssistantPage.selectAllBtn.click();
+
+    console.log("Click on edit assistant link");
+    await page.locator(".divTableRow  i.fa-trash").nth(1).click();
+
+    console.log("validate delete confirmation message on pop up");
+    await manageAssistantPage.removeAssistantconfirmationBtn.waitFor({ state: "visible" });
+    await assert.assertElementContainsText(page.locator(".modal-body p"), "assistants will be deleted.");
+    console.log("Click on Remove button");
+    await manageAssistantPage.removeAssistantconfirmationBtn.click();
+
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(4000);
+
+    console.log("Verify assistant are no more exist on the table");
+    await manageAssistantPage.searchAssistant("temp");
+    await expect(page.locator("form span").nth(2)).toHaveText("0");
+  });
+
+  test("Verify column functionality on manage assistant page", async () => {
+    await manageAssistantPage.itemsPerPage.waitFor({ state: "visible" });
+    await manageAssistantPage.itemsPerPage.fill("10");
+    await page.locator("i.fa-solid.fa-arrow-right").click();
+    await page.waitForTimeout(4000);
+    let modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(2)");
+    let count = await modelColumnsCount.count();
+    const data = [];
+    for (let i = 0; i < count; ++i) {
+      data.push(await modelColumnsCount.nth(i).textContent());
+    }
+    data.sort();
+    console.log("data: " + data);
+    await page.getByRole("button", { name: "Category" }).click();
+    await page.getByRole("button", { name: "Assistant Name" }).click();
+    await page.waitForTimeout(4000);
+    modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(2)");
+    count = await modelColumnsCount.count();
+    const actualData = [];
+    for (let i = 0; i < count; ++i) {
+      actualData.push(await modelColumnsCount.nth(i).textContent());
+    }
+    console.log("actualData: " + actualData);
+    expect(data).toEqual(actualData);
   });
 });

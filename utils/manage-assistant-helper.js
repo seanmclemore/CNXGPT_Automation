@@ -28,11 +28,7 @@ export class ManageAssisantHelper {
 
   async verifyFieldValueOnAssistant(assistantFieldsObj) {
     await manageAssistantPage.searchAssistant(assistantFieldsObj.name);
-    const teamCell = this.page.locator(`div.divTableCell`, {
-      hasText: assistantFieldsObj.name,
-    });
-    const row = teamCell.locator("..");
-    const editBtn = row.locator("div.divTableCell i.fa-regular.fa-pen-to-square.icon-small");
+    const editBtn = this.page.locator("div.divTableCell i.fa-pen-to-square").nth(0);
     await editBtn.waitFor({ state: "visible" });
     await editBtn.click();
 
@@ -52,7 +48,7 @@ export class ManageAssisantHelper {
     if (assistantFieldsObj.sharedWith !== "") {
       await assert.assertInputValue(addAssistantPage.sharedWith, assistantFieldsObj.sharedWith);
     }
-    if (assistantFieldsObj.owner !== "") {
+    if (assistantFieldsObj.ownerName !== "") {
       await expect(this.page.locator("div.modal-content div.mb-3 div.scroll-div").first()).toHaveText(
         assistantFieldsObj.ownerName
       );

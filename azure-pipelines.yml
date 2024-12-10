@@ -87,6 +87,7 @@ jobs:
   - script: |
       echo "Checking for session files..."
       ls -la sessions/
+
       if [ ! -f sessions/browser-session.json ]; then
         echo "No chrome session files found. Skipping tests."
         echo "##vso[task.setvariable variable=skipTests]true"

@@ -19,6 +19,11 @@ export class ManageAssistantsPage {
     this.addAssistantBtn = page.getByRole("button", { name: "Add Assistant" });
     this.searchBtn = page.locator("form button.btn.rounded-circle").first();
     addAssistantPage = factory.createPage("addAssistantPage");
+    this.showHideBtn = page.getByRole("button", { name: "Show/Hide" });
+    this.selectAllBtn = page.getByRole("button", { name: "Select All" });
+    this.clearAllBtn = page.getByRole("button", { name: "Clear All" });
+    this.bulkModelUpdateBtn = page.getByRole("button", { name: "Bulk Model Update" });
+    this.itemsPerPage = page.locator("form input[type='text']").nth(3);
   }
 
   /**
@@ -82,6 +87,7 @@ export class ManageAssistantsPage {
     await this.searchBox.fill(assistantName);
     await this.page.waitForTimeout(2000);
     await this.searchBox.press("Enter");
+    await this.page.waitForTimeout(3000);
   }
 
   async addAssistant(assistantFieldsObj) {
@@ -112,11 +118,12 @@ export class ManageAssistantsPage {
 
     console.log(assistantFieldsObj.teams);
     if (assistantFieldsObj.teams.length !== 0) {
-      assistantFieldsObj.teams.forEach(async (teamName) => {
+      for (const teamName of assistantFieldsObj.teams) {
         const teams = this.page.locator(`input#${teamName}`);
-        await teams.waitFor({ state: "visible" });
+        await teams.waitFor({ state: "visible", timeout: 5000 });
+        await teams.check({ trial: true });
         await teams.check();
-      });
+      }
     }
 
     await addAssistantPage.addBtn.click();
