@@ -173,6 +173,24 @@ export class Assertions {
   }
 
   /**
+   * Assert that the actual text content contains the expected substring
+   * @param {boolean} expectedValue - The expectedValue to be checked.
+   * * @param {boolean} actualValue - The actualValue to be checked.
+   * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
+   * @throws {Error} - Throws an error if the condition is false.
+   */
+  async assertTextToContain(actualTextContent, expectedSubstring, message = "Assertion failed.") {
+    try {
+      expect(actualTextContent).toContain(expectedSubstring);
+      console.log("Assertion passed: The condition is true.");
+    } catch (error) {
+      console.error(message);
+      console.error(error + " Expected: " + actualTextContent + "does not contain Actual: " + expectedSubstring);
+      throw new Error(message);
+    }
+  }
+
+  /**
    * Asserts that a value is equals using expect.
    * @param {boolean} expectedValue - The expectedValue to be checked.
    * * @param {boolean} actualValue - The actualValue to be checked.

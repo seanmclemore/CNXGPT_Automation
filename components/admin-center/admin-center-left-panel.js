@@ -1,3 +1,4 @@
+import { waitForLoader } from "../../utils/admin-center-helper";
 import config from "../../sessions.config.js";
 const { adminURL } = config.use;
 /**
@@ -17,6 +18,8 @@ export class AdminCenterLeftPanel {
     this.tokenRequestsMenu = page.getByRole("link", { name: "Token Requests" });
     this.redisCacheMenu = page.getByRole("link", { name: "Redis Cache" });
     this.analyticsMenu = page.getByRole("link", { name: "Analytics" });
+    this.userProfile = page.getByTestId("nav-user");
+    this.profileAdminCenter = page.locator('div[role="menuitem"]:has(a:text("Admin Center"))');
   }
 
   /*
@@ -27,6 +30,7 @@ export class AdminCenterLeftPanel {
     try {
       await this.teamAssistantMenu.waitFor({ state: "visible" });
       await this.teamAssistantMenu.click();
+      await waitForLoader(this.page);
     } catch (error) {
       console.error("Error clicking on assistant menu:", error);
     }

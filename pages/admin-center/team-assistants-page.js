@@ -1,4 +1,4 @@
-import { waitForLoader } from "../../utils/loader-helper";
+import { waitForLoader } from "../../utils/admin-center-helper";
 
 /**
  * @module TeamAssistants
@@ -10,10 +10,12 @@ export class TeamAssistantsPage {
   constructor(page) {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team");
-    this.newAssistantsTab = page.locator("//div[@class='cnx-tabs' and contains(text(), 'New assistants')]");
+    this.newAssistantsTab = page.locator("div[class*='cnx-tabs']:has-text('New assistants')");
     this.approveAssistantconfirmationBtn = page.locator("button.btn.btn-primary", { hasText: "Approve" });
     this.approvedMsg = page.locator("div.modalfinal-header", { hasText: "Approved Successfully" });
     this.refreshBtn = page.locator('button[title="Refresh"]');
+    this.modalClose = page.locator('div.modal-footer button:has-text("Close")');
+    this.btnGoBack = page.locator('button:has-text("Go Back")');
   }
 
   /**
@@ -61,12 +63,13 @@ export class TeamAssistantsPage {
    *
    * @param {string} assistantName - The name of the assistant to approve or reject.
    * @param {string} buttonText - The text of the button to click (e.g., "Approve" or "Reject").
+   * @param {string} goBack - this is a flag to close modal and go back to the main assistant list.
    * @returns {Promise<void>} A promise that resolves once the assistant is approved or rejected.
    * @throws {Error} If any element is not found or there is an issue clicking the button.
    *
    * @author Sean McLemore
    */
-  async approveOrRejectAssistants(assistantName, buttonText) {
+  async approveOrRejectAssistants(assistantName, buttonText, goBack = false) {
     console.log("Verifying button: " + buttonText);
     await this.newAssistantsTab.waitFor({ state: "visible" });
     await this.newAssistantsTab.click();
@@ -83,6 +86,10 @@ export class TeamAssistantsPage {
       await this.approveAssistantconfirmationBtn.click();
       await this.approvedMsg.waitFor({ state: "visible" });
       console.log(`Clicked the '${buttonText}' button for team '${assistantName}'`);
+      if (goBack) {
+        await this.modalClose.click();
+        await this.btnGoBack.click();
+      }
     } catch (error) {
       console.error(`Error clicking the button for team '${assistantName}':`, error);
     }

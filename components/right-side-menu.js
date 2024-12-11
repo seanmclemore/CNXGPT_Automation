@@ -27,8 +27,8 @@ export class RightSideMenu {
     this.createAssistantBtn = page
       .locator(".ml-4.flex.h-6.items-center.gap-1.text-lg.text-gray-800.dark\\:text-gray-100")
       .filter({ hasText: "Create Assistant" });
-    this.fileUploadCodeInterpreterBtn = page.getByTestId("code-files-upload-input");
-    this.fileSearchuploadBtn = page.getByTestId("vector-stores-upload-input");
+    this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
+    this.fileSearchuploadBtn = page.locator('button#file-search-upload-button input[type="file"]');
     this.saveBtn = page.getByText("Save");
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
     this.sideNavState = page.locator('div.sidenav [data-state="open"]');
@@ -119,7 +119,7 @@ export class RightSideMenu {
    * 3. Clicks the matching team option.
    * 4. Logs the selected team name.
    *
-   * @param {string} teamName - The name of the team to select from the dropdown.
+   * @param {string or array} teamName - The name(s) of the team to select from the dropdown.
    * @returns {Promise<void>} A promise that resolves once the team is selected.
    *
    * @author Sean McLemore
@@ -127,8 +127,15 @@ export class RightSideMenu {
   async selectTeam(teamName) {
     console.log("Try to select team: " + teamName);
     await this.page.locator("#teams").click();
-    await this.page.getByRole("option", { name: teamName }).click();
-    console.log("selected team: " + teamName);
+    if (typeof teamName === "string") {
+      await this.page.getByRole("option", { name: teamName }).click();
+      console.log("selected team: " + teamName);
+    } else if (Array.isArray(teamName)) {
+      for (const team of teamName) {
+        await this.page.getByRole("option", { name: team }).click();
+        console.log("selected team: " + team);
+      }
+    }
   }
 
   /**
