@@ -1,15 +1,15 @@
 //@ts-check
 import { expect } from "@playwright/test";
 import { PageFactory } from "../components/pageFactory";
-import { Assertions } from "../utils/assertions";
-import { validateToastAlertMessage } from "../utils/e-alerts-helper";
+import { Assertions } from "./assertions";
+import { validateToastAlertMessage } from "./e-alerts-helper";
 let factory;
 let assert;
 
 let manageAssistantPage;
 let addAssistantPage;
 
-export class ManageAssisantHelper {
+export class ManageAssistantHelper {
   constructor(page) {
     this.page = page;
     factory = new PageFactory(page);
@@ -22,8 +22,8 @@ export class ManageAssisantHelper {
     await manageAssistantPage.addAssistantBtn.click();
     await manageAssistantPage.addAssistant(assistantFieldsObj);
     console.log(assistantFieldsObj.name);
-    const isdisplayed = await validateToastAlertMessage(this.page, assistantFieldsObj.name + " has been added");
-    assert.assertTrue(isdisplayed);
+    const isDisplayed = await validateToastAlertMessage(this.page, assistantFieldsObj.name + " has been added");
+    await assert.assertTrue(isDisplayed);
   }
 
   async verifyFieldValueOnAssistant(assistantFieldsObj) {

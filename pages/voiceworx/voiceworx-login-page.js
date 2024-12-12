@@ -10,6 +10,7 @@ dotenv.config();
 export class VoiceworxLoginPage {
   constructor(page) {
     this.page = page;
+    this.banner = page.locator('[data-tid="banner-accept"]');
     this.email = page.locator("#Email");
     this.password = page.locator("#Password");
     this.signInButton = page.locator('input[type="button"]');
@@ -34,8 +35,9 @@ export class VoiceworxLoginPage {
     console.log("Environment: " + voiceworxURL);
     await this.page.goto(voiceworxURL);
     console.log("Navigated to the login page.");
-
     await this.signInButton.waitFor({ state: "visible" });
+    await this.banner.waitFor({ state: "visible" });
+    await this.banner.click();
     await this.email.fill(userName);
     console.log("Filled email");
     await this.password.fill(password);

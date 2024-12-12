@@ -36,7 +36,7 @@ export class RightSideMenu {
     this.fileManagerBtn = page.locator("#files-manager-button");
   }
 
-  async goTocreateNewAssistantForm() {
+  async goToCreateNewAssistantForm() {
     const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
     if (!sideNavOpen) {
       await this.openSidebarBtn.click();
@@ -159,7 +159,7 @@ export class RightSideMenu {
     const selectedTeam = this.page.locator("#teams span").nth(1);
     await selectedTeam.waitFor({ state: "visible" });
     await this.page.waitForTimeout(2000); // teams combobox needs some time to load, none of the waits worked
-    console.log("Found selected team: " + selectedTeam.textContent());
+    console.log("Found selected team: " + (await selectedTeam.textContent()));
     return await selectedTeam.textContent();
   }
 
@@ -188,7 +188,7 @@ export class RightSideMenu {
    */
   async createNewPrivateAssistant(name, description, instructions, category, sharedWith) {
     await this.page.waitForLoadState("domcontentloaded");
-    await this.goTocreateNewAssistantForm();
+    await this.goToCreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
     await this.selectSharedWith(sharedWith);
@@ -223,7 +223,7 @@ export class RightSideMenu {
    */
   async createNewAssistant(name, description, instructions, category, sharedWith, teamName = "") {
     await this.page.waitForLoadState("domcontentloaded");
-    await this.goTocreateNewAssistantForm();
+    await this.goToCreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
     await this.selectSharedWith(sharedWith);
@@ -283,6 +283,7 @@ export class RightSideMenu {
    * @param {number} [timeout=10000] - The maximum time to wait for the confirmation banner to appear (default is 10 seconds).
    * @returns {Promise<boolean>} - Resolves to `true` if the confirmation message is displayed, otherwise `false`.
    * @author Sean Mclemore
+   * @deprecated this method is not being used anymore
    */
 
   async isupdatedConfirmationBannerDisplayed(assistantName, timeout = 10000) {

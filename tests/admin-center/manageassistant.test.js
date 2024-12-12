@@ -15,7 +15,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
-import { ManageAssisantHelper } from "../../utils/manage-assistant-helper";
+import { ManageAssistantHelper } from "../../utils/manage-assistant-helper";
 import { Assertions } from "../../utils/assertions";
 
 test.describe("Check manage assistant functionality", { tag: "@regression" }, () => {
@@ -40,7 +40,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     manageAssistantPage = factory.createPage("manageAssistantPage");
     assert = new Assertions(page);
 
-    manageAssistantHelper = new ManageAssisantHelper(page);
+    manageAssistantHelper = new ManageAssistantHelper(page);
     assistantFieldsObj = {
       name: "",
       category: "CX",

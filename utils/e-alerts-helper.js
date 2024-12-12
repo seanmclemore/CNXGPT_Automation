@@ -53,3 +53,17 @@ export async function validateToastAlertMessage(page, expectedMessage) {
     return true;
   }
 }
+
+/**
+ * Handles dialog events on the page.
+ * Logs the dialog message and accepts it.
+ *
+ * @param {Page} page - The Playwright page instance.
+ * @author Sean McLemore
+ */
+export async function handleDialog(page) {
+  page.on("dialog", async (dialog) => {
+    console.log(`Dialog message: ${dialog.message()}`);
+    await dialog.accept();
+  });
+}

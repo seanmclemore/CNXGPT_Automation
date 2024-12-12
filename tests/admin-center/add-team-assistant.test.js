@@ -49,7 +49,7 @@ test.describe("Admin center - Team Assistant - Show/Hide, Approve/Pending Assist
     assert = new Assertions(page);
 
     await adminCenterloginPage.navigateToAdminLogin();
-    await adminCenterLeftPanelPage.clickOnteamAssistantMenu();
+    await adminCenterLeftPanelPage.clickOnTeamAssistantMenu();
     await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
   });
 

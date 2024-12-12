@@ -26,7 +26,7 @@ export class AdminCenterLeftPanel {
    * This method is to click on teams menu in the left panel
    * @author Lalitha
    */
-  async clickOnteamAssistantMenu() {
+  async clickOnTeamAssistantMenu() {
     try {
       await this.teamAssistantMenu.waitFor({ state: "visible" });
       await this.teamAssistantMenu.click();

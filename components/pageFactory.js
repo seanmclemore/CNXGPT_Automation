@@ -1,5 +1,5 @@
 //@ts-check
-import { VoiceworxHeader } from "./voicework/voiceworx-header";
+import { VoiceworxHeader } from "./voiceworx/voiceworx-header";
 
 const { CnxLoginPage } = require("../pages/cnx-chat/login-page");
 const { Header } = require("./header");
@@ -14,9 +14,11 @@ import { TeamConfigurationsPage } from "../pages/admin-center/team-configuration
 import { TokenRequestsPage } from "../pages/admin-center/token-requests-page";
 import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
 import { VoiceworxLoginPage } from "../pages/voiceworx/voiceworx-login-page";
+import { BlueprintLibrary } from "./voiceworx/blueprint-library";
+import { AssistantPublishList } from "./voiceworx/assistant-publish-list";
 
 //Admin center components
-import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
+import { AdminCenterLeftPanel } from "./admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 
 const { ChatWindow } = require("./chat-window");
@@ -47,6 +49,10 @@ export class PageFactory {
       //voiceworks components:
       case "voiceworxHeader":
         return new VoiceworxHeader(this.page);
+      case "blueprint":
+        return new BlueprintLibrary(this.page);
+      case "assistantPublishList":
+        return new AssistantPublishList(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }

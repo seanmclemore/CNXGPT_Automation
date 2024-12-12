@@ -22,7 +22,7 @@ export class AssertionsHelper {
    *
    * @param {Array<string>} groupFiles - An array of filenames to be uploaded.
    * @param {string} assistantName - The name of the assistant or the entity managing the file upload.
-   *
+   * @param uploadBtn
    * @throws {Error} Throws an error if there are any soft assertion failures after the uploads are completed.
    *@author Sean Mclemore
    */
