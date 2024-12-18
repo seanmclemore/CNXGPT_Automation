@@ -1,5 +1,5 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
-import config from "../../sessions.config.js";
+import config from "../../playwright.config.js";
 const { adminURL } = config.use;
 /**
  * Represents the left panel components of the admin center web application.

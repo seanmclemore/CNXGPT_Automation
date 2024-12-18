@@ -1,4 +1,4 @@
-import config from "./sessions.config.js";
+import config from "./playwright.config.js";
 const { baseURL } = config.use;
 const { chromium } = require("@playwright/test");
 const fs = require("fs");

@@ -1,5 +1,5 @@
 import * as dotenv from "dotenv";
-import config from "../../sessions.config.js";
+import config from "../../playwright.config.js";
 const { voiceworxURL } = config.use;
 
 dotenv.config();

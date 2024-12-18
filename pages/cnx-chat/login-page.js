@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import config from "../../sessions.config.js";
+import config from "../../playwright.config.js";
 const { baseURL } = config.use;
 
 /**

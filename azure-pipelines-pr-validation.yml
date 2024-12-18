@@ -78,7 +78,7 @@ jobs:
       echo "Test files to run: ${TEST_FILES[@]}"
       if [ ${#TEST_FILES[@]} -gt 0 ]; then
         export CI=true
-        npx playwright test "${TEST_FILES[@]}" --project="chrome" --config="sessions.config.js"
+        npx playwright test "${TEST_FILES[@]}" --project="chrome"
       else
         echo "No changed test files found."
       fi

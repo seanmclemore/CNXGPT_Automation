@@ -102,7 +102,7 @@ jobs:
           exit 0
       fi
       export CI=true
-      npx playwright test --grep @$(testTag) --config=sessions.config.js --project=$(browser) --workers=2
+      npx playwright test --grep @$(testTag) --project=$(browser) --workers=2
       exitCode=$?
 
       if [ $exitCode -ne 0 ]; then

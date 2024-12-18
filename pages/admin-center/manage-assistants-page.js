@@ -24,6 +24,8 @@ export class ManageAssistantsPage {
     this.clearAllBtn = page.getByRole("button", { name: "Clear All" });
     this.bulkModelUpdateBtn = page.getByRole("button", { name: "Bulk Model Update" });
     this.itemsPerPage = page.locator("form input[type='text']").nth(3);
+    this.gotoPageTxtBox = page.locator("form input[type='text']").nth(2);
+    this.paginationArrowBtn = page.locator("button.btn.rounded-circle").nth(1);
   }
 
   /**

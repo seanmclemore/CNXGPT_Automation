@@ -1,4 +1,4 @@
-import config from "../../sessions.config.js";
+import config from "../../playwright.config.js";
 const { adminURL } = config.use;
 
 /**

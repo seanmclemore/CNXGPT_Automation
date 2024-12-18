@@ -79,6 +79,13 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     console.log("Validate fields on newly created assistant");
     await manageAssistantHelper.verifyFieldValueOnAssistant(assistantFieldsObj);
 
+    await manageAssistantPage.addAssistantBtn.click();
+    await manageAssistantPage.addAssistant(assistantFieldsObj);
+    await page.locator("role=alert").waitFor({ state: "visible" });
+    await expect(page.locator("role=alert")).toHaveText(
+      "A duplicate assistant name has been detected. Please choose a unique name."
+    );
+    await addAssistantPage.closeBtn.click();
     await manageAssistantPage.deleteAssistant(assistantName);
   });
 
@@ -120,8 +127,8 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     await addAssistantPage.model.selectOption("gpt-4o-mini");
 
     console.log("Update owner field");
-    const owner = page.locator("div.modal-content div.mb-3 div.scroll-div").first().textContent();
-    if (owner === "") {
+    const isOwnerDisplayed = await page.locator("div.modal-content div.mb-3 div.scroll-div").first().isVisible();
+    if (!isOwnerDisplayed) {
       await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).click();
       await page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).fill("sum");
 
@@ -186,7 +193,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
   test("Verify bulk operation functionality on manage assistant page", async () => {
     await manageAssistantPage.itemsPerPage.waitFor({ state: "visible" });
     await manageAssistantPage.itemsPerPage.fill("2");
-    await page.locator("i.fa-solid.fa-arrow-right").click();
+    await manageAssistantPage.paginationArrowBtn.click();
 
     await manageAssistantPage.selectAllBtn.click();
 
@@ -196,7 +203,7 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
 
     const modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(4)");
     const count = await modelColumnsCount.count();
-    for (let i = 0; i < count; ++i) {
+    for (let i = 0; i < count; i++) {
       await expect(modelColumnsCount.nth(i)).toHaveText("gpt-4o-mini");
     }
   });
@@ -234,29 +241,64 @@ test.describe("Check manage assistant functionality", { tag: "@regression" }, ()
     await expect(page.locator("form span").nth(2)).toHaveText("0");
   });
 
-  test("Verify column functionality on manage assistant page", async () => {
+  test("Verify column sort functionality on manage assistant page", async () => {
     await manageAssistantPage.itemsPerPage.waitFor({ state: "visible" });
     await manageAssistantPage.itemsPerPage.fill("10");
-    await page.locator("i.fa-solid.fa-arrow-right").click();
+    await manageAssistantPage.paginationArrowBtn.click();
     await page.waitForTimeout(4000);
     let modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(2)");
     let count = await modelColumnsCount.count();
     const data = [];
-    for (let i = 0; i < count; ++i) {
+    for (let i = 0; i < count; i++) {
       data.push(await modelColumnsCount.nth(i).textContent());
     }
     data.sort();
     console.log("data: " + data);
     await page.getByRole("button", { name: "Category" }).click();
     await page.getByRole("button", { name: "Assistant Name" }).click();
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(2000);
     modelColumnsCount = page.locator(".divTableRow .divTableCell:nth-of-type(2)");
     count = await modelColumnsCount.count();
     const actualData = [];
-    for (let i = 0; i < count; ++i) {
+    for (let i = 0; i < count; i++) {
       actualData.push(await modelColumnsCount.nth(i).textContent());
     }
     console.log("actualData: " + actualData);
     expect(data).toEqual(actualData);
+  });
+
+  test("Verify pagination,select all and clear all button functionality", async () => {
+    await manageAssistantPage.itemsPerPage.waitFor({ state: "visible" });
+    await manageAssistantPage.itemsPerPage.fill("5");
+    await manageAssistantPage.paginationArrowBtn.click();
+    await page.waitForTimeout(2000);
+
+    await manageAssistantPage.selectAllBtn.waitFor({ state: "visible" });
+    await manageAssistantPage.selectAllBtn.click();
+    await page.waitForTimeout(2000);
+
+    let checkboxColumn = page.locator(".divTableRow .divTableCell:nth-of-type(1) input");
+    let count = await checkboxColumn.count();
+    expect(count).toBe(5);
+    for (let i = 0; i < count; i++) {
+      await expect(checkboxColumn.nth(i)).toBeChecked();
+    }
+
+    await manageAssistantPage.clearAllBtn.waitFor({ state: "visible" });
+    await manageAssistantPage.clearAllBtn.click();
+    await page.waitForTimeout(2000);
+
+    checkboxColumn = page.locator(".divTableRow .divTableCell:nth-of-type(1) input");
+    count = await checkboxColumn.count();
+
+    for (let i = 0; i < count; i++) {
+      await expect(checkboxColumn.nth(i)).not.toBeChecked();
+    }
+
+    await manageAssistantPage.gotoPageTxtBox.waitFor({ state: "visible" });
+    await manageAssistantPage.gotoPageTxtBox.fill("3");
+
+    await manageAssistantPage.paginationArrowBtn.click();
+    await expect(page.locator("ul.pagination li").nth(4)).toHaveAttribute("class", "page-item active");
   });
 });
