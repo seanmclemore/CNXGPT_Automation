@@ -55,11 +55,65 @@ export async function validateToastAlertMessage(page, expectedMessage) {
 }
 
 /**
- * Handles dialog events on the page.
- * Logs the dialog message and accepts it.
+ * Waits for a confirmation message (alert) to be visible and then checks if it is displayed.
+ * After verifying the visibility of the message, it waits for the message to disappear.
+ * If the message is not found or an error occurs during the process, it logs an error and returns false.
  *
- * @param {Page} page - The Playwright page instance.
+ * @param {locator} locator - The Playwright Locator object for the confirmation message element.
+ *
+ * @param {string} expectedMessage - The expected message text to be displayed in the confirmation alert.
+ *
+ * @returns {Promise<boolean>} - Returns `true` if the message is found and successfully hidden after being displayed.
+ *
+ * @throws {Error} - If there is any issue waiting for the locator or checking visibility, an error will be logged.
+ *
  * @author Sean McLemore
+ *
+ * @example
+ * const result = await validateAnyAlertMessage(page.locator('.alert-message'), 'Action Successful');
+ */
+export async function validateAnyAlertMessage(locator, expectedMessage) {
+  try {
+    await locator.waitFor({ state: "visible", timeout: 5000 });
+
+    const isDisplayed = await locator.isVisible();
+
+    if (!isDisplayed) {
+      console.error(`Confirmation message '${expectedMessage}' was not displayed.`);
+      return false;
+    } else {
+      await locator.waitFor({ state: "hidden" });
+      return true;
+    }
+  } catch (error) {
+    console.error(`Error while waiting for the confirmation message '${expectedMessage}':`, error.message);
+    return false;
+  }
+}
+
+export async function validateSuccessfulAlertMessage(page, expectedMessage) {
+  const successMessageLocator = page.locator("div#msg.alert-success");
+  await successMessageLocator.waitFor({ state: "visible" });
+
+  const isDisplayed = await successMessageLocator.isVisible();
+  if (!isDisplayed) {
+    console.error(`Confirmation message '${expectedMessage}' was not displayed.`);
+    return false;
+  } else {
+    await successMessageLocator.waitFor({ state: "hidden" });
+    return true;
+  }
+}
+
+/**
+ * Listens for dialog events on the given page and automatically accepts them.
+ * Logs the message of the dialog to the console before accepting it.
+ *
+ * @param {Page} page - The Playwright Page object on which to listen for dialog events.
+ *
+ * @author Sean McLemore
+ * @example
+ * await handleDialog(this.page);
  */
 export async function handleDialog(page) {
   page.on("dialog", async (dialog) => {

@@ -480,4 +480,53 @@ export class RightSideMenu {
 
     return errorMessages;
   }
+
+  /**
+   * Verifies the visibility of the "Create Assistant" option in the assistant builder dropdown.
+   *
+   * This function ensures that the sidebar is open (clicking the open sidebar button if it's not),
+   * navigates to the Assistant Builder page, and then verifies that the "Create Assistant" option
+   * in the dropdown is visible.
+   *
+   * @async
+   *
+   * @example
+   * // Example usage:
+   * const isVisible = await verifyCreateAssistantDefaultOption();
+   * console.log(isVisible); // Logs `true` if the option is visible, `false` otherwise.
+   */
+  async verifyCreateAssistantDefaultOption() {
+    const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
+    if (!sideNavOpen) {
+      await this.openSidebarBtn.click();
+    }
+    await this.assistantBuilderBtn.waitFor({ state: "visible" });
+    await this.assistantBuilderBtn.click();
+    const assistantDefaultOption = await this.page
+      .locator('button[data-testid="select-dropdown-button"] >> span:has-text("Create Assistant")')
+      .first();
+    await this.page.waitForTimeout(3000);
+    return assistantDefaultOption.isVisible();
+  }
+
+  /**
+   * Verifies if both the "Code Interpreter Upload" button and the "File Upload" button are disabled.
+   *
+   *
+   * @async
+   * @returns {Promise<boolean>} Resolves to `true` if both buttons are disabled, `false` otherwise.
+   *
+   * @example
+   * // Example usage:
+   * const areBothButtonsDisabled = await verifyUploadBtnAreDisabled();
+   * console.log(areBothButtonsDisabled); // Logs `true` if both buttons are disabled, `false` otherwise.
+   */
+  async verifyUploadBtnAreDisabled() {
+    const codeInterpreterIsEnabled = this.page.getByTestId("code-files-upload-button");
+    const isButton1Disabled = await codeInterpreterIsEnabled.isDisabled();
+
+    const fileUploadIsEnabled = this.page.getByTestId("vector-stores-upload-button");
+    const isButton2Disabled = await fileUploadIsEnabled.isDisabled();
+    return isButton1Disabled && isButton2Disabled;
+  }
 }

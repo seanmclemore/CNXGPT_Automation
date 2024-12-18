@@ -13,10 +13,12 @@ import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
 import { TeamConfigurationsPage } from "../pages/admin-center/team-configurations-page";
 import { TokenRequestsPage } from "../pages/admin-center/token-requests-page";
 import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
+//voiceworx components
 import { VoiceworxLoginPage } from "../pages/voiceworx/voiceworx-login-page";
 import { BlueprintLibrary } from "./voiceworx/blueprint-library";
 import { AssistantPublishList } from "./voiceworx/assistant-publish-list";
-
+import { VoiceworxNavigationBar } from "./voiceworx/voiceworx-navigation";
+import { VoiceworxCustomAppsPage } from "../pages/voiceworx/voiceworx-custom-apps-page";
 //Admin center components
 import { AdminCenterLeftPanel } from "./admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
@@ -53,6 +55,8 @@ export class PageFactory {
         return new BlueprintLibrary(this.page);
       case "assistantPublishList":
         return new AssistantPublishList(this.page);
+      case "voiceworxNavigation":
+        return new VoiceworxNavigationBar(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }
@@ -83,6 +87,8 @@ export class PageFactory {
       //Voiceworx pages:
       case "voiceworxSignInPage":
         return new VoiceworxLoginPage(this.page);
+      case "voiceworxCustomAppsPage":
+        return new VoiceworxCustomAppsPage(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }

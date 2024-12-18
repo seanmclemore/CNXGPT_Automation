@@ -5,7 +5,6 @@
  */
 import { verifyElementPresence } from "../../utils/actions";
 import { handleDialog } from "../../utils/e-alerts-helper";
-
 export class AssistantPublishList {
   constructor(page) {
     this.page = page;
@@ -41,15 +40,11 @@ export class AssistantPublishList {
    * @author Sean McLemore
    */
   async deleteVoiceworxAssistant(assistantName) {
-    const firstElementLocator = this.page.locator(`div.kt-portlet__head-label h3:has-text("${assistantName}")`).first();
+    const assistantContainer = this.page.locator(".kt-portlet__head").filter({ hasText: `${assistantName}` });
 
-    const dropdownButtonLocator = firstElementLocator
-      .locator("..")
-      .locator("..")
-      .locator(".kt-portlet__head-toolbar .dropdown > .btn");
-    await dropdownButtonLocator.waitFor({ state: "visible" });
-    await dropdownButtonLocator.click();
-    await this.dropdownDeleteOption.click();
+    await assistantContainer.locator(".kt-portlet__head-toolbar a.btn").click();
     await handleDialog(this.page);
+    await this.dropdownDeleteOption.waitFor({ state: "visible" });
+    await this.dropdownDeleteOption.click();
   }
 }

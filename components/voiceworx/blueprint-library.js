@@ -13,6 +13,7 @@ export class BlueprintLibrary {
     this.page = page;
     this.createAssistantBtn = this.page.getByRole("button", { name: " Create App " }).last();
     this.assistantNameTbx = this.page.getByRole("textbox", { name: "This name will be used while" });
+    this.assistantDescriptionTbx = this.page.getByRole("textbox", { name: "Assistant Description  (Required)" });
     this.blueprintNextBtn = page.locator("#btnNext");
     this.searchBar = page.getByPlaceholder("Search system name or use case");
     this.servicesLbl = page.locator("#kt_tabs_ServicesProducts_2").getByText("Services (Optional)");
@@ -47,9 +48,10 @@ export class BlueprintLibrary {
    *
    * @async
    * @param {string} assistantName - The name of the assistant to create.
+   * @param assistantDescription
    * @author Sean Mclemore
    */
-  async createAssistant(assistantName) {
+  async createAssistant(assistantName, assistantDescription) {
     await voiceworxHeader.addNewAssistantBtn.click();
     await this.searchAssistant("GPT Service Assistant 3.1");
     await this.createAssistantBtn.waitFor({ state: "visible" });
@@ -57,6 +59,8 @@ export class BlueprintLibrary {
     await this.assistantNameTbx.waitFor({ state: "visible" });
     await this.assistantNameTbx.clear();
     await this.assistantNameTbx.fill(assistantName);
+    await this.assistantDescriptionTbx.clear();
+    await this.assistantDescriptionTbx.fill(assistantDescription);
     await this.blueprintNextBtn.click();
     await this.servicesLbl.waitFor({ state: "visible" });
     await retryClickAndWait(this.blueprintNextBtn, this.faqheading, 5, 2000);

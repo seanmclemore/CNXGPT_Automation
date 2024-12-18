@@ -157,4 +157,24 @@ export class LeftSideMenu {
       console.error("Error clicking elements for sharing:", error);
     }
   }
+
+  /**
+   * Searches for a conversation in the conversation history and clicks on it.
+   *
+   * This function locates a link element containing the provided `searchText`, waits for it to become visible,
+   * clicks on it, and then waits for the page to load after the click.
+   *
+   * @async
+   * @param {string} searchText - The text to search for in the conversation history links.
+   *
+   * @example
+   * // Example usage:
+   * await searchConversationHistory('Voiceworx');
+   */
+  async searchConversationHistory(searchText) {
+    const conversationHistory = this.page.getByRole("link", { name: searchText }).first();
+    await conversationHistory.waitFor({ state: "visible" });
+    await conversationHistory.click();
+    await this.page.waitForLoadState("domcontentloaded");
+  }
 }

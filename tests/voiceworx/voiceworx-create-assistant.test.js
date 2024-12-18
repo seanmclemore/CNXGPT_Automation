@@ -34,8 +34,8 @@ test.describe("Create assistants @voiceworxRegression", () => {
 
   test("Create new assistant", async () => {
     console.log("Running test for creating voiceworx assistant...");
-    await voiceworxBlueprint.createAssistant(assistantName);
-    const isDisplayed = await assistantPublishList.verifyAssistantName("assistantName");
+    await voiceworxBlueprint.createAssistant(assistantName, "any description");
+    const isDisplayed = await assistantPublishList.verifyAssistantName(assistantName);
     await assert.assertTrue(isDisplayed, "Assistant name is not displayed in the assistant publish list");
   });
 

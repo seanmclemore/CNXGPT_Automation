@@ -1,11 +1,11 @@
 import * as dotenv from "dotenv";
+import { validateAnyAlertMessage } from "../../utils/e-alerts-helper";
 import config from "../../playwright.config.js";
 const { voiceworxURL } = config.use;
 
 dotenv.config();
 /**
- * Represents the login section of the web application.
- * Provides methods to interact with elements within the login page.
+ * Represents the login section of the voiceworx web application.
  */
 export class VoiceworxLoginPage {
   constructor(page) {
@@ -32,9 +32,7 @@ export class VoiceworxLoginPage {
     if (!userName || !password) {
       throw new Error("Missing environment variables: email or password");
     }
-    console.log("Environment: " + voiceworxURL);
-    await this.page.goto(voiceworxURL);
-    console.log("Navigated to the login page.");
+    await this.navigateToVoiceworxUrl();
     await this.signInButton.waitFor({ state: "visible" });
     await this.banner.waitFor({ state: "visible" });
     await this.banner.click();
@@ -44,6 +42,13 @@ export class VoiceworxLoginPage {
     console.log("Filled password");
 
     await Promise.all([this.signInButton.click(), this.page.waitForNavigation({ waitUntil: "load" })]);
+    await validateAnyAlertMessage(this.page.getByText("Loading").nth(2), "Loading");
     console.log("Signed in to voiceworx page");
+  }
+
+  async navigateToVoiceworxUrl() {
+    console.log("Environment: " + voiceworxURL);
+    await this.page.goto(voiceworxURL);
+    console.log("Navigated to the login page.");
   }
 }

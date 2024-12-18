@@ -51,7 +51,7 @@ export class Header {
     await inputLocator.fill(assistantName);
     console.log("Entered text into the assistant input.");
 
-    const assistantLocator = this.page.getByLabel(assistantName).getByText(assistantName);
+    const assistantLocator = this.page.getByLabel(assistantName).getByText(assistantName).first();
     await assistantLocator.waitFor({ state: "visible" });
     await assistantLocator.click();
     console.log("Selected assistant: " + assistantName);
