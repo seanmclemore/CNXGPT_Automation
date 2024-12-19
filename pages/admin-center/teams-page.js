@@ -1,3 +1,4 @@
+import { waitForLoader } from "../../utils/admin-center-helper";
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
  * Provides methods to interact with elements within the teams page.
@@ -35,6 +36,9 @@ export class AdminCenterTeamPage {
     this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
     this.okBtn = page.getByRole("button", { name: "Ok" });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
+    this.tokenRequestBtn = page.getByText("Request Tokens for Selected");
+    this.tokenRequestIcon = page.locator(".fa-regular").first();
+    this.requestBtn = page.getByRole("button", { name: "Request", exact: true });
     this.emailCheckboxLabel = page.getByRole("row", { name: "Email" }).locator("label");
     this.addCnxToAllBtn = page.locator('button:has-text("Add CNX to All")');
   }
@@ -284,8 +288,9 @@ export class AdminCenterTeamPage {
   async deleteSingleTeamMember() {
     console.log("Entered editSingleTeamMember");
     const tableBody = this.page.locator(".divTableBody");
-    this.memberCheckBox = this.page.getByRole("checkbox").nth(1);
-    await this.memberCheckBox.click();
+    //this.memberCheckBox = this.page.getByRole("checkbox").nth(1);
+    await this.memberCheckBox1.waitFor({ state: "visible" });
+    await this.memberCheckBox1.click();
     await tableBody.locator("div.divTableRow").first().waitFor({ state: "visible" });
     const firstRow = await tableBody.locator("div.divTableRow").first();
     const memberStatusCell = await firstRow.locator(".divTableCell").nth(1);
@@ -352,5 +357,71 @@ export class AdminCenterTeamPage {
     } else {
       throw new Error(`Invalid showStatus: ${showStatus}`);
     }
+  }
+
+  /*
+   * This method is to return the validation message after selecting the row to raise token request using "Requested Tokens for selected"
+   * Handles any number of rows for token request
+   * @param {string} numRows - passing integer as a parameter
+   * @author Lalitha
+   */
+  async tokenRequestBtnMember(numRows) {
+    await waitForLoader(this.page);
+    for (let i = 1; i <= numRows; i++) {
+      await this.page.getByRole("checkbox").nth(i).check();
+    }
+    await this.tokenRequestBtn.click();
+    await this.confirmBtn.click();
+    await this.page.waitForSelector(".toast-body");
+    const toastBodyText = await this.page.locator(".toast-body").textContent();
+    console.log("Request Message..." + toastBodyText);
+    return toastBodyText;
+  }
+
+  /*
+   * This method is to return the validation message after selecting a row to
+   * raise token request using "Request Token Icon"
+   * @author Lalitha
+   */
+  async tokenRequestIconSingleMember() {
+    await waitForLoader(this.page);
+    await this.tokenRequestIcon.click();
+    await this.page.waitForSelector('button:has-text("Request")');
+    await this.requestBtn.click();
+    await this.page.waitForSelector(".toast-body");
+    const toastBodyText = await this.page.locator(".toast-body").textContent();
+    console.log("Request Message..." + toastBodyText);
+    return toastBodyText;
+  }
+
+  /*
+   * This method is to called in tokenRequestBtnMember(numRows) to add
+   * more rows to raise token request using "Requested Tokens for selected"
+   * @author Lalitha
+   */
+  async tokenRequestBtnMultipleMember() {
+    await waitForLoader(this.page);
+    await this.memberCheckBox2.check();
+    await this.tokenRequestBtnSingleMember();
+  }
+
+  /*
+   * This method is to return the token pending status either "True" or "False"
+   * Captures any number of rows for token pending status
+   * @param {string} numRows - passing integer as a parameter
+   * @author Lalitha
+   */
+  async tokenPendingStatus(numRows) {
+    await waitForLoader(this.page);
+    const cellStatuses = [];
+    for (let i = 1; i <= numRows; i++) {
+      await this.page.waitForSelector(`div.divTableRow:nth-child(${i}) div.divTableCell:nth-child(6)`);
+      const rowSelector = `div.divTableRow:nth-child(${i}) div.divTableCell:nth-child(6)`;
+      const fetchCellData = await this.page.locator(rowSelector);
+      const cellText = await fetchCellData.textContent();
+      cellStatuses.push(cellText);
+      console.log(`TokenPendingStatus for row ${i}: ${cellText}`);
+    }
+    return cellStatuses;
   }
 }

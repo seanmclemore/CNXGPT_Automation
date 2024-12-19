@@ -1,16 +1,15 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
 import config from "../../playwright.config.js";
 const { adminURL } = config.use;
+
 /**
  * Represents the left panel components of the admin center web application.
  * Provides methods to interact with elements in the left panel components.
  * @author Lalitha
  */
-
 export class AdminCenterLeftPanel {
   constructor(page) {
     this.page = page;
-    //this.teamsMenu = page.getByText("Teams");
     this.teamsMenu = page.getByRole("link", { name: "Teams" });
     this.teamAssistantMenu = page.getByRole("link", { name: "Team Assistants" });
     this.teamConfigMenu = page.getByRole("link", { name: "Team Configurations" });
@@ -23,16 +22,29 @@ export class AdminCenterLeftPanel {
   }
 
   /*
-   * This method is to click on teams menu in the left panel
+   * This method is to click on team menu in the left panel
+   * @author Lalitha
+   */
+  async clickOnteamMenu() {
+    try {
+      await this.teamsMenu.click();
+      await waitForLoader(this.page);
+      console.log("navigation to Teams page completed.");
+    } catch (error) {
+      console.error("Error clicking on team menu:", error);
+    }
+  }
+
+  /*
+   * This method is to click on team assistant menu in the left panel
    * @author Lalitha
    */
   async clickOnTeamAssistantMenu() {
     try {
-      await this.teamAssistantMenu.waitFor({ state: "visible" });
       await this.teamAssistantMenu.click();
       await waitForLoader(this.page);
     } catch (error) {
-      console.error("Error clicking on assistant menu:", error);
+      console.error("Error clicking on team assistant menu:", error);
     }
   }
 
@@ -134,6 +146,20 @@ export class AdminCenterLeftPanel {
     } catch (error) {
       console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);
       throw error;
+    }
+  }
+
+  /*
+   * This method is to click on token request menu in the left panel
+   * @author Lalitha
+   */
+  async clickOnTokenRequestMenu() {
+    try {
+      await this.tokenRequestsMenu.click();
+      await waitForLoader(this.page);
+      console.log("navigation to TokenRequest page completed.");
+    } catch (error) {
+      console.error("Error clicking on token request menu:", error);
     }
   }
 }

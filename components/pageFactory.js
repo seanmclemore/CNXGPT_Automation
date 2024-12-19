@@ -9,7 +9,7 @@ import { LeftSideMenu } from "./left-side-menu";
 import { AdminCenterTeamPage } from "../pages/admin-center/teams-page";
 import { TeamAssistantsPage } from "../pages/admin-center/team-assistants-page";
 import { ManageAssistantsPage } from "../pages/admin-center/manage-assistants-page";
-import { AdminCenterLoginPage } from "../pages/admin-center/login-page";
+import { AdminCenterLoginPage } from "../pages/admin-center/admin-center-login-page";
 import { TeamConfigurationsPage } from "../pages/admin-center/team-configurations-page";
 import { TokenRequestsPage } from "../pages/admin-center/token-requests-page";
 import { RedisCachePage } from "../pages/admin-center/redis-cache-page";

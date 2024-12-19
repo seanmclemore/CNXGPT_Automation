@@ -1,4 +1,4 @@
-import config from "../../sessions.config.js";
+import config from "../../playwright.config.js";
 const { voiceworxURL } = config.use;
 export class VoiceworxNavigationBar {
   constructor(page) {
