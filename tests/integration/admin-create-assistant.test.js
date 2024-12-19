@@ -15,7 +15,7 @@
 
 import { test } from "@playwright/test";
 import { PageFactory } from "../../components/pageFactory";
-import { ManageAssisantHelper } from "../../utils/manage-assistant-helper";
+import { ManageAssistantHelper } from "../../utils/manage-assistant-helper";
 import { Assertions } from "../../utils/assertions";
 
 test.describe("Create assistant using manage assistant page and verify in cnxgpt app", { tag: "@regression" }, () => {
@@ -56,7 +56,7 @@ test.describe("Create assistant using manage assistant page and verify in cnxgpt
     chatWindow = factory.createComponent("chatWindow");
     header = factory.createComponent("header");
     loginPage = factory.createPage("cnxchatlogin");
-    manageAssistantHelper = new ManageAssisantHelper(page);
+    manageAssistantHelper = new ManageAssistantHelper(page);
     assert = new Assertions(page);
     assistantFieldsObj = {
       name: "",
