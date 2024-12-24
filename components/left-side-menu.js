@@ -12,23 +12,48 @@ export class LeftSideMenu {
   constructor(page) {
     this.page = page;
     this.newChat = page.locator("button[data-state='closed']").first();
+    this.leftSideNavState = page.getByText("Open sidebar").nth(1);
     this.leftChatBtn = page.locator("button[data-state='closed']").nth(1);
     this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');
     this.shareButton = page.getByText("Share");
     this.createLink = page.getByText("Create link");
     this.copyLink = page.getByText("Copy link");
     this.headerLink = page.locator("button#export-share");
-    this.updateLink = page.getByText("Update link");
     this.profile = page.getByTestId("nav-user");
     this.settings = page.getByText("Settings");
     this.manage = page.getByText("Manage");
     this.manageFirstLink = page.locator("(//td)[1]");
-    this.linkResponseContent = page.getByText("Can you tell me a fun fact?");
-    this.headerShareBtn = page.locator("//button[@id='presets-button']");
     this.closeBtn = page.getByRole("button", { name: "Close" });
-    this.newChatTxt = page.getByRole("link", { name: "New Chat" }).nth(1);
   }
 
+  /**
+   * Opens the right side navigation if it is not already open.
+   * If the side navigation is closed, clicks the button to open it and waits for visibility.
+   * If it's already open, logs a message indicating it's open.
+   *
+   * @async
+   * @function openRightSideNav
+   * @throws {Error} If there is an issue while interacting with the elements.
+   *
+   * @example
+   * await openRightSideNav();
+   *
+   * @author Sean McLemore
+   */
+  async openLeftSideNav() {
+    try {
+      const leftSideNavOpen = await this.leftSideNavState.isVisible({ timeout: 5000 });
+      if (!leftSideNavOpen) {
+        console.log("Side navigation is closed, opening it now...");
+        await this.leftSideNavState.click();
+        console.log("Left side navigation is now open.");
+      } else {
+        console.log("Left side navigation is already open.");
+      }
+    } catch (error) {
+      console.error("Error while opening left side navigation:", error.message);
+    }
+  }
   /*
    * This method is to click on new chat window
    * @author Lalitha

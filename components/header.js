@@ -3,6 +3,7 @@
  * Provides methods to interact with elements within the header.
  */
 import { validateAlertMessage } from "../utils/e-alerts-helper";
+import { verifyElementPresence } from "../utils/actions";
 export class Header {
   constructor(page) {
     this.page = page;
@@ -139,5 +140,21 @@ export class Header {
   async typeInField(locator, text) {
     await locator.clear();
     await locator.type(text);
+  }
+
+  /**
+   * Verifies if the star icon (new chat button) is visible on the page.
+   * This method locates the element by its test ID and checks its presence.
+   *
+   * @async
+   * @function verifyStarIconIsVisible
+   * @returns {Promise<boolean>} Resolves to `true` if the element is present, `false` otherwise.
+   * @throws {Error} If an error occurs while trying to verify the element's presence.
+   *
+   * @author Sean McLemore
+   */
+  async verifyStarIconIsVisible() {
+    const locator = this.page.getByTestId("nav-new-chat-button");
+    return await verifyElementPresence(locator);
   }
 }

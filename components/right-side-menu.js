@@ -36,11 +36,37 @@ export class RightSideMenu {
     this.fileManagerBtn = page.locator("#files-manager-button");
   }
 
-  async goToCreateNewAssistantForm() {
-    const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
-    if (!sideNavOpen) {
-      await this.openSidebarBtn.click();
+  /**
+   * Opens the right side navigation if it is not already open.
+   * If the side navigation is closed, clicks the button to open it and waits for visibility.
+   * If it's already open, logs a message indicating it's open.
+   *
+   * @async
+   * @function openRightSideNav
+   * @throws {Error} If there is an issue while interacting with the elements.
+   *
+   * @example
+   * await openRightSideNav();
+   *
+   * @author Sean McLemore
+   */
+  async openRightSideNav() {
+    try {
+      const sideNavOpen = await this.sideNavState.isVisible();
+      if (!sideNavOpen) {
+        console.log("Side navigation is closed, opening it now...");
+        await this.openSidebarBtn.click();
+        await this.sideNavState.waitFor({ state: "visible", timeout: 5000 });
+        console.log("Side navigation is now open.");
+      } else {
+        console.log("Side navigation is already open.");
+      }
+    } catch (error) {
+      console.error("Error while opening side navigation:", error.message);
     }
+  }
+  async goToCreateNewAssistantForm() {
+    await this.openRightSideNav();
     await this.assistantBuilderBtn.waitFor({ state: "visible" });
     await this.assistantBuilderBtn.click();
     console.log("Clicked the assistantBuilderBtn button.");
@@ -453,7 +479,6 @@ export class RightSideMenu {
    * and returns a failure message for that file.
    *
    * @param {string[]} fileNames - An array of file names to verify.
-   * @param {string} assistantName - The name of the assistant associated with the uploads.
    * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
    * @author Sean Mclemore
    */
@@ -496,10 +521,7 @@ export class RightSideMenu {
    * console.log(isVisible); // Logs `true` if the option is visible, `false` otherwise.
    */
   async verifyCreateAssistantDefaultOption() {
-    const sideNavOpen = await this.sideNavState.isVisible({ timeout: 5000 });
-    if (!sideNavOpen) {
-      await this.openSidebarBtn.click();
-    }
+    await this.openRightSideNav();
     await this.assistantBuilderBtn.waitFor({ state: "visible" });
     await this.assistantBuilderBtn.click();
     const assistantDefaultOption = await this.page
