@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
-import { testPolicyPrivacySubscriptionLinks } from "../../../../components/cnx-chat-login";
-import { CnxLoginPage } from "../../../../pages/cnx-chat/login-page";
-import { Assertions } from "../../../../utils/assertions";
+import { testPolicyPrivacySubscriptionLinks } from "../../../components/cnx-chat-login";
+import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
+import { Assertions } from "../../../utils/assertions";
 
 test.describe("Test Subscription Policy @regression", () => {
   let loginPage;

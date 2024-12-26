@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
-import { CnxLoginPage } from "../../../../pages/cnx-chat/login-page";
-import { Assertions } from "../../../../utils/assertions";
+import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
+import { Assertions } from "../../../utils/assertions";
 
 test.describe("Test CNX Chat Login Page @regression", () => {
   let loginPage;

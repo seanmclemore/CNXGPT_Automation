@@ -11,6 +11,7 @@ export class CnxLoginPage {
     this.page = page;
     this.signInButton = page.getByTestId("openid");
     this.heading = page.getByRole("heading");
+    this.privacyPolicyLink = page.locator("a", { hasText: "Privacy Policy" });
   }
 
   async navigateToLogin() {
@@ -19,6 +20,20 @@ export class CnxLoginPage {
     console.log("Navigated to the login page.");
   }
 
+  /**
+   * Clicks on the acceptance policy link and waits for the page to load.
+   *
+   * @async
+   * @description This function clicks on the acceptance policy link
+   * and waits for the `domcontentloaded` event to ensure the page is fully loaded.
+   *
+   * @author Sean McLemore
+   */
+  async clickOnAcceptancePolicy() {
+    console.log("Clicked on acceptance policy");
+    await this.privacyPolicyLink.click();
+    await this.page.waitForLoadState("domcontentloaded");
+  }
   async clickSignInButton() {
     await this.signInButton.click();
   }
