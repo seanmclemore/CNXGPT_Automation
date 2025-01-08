@@ -29,7 +29,7 @@ test.describe("Create new assistant @regression", () => {
     await page.close();
   });
 
-  test("Create a new private assistant", async () => {
+  test("Create a new private assistant", { tag: ["@feature=assistantBuilder"] }, async () => {
     const isDisplayed = await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
     assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
   });

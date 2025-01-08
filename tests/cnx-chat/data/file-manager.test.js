@@ -186,17 +186,46 @@ test.describe("Data @regression", () => {
 
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
-      test(`File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`, async () => {
+      test(
+        `File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`,
+        { tag: ["@feature=data"] },
+        async () => {
+          console.log("Running test for:", assistant);
+          const searchText = fileObj.searchText;
+          const code = fileObj.code;
+          await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+            assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+          );
+          const downloadLink = page.locator(".text-message .markdown a").nth(0);
+          const isLinkVisible = await downloadLink.isVisible();
+
+          //In some cases, direct download link is not provided by model hence if block added
+          if (isLinkVisible) {
+            console.log("download link is visible");
+            const downloadPromise = page.waitForEvent("download");
+            await downloadLink.click({ timeout: 5000 });
+            const download = await downloadPromise;
+            const fileName = download.suggestedFilename();
+            await action.downloadFile(download, fileName);
+          }
+        }
+      );
+    });
+  });
+
+  assistants.forEach((assistant) => {
+    test(
+      `HGPT-241:Verify downloaded file in the file manager section ${assistant}`,
+      { tag: ["@feature=data"] },
+      async () => {
         console.log("Running test for:", assistant);
-        const searchText = fileObj.searchText;
-        const code = fileObj.code;
-        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-        );
+        const query = "Generate pdf file with sample employees data and provide download link";
+        await chatWindow.sendMessageToAssistant(assistant, query);
+        await chatWindow.readAloud.nth(1).waitFor({ state: "visible" });
         const downloadLink = page.locator(".text-message .markdown a").nth(0);
+        await downloadLink.waitFor({ state: "visible", timeout: 10000 });
         const isLinkVisible = await downloadLink.isVisible();
 
-        //In some cases, direct download link is not provided by model hence if block added
         if (isLinkVisible) {
           console.log("download link is visible");
           const downloadPromise = page.waitForEvent("download");
@@ -204,36 +233,15 @@ test.describe("Data @regression", () => {
           const download = await downloadPromise;
           const fileName = download.suggestedFilename();
           await action.downloadFile(download, fileName);
+
+          const sideNavOpen = await rightMenu.sideNavState.isVisible({ timeout: 5000 });
+          if (!sideNavOpen) {
+            await rightMenu.openSidebarBtn.click();
+          }
+          await rightMenu.fileManagerBtn.click();
+          await assert.assertElementVisible(page.locator("#data-table-files-panel tr:nth-child(1) td[id$='filename']"));
         }
-      });
-    });
-  });
-
-  assistants.forEach((assistant) => {
-    test(`HGPT-241:Verify downloaded file in the file manager section ${assistant}`, async () => {
-      console.log("Running test for:", assistant);
-      const query = "Generate pdf file with sample employees data and provide download link";
-      await chatWindow.sendMessageToAssistant(assistant, query);
-      await chatWindow.readAloud.nth(1).waitFor({ state: "visible" });
-      const downloadLink = page.locator(".text-message .markdown a").nth(0);
-      await downloadLink.waitFor({ state: "visible", timeout: 10000 });
-      const isLinkVisible = await downloadLink.isVisible();
-
-      if (isLinkVisible) {
-        console.log("download link is visible");
-        const downloadPromise = page.waitForEvent("download");
-        await downloadLink.click({ timeout: 5000 });
-        const download = await downloadPromise;
-        const fileName = download.suggestedFilename();
-        await action.downloadFile(download, fileName);
-
-        const sideNavOpen = await rightMenu.sideNavState.isVisible({ timeout: 5000 });
-        if (!sideNavOpen) {
-          await rightMenu.openSidebarBtn.click();
-        }
-        await rightMenu.fileManagerBtn.click();
-        await assert.assertElementVisible(page.locator("#data-table-files-panel tr:nth-child(1) td[id$='filename']"));
       }
-    });
+    );
   });
 });

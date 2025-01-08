@@ -23,20 +23,20 @@ test.describe("Preset Tests @cnxchatRegression", () => {
     await chatWindow.getAnyContentFromChatResponse("");
   });
 
-  test("Create new preset", async () => {
+  test("Create new preset @testCoverage", { tag: ["@feature=others"] }, async () => {
     console.log("Running test for creating new presets...");
     const isSpanVisible = await header.savePreset("presetName");
     await assert.assertTrue(isSpanVisible, "Preset was not created");
   });
 
-  test("Edit preset", async () => {
+  test("Edit preset @testCoverage", { tag: ["@feature=others"] }, async () => {
     console.log("Running test for editing presets");
 
     await header.savePreset("presetName");
     await header.editPreset("presetName", "editName");
   });
 
-  test("Select default preset", async () => {
+  test("Select default preset @testCoverage", { tag: ["@feature=others"] }, async () => {
     console.log("Running test for editing presets");
 
     await header.savePreset("presetName");

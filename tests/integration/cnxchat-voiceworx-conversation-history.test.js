@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
   cnxchatLeftSideMenu = factory.createComponent("leftMenu");
 });
 
-test("voiceworx-cnxchat: verify conversation history", async () => {
+test("voiceworx-cnxchat: verify conversation history", { tag: ["@feature=integration"] }, async () => {
   await cnxchatLoginPage.navigateToLogin();
   await cnxchatLoginPage.tryClickSignInButton();
   await cnxchatHeader.selectAssistant("GPT Service Assistant Test 3.1");

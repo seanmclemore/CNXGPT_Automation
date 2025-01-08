@@ -9,7 +9,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Browse website @regression", () => {
+test.describe("Browse website @cnxchatRegression", () => {
   let factory;
   let loginPage;
   let assert;
@@ -31,33 +31,41 @@ test.describe("Browse website @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Verify browse website is returning content for ${assistant}`, async () => {
-      const searchText = /Wikipedia/i;
-      const query = "https://www.wikipedia.org/";
+    test(
+      `Verify browse website is returning content for ${assistant}`,
+      { tag: ["@feature=conversations"] },
+      async () => {
+        const searchText = /Wikipedia/i;
+        const query = "https://www.wikipedia.org/";
 
-      await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(
-          actualContent,
-          searchText,
-          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-        )
-      );
-    });
+        await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(
+            actualContent,
+            searchText,
+            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+          )
+        );
+      }
+    );
   });
 
   assistants.forEach((assistant) => {
-    test(`BUG FIX: https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 - Verify browse website is returning content using url with parameters ${assistant}`, async () => {
-      const searchText = /Walmart|Hammer|CAPTCHA/i;
-      const query =
-        "https://www.walmart.com/ip/Hyper-Tough-16-Ounce-Claw-Hammer-with-Fiberglass-Handle-2124V/312771942?classType=REGULAR&athbdg=L1200";
+    test(
+      `BUG FIX: https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 - Verify browse website is returning content using url with parameters ${assistant}`,
+      { tag: ["@feature=conversations"] },
+      async () => {
+        const searchText = /Walmart|Hammer|CAPTCHA/i;
+        const query =
+          "https://www.walmart.com/ip/Hyper-Tough-16-Ounce-Claw-Hammer-with-Fiberglass-Handle-2124V/312771942?classType=REGULAR&athbdg=L1200";
 
-      await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(
-          actualContent,
-          searchText,
-          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-        )
-      );
-    });
+        await chatWindow.verifyChatResponse(assistant, query, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(
+            actualContent,
+            searchText,
+            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+          )
+        );
+      }
+    );
   });
 });

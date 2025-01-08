@@ -25,7 +25,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate image @regression", () => {
+test.describe("Generate image @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -49,7 +49,7 @@ test.describe("Generate image @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Customized Portraits ${assistant}`, async () => {
+    test(`Customized Portraits ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const query = "Generate a portrait of a person with short brown hair, wearing glasses, and smiling.";
       await chatWindow.sendMessageToAssistant(assistant, query);
@@ -59,7 +59,7 @@ test.describe("Generate image @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Personalized Product Recommendations ${assistant}`, async () => {
+    test(`Personalized Product Recommendations ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const query =
         "Create an image of a custom-designed pair of running shoes based on the description: lightweight, breathable, and with a red and black color scheme.";
@@ -70,7 +70,7 @@ test.describe("Generate image @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Creating Detailed Urban Scenes ${assistant}`, async () => {
+    test(`Creating Detailed Urban Scenes ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const query =
         "Generate an image of a bustling city street with detailed buildings, cars, and pedestrians during the day.";
@@ -81,7 +81,7 @@ test.describe("Generate image @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Abstract Art Generation ${assistant}`, async () => {
+    test(`Abstract Art Generation ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const query = "Create an abstract painting with vibrant colors and geometric shapes.";
       await chatWindow.sendMessageToAssistant(assistant, query);
@@ -91,7 +91,7 @@ test.describe("Generate image @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate a high-resolution image ${assistant}`, async () => {
+    test(`Generate a high-resolution image ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const query =
         "Generate a high-resolution image of a serene mountain landscape with a clear sky and a calm lake in the foreground.";

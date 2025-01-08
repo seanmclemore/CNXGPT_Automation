@@ -17,7 +17,7 @@ import { clickAdminCenterFromProfile } from "../../utils/admin-center-helper";
 
 const assistantName = "automation-" + Date.now();
 
-test.describe("Create new assistant and assign to teams @integration", () => {
+test.describe("Create new assistant and assign to teams", () => {
   let loginPage;
   let rightMenu;
   let assert;
@@ -49,7 +49,7 @@ test.describe("Create new assistant and assign to teams @integration", () => {
   ];
 
   testCases.forEach(({ description, teams }) => {
-    test(`Assign assistant to ${description}.`, { tag: ["@integration", "@integrationCnxAdminCenter"] }, async () => {
+    test(`Assign assistant to ${description}`, { tag: ["@feature=integration"] }, async () => {
       // Create a new assistant
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Share only with Team", teams);
 

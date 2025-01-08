@@ -29,7 +29,7 @@ test.describe("cnxchat UI enhancements @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test("Verify assistant is selected after refreshing page", async () => {
+    test("Verify assistant is selected after refreshing page @testCoverage @feature=others", async () => {
       console.log(`Running test: ${test.info().title}`);
       await header.selectAssistant(assistant);
       await page.reload();
@@ -39,7 +39,7 @@ test.describe("cnxchat UI enhancements @cnxchatRegression", () => {
     });
   });
 
-  test("Validate header elements", async () => {
+  test("Validate header elements @testCoverage", { tag: ["@feature=others"] }, async () => {
     console.log(`Running test: ${test.info().title}`);
     await leftSideMenu.openLeftSideNav();
     const isStarIconVisible = await header.verifyStarIconIsVisible();

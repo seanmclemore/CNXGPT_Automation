@@ -29,7 +29,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate data @regression", () => {
+test.describe("Generate data @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let header;
@@ -57,7 +57,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate description for the image ${assistant}`, async () => {
+    test(`Generate description for the image ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const filePath = resolve(__dirname, "../../../test-data/naturephoto.jpg");
       const code = "Generate description for this image";
@@ -74,7 +74,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Ask the app to generate SQL queries ${assistant}`, async () => {
+    test(`Ask the app to generate SQL queries ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText =
         /SELECT \*\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;|SELECT product_name, price\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;/i;
@@ -86,7 +86,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate JSON Data ${assistant}`, async () => {
+    test(`Generate JSON Data ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText =
         /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
@@ -99,7 +99,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generating Sample Customer Data ${assistant}`, async () => {
+    test(`Generating Sample Customer Data ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
       const code =
@@ -122,7 +122,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate tabular Data ${assistant}`, async () => {
+    test(`Generate tabular Data ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Month|Projected Sales|Growth Rate/i;
       const code =
@@ -134,7 +134,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate web test Data ${assistant}`, async () => {
+    test(`Generate web test Data ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /User ID|Username|Password|Profile Picture URL/i;
       const code =
@@ -146,7 +146,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate a product description ${assistant}`, async () => {
+    test(`Generate a product description ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
       const code =
@@ -158,7 +158,7 @@ test.describe("Generate data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate Data generation script ${assistant}`, async () => {
+    test(`Generate Data generation script ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /import pandas as pd|from faker import Faker|fake = Faker\(\)/i;
       const code =

@@ -46,7 +46,7 @@ test.describe("cnxchat and voiceworx @voiceworXIntegration", () => {
     cnxchatRightSideMenu = factory.createComponent("rightMenu");
   });
 
-  test("Interact with voiceworx assistant from cnxchat", async () => {
+  test("Interact with voiceworx assistant from cnxchat", { tag: ["@feature=integration"] }, async () => {
     await cnxchatLoginPage.navigateToLogin();
     await cnxchatLoginPage.tryClickSignInButton();
     await cnxchatHeader.selectAssistant(assistantName);

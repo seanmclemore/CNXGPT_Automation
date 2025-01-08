@@ -27,7 +27,7 @@ const assistantsFilePath = path.join(__dirname, "../../../test-data/assistants.j
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate text @regression", () => {
+test.describe("Generate text @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -53,7 +53,7 @@ test.describe("Generate text @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate text based on a conversation ${assistant}`, async () => {
+    test(`Generate text based on a conversation ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /28 states/i;
       const code = "How many states are there in India";
@@ -64,7 +64,7 @@ test.describe("Generate text @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate text based on any topic ${assistant}`, async () => {
+    test(`Generate text based on any topic ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /macos|User Interface/i;
       const code = "Explain macOS operating system and its features";
@@ -75,7 +75,7 @@ test.describe("Generate text @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Summarize text ${assistant}`, async () => {
+    test(`Summarize text ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const filePath = path.resolve(__dirname, "../../../test-data/ReactJS.txt");
       const code = "summarize text from attached file in 100 words";
@@ -89,7 +89,7 @@ test.describe("Generate text @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Question Answering ${assistant}`, async () => {
+    test(`Question Answering ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Homebrew|brew install node|Open Terminal/i;
       const code = "how to install nodejs in macbook air m2 laptop";
@@ -100,7 +100,7 @@ test.describe("Generate text @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Text Completion - Type an unfinished sentence ${assistant}`, async () => {
+    test(`Text Completion - Type an unfinished sentence ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const searchText = /in a land far away|where everyone lived in harmony|village|sorry/i;
       const code = 'complete this sentence "Once upon a time, in a land far away, there was a village where"';

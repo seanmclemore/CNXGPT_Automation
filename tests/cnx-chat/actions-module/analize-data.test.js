@@ -26,7 +26,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Analize data @regression", () => {
+test.describe("Analize data @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let header;
@@ -53,7 +53,7 @@ test.describe("Analize data @regression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-217-Analize data, using ${assistant}`, async () => {
+    test(`TC-217-Analize data, using ${assistant}`, { tag: ["@feature=conversations"] }, async () => {
       console.log("Running test for:", assistant);
 
       await header.selectAssistant(assistant);
@@ -61,7 +61,7 @@ test.describe("Analize data @regression", () => {
       await prompt.enterTextInTextarea('{"analysis": "positive", "confidence": 0.95} extract value of confidence');
       const searchText = "0.95";
       const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-      assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
+      await assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
     });
   });
 });

@@ -3,7 +3,7 @@ import { testPolicyPrivacySubscriptionLinks } from "../../../components/cnx-chat
 import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
 import { Assertions } from "../../../utils/assertions";
 
-test.describe("Test Acceptance Use Policy @regression", () => {
+test.describe("Test Acceptance Use Policy @cnxchatRegression", () => {
   let loginPage;
   let assert;
 
@@ -17,7 +17,7 @@ test.describe("Test Acceptance Use Policy @regression", () => {
     await page.close();
   });
 
-  test("should display the Acceptance Use Policy pdf", async ({ page }) => {
+  test("should display the Acceptance Use Policy pdf", { tag: ["@feature=others"] }, async ({ page }) => {
     const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Acceptance Use Policy", "AcceptanceUsePolicy");
     await assert.assertTrue(isSuccess);
   });

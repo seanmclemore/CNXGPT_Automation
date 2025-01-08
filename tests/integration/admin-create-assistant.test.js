@@ -84,24 +84,28 @@ test.describe("Create assistant using manage assistant page and verify in cnxgpt
   });
 
   assistantTest.forEach((assistantData) => {
-    test(`Create ${assistantData.sharedWith} assistant using manage assistant page and verify it in the cnxgpt app`, async () => {
-      console.log("navigate to admin portal amanage assistant page");
-      await adminCenterLeftMenu.navigateToManageAssistantsUrl();
-      assistantFieldsObj.name = assistantName;
-      assistantFieldsObj.model = assistantData.model;
-      assistantFieldsObj.sharedWith = assistantData.sharedWith;
-      assistantFieldsObj.teams = assistantData.teams;
-      console.log(assistantFieldsObj);
-      await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
+    test(
+      `Create ${assistantData.sharedWith} assistant using manage assistant page and verify it in the cnxgpt app`,
+      { tag: ["@feature=integration"] },
+      async () => {
+        console.log("navigate to admin portal amanage assistant page");
+        await adminCenterLeftMenu.navigateToManageAssistantsUrl();
+        assistantFieldsObj.name = assistantName;
+        assistantFieldsObj.model = assistantData.model;
+        assistantFieldsObj.sharedWith = assistantData.sharedWith;
+        assistantFieldsObj.teams = assistantData.teams;
+        console.log(assistantFieldsObj);
+        await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
 
-      console.log("Login to the cnxgpt application");
-      await loginPage.navigateToLogin();
-      await loginPage.tryClickSignInButton();
+        console.log("Login to the cnxgpt application");
+        await loginPage.navigateToLogin();
+        await loginPage.tryClickSignInButton();
 
-      console.log("Verify assistant in the dropdown");
-      await header.selectAssistant(assistantName);
-      const isDisplayed = await chatWindow.verifyAssistantNameIsVisible(assistantName);
-      await assert.assertTrue(isDisplayed, "Assistant was not found in cnxChat:" + assistantName);
-    });
+        console.log("Verify assistant in the dropdown");
+        await header.selectAssistant(assistantName);
+        const isDisplayed = await chatWindow.verifyAssistantNameIsVisible(assistantName);
+        await assert.assertTrue(isDisplayed, "Assistant was not found in cnxChat:" + assistantName);
+      }
+    );
   });
 });

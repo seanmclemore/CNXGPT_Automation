@@ -66,23 +66,27 @@ test.describe("TC: assistant builder code interpreter Upload", () => {
     await page.close();
   });
 
-  test("TC: Code interpreter: Upload all files in Group 1 @cnxchatRegression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 1", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 2 @cnxchatRegression @cnxchatSmoke", async () => {
+  test("TC: Code interpreter: Upload all files in Group 2", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 3 @cnxchatRegression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 3", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
   });
 
-  test("TC: Code interpreter: Upload all files in Group 4 @cnxchatRegression", async () => {
-    await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
-  });
+  test(
+    "TC: Code interpreter: Upload all files in Group 4 @testCoverage",
+    { tag: ["@feature=assistantBuilder"] },
+    async () => {
+      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
+    }
+  );
 
-  test("TC: Code interpreter: Upload all files in Group 5 @cnxchatRegression", async () => {
+  test("TC: Code interpreter: Upload all files in Group 5", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
   });
 

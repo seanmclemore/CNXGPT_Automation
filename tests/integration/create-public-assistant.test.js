@@ -18,7 +18,7 @@ import { PageFactory } from "../../components/pageFactory";
 const randomNum = Math.floor(Math.random() * 1000);
 const assistantName = "automation-PA" + randomNum;
 
-test.describe("Create new assistant and assign to teams @integration", () => {
+test.describe("Create new assistant and assign to teams", () => {
   let loginPage;
   let rightMenu;
   let assert;
@@ -51,7 +51,7 @@ test.describe("Create new assistant and assign to teams @integration", () => {
 
   const teams = ["Design", "CX", "Engineering"];
   teams.forEach((team) => {
-    test(`Assign assistant to team: ${team}`, async () => {
+    test(`Assign assistant to team: ${team}`, { tag: ["@feature=integration"] }, async () => {
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Share only with Team", team);
       await adminCenterLeftMenu.navigateToTeamsAssistantUrl();
       await adminCenterTeamAssistantsPage.clickOnTeamFromList(team);

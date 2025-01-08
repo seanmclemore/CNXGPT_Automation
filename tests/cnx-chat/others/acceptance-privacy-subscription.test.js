@@ -14,14 +14,18 @@ test.describe("login links Tests @cnxchatRegression", () => {
     await loginPage.navigateToLogin();
   });
 
-  test("Verify policy document is up to date using OCR", async ({ page }) => {
-    const [newTab] = await Promise.all([page.context().waitForEvent("page"), loginPage.clickOnAcceptancePolicy()]);
-    await newTab.waitForLoadState("load");
-    const extractedText = await extractTextFromPdfUsingOCR(newTab);
+  test(
+    "Verify policy document is up to date using OCR @cnxchatRegression",
+    { tag: ["@feature=others"] },
+    async ({ page }) => {
+      const [newTab] = await Promise.all([page.context().waitForEvent("page"), loginPage.clickOnAcceptancePolicy()]);
+      await newTab.waitForLoadState("load");
+      const extractedText = await extractTextFromPdfUsingOCR(newTab);
 
-    console.log("Extracted Text:", extractedText); // Optional: log OCR output
-    await assert.assertTextToContain(extractedText, "October 2, 2024");
-  });
+      console.log("Extracted Text:", extractedText); // Optional: log OCR output
+      await assert.assertTextToContain(extractedText, "October 2, 2024");
+    }
+  );
 
   test.afterEach(async ({ page }) => {
     await page.close();

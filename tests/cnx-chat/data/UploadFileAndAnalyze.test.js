@@ -208,12 +208,16 @@ test.describe("Data @regression", () => {
 
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
-      test(`Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`, async () => {
-        console.log("Running test for:", assistant);
-        await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
-        const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
-        assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
-      });
+      test(
+        `Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
+        { tag: ["@feature=data"] },
+        async () => {
+          console.log("Running test for:", assistant);
+          await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
+          const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
+          assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
+        }
+      );
     });
   });
 });

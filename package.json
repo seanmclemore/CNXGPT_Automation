@@ -17,7 +17,6 @@
   "description": "",
   "devDependencies": {
     "@eslint/js": "^9.12.0",
-    "@playwright/test": "^1.47.0",
     "@types/node": "^22.5.4",
     "eslint": "^9.12.0",
     "eslint-config-prettier": "^9.1.0",
@@ -31,6 +30,7 @@
     "prettier": "^3.3.3"
   },
   "dependencies": {
+    "@playwright/test": "^1.49.1",
     "clipboardy": "^4.0.0",
     "dotenv": "^16.4.5",
     "jsdom": "^25.0.1",

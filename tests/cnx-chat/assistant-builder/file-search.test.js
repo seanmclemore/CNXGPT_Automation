@@ -46,19 +46,19 @@ test.describe("TC: assistant builder-Code interpreter file upload @cnxchatRegres
     await page.close();
   });
 
-  test("TC: Upload all files in Group 1 and verify", async () => {
+  test("TC: Upload all files in Group 1 and verify", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadFileSearchBtn);
   });
 
-  test("TC: Upload all files in Group 2 and verify", async () => {
+  test("TC: Upload all files in Group 2 and verify", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadFileSearchBtn);
   });
 
-  test("TC: Upload all files in Group 3 and verify", async () => {
+  test("TC: Upload all files in Group 3 and verify", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadFileSearchBtn);
   });
 
-  test("TC: Upload all files in Group 4 and verify", async () => {
+  test("TC: Upload all files in Group 4 and verify", { tag: ["@feature=assistantBuilder"] }, async () => {
     await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadFileSearchBtn);
   });
 });

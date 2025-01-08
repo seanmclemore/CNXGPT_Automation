@@ -135,3 +135,17 @@ Use JSDoc comments to provide details about your methods.
 This framework simplifies the process of managing browser state and performing complex interactions, allowing you to focus on writing and maintaining your test cases.
 
 For more details, refer to the documentation provided within this repository.
+
+# Generate code coverage
+This script processes test files in a specified directory and extracts feature tags (@feature) and test names. It counts the number of tests associated with each feature and generates an HTML report displaying the results. 
+The script supports recursive processing of subdirectories and handles files with the .test.js extension.
+
+The report includes:
+1. Feature name
+2. Number of associated tests
+3. List of test names
+
+Execute the following command line to generate html report:
+node test-coverage.js
+
+The Grouped Report will be saved in saved as ./feature-grouped-report.html

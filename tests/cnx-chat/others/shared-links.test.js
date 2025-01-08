@@ -18,7 +18,7 @@ import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { PageFactory } from "../../../components/pageFactory";
 
-test.describe("Shared Links @regression", () => {
+test.describe("Shared Links @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let header;
@@ -46,7 +46,7 @@ test.describe("Shared Links @regression", () => {
     await page.close();
   });
 
-  test("TC-122-Shared Links through left panel", async () => {
+  test("TC-122-Shared Links through left panel @testCoverage @feature=others", async () => {
     test.setTimeout(2 * 60 * 1000);
     const promptMessage = "Can you tell me a fun fact?";
     await leftSideMenu.newChatWindow();
@@ -61,7 +61,7 @@ test.describe("Shared Links @regression", () => {
     assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
 
-  test("TC-123-Shared Links through Export Menu", async () => {
+  test("TC-123-Shared Links through Export Menu", { tag: ["@feature=others"] }, async () => {
     test.setTimeout(2 * 60 * 1000);
     const promptMessage = "Can you tell me a fun fact?";
     await leftSideMenu.newChatWindow();
@@ -75,7 +75,7 @@ test.describe("Shared Links @regression", () => {
     assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
 
-  test("TC-119,120-Shared Links through Profile settings", async () => {
+  test("TC-119,120-Shared Links through Profile settings", { tag: ["@feature=others"] }, async () => {
     test.setTimeout(2 * 60 * 1000);
     const promptMessage = "Can you tell me a fun fact?";
     await leftSideMenu.newChatWindow();
