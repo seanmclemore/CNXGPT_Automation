@@ -20,6 +20,8 @@ export class Header {
     this.editBtn = page.getByRole("dialog").getByRole("button").nth(1);
     this.defaultPresetBtn = page.getByRole("dialog").getByRole("button").nth(0);
     this.presetFirstOption = page.locator("div[type=button] div[role=menuitem]").first();
+    this.exportShareBtn = page.locator("#export-share");
+    this.exportBtn = page.getByRole("button", { name: "Export" });
   }
 
   /**

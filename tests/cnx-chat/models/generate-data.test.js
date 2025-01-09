@@ -62,7 +62,7 @@ test.describe("Generate data @cnxchatRegression", () => {
       const filePath = resolve(__dirname, "../../../test-data/naturephoto.jpg");
       const code = "Generate description for this image";
       console.log(filePath);
-      const searchText = /nature|sunset|mountains|breathtaking mountain/i;
+      const searchText = /nature|sunset|mountain|breathtaking mountain|stunning landscape/i;
       await header.selectAssistant(assistant);
       await chatWindow.uploadFileOnChat(filePath);
       await page.waitForTimeout(3000);

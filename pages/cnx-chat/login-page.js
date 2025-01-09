@@ -71,13 +71,14 @@ export class CnxLoginPage {
       // Wait for the homepage icon to be visible
       await homePageIcon.waitFor({ state: "visible" });
       console.log("Homepage icon is visible.");
+
+      const productivityMessage = this.page.locator("div.text-token-text-secondary", {
+        hasText: "Accelerating productivity to transform CX",
+      });
+      await productivityMessage.waitFor({ state: "visible", timeout: 30000 });
     } catch (error) {
       console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions
     }
-    const productivityMessage = this.page.locator("div.text-token-text-secondary", {
-      hasText: "Accelerating productivity to transform CX",
-    });
-    await productivityMessage.waitFor({ state: "visible" });
   }
 }

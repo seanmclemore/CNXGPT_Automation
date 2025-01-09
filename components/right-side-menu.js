@@ -11,7 +11,7 @@ export class RightSideMenu {
     this.page = page;
     header = new Header(page);
     this.assistantBuilderBtn = page.getByRole("button", {
-      name: "Assistant Builder",
+      name: "Assistants",
     });
     this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
     this.assistantName = page.locator("#name");

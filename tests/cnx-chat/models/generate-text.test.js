@@ -78,7 +78,7 @@ test.describe("Generate text @cnxchatRegression", () => {
     test(`Summarize text ${assistant}`, { tag: ["@feature=models"] }, async () => {
       console.log("Running test for:", assistant);
       const filePath = path.resolve(__dirname, "../../../test-data/ReactJS.txt");
-      const code = "summarize text from attached file in 100 words";
+      const code = "summarize text from attached text file in 100 words";
       console.log(filePath);
       const searchText = /JavaScript library|React|facebook/i;
       await header.selectAssistant(assistant);

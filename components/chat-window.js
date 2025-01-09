@@ -119,16 +119,16 @@ export class ChatWindow {
    * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
    */
   async getAnyContentFromChatResponse(assistantName) {
-    await this.readAloud.nth(1).waitFor({ state: "visible" });
     console.log("Searching for translation for: " + assistantName + "...");
-    const aiResponseLocators = this.page.locator(".text-message .markdown .markdown");
-    await this.page.waitForLoadState();
     try {
+      await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 60000 });
       await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 60000 });
     } catch (error) {
       console.error("copy to clipboard element not found", error.message);
     }
 
+    const aiResponseLocators = this.page.locator(".text-message .markdown .markdown");
+    await this.page.waitForLoadState();
     const count = await aiResponseLocators.count();
     console.log("Count: " + count);
     const aiResponses = [];
@@ -218,6 +218,7 @@ export class ChatWindow {
    */
   async captureResponse(promptText) {
     try {
+      await this.readAloud.nth(1).waitFor({ state: "visible" });
       const linkResponse = await this.page.getByText(promptText);
       const capturedText = await linkResponse.innerText(); // Capture the text
       console.log(capturedText);

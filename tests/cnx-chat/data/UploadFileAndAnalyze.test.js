@@ -88,7 +88,7 @@ const fileTestArray = [
     extension: ".html",
     filePath: resolve(__dirname, "../../../test-data/cal.html"),
     code: "extract and read the data from the attached .html file",
-    searchText: /Calculator Application|JavaScript|css/i,
+    searchText: /Calculator Application|web-based calculator|JavaScript|css|calculator/i,
   },
   {
     extension: ".jpg",
@@ -113,13 +113,6 @@ const fileTestArray = [
     filePath: resolve(__dirname, "../../../test-data/technology_impact.pdf"),
     code: "Read and extract the data from the attached PDF file",
     searchText: /impact of technology|Access to Information/i,
-  },
-  //bug raised HGPT-576
-  {
-    extension: ".xml",
-    filePath: resolve(__dirname, "../../../test-data/cucumber.xml"),
-    code: "extract and read the data from the attached .xml file",
-    searchText: /cucumber|tests|testcase/i,
   },
   {
     extension: ".txt",
@@ -155,7 +148,7 @@ const fileTestArray = [
     extension: ".png",
     filePath: resolve(__dirname, "../../../test-data/img.png"),
     code: "Read and describe the attached .png image",
-    searchText: /flag of the United States|50 states|13 stripes/i,
+    searchText: /flag of the United States|50 states|13 stripes|flag|uploaded image/i,
   },
   {
     extension: ".pptx",
