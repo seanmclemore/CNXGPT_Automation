@@ -5,7 +5,7 @@ import { PageFactory } from "../../../components/pageFactory";
 const randomNum = Math.floor(Math.random() * 1000);
 const assistantName = "automation" + randomNum;
 
-test.describe("Create new assistant @regression", () => {
+test.describe("Create new assistant @cnxchatRegression", () => {
   let loginPage;
   let page;
   let rightMenu;

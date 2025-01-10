@@ -176,7 +176,7 @@ const fileTestArray = [
   },
 ];
 
-test.describe("Data @regression", () => {
+test.describe("Data @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let chatWindow;

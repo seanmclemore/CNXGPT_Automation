@@ -18,7 +18,7 @@ import { PageFactory } from "../../components/pageFactory";
 import { ManageAssistantHelper } from "../../utils/manage-assistant-helper";
 import { Assertions } from "../../utils/assertions";
 
-test.describe("Check manage assistant functionality", { tag: "@regression" }, () => {
+test.describe("Check manage assistant functionality", { tag: "@adminCenterRegression" }, () => {
   let adminLoginPage;
   let factory;
   let adminCenterLeftMenu;

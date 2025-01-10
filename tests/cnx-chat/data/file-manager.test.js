@@ -44,7 +44,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Data @regression", () => {
+test.describe("Data @cnxchatRegression", () => {
   let loginPage;
   let assert;
   let chatWindow;
