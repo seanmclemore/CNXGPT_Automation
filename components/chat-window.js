@@ -22,7 +22,11 @@ export class ChatWindow {
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
     this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
     this.readStopTwoBtn = page.getByRole("button", { name: "Stop" }).last();
-
+    this.cxDefaultTitle = page
+      .locator("div", {
+        hasText: "Say hello to accelerated productivity",
+      })
+      .first();
     header = new Header(this.page);
     prompt = new Prompt(this.page);
   }
@@ -293,5 +297,55 @@ export class ChatWindow {
     });
     await assistant.waitFor({ state: "visible" });
     return assistant.isVisible();
+  }
+
+  /**
+   * Selects a preconfigured assistant by clicking on its card.
+   * Waits for the page to load, ensures the assistant is visible,
+   * and clicks on the card with the given assistant name.
+   *
+   * @async
+   * @param {string} assistantName - The name of the preconfigured assistant to select.
+   *
+   * @example
+   * await selectPreconfiguredAssistant('SmartPlan');
+   *
+   * @author Sean McLemore
+   */
+  async selectPreconfiguredAssistant(assistantName) {
+    await this.page.waitForLoadState("domcontentloaded");
+    await this.cxDefaultTitle.waitFor({ state: "visible" });
+    await this.page.waitForLoadState("networkidle");
+    const preconfiguredAssistant = this.page.locator("div.cnx-landing-assistants-card-header", {
+      hasText: assistantName,
+    });
+    await preconfiguredAssistant.click();
+    console.log("Clicked the preconfigured assistant.");
+  }
+
+  /**
+   * Verifies if a preconfigured assistant with the given name is visible on the page.
+   * Searches for the assistant by name and returns `true` if found, otherwise returns `false`.
+   *
+   * @async
+   * @param {string} assistantName - The name of the preconfigured assistant to verify.
+   * @returns {Promise<boolean>} Resolves to `true` if the assistant is found and visible, `false` otherwise.
+   *
+   * @example
+   * const isAssistantVisible = await verifyAssistantName('SmartPlan');
+   *
+   * @author Sean McLemore
+   */
+  async verifyAssistantName(assistantName) {
+    try {
+      const assistantNameLbl = this.page.locator("div.text-center.text-2xl.font-medium.dark\\:text-white", {
+        hasText: assistantName,
+      });
+      await assistantNameLbl.waitFor({ state: "visible" });
+      return await assistantNameLbl.isVisible();
+    } catch (error) {
+      console.log("Preconfigured assistant was not selected: " + error);
+      return false;
+    }
   }
 }
