@@ -2,11 +2,10 @@ import globals from "globals";
 import pluginJs from "@eslint/js";
 import prettier from "eslint-plugin-prettier";
 import importPlugin from "eslint-plugin-import";
-const recommendedJsRules = pluginJs.configs.recommended.rules;
 
 // Combine rules
 const rules = {
-  ...recommendedJsRules,
+  ...pluginJs.configs.recommended.rules, // Directly importing recommended rules
   "no-undef": "error",
   "no-unused-vars": "error",
   "no-unreachable": "error",
@@ -23,8 +22,12 @@ const rules = {
 };
 
 export default [
-  importPlugin.flatConfigs.recommended,
   {
+    // Directly include the recommended configuration from @eslint/js plugin
+    plugins: {
+      prettier,
+      import: importPlugin,
+    },
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -38,9 +41,6 @@ export default [
       sourceType: "module",
     },
     rules,
-    plugins: {
-      prettier,
-    },
     ignores: ["test-data/**", "html-report/**", "sessions/**", "test-results/**"],
   },
 ];

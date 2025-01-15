@@ -5,18 +5,6 @@ const fs = require("fs");
 const path = require("path");
 
 const statePath = path.resolve(__dirname, "sessions/browser-session.json");
-const credentialsPath = path.resolve(__dirname, "credentials.json");
-
-// Function to read credentials from a JSON file
-function readCredentials() {
-  if (fs.existsSync(credentialsPath)) {
-    return JSON.parse(fs.readFileSync(credentialsPath, "utf8"));
-  } else {
-    console.log("cred: " + fs.readFileSync(credentialsPath, "utf8"));
-    throw new Error("Credentials file not found.");
-  }
-}
-
 /**
  * Creates a new browser context.
  *
@@ -50,45 +38,45 @@ async function createNewContext(browser) {
  */
 async function performLogin(page) {
   try {
-    const credentials = readCredentials();
-    const { email, password } = credentials;
+    const email = process.env.email;
+    const password = process.env.password;
+    const authMethod = process.env.authMethod || "duo";
+    if (!email || !password) {
+      throw new Error("Email or password is not defined in the environment variables.");
+    }
 
-    await page.goto(baseURL, { waitUntil: "load" });
-
-    const auth = "duo"; // Change as needed
+    await page.goto(baseURL);
     const signInButton = page.getByTestId("openid");
     await signInButton.waitFor({ state: "visible" });
 
     if (await signInButton.isVisible()) {
       await signInButton.click();
-      await page.fill('input[type="email"]', email);
-      await page.click('input[type="submit"]');
-
-      if (auth === "duo") {
-        await page.locator("#username").fill(email);
-        await page.locator('button[type="submit"]').click();
-        await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
-        await page.fill("#passwordInput", password);
-        await page.click("#submitButton");
-        await page.getByRole("button", { name: "Yes" }).click();
-      } else if (auth === "blockid") {
-        await page.locator("#username").fill(email);
-        await page.locator('button[type="submit"]').click();
-        await page.waitForTimeout(20000);
-        await page.getByRole("button", { name: "Yes" }).click();
+      const currentUrl = page.url();
+      if (currentUrl.includes("homunculicious")) {
+        console.log("Performing login for homunculicious environment...");
+        await performGpoAuth(page, email, password);
       } else {
-        console.log("Login failed: Unsupported authentication method");
-        return false;
+        if (authMethod === "duo") {
+          console.log("Performing login for old environment...");
+          await performDuoAuth(page, email, password);
+        } else if (authMethod === "blockid") {
+          await page.locator("#username").fill(email);
+          await page.locator('button[type="submit"]').click();
+          await page.getByRole("button", { name: "yes" }).waitFor({ state: "visible" });
+          await page.getByRole("button", { name: "Yes" }).click();
+        } else {
+          console.log("Login failed: Unsupported authentication method");
+          return false;
+        }
       }
-      // Wait for an element to confirm login success
       await page.getByTestId("presets-button").waitFor({ state: "visible" });
-      return true; // Return true if login was successful
+      return true;
     }
 
-    return false; // If signInButton was not visible
+    return false;
   } catch (error) {
     console.error("Error during login:", error);
-    return false; // Return false on error
+    return false;
   }
 }
 
@@ -115,7 +103,6 @@ async function saveAuthState(context, statePath) {
  * new user sessions, initialize authentication tokens, or perform other setup
  * tasks that need to be done before the test suite starts.
  *
- * @param {Object} config - The Playwright configuration object.
  * @returns {Promise<void>} - A promise that resolves when the setup is complete.
  *
  */
@@ -156,4 +143,55 @@ async function globalSetup() {
   }
 }
 
+/**
+ * Performs Duo authentication by filling in the provided email and password, and completing the Duo authentication flow.
+ *
+ * @async
+ * @param {import('playwright').Page} page - Playwright page object.
+ * @param {string} email - User email for sign-in.
+ * @param {string} password - User password.
+ * @throws {Error} Throws if any action fails or element is not found.
+ * @author Sean McLemore
+ */
+async function performDuoAuth(page, email, password) {
+  console.log("Performing login for old dou environment...");
+  await page.fill('input[type="email"]', email);
+  await page.click('input[type="submit"]');
+  await page.locator("#username").fill(email);
+  await page.locator('button[type="submit"]').click();
+
+  await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
+
+  await page.fill("#passwordInput", password);
+  await page.click("#submitButton");
+
+  await page.getByRole("button", { name: "Yes" }).click();
+  console.log("Old Duo authentication completed.");
+}
+
+/**
+ * Performs GPO authentication by filling in the provided email and password, and completing the Duo authentication flow.
+ * Waits for the "Continue" button to become visible before clicking it.
+ *
+ * @async
+ * @param {import('playwright').Page} page - Playwright page object.
+ * @param {string} email - User email for sign-in.
+ * @param {string} password - User password.
+ * @throws {Error} Throws if any action fails or element is not found.
+ * @author Sean McLemore
+ */
+async function performGpoAuth(page, email, password) {
+  await page.locator("#signInName").fill(email);
+  await page.locator("#password").fill(password);
+  await page.locator("#next").click();
+  await page.locator("#readOnlyEmail_ver_but_send").click();
+  console.log("Waiting for the verification code to arrive...");
+  //await page.waitForTimeout(15000);
+  const continueButton = page.locator('[aria-disabled="false"]#continue');
+
+  await continueButton.waitFor({ state: "visible", timeout: 60000 });
+
+  await continueButton.click();
+  console.log("New Duo authentication completed for homunculicious.");
+}
 module.exports = globalSetup;
