@@ -59,6 +59,7 @@ test.describe("Admin center - Team Assistant - Show/Hide, Approve/Pending Assist
 
   test("HGPT 653-657 - Show/Hide all column names in Team Assistant page", async () => {
     //Hide all the column names
+    await adminCenterTeamPage.selectClearCheck();
     await adminCenterTeamPage.showOrHide(false, columnNames);
     for (const columnName of columnTitles) {
       const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
@@ -66,6 +67,7 @@ test.describe("Admin center - Team Assistant - Show/Hide, Approve/Pending Assist
     }
 
     //Show all the column names
+    await adminCenterTeamPage.selectClearCheck();
     await adminCenterTeamPage.showOrHide(true, columnNames);
     for (const columnName of columnTitles) {
       const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);

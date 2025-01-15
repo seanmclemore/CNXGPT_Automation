@@ -27,6 +27,7 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
   const randomNum = Math.floor(Math.random() * 1000);
   const teamName = `QA-NewTeam${randomNum}`;
   const renameTeam = `QA-RenameTeam${randomNum}`;
+  const teamMembers = ["Sumit Agrawal", "Sean McLemore"];
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -48,6 +49,7 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
 
   test.afterEach(async () => {
     //Precondition - Delete Team
+    await adminCenterTeamPage.selectNewTeamName(renameTeam);
     await adminCenterTeamPage.deleteTeam(renameTeam);
     const validationMsg = renameTeam + " was deleted.";
     const deleteNotification = await validateToastAlertMessage(page, validationMsg);
@@ -58,8 +60,18 @@ test.describe("Admin center - Teams -Add Team module @adminCenterRegression", as
     await page.close();
   });
 
-  test("HGPT 110- Rename team", async () => {
-    await adminCenterTeamPage.editTeam(teamName, renameTeam);
+  test("HGPT 829,110- Verify the count of member in Add Team Member and Rename Team", async () => {
+    await adminCenterTeamPage.selectNewTeamName(teamName);
+    await adminCenterTeamPage.addTeamMemberButton();
+    const previousMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
+    await adminCenterTeamPage.addTeamMember(teamMembers);
+    await adminCenterTeamPage.addTeamMemberButton();
+    const updatedMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
+    await assert.assertEquals(updatedMemberCount, previousMemberCount - 2);
+    await adminCenterTeamPage.cancelButton();
+    await adminCenterTeamPage.goBack();
+    await adminCenterTeamPage.selectNewTeamName(teamName);
+    await adminCenterTeamPage.editTeam(renameTeam);
     const validationMsg = "Team " + renameTeam + " renamed.";
     const teamRenameVerify = await validateToastAlertMessage(page, validationMsg);
     await assert.assertTrue(teamRenameVerify);

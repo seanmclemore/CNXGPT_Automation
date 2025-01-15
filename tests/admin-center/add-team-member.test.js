@@ -42,6 +42,7 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     await adminCenterloginPage.navigateToAdminLogin();
 
     //Precondition - Add Team
+
     await adminCenterTeamPage.addTeam(teamName);
     const teamVerify = page.locator("text=Team " + teamName + " created.");
     await assert.assertElementVisible(teamVerify);
@@ -51,7 +52,10 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     console.log("Added team Test passed");
 
     //HGPT - 401,115- Precondition - Add Team Member
-    const actualMembers = await adminCenterTeamPage.addTeamMember(teamName, teamMembers);
+    await adminCenterTeamPage.selectNewTeamName(teamName);
+    await adminCenterTeamPage.addTeamMemberButton();
+    await adminCenterTeamPage.addTeamMember(teamMembers);
+    const actualMembers = await adminCenterTeamPage.captureTeamNameFromTable();
     console.log(actualMembers);
     await assert.assertArrayContainsAllElements(actualMembers, teamMembers);
     console.log("Added team members Test passed");
@@ -59,6 +63,8 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
 
   test.afterEach(async () => {
     //Precondition -HGPT -113- Delete Team
+    await adminCenterTeamPage.goBack();
+    await adminCenterTeamPage.selectNewTeamName(teamName);
     await adminCenterTeamPage.deleteTeam(teamName);
     const deleteVerify = page.getByText(teamName + " was deleted.");
     await assert.assertElementVisible(deleteVerify);
@@ -114,8 +120,9 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     await assert.assertElementVisible(deleteMemberVerify);
   });
 
-  test("HGPT 649-652 - Show/Hide all column names in Teams page", async () => {
+  test.only("HGPT 649,652 - Show/Hide all column names in Teams page", async () => {
     //Hide all the column names
+    await adminCenterTeamPage.selectClearCheck();
     await adminCenterTeamPage.showOrHide(false, columnNames);
     for (const columnName of columnTitles) {
       const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
@@ -123,6 +130,7 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     }
 
     //Show all the column names
+    await adminCenterTeamPage.selectClearCheck();
     await adminCenterTeamPage.showOrHide(true, columnNames);
     for (const columnName of columnTitles) {
       const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);

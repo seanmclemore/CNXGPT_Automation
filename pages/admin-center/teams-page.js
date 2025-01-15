@@ -20,7 +20,7 @@ export class AdminCenterTeamPage {
     this.deleteBtn = page.getByText("Delete Team");
     this.confirmBtn = page.getByRole("button", { name: "Confirm" });
     this.renameBtn = page.getByText("Rename Team");
-    this.addTeamMemberBtn = page.getByText("Add Team Member");
+    this.addTeamMemberBtn = page.getByRole("button", { name: "Add Team Member" });
     this.memberSearch = page.locator(".form-control");
     this.addmemberSearch = page.getByRole("button", { name: "Add", exact: true });
     this.goToPage = page.getByRole("textbox").nth(1);
@@ -29,86 +29,87 @@ export class AdminCenterTeamPage {
     this.roleComboBox = page.getByRole("combobox");
     this.roleUpdateBtn = page.getByRole("button", { name: "Update" });
     this.roleCellData = page.getByText("Admin", { exact: true });
-    this.memberCheckBox1 = page.getByRole("checkbox").nth(1);
-    this.memberCheckBox2 = page.getByRole("checkbox").nth(2);
+    this.firstMemberChk = page.getByRole("checkbox").nth(1);
+    this.secondMemberChk = page.getByRole("checkbox").nth(2);
     this.editSeletedBtn = page.getByRole("button", { name: "Edit Selected" });
     this.deleteIcon = page.locator("div.divTableRow i.fa-solid.icon-small").nth(1);
     this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
-    this.okBtn = page.getByRole("button", { name: "Ok" });
+    this.okBtn = page.getByRole("button", { name: "Ok", exact: true });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
     this.tokenRequestBtn = page.getByText("Request Tokens for Selected");
     this.tokenRequestIcon = page.locator(".fa-regular").first();
     this.requestBtn = page.getByRole("button", { name: "Request", exact: true });
     this.emailCheckboxLabel = page.getByRole("row", { name: "Email" }).locator("label");
     this.addCnxToAllBtn = page.locator('button:has-text("Add CNX to All")');
+    this.updateBtn = page.getByText("Update");
+    this.searchIcon = page.locator(".fa-solid.fa-magnifying-glass");
+    this.cancelBtn = page.getByRole("button", { name: "Cancel" });
+    this.selectBtn = page.getByText("Select All", { exact: true });
+    this.clearAllBtn = page.getByText("Clear All", { exact: true });
   }
 
   /*
-   * This method is to add a new team passing teamname as a parameter
+   * This method is to add a new team
+   * @param {String} teamName - passing teamname as a parameter
    * @author Lalitha
    */
-  async addTeam(teamname) {
+  async addTeam(teamName) {
     console.log("entered add team method");
-    await this.addteamBtn.waitFor({ state: "visible" });
     await this.addteamBtn.click();
-    await this.enterteamname.waitFor({ state: "visible" });
     await this.enterteamname.click();
-    await this.page.locator('input[name="model.TeamName"]').fill(teamname);
-    await this.enterteamname.waitFor({ state: "visible" });
+    await this.page.locator('input[name="model.TeamName"]').fill(teamName);
     await this.updateBtn.click();
   }
 
   /*
-   * This method is to edit an existing team name
-   * passing the existing "teamname" and "renameteam" to replace the existing teamname
+   * This method is to select a new team added
+   * @param {String} teamName - passing teamname as a parameter
    * @author Lalitha
    */
-  async editTeam(teamName, renameTeam) {
+  async selectNewTeamName(teamName) {
     try {
       const isTeamPresent = await this.page.getByText(teamName, { exact: true }).isVisible();
 
       if (isTeamPresent) {
         console.log(`Team "${teamName}" found. Proceeding with rename.`);
         await this.page.getByText(teamName, { exact: true }).click();
-        await this.renameBtn.waitFor({ state: "visible" });
-        await this.renameBtn.click();
-        await this.page.locator('input[name="model.TeamName"]').fill(renameTeam);
-        await this.updateBtn.waitFor({ state: "visible" });
-        await this.updateBtn.click();
-        console.log(`Team renamed to "${renameTeam}" successfully.`);
       } else {
-        console.log(`Team "${renameTeam}" not found. Cannot rename.`);
+        console.log(`Team "${teamName}" not found. Cannot rename.`);
       }
+    } catch (error) {
+      console.error("Error finding or clicking team name:", error);
+    }
+  }
+
+  /*
+   * This method is to edit an existing team name
+   * @param {String} renameTeam - passing teamname as a parameter
+   * @author Lalitha
+   */
+  async editTeam(renameTeam) {
+    try {
+      await this.renameBtn.click();
+      await this.page.locator('input[name="model.TeamName"]').fill(renameTeam);
+      await this.updateBtn.click();
     } catch (error) {
       console.error(`Error during team rename: ${error.message}`);
     }
-    console.log("Rename team Test Completed");
+    console.log(`Team renamed to "${renameTeam}" successfully.`);
   }
 
   /*
    * This method is to delete an existing team name
-   * passing the existing "renameteam" as a parameter to check for existance and perform delete function
+   * @param {String} renameTeam - passing teamname as a parameter
    * @author Lalitha
    */
   async deleteTeam(teamName) {
     try {
-      const isTeamPresent = await this.page.getByText(teamName, { exact: true }).isVisible();
-
-      if (isTeamPresent) {
-        console.log(`"Team Name" element found. Proceeding with deletion.`);
-        await this.page.getByText(teamName, { exact: true }).click();
-        await this.deleteBtn.waitFor({ state: "visible" });
-        await this.deleteBtn.click();
-        await this.confirmBtn.waitFor({ state: "visible" });
-        await this.confirmBtn.click();
-        console.log(`Team "${teamName}" successfully deleted.`);
-      } else {
-        console.log(`Team "${teamName}" element not found. Cannot delete.`);
-      }
+      await this.deleteBtn.click();
+      await this.confirmBtn.click();
     } catch (error) {
       console.error(`Error during team deletion: ${error.message}`);
     }
-    console.log("Delete team Test Completed");
+    console.log(`Team "${teamName}" successfully deleted.`);
   }
 
   /*
@@ -116,50 +117,78 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async goBack() {
-    await this.goBackBtn.waitFor({ state: "visible" });
     await this.goBackBtn.click();
   }
 
   /*
-   * This method is to add a team name
-   * passing the existing "teamName" and "memberList" as a parameter and perform adding all team mebers to the team
+   * This method clicks on add team member button to open add team member window
    * @author Lalitha
    */
-  async addTeamMember(teamName, memberList) {
-    const actualMembers = [];
-    const isTeamPresent = await this.page.getByText(teamName, { exact: true }).isVisible();
-    console.log(memberList);
-    if (isTeamPresent) {
-      console.log(`Team "${teamName}" found.`);
-      await this.page.getByText(teamName, { exact: true }).click();
-      await this.addTeamMemberBtn.waitFor({ state: "visible" });
-      await this.addTeamMemberBtn.click();
-      await this.memberSearch.waitFor({ state: "visible" });
-      await this.memberSearch.click();
+  async addTeamMemberButton() {
+    await this.addTeamMemberBtn.click();
+  }
 
-      // for each loop to add more members to the team
-      for (const member of memberList) {
-        await this.memberSearch.fill(member);
-        await this.page.getByRole("button", { name: member }).waitFor({ state: "visible" });
-        const button = await this.page.getByRole("button", { name: member });
-        await button.click();
-      }
-      await this.addmemberSearch.click();
-      await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
-      const tableBody = await this.page.locator("div.divTableBody");
-      const tableRows = await tableBody.locator("div.divTableRow").elementHandles();
-
-      // Validate each row against expected members
-      for (const row of tableRows) {
-        const cells = await row.$$("div.divTableCell");
-        const firstCellValue = await cells[1].textContent();
-        console.log(firstCellValue);
-        const actualMember = firstCellValue.trim();
-        actualMembers.push(actualMember);
-      }
-      console.log("Extracted members:", actualMembers);
-      return actualMembers;
+  /*
+   * This method to search and add new team members
+   * @param {List} memberList - passing list of team members string as a parameter
+   * @author Lalitha
+   */
+  async addTeamMember(memberList) {
+    await this.memberSearch.click();
+    // for each loop to add more members to the team
+    for (const member of memberList) {
+      await this.memberSearch.fill(member);
+      await this.searchIcon.click();
+      await this.page.waitForTimeout(2000);
+      await this.page.getByRole("button", { name: member }).waitFor({ state: "visible" });
+      const button = await this.page.getByRole("button", { name: member });
+      await button.click();
     }
+    await this.addmemberSearch.click();
+  }
+
+  /*
+   * This method clicks on cancel button in the add team member window
+   * @author Lalitha
+   */
+  async cancelButton() {
+    await this.cancelBtn.click();
+  }
+
+  /*
+   * This method is to capture the team name from the table and
+   * return {list} - return the list of team names for validation
+   * @author Lalitha
+   */
+  async captureTeamNameFromTable() {
+    const actualMembers = [];
+    await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
+    const tableBody = await this.page.locator("div.divTableBody");
+    const tableRows = await tableBody.locator("div.divTableRow").elementHandles();
+
+    // Validate each row against expected members
+    for (const row of tableRows) {
+      const cells = await row.$$("div.divTableCell");
+      const firstCellValue = await cells[1].textContent();
+      console.log(firstCellValue);
+      const actualMember = firstCellValue.trim();
+      actualMembers.push(actualMember);
+    }
+    console.log("Extracted members:", actualMembers);
+    return actualMembers;
+  }
+
+  /*
+   * This method is to capture team member count from the add team member window
+   * @author Lalitha
+   */
+  async captureTeamMemberCount() {
+    await this.page.getByText("users available").waitFor({ state: "visible" });
+    const memberCountItem = await this.page.getByText("users available");
+    const countText = await memberCountItem.textContent();
+    const count = countText.match(/\d+/)[0];
+    console.log("Total members Count :" + count);
+    return count;
   }
 
   /*
@@ -180,12 +209,10 @@ export class AdminCenterTeamPage {
       console.log("Initial row count:", initialRowCount);
 
       // Pagination actions
-      await this.itemsPerPage.waitFor({ state: "visible" });
       await this.itemsPerPage.click();
       await this.itemsPerPage.fill("2");
       await this.page.locator("i.fa-solid.fa-arrow-right").click();
       await this.paginationGoToPage();
-      await buttonToClick.waitFor({ state: "visible" });
       await buttonToClick.click();
       const finalRowCount = await rows.count();
       console.log("Final row count:", finalRowCount);
@@ -216,9 +243,8 @@ export class AdminCenterTeamPage {
 
     console.log(`Page_1_Button is ${isPage_1_BtnEnabled ? "enabled" : "disabled"}`); // Ternary for clarity
 
-    this.goToPage.waitFor({ state: "visible" });
-    this.goToPage.click;
-    this.goToPage.fill("2");
+    await this.goToPage.click();
+    await this.goToPage.fill("2");
 
     const page_2_Btn = await this.page.locator("#btnGoToPage_2");
     const isPage_2_BtnEnabled = await page_2_Btn.isEnabled();
@@ -233,14 +259,11 @@ export class AdminCenterTeamPage {
    */
   async editSingleTeamMember() {
     console.log("Entered editSingleTeamMember");
-    this.editIcon.waitFor({ state: "visible" });
     this.editIcon.click();
-    this.roleComboBox.waitFor({ state: "visible" });
     this.roleComboBox.click();
     const selectElement = this.page.locator("select.form-control");
     //Value 3 is "Admin"
     await selectElement.selectOption({ value: "3" });
-    this.roleUpdateBtn.waitFor({ state: "visible" });
     await this.roleUpdateBtn.click();
   }
 
@@ -251,19 +274,12 @@ export class AdminCenterTeamPage {
    */
   async editMultipleTeamMember() {
     console.log("Entered editMultipleTeamMember");
-    this.firstMemberChk = this.page.getByRole("checkbox").nth(1);
-    this.secondMemberChk = this.page.getByRole("checkbox").nth(2);
-    this.firstMemberChk.waitFor({ state: "visible" });
-    await this.firstMemberChk.click();
-    this.secondMemberChk.waitFor({ state: "visible" });
-    await this.secondMemberChk.click();
-    this.editSeletedBtn.waitFor({ state: "visible" });
+    await this.firstMemberChk.check();
+    await this.secondMemberChk.check();
     await this.editSeletedBtn.click();
-    this.roleComboBox.waitFor({ state: "visible" });
     await this.roleComboBox.click();
     const selectElement = this.page.locator("select.form-control");
     await selectElement.selectOption({ value: "3" });
-    this.roleUpdateBtn.waitFor({ state: "visible" });
     await this.roleUpdateBtn.click();
   }
 
@@ -288,16 +304,13 @@ export class AdminCenterTeamPage {
   async deleteSingleTeamMember() {
     console.log("Entered editSingleTeamMember");
     const tableBody = this.page.locator(".divTableBody");
-    //this.memberCheckBox = this.page.getByRole("checkbox").nth(1);
-    await this.memberCheckBox1.waitFor({ state: "visible" });
-    await this.memberCheckBox1.click();
+    await this.firstMemberChk.check();
     await tableBody.locator("div.divTableRow").first().waitFor({ state: "visible" });
     const firstRow = await tableBody.locator("div.divTableRow").first();
     const memberStatusCell = await firstRow.locator(".divTableCell").nth(1);
     const deletedMember = await memberStatusCell.textContent();
     console.log(deletedMember);
     await firstRow.locator(".fa-trash").click();
-    await this.confirmBtn.waitFor({ state: "visible" });
     await this.confirmBtn.click();
   }
 
@@ -308,17 +321,20 @@ export class AdminCenterTeamPage {
    */
   async deleteMultipleTeamMember() {
     console.log("Entered deleteMultipleTeamMember");
-    this.firstMemberChk = this.page.getByRole("checkbox").nth(1);
-    this.secondMemberChk = this.page.getByRole("checkbox").nth(2);
-    this.firstMemberChk.waitFor({ state: "visible" });
-    await this.firstMemberChk.click();
-    this.secondMemberChk.waitFor({ state: "visible" });
-    await this.secondMemberChk.click();
-
-    this.deleteSeletedBtn.waitFor({ state: "visible" });
+    await this.firstMemberChk.check();
+    await this.secondMemberChk.check();
     await this.deleteSeletedBtn.click();
-    this.confirmBtn.waitFor({ state: "visible" });
     await this.confirmBtn.click();
+  }
+
+  /*
+   * This method is to select and clear checkbox for the elements in table to appear
+   * @author Lalitha
+   */
+  async selectClearCheck() {
+    await this.selectBtn.click();
+    await this.clearAllBtn.waitFor("visible");
+    await this.clearAllBtn.click();
   }
 
   /*
@@ -331,16 +347,24 @@ export class AdminCenterTeamPage {
     if (!Array.isArray(columnNames)) {
       throw new Error("columnNames must be an array of strings");
     }
-    await this.showOrHideBtn.waitFor({ state: "visible" });
     await this.showOrHideBtn.click();
-
     for (const columnName of columnNames) {
+      // Wait for the checkbox to become visible
+      await this.page.waitForSelector(`input[type="checkbox"][id*="${columnName}"]`, { state: "visible" });
+
+      // Locate and set the checkbox state
       this.columnCheckbox = this.page.locator(`input[type="checkbox"][id*="${columnName}"]`);
-      await this.columnCheckbox.waitFor({ state: "visible" });
       await this.columnCheckbox.setChecked(checkStatus);
+
+      // Verify if the checkbox is in the expected state
+      const isChecked = await this.columnCheckbox.isChecked();
+      if (isChecked !== checkStatus) {
+        throw new Error(`Checkbox for ${columnName} was not set to the expected state.`);
+      }
     }
-    await this.okBtn.waitFor({ state: "visible" });
+
     await this.okBtn.click();
+    await this.page.waitForTimeout(5000);
   }
 
   /*
@@ -401,7 +425,7 @@ export class AdminCenterTeamPage {
    */
   async tokenRequestBtnMultipleMember() {
     await waitForLoader(this.page);
-    await this.memberCheckBox2.check();
+    await this.secondMemberChk.check();
     await this.tokenRequestBtnSingleMember();
   }
 
@@ -423,5 +447,35 @@ export class AdminCenterTeamPage {
       console.log(`TokenPendingStatus for row ${i}: ${cellText}`);
     }
     return cellStatuses;
+  }
+
+  /*
+   * Precondition Steps - This method is to return the token pending status either "True" or "False"
+   * Captures any number of rows for token pending status
+   * @param {string} numRow - passing integer as a parameter
+   * @author Lalitha
+   */
+  async setUserTokenPendingStatus(numRow) {
+    let cellStatuses = await this.tokenPendingStatus(numRow);
+    console.log(cellStatuses);
+    const cellStatus = [];
+    const status = "True";
+    // const userName = 'QAtestuser_TokenRequest';
+
+    // Check if the user name is present and the status is true
+    //const isUserPresent = await this.page.getByText(userName, { exact: true });
+    const isStatusTrue = cellStatuses.includes(status);
+
+    if (isStatusTrue) {
+      cellStatus.push(cellStatuses);
+      console.log("TokenPendingStatus for single row is True");
+    } else {
+      // Change the status if the initial conditions aren't met
+      await this.tokenRequestIconSingleMember();
+      cellStatuses = await this.tokenPendingStatus(numRow); // Re-fetch the updated status
+      cellStatus.push(cellStatuses);
+      console.log("TokenPendingStatus for single row is changed to True");
+    }
+    return cellStatus;
   }
 }

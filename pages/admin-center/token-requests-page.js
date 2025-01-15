@@ -57,4 +57,49 @@ export class TokenRequestsPage {
     const actualTokenRequestCount = parseInt(tokenRequestCountText);
     return actualTokenRequestCount;
   }
+
+  /*
+   * This method is to reject token request for the user
+   * @param {userName} -passing userName to reject token request
+   * @author Lalitha
+   */
+  async rejectTokenRequestUsers(userName) {
+    console.log("entered rejectTokenRequestUsers");
+    await this.page.getByText(userName);
+    await this.rejectUserBtn.click();
+    await this.confirmBtn.click();
+  }
+
+  /*
+   * This method is to add users in token request page as the precondition
+   * @param {userNames} -passing user names to reject token request
+   * @author Lalitha
+   */
+  async addUsersInTokenRequests(userNames) {
+    const numRow = 1;
+    await waitForLoader(this.page);
+    for (const userName of userNames) {
+      await this.searchRequest(userName);
+
+      try {
+        // Locate the element with the specific text
+        const noPendingMsg = await this.page.getByText("No pending token requests available.");
+
+        await this.page.waitForTimeout(3000);
+        // Check if the element exists
+        //const elementExists = await noPendingMsg.count() > 0;
+
+        if ((await noPendingMsg.count()) > 0) {
+          console.log(`No pending requests for: ${userName}`);
+          // Continue to the next user if the element is found
+          continue;
+        } else {
+          // If the element does not exist, proceed to reject token request for the user
+          await this.rejectTokenRequest(numRow);
+        }
+      } catch (error) {
+        console.error(`Error processing ${userName} (timeout or other issue):`, error);
+      }
+    }
+  }
 }
