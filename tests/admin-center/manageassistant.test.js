@@ -64,6 +64,9 @@ test.describe("Check manage assistant functionality", { tag: "@adminCenterRegres
     console.log("navigate to admin portal amanage assistant page");
     // @ts-ignore
     await adminCenterLeftMenu.navigateToManageAssistantsUrl();
+
+    console.log("Added this line to load org database fully before doing any action on manage assistant page");
+    await page.reload();
   });
 
   test.afterEach(async () => {
