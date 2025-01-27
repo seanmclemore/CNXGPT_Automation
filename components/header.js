@@ -6,6 +6,10 @@ import { validateAlertMessage } from "../utils/e-alerts-helper";
 import { verifyElementPresence } from "../utils/actions";
 export class Header {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.comboboxButton = page.getByRole("combobox", { name: "assistant" });
     this.presetBtn = page.locator("#shadcn-button");

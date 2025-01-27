@@ -10,6 +10,11 @@ const { adminURL } = config.use;
 export class AdminCenterLeftPanel {
   constructor(page) {
     this.page = page;
+    this.setPage(this.page);
+  }
+
+  setPage(page) {
+    this.page = page;
     this.teamsMenu = page.getByRole("link", { name: "Teams" });
     this.teamAssistantMenu = page.getByRole("link", { name: "Team Assistants" });
     this.teamConfigMenu = page.getByRole("link", { name: "Team Configurations" });

@@ -1,22 +1,27 @@
 import { expect } from "@playwright/test";
 import config from "../../playwright.config.js";
-const { baseURL } = config.use;
+const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
 
 /**
  * Represents the login section of the web application.
  * Provides methods to interact with elements within the login page.
  */
 export class CnxLoginPage {
-  constructor(page) {
+  constructor(page, url = null) {
+    this.setPage(page, url);
+  }
+
+  setPage(page, url) {
     this.page = page;
     this.signInButton = page.getByTestId("openid");
     this.heading = page.getByRole("heading");
     this.privacyPolicyLink = page.locator("a", { hasText: "Privacy Policy" });
+    this.baseURL = url;
   }
 
   async navigateToLogin() {
-    console.log("Environment: " + baseURL);
-    await this.page.goto(baseURL); // Base URL is automatically prefixed
+    console.log("Environment: " + this.baseURL || baseURL);
+    await this.page.goto(this.baseURL || baseURL); // Base URL is automatically prefixed
     console.log("Navigated to the login page.");
   }
 

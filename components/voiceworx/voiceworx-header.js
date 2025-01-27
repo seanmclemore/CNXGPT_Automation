@@ -5,6 +5,10 @@
  */
 export class VoiceworxHeader {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.assistantsTitle = page.locator("h2", { hasText: "My Assistants" });
     this.addNewAssistantBtn = page.getByRole("button", { name: "Add a New Assistant" });

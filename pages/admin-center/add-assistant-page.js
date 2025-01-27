@@ -2,6 +2,10 @@
 
 export class AddAssistantPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.assistantName = page.locator("#assistantName");
     this.category = page.locator("#category");

@@ -1,7 +1,12 @@
 import config from "../../playwright.config.js";
+
 const { voiceworxURL } = config.use;
 export class VoiceworxNavigationBar {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.customAppspageTitle = page.locator("h3", { hasText: "Custom Apps List" });
     this.addNewAssistantBtn = page.getByRole("button", { name: "Add a New Assistant" });

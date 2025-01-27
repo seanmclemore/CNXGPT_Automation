@@ -4,6 +4,10 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
 export class TokenRequestsPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.pageTitle = page.locator("div.pageTitle", { hasText: "Pending Token Requests" });
     this.searchBtn = page.locator("button.btn.rounded-circle i.fas.fa-search");

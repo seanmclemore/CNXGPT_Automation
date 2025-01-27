@@ -9,6 +9,10 @@ dotenv.config();
  */
 export class VoiceworxLoginPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.banner = page.locator('[data-tid="banner-accept"]');
     this.email = page.locator("#Email");

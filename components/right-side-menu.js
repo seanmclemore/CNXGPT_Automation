@@ -4,12 +4,17 @@
  */
 import { validateAlertMessage } from "../utils/e-alerts-helper";
 const { Header } = require("../components/header");
-let header;
 
 export class RightSideMenu {
   constructor(page) {
     this.page = page;
-    header = new Header(page);
+    this.header = new Header(this.page);
+    this.setPage(this.page);
+  }
+
+  setPage(page) {
+    this.page = page;
+    this.header.setPage(this.page);
     this.assistantBuilderBtn = page.getByRole("button", {
       name: "Assistants",
     });
@@ -31,9 +36,10 @@ export class RightSideMenu {
     this.fileSearchuploadBtn = page.locator('button#vector-stores-upload-button input[type="file"]');
     this.saveBtn = page.getByText("Save");
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
-    this.sideNavState = page.locator('div.sidenav [data-state="open"]');
+    this.sideNavState = page.locator('div.sidenav [data-collapsed="true"]');
     this.alertMsg = page.getByRole("alert");
     this.fileManagerBtn = page.locator("#files-manager-button");
+    return this;
   }
 
   /**
@@ -53,7 +59,7 @@ export class RightSideMenu {
   async openRightSideNav() {
     try {
       const sideNavOpen = await this.sideNavState.isVisible();
-      if (!sideNavOpen) {
+      if (sideNavOpen) {
         console.log("Side navigation is closed, opening it now...");
         await this.openSidebarBtn.click();
         await this.sideNavState.waitFor({ state: "visible", timeout: 5000 });
@@ -346,7 +352,7 @@ export class RightSideMenu {
    * @author Sean Mclemore
    */
   async deleteAssistant(assistantName) {
-    await header.selectAssistant(assistantName);
+    await this.header.selectAssistant(assistantName);
     //assitant panel is hidden
     //it is clicking on save button instead of delete menu
     await this.page
@@ -454,7 +460,7 @@ export class RightSideMenu {
   async verifyFilenameInApplication(listofFiles, assistantName) {
     try {
       // Assuming header.selectAssistant is an asynchronous operation
-      await header.selectAssistant(assistantName);
+      await this.header.selectAssistant(assistantName);
 
       for (const uploadedFileName of listofFiles) {
         const filenameElement = await this.page.getByText(uploadedFileName);

@@ -8,6 +8,10 @@ import { waitForLoader } from "../../utils/admin-center-helper";
  */
 export class TeamAssistantsPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team");
     this.newAssistantsTab = page.locator("div[class*='cnx-tabs']:has-text('New assistants')");

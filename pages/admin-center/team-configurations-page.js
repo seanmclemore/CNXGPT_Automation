@@ -4,6 +4,10 @@
 
 export class TeamConfigurationsPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.selectTeamDropdown = page.locator("#selectTeam");
     this.autoApprovalToggleBtn = page.locator("#toggle.toggle-checkbox");

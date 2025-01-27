@@ -4,6 +4,10 @@
 
 export class RedisCachePage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.pageTitle = page.locator("h3", { hasText: "Redis Cache Management" });
     this.deleteBtn = page.getByText("Delete");

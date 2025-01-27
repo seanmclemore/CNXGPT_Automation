@@ -1,22 +1,27 @@
-import { PageFactory } from "../../components/pageFactory";
-let voiceworxNavigation;
+import { VoiceworxNavigationBar } from "../../components/voiceworx/voiceworx-navigation";
 /**
  * Represents the custom apps page of the voiceworx web application.
  */
 export class VoiceworxCustomAppsPage {
   constructor(page) {
-    const factory = new PageFactory(page);
     this.page = page;
-    voiceworxNavigation = factory.createComponent("voiceworxNavigation");
+    this.voiceworxNavigation = new VoiceworxNavigationBar(this.page);
+    this.setPage(page);
+  }
+
+  setPage(page) {
+    this.page = page;
     this.customAppssearchBar = page.getByLabel("Search:");
     this.selectOptionCustomApp = page.getByRole("button", { name: "Select" });
     this.publishTab = page.getByRole("tab", { name: "Publish" });
     this.editAssistant = page.getByRole("button", { name: "Edit" });
     this.enableApiAccess = page.locator('label[for="switchEnableAPIAccess_1_3"]');
     this.editAppPublishingSaveBtn = page.getByRole("button", { name: "Save" });
+    this.voiceworxNavigation.setPage(this.page);
   }
+
   async publishVoiceworxAssistant(assistantName) {
-    await voiceworxNavigation.navigateToCustomAppsPageUrl();
+    await this.voiceworxNavigation.navigateToCustomAppsPageUrl();
     await this.searchInCustomAppsList(assistantName);
     await this.page.getByRole("row", { name: assistantName }).getByRole("button").click();
     await this.selectOptionCustomApp.click();

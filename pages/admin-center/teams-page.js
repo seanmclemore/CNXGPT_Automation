@@ -11,6 +11,10 @@ import { waitForLoader } from "../../utils/admin-center-helper";
 
 export class AdminCenterTeamPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team");
     this.admincenterlink = page.getByText("Admin Center");

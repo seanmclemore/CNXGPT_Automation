@@ -3,13 +3,17 @@
  * where you select the type of assistant you wish to create.
  * @author Sean Mclemore
  */
-import { PageFactory } from "../pageFactory";
+import { VoiceworxHeader } from "./voiceworx-header";
 import { retryClickAndWait } from "../../utils/retryClick";
-let voiceworxHeader;
 
 export class BlueprintLibrary {
   constructor(page) {
-    const factory = new PageFactory(page);
+    this.page = page;
+    this.voiceworxHeader = new VoiceworxHeader(this.page);
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.createAssistantBtn = this.page.getByRole("button", { name: " Create App " }).last();
     this.assistantNameTbx = this.page.getByRole("textbox", { name: "This name will be used while" });
@@ -21,7 +25,7 @@ export class BlueprintLibrary {
     this.assistantDetailsHeading = page.getByRole("heading", { name: "Assistant Details" });
     this.additionalInfoLbl = page.locator("#kt_tabs_Training_2").getByText("Additional Information - Text");
     this.blueprintSaveBtn = page.locator("#btnSaveFromBlueprint");
-    voiceworxHeader = factory.createComponent("voiceworxHeader");
+    this.voiceworxHeader.setPage(this.page);
     this.successfulIcon = page.getByTitle("Success");
     this.closeBtn = page.getByRole("button", { name: "Close" });
   }
@@ -52,7 +56,7 @@ export class BlueprintLibrary {
    * @author Sean Mclemore
    */
   async createAssistant(assistantName, assistantDescription) {
-    await voiceworxHeader.addNewAssistantBtn.click();
+    await this.voiceworxHeader.addNewAssistantBtn.click();
     await this.searchAssistant("GPT Service Assistant 3.1");
     await this.createAssistantBtn.waitFor({ state: "visible" });
     await this.createAssistantBtn.click();

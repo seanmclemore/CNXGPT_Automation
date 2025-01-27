@@ -5,7 +5,6 @@ dotenv.config();
 
 export default defineConfig({
   globalSetup: path.resolve(__dirname, "./global-setup.js"),
-
   use: {
     storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
     baseURL: process.env.CNXCHAT_URL || "https://cnxgpt-qa.azurewebsites.net/c/new",
@@ -16,8 +15,7 @@ export default defineConfig({
     video: "retain-on-failure",
     headless: !!process.env.CI,
   },
-
-  fullyParallel: false,
+  fullyParallel: true,
   testDir: "tests/",
   retries: 0,
   timeout: 120000,

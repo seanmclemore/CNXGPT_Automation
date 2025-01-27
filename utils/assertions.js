@@ -1,7 +1,7 @@
 const { expect } = require("@playwright/test");
 
 export class Assertions {
-  constructor(page) {
+  constructor(page = null) {
     this.page = page;
     this.softErrors = [];
   }

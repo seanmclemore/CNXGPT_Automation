@@ -6,6 +6,10 @@ import { verifyElementPresence } from "../utils/actions";
 
 export class Prompt {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.promptTextarea = page.locator("#prompt-textarea");
     this.responseLocator = page.locator(".mb-2.whitespace-pre-wrap");

@@ -13,6 +13,10 @@ import { expect } from "@playwright/test";
 
 export class LeftSideMenu {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.newChat = page.getByTestId("nav-new-chat-button");
     this.leftSideNavState = page.getByText("Open sidebar").nth(1);

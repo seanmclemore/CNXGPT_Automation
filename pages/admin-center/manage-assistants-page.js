@@ -11,6 +11,10 @@ let addAssistantPage;
  */
 export class ManageAssistantsPage {
   constructor(page) {
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     const factory = new PageFactory(page);
     adminCenterLeftPanel = factory.createComponent("adminCenterLeftPanel");

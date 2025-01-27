@@ -5,11 +5,22 @@
  */
 const { Header } = require("../components/header");
 const { Prompt } = require("../components/prompt");
+const { LeftSideMenu } = require("../components/left-side-menu");
+const { RightSideMenu } = require("../components/right-side-menu");
+
 const path = require("path");
-let header;
-let prompt;
+
 export class ChatWindow {
   constructor(page) {
+    this.page = page;
+    this.header = new Header(this.page);
+    this.prompt = new Prompt(this.page);
+    this.leftMenu = new LeftSideMenu(this.page);
+    this.rightMenu = new RightSideMenu(this.page);
+    this.setPage(page);
+  }
+
+  setPage(page) {
     this.page = page;
     this.browserWebsite = page.getByRole("button", {
       name: "Ran browsewebsite",
@@ -22,13 +33,11 @@ export class ChatWindow {
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
     this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
     this.readStopTwoBtn = page.getByRole("button", { name: "Stop" }).last();
-    this.cxDefaultTitle = page
-      .locator("div", {
-        hasText: "Say hello to accelerated productivity",
-      })
-      .first();
-    header = new Header(this.page);
-    prompt = new Prompt(this.page);
+    this.cxDefaultTitle = page.locator("div", { hasText: "Say hello to accelerated productivity", }).first();
+    this.header.setPage(this.page);
+    this.prompt.setPage(this.page);
+    this.leftMenu.setPage(this.page);
+    this.rightMenu.setPage(this.page);
   }
 
   /**
@@ -154,7 +163,7 @@ export class ChatWindow {
    * verify the correctness of the response.
    *
    * @param {string} assistant - The name of the assistant to be selected for the test.
-   * @param {string} code - The code snippet to be entered in the prompt.
+   * @param {string} code - The code snippet to be entered in the this.prompt.
    * @param {string|RegExp} searchText - The expected text or regular expression to search for in the chat response.
    * @param {Function} assertionMethod - A callback function that takes three parameters:
    *                                      actualText, searchText, and assistant. This function
@@ -166,8 +175,8 @@ export class ChatWindow {
    */
   async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
     console.log(`Running test for: ${assistant} with code: ${code}`);
-    await header.selectAssistant(assistant);
-    await prompt.enterTextInTextarea(code);
+    await this.header.selectAssistant(assistant);
+    await this.prompt.enterTextInTextarea(code);
     // @ts-ignore
     const actualText = await this.getContentFromChatResponse(
       assistant,
@@ -182,7 +191,7 @@ export class ChatWindow {
    * It enters a provided query into a prompt and checks the resulting response against expected text.
    *
    * @param {string} assistant - The name of the assistant to select for the chat interaction.
-   * @param {string} query - The query or input text to be entered into the chat prompt.
+   * @param {string} query - The query or input text to be entered into the chat this.prompt.
    * @param {string} searchText - The expected text to verify against the actual chat response.
    * @param {function} assertionMethod - A callback function used for asserting the actual text against the expected text.
    *                                     This function should accept parameters (actualText, searchText, assistant).
@@ -190,8 +199,8 @@ export class ChatWindow {
    */
   async verifyChatResponse(assistant, query, searchText, assertionMethod) {
     console.log(`Running test for: ${assistant} with query: ${query}`);
-    await header.selectAssistant(assistant);
-    await prompt.enterTextInTextarea(query);
+    await this.header.selectAssistant(assistant);
+    await this.prompt.enterTextInTextarea(query);
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
   }
@@ -206,7 +215,7 @@ export class ChatWindow {
   async uploadFileAndEnterTextOnChat(filePath, query) {
     await this.uploadFileOnChat(filePath);
     await this.alertMsg.waitFor({ state: "visible" });
-    await prompt.enterTextInTextarea(query);
+    await this.prompt.enterTextInTextarea(query);
     await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
@@ -240,8 +249,8 @@ export class ChatWindow {
    * @author Sean Mclemore
    */
   async sendMessageToAssistant(assistant, message) {
-    await header.selectAssistant(assistant);
-    await prompt.enterTextInTextarea(message);
+    await this.header.selectAssistant(assistant);
+    await this.prompt.enterTextInTextarea(message);
   }
 
   /**
@@ -271,12 +280,12 @@ export class ChatWindow {
   }
 
   async selectAssistantAndUploadFile(assistant, filePath, text) {
-    await header.selectAssistant(assistant);
+    await this.header.selectAssistant(assistant);
     await this.uploadFileOnChat(filePath);
     const fileName = path.basename(filePath);
     console.log(fileName);
     await this.alertMsg.waitFor({ state: "visible", timeout: 10000 });
-    await prompt.enterTextInTextarea(text);
+    await this.prompt.enterTextInTextarea(text);
   }
 
   /**

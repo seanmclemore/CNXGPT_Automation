@@ -6,13 +6,18 @@ const { adminURL } = config.use;
  * Provides methods to interact with elements within the login page.
  */
 export class AdminCenterLoginPage {
-  constructor(page) {
+  constructor(page, url = null) {
+    this.setPage(page, url);
+  }
+
+  setPage(page, url) {
     this.page = page;
+    this.adminURL = url;
   }
 
   async navigateToAdminLogin() {
-    console.log("Environment: " + adminURL);
-    await this.page.goto(adminURL); // Base URL is automatically prefixed
+    console.log("Environment: " + this.adminURL || adminURL);
+    await this.page.goto(this.adminURL || adminURL); // Base URL is automatically prefixed
     console.log("Navigated to the login page.");
   }
 }
