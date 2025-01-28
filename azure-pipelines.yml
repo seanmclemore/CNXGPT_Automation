@@ -14,7 +14,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  - group: automationPipeline 
+  # TODO: to handle other environment later
+  - group: automationPipeline
   - name: sourceDirectory
     value: '$(Build.SourcesDirectory)' 
   - name: searchFolder
@@ -47,7 +48,30 @@ jobs:
       if [ "$(Build.Reason)" == "Schedule" ]; then
         echo "##vso[task.setvariable variable=testTag;]$(regressionTag)"
       elif [ "$(Build.Reason)" == "Manual" ]; then
-        echo "##vso[task.setvariable variable=testTag;]$(testType)"
+        if [ "$(testType)" == "build" ]; then
+          appNameLower=$(echo "$(appName)" | tr '[:upper:]' '[:lower:]')
+          if [[ "$appNameLower" == *"cnxgpt"* ]]; then
+            echo "Tagging for cnxgpt..."
+            echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
+          elif [[ "$appNameLower" == *"ix-hello"* ]]; then
+            echo "Tagging for ixHello..."
+            echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
+          elif [[ "$appNameLower" == *"admincenter"* ]]; then
+            echo "Tagging for Admin Center..."
+            echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
+          elif [[ "$appNameLower" == *"admin-app"* ]]; then
+            echo "Tagging for Admin Center..."
+            echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
+          elif [[ "$appNameLower" == *"sidekick"* ]]; then
+            echo "Tagging for Browse Website..."
+            echo "##vso[task.setvariable variable=testTag;]$(urlValidationTag)"
+          else
+            echo "Unknown app name defaults to smoke tag..."
+            echo "##vso[task.setvariable variable=testTag;]$(smokeTag)"
+          fi
+        else
+          echo "##vso[task.setvariable variable=testTag;]$(testType)"
+        fi
       else
         echo "##vso[task.setvariable variable=testTag;]$(smokeTag)"
       fi
@@ -112,6 +136,13 @@ jobs:
     displayName: 'Run Playwright tests - $(Build.Reason)'
     workingDirectory: '$(sourceDirectory)'
     continueOnError: true
+    env:
+      email: $(VW_EMAIL)
+      password: $(VW_PASSWORD)
+      CNXCHAT_URL: $(CNXCHAT_URL)
+      ADMIN_URL: $(ADMIN_URL)
+      VOICE_URL: $(VOICE_URL)
+      
 
   # Publish test results and generate artifacts
   - task: PublishTestResults@2
