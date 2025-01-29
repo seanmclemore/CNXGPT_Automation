@@ -57,12 +57,13 @@ export class RightSideMenu {
    * @author Sean McLemore
    */
   async openRightSideNav() {
+    await this.page.waitForLoadState("networkidle");
     try {
       const sideNavOpen = await this.sideNavState.isVisible();
       if (sideNavOpen) {
         console.log("Side navigation is closed, opening it now...");
         await this.openSidebarBtn.click();
-        await this.sideNavState.waitFor({ state: "visible", timeout: 5000 });
+        await this.sideNavState.waitFor({ state: "visible" });
         console.log("Side navigation is now open.");
       } else {
         console.log("Side navigation is already open.");
@@ -384,6 +385,8 @@ export class RightSideMenu {
    * @param {string} assistantName - assistant name
    */
   async clickDeleteButton(assistantName) {
+    await this.page.waitForLoadState("networkidle");
+    await this.page.waitForLoadState("domcontentloaded");
     await this.page
       .locator("//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']")
       .click();

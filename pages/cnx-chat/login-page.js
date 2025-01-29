@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
 import config from "../../playwright.config.js";
+const { ChatWindow } = require("../../components/chat-window");
+let chatWindow;
 const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
-
 /**
  * Represents the login section of the web application.
  * Provides methods to interact with elements within the login page.
@@ -16,6 +17,7 @@ export class CnxLoginPage {
     this.signInButton = page.getByTestId("openid");
     this.heading = page.getByRole("heading");
     this.privacyPolicyLink = page.locator("a", { hasText: "Privacy Policy" });
+    chatWindow = new ChatWindow(this.page);
     this.baseURL = url;
   }
 
@@ -77,10 +79,7 @@ export class CnxLoginPage {
       await homePageIcon.waitFor({ state: "visible" });
       console.log("Homepage icon is visible.");
 
-      const productivityMessage = this.page.locator("div.text-token-text-secondary", {
-        hasText: "Accelerating productivity to transform CX",
-      });
-      await productivityMessage.waitFor({ state: "visible", timeout: 30000 });
+      await chatWindow.cxDefaultTitle.waitFor({ state: "visible" });
     } catch (error) {
       console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions

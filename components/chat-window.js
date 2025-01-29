@@ -33,7 +33,9 @@ export class ChatWindow {
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
     this.readAloudTwoBtn = page.locator('button[title="Read aloud"]').last();
     this.readStopTwoBtn = page.getByRole("button", { name: "Stop" }).last();
-    this.cxDefaultTitle = page.locator("div", { hasText: "Say hello to accelerated productivity", }).first();
+    this.cxDefaultTitle = page
+      .locator("div.text-token-text-secondary.max-w-md.text-center.text-xl.font-normal")
+      .first();
     this.header.setPage(this.page);
     this.prompt.setPage(this.page);
     this.leftMenu.setPage(this.page);

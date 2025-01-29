@@ -182,16 +182,15 @@ async function performDuoAuth(page, email, password) {
  */
 async function performGpoAuth(page, email, password) {
   await page.locator("#signInName").fill(email);
-  await page.locator("#password").fill(password);
-  await page.locator("#next").click();
-  await page.locator("#readOnlyEmail_ver_but_send").click();
-  console.log("Waiting for the verification code to arrive...");
-  //await page.waitForTimeout(15000);
-  const continueButton = page.locator('[aria-disabled="false"]#continue');
-
-  await continueButton.waitFor({ state: "visible", timeout: 60000 });
-
-  await continueButton.click();
-  console.log("New Duo authentication completed for homunculicious.");
+  await page.locator("#continue").click();
+  await performDuoAuth(page, email, password);
+  //await page.fill('input[type="email"]', email);
+  //await page.click('input[type="submit"]');
+  //await page.locator("#username").fill(email);
+  //await page.locator('button[type="submit"]').click();
+  //await page.fill("#passwordInput", password);
+  //await page.click("#submitButton");
+  //await page.getByRole("button", { name: "Yes" }).click();
+  //console.log("Waiting for the verification code to arrive...");
 }
 module.exports = globalSetup;
