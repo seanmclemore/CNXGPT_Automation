@@ -11,18 +11,15 @@ import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-le
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 
 export const test = base.extend({
-  adminTab: async ({ context }, use) => {
-    const newTab = await context.newPage();
-    await use(newTab);
-    await newTab.close();
+  adminTab: async ({ page }, use) => {
+    await use(page);
   },
 
   adminCenterLoginPage: async ({ adminTab, adminURL }, use) => {
     const adminCenterloginPage = new AdminCenterLoginPage(adminTab, adminURL);
-    adminCenterloginPage.navigateToAdminLogin();
     await use(adminCenterloginPage);
   },
-  adminCenterTeams: async ({ adminTab }, use) => {
+  adminCenterTeamPage: async ({ adminTab }, use) => {
     const adminCenterTeams = new AdminCenterTeamPage(adminTab);
     await use(adminCenterTeams);
   },

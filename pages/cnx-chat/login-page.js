@@ -1,5 +1,5 @@
-import { expect } from "@playwright/test";
 import config from "../../playwright.config.js";
+import { loginWithout2fa } from "../../utils/login-b2c-helper";
 const { ChatWindow } = require("../../components/chat-window");
 let chatWindow;
 const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
@@ -45,10 +45,6 @@ export class CnxLoginPage {
     await this.signInButton.click();
   }
 
-  async isHeadingVisible() {
-    await expect(this.heading).toBeVisible();
-  }
-
   async tryClickSignInButton() {
     const homePageIcon = this.page.getByTestId("presets-button"); // Using data-testid for the homepage icon
 
@@ -70,11 +66,10 @@ export class CnxLoginPage {
       await this.signInButton.waitFor({ state: "visible" });
       await this.signInButton.click();
       console.log('Clicked the "Sign In" button.');
-
+      await loginWithout2fa(this.page, process.env.email, process.env.password);
       // Wait for navigation to complete
       await this.page.waitForNavigation({ waitUntil: "load" });
       console.log("Navigation to homepage completed.");
-
       // Wait for the homepage icon to be visible
       await homePageIcon.waitFor({ state: "visible" });
       console.log("Homepage icon is visible.");

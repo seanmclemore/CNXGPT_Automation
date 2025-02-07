@@ -48,32 +48,25 @@ async function performLogin(page) {
     await page.goto(baseURL);
     const signInButton = page.getByTestId("openid");
     await signInButton.waitFor({ state: "visible" });
-
     if (await signInButton.isVisible()) {
       await signInButton.click();
-      const currentUrl = page.url();
-      if (currentUrl.includes("homunculicious")) {
-        console.log("Performing login for homunculicious environment...");
-        await performGpoAuth(page, email, password);
-      } else {
-        if (authMethod === "duo") {
-          console.log("Performing login for old environment...");
-          await performDuoAuth(page, email, password);
-        } else if (authMethod === "blockid") {
-          await page.locator("#username").fill(email);
-          await page.locator('button[type="submit"]').click();
-          await page.getByRole("button", { name: "yes" }).waitFor({ state: "visible" });
-          await page.getByRole("button", { name: "Yes" }).click();
-        } else {
-          console.log("Login failed: Unsupported authentication method");
-          return false;
-        }
-      }
-      await page.getByTestId("presets-button").waitFor({ state: "visible" });
-      return true;
-    }
+      // const currentUrl = page.url();
 
-    return false;
+      if (authMethod === "duo") {
+        console.log("Performing login for old environment...");
+        await performDuoAuth(page, email, password);
+      } else if (authMethod === "blockid") {
+        await performBlockIdAuth(page, email);
+      } else {
+        console.log("Login failed: Unsupported authentication method");
+        return false;
+      }
+    } else {
+      console.log("Sign-in button not visible.");
+      return false;
+    }
+    await page.getByTestId("presets-button").waitFor({ state: "visible" });
+    return true;
   } catch (error) {
     console.error("Error during login:", error);
     return false;
@@ -108,11 +101,17 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
+  // Skip global setup if running in homunculicious
+  console.log("I triggered baseURL:", baseURL);
+  if (baseURL.includes("homunculicious")) {
+    console.log("Skipping global setup for homunculicious.");
+    return;
+  }
   // Check if running in CI environment or if session files already exist
   const skipGlobalSetup = process.env.CI || fs.existsSync(statePath);
   if (skipGlobalSetup) {
-    console.log("Skipping global setup.");
-    return; // Skip global setup
+    console.log("Skipping global setup. Session file exists or CI environment detected.");
+    return;
   }
 
   // Launch the browser and create a new context
@@ -154,7 +153,7 @@ async function globalSetup() {
  * @author Sean McLemore
  */
 async function performDuoAuth(page, email, password) {
-  console.log("Performing login for old dou environment...");
+  console.log("Performing login for cnxgpt environment...");
   await page.fill('input[type="email"]', email);
   await page.click('input[type="submit"]');
   await page.locator("#username").fill(email);
@@ -169,28 +168,11 @@ async function performDuoAuth(page, email, password) {
   console.log("Old Duo authentication completed.");
 }
 
-/**
- * Performs GPO authentication by filling in the provided email and password, and completing the Duo authentication flow.
- * Waits for the "Continue" button to become visible before clicking it.
- *
- * @async
- * @param {import('playwright').Page} page - Playwright page object.
- * @param {string} email - User email for sign-in.
- * @param {string} password - User password.
- * @throws {Error} Throws if any action fails or element is not found.
- * @author Sean McLemore
- */
-async function performGpoAuth(page, email, password) {
-  await page.locator("#signInName").fill(email);
-  await page.locator("#continue").click();
-  await performDuoAuth(page, email, password);
-  //await page.fill('input[type="email"]', email);
-  //await page.click('input[type="submit"]');
-  //await page.locator("#username").fill(email);
-  //await page.locator('button[type="submit"]').click();
-  //await page.fill("#passwordInput", password);
-  //await page.click("#submitButton");
-  //await page.getByRole("button", { name: "Yes" }).click();
-  //console.log("Waiting for the verification code to arrive...");
+async function performBlockIdAuth(page, email) {
+  await page.locator("#username").fill(email);
+  await page.locator('button[type="submit"]').click();
+  await page.getByRole("button", { name: "yes" }).waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "Yes" }).click();
 }
+
 module.exports = globalSetup;

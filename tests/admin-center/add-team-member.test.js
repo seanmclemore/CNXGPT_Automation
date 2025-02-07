@@ -85,7 +85,7 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     await assert.assertEquals(expectedRowCount, previousBtnResult.finalCount);
   });
 
-  test("HGPT 112 - Edit a Team Member", async () => {
+  test("HGPT 112 - Edit a Team Member", { tag: ["@adminCenterSmoke"] }, async () => {
     const rowno = 1;
     await adminCenterTeamPage.editSingleTeamMember();
     const teamUpdate = page.getByText("Team Member Updated");
@@ -120,7 +120,7 @@ test.describe("Admin center - Teams - Add Team Member module @adminCenterRegress
     await assert.assertElementVisible(deleteMemberVerify);
   });
 
-  test.only("HGPT 649,652 - Show/Hide all column names in Teams page", async () => {
+  test("HGPT 649,652 - Show/Hide all column names in Teams page", async () => {
     //Hide all the column names
     await adminCenterTeamPage.selectClearCheck();
     await adminCenterTeamPage.showOrHide(false, columnNames);

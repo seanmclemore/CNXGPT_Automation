@@ -92,7 +92,7 @@ test.describe("Check manage assistant functionality", { tag: "@adminCenterRegres
     await manageAssistantPage.deleteAssistant(assistantName);
   });
 
-  test("Create new private assistant using manage assistant page", async () => {
+  test("Create new private assistant using manage assistant page", { tag: ["@adminCenterSmoke"] }, async () => {
     console.log("Create new assistant assistant");
     assistantFieldsObj.name = assistantName;
     assistantFieldsObj.sharedWith = "Private";

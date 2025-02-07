@@ -16,8 +16,7 @@ export class AdminCenterTeamPage {
 
   setPage(page) {
     this.page = page;
-    this.addteamBtn = page.getByText("Add Team");
-    this.admincenterlink = page.getByText("Admin Center");
+    this.addteamBtn = page.getByText("Add Team").first();
     this.enterteamname = page.locator('input[name="model.TeamName"]');
     this.updateBtn = page.getByText("Update");
     this.goBackBtn = page.getByText("Go Back");
@@ -75,10 +74,10 @@ export class AdminCenterTeamPage {
       const isTeamPresent = await this.page.getByText(teamName, { exact: true }).isVisible();
 
       if (isTeamPresent) {
-        console.log(`Team "${teamName}" found. Proceeding with rename.`);
+        console.log(`Team "${teamName}" found. Proceeding with selecting team.`);
         await this.page.getByText(teamName, { exact: true }).click();
       } else {
-        console.log(`Team "${teamName}" not found. Cannot rename.`);
+        console.log(`Team "${teamName}" not found. Cannot select.`);
       }
     } catch (error) {
       console.error("Error finding or clicking team name:", error);
@@ -296,8 +295,7 @@ export class AdminCenterTeamPage {
     const tableBody = await this.page.locator(".divTableBody");
     const targetRow = await tableBody.locator("div.divTableRow").nth(rowNo - 1);
     const memberStatusCell = targetRow.locator(".divTableCell").nth(3);
-    const memberStatusText = await memberStatusCell.textContent();
-    return memberStatusText;
+    return memberStatusCell.textContent();
   }
 
   /*
@@ -481,5 +479,24 @@ export class AdminCenterTeamPage {
       console.log("TokenPendingStatus for single row is changed to True");
     }
     return cellStatus;
+  }
+
+  /**
+   * Finds a button containing the specified user's name and an email address,
+   * and checks if it is visible on the page.
+   *
+   * @async
+   * @param {string} userName - The name of the user to search for.
+   * @returns {Promise<boolean>} - A promise that resolves to `true` if the button is visible, otherwise `false`.
+   * @author Sean Mclemore
+   */
+  async findUserEmail(userName) {
+    //const button = this.page.locator("button:has(span)", {
+    //  hasText: new RegExp(`${userName}.*@`),
+    // });
+    const button = this.page.locator("button.btn.user-select:has(span)").filter({
+      hasText: new RegExp(`${userName}.*@`),
+    });
+    return await button.isVisible();
   }
 }

@@ -4,9 +4,15 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 export default defineConfig({
-  globalSetup: path.resolve(__dirname, "./global-setup.js"),
+  //globalSetup: path.resolve(__dirname, "./global-setup.js"),
+  globalSetup: process.env.CNXCHAT_URL?.includes("homunculicious")
+    ? undefined
+    : path.resolve(__dirname, "./global-setup.js"),
   use: {
-    storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
+    //storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
+    storageState: process.env.CNXCHAT_URL?.includes("homunculicious")
+      ? undefined
+      : path.resolve(__dirname, "./sessions/browser-session.json"),
     baseURL: process.env.CNXCHAT_URL || "https://cnxgpt-qa.azurewebsites.net/c/new",
     adminURL: process.env.ADMIN_URL || "https://cnxchatadmincenter-qa.azurewebsites.net",
     voiceworxURL: process.env.VOICE_URL || "https://portaltest.voiceworx.ai",
