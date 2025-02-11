@@ -44,7 +44,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Data @cnxchatRegression", () => {
+test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -188,7 +188,7 @@ test.describe("Data @cnxchatRegression", () => {
     assistants.forEach((assistant) => {
       test(
         `File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`,
-        { tag: ["@feature=data"] },
+        { tag: ["@cnxchatSmoke", "@productionSmoke"] },
         async () => {
           console.log("Running test for:", assistant);
           const searchText = fileObj.searchText;
@@ -216,7 +216,7 @@ test.describe("Data @cnxchatRegression", () => {
   assistants.forEach((assistant) => {
     test(
       `HGPT-241:Verify downloaded file in the file manager section ${assistant}`,
-      { tag: ["@feature=data"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log("Running test for:", assistant);
         const query = "Generate pdf file with sample employees data and provide download link";

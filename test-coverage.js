@@ -1,29 +1,18 @@
-/**
- * Feature Grouped Report Generator
- *
- * This script processes test files in the specified directory, extracts feature tags and test names,
- * counts the tests associated with each feature, and generates an HTML report with this information.
- * It handles all test files with the extension ".test.js" and supports recursive directory processing.
- *
- * @author Sean McLemore
- */
 const fs = require("fs");
 const path = require("path");
 
-// Define the root directory for test files
-const rootDir = "./tests";
+const filterTag = process.argv[2] || null; // Command-line argument for filtering
 
 // Regex patterns
-const featureRegex = /@feature=([a-zA-Z0-9_-]+)/g; // Match @feature=tag
-const testRegex = /(?:it|test)\s*\(\s*['"`](.*?)['"`]/g; // Match test names
+const featureRegex = /@feature=([a-zA-Z0-9_-]+)/g; // Matches @feature=FeatureName
+const testRegex = /(?:it|test)\s*\(\s*['"`](.*?)['"`],\s*{.*?tag:\s*\[(.*?)\]\s*\}/g; // Matches test("Test Name", { tag: ["@tag1", "@tag2"] })
 
 const featureGroups = {};
 
 /**
- * Extracts feature tags and test names from a test file.
- *
+ * Extracts feature tags and test names with tag filtering.
  * @param {string} file - Path to the test file.
- * @returns {Object} - An object containing an array of feature tags and test names.
+ * @returns {Object} - Feature tags and test names.
  */
 function extractTestInfo(file) {
   const testContent = fs.readFileSync(file, "utf-8");
@@ -32,23 +21,27 @@ function extractTestInfo(file) {
 
   let match;
 
-  // Extract all @feature tags
+  // Extract feature tags
   while ((match = featureRegex.exec(testContent)) !== null) {
     featureTags.add(match[1]);
   }
 
-  // Extract all test names
+  // Extract test cases and ensure proper association with tags
   while ((match = testRegex.exec(testContent)) !== null) {
-    testNames.push(match[1]);
+    const tags = match[2].split(",").map((tag) => tag.trim().replace(/["']/g, "")); // Multiple tags inside the array
+
+    // If filtering is applied, check if the test has the required tag
+    if (!filterTag || tags.includes(filterTag)) {
+      testNames.push(match[1]); // The test description
+    }
   }
 
   return { featureTags: Array.from(featureTags), testNames };
 }
 
 /**
- * Processes all files in a directory and its subdirectories, extracting feature tags and test names.
- *
- * @param {string} dir - Path to the directory.
+ * Processes test files recursively in a directory.
+ * @param {string} dir - The root directory.
  */
 function processDirectory(dir) {
   const files = fs.readdirSync(dir);
@@ -57,98 +50,50 @@ function processDirectory(dir) {
     const fullPath = path.join(dir, file);
 
     if (fs.statSync(fullPath).isDirectory()) {
-      processDirectory(fullPath); // Recurse into subdirectories
+      processDirectory(fullPath); // Recursively process subdirectories
     } else if (fullPath.endsWith(".test.js")) {
-      console.log(`Processing file: ${fullPath}`);
       const { featureTags, testNames } = extractTestInfo(fullPath);
 
       featureTags.forEach((feature) => {
         if (!featureGroups[feature]) {
-          featureGroups[feature] = { count: 0, tests: [] };
+          featureGroups[feature] = { count: 0 };
         }
 
-        // Add test names to the feature group
-        testNames.forEach((test) => {
-          if (!featureGroups[feature].tests.includes(test)) {
-            featureGroups[feature].tests.push(test);
-            featureGroups[feature].count++;
-          }
-        });
+        featureGroups[feature].count += testNames.length;
       });
     }
   });
 }
 
 /**
- * Generates an HTML report summarizing the grouped features and test counts.
- * The report includes a total test count and lists all test names associated with each feature.
+ * Generates a formatted report without the "Test Names" column, and hides unrelated features.
  */
 function generateReport() {
-  const reportPath = "./html-report/feature-grouped-report.html";
+  //console.log("\nFeature Grouped Report");
+  console.log(`\nFeature Grouped Report ${filterTag ? `- ${filterTag}` : ""}`);
+  console.log("---------------------------------");
+  console.log("Feature                  Test Count");
+  console.log("---------------------------------");
 
-  console.log("Generating report...");
-
-  // Calculate total test count
   const totalTestCount = Object.values(featureGroups).reduce((sum, group) => sum + group.count, 0);
 
-  const reportContent = `
-    <html>
-    <head>
-      <title>Feature Grouped Report</title>
-    </head>
-    <body>
-      <h1>Feature Grouped Report</h1>
-      <table border="1">
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th>Test Count</th>
-            <th>Test Names</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${Object.entries(featureGroups)
-            .map(
-              ([feature, { count, tests }]) => `
-            <tr>
-              <td>${feature}</td>
-              <td>${count}</td>
-              <td>${tests.join("<br>")}</td>
-            </tr>
-          `
-            )
-            .join("")}
-          <tr>
-            <td><strong>Total</strong></td>
-            <td><strong>${totalTestCount}</strong></td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-    </body>
-    </html>
-  `;
+  // Only include the features related to the filter tag, if any
+  Object.entries(featureGroups).forEach(([feature, { count }]) => {
+    if (filterTag && count > 0) {
+      console.log(`${feature.padEnd(25)} ${String(count).padEnd(10)}`);
+    } else if (!filterTag) {
+      console.log(`${feature.padEnd(25)} ${String(count).padEnd(10)}`);
+    }
+  });
 
-  // Write the report to an HTML file
-  try {
-    fs.writeFileSync(reportPath, reportContent, "utf-8");
-    console.log(`Feature Grouped Report saved to ${reportPath}`);
-  } catch (error) {
-    console.error("Error writing report file:", error);
-  }
+  console.log("---------------------------------");
+  console.log(`Total                     ${String(totalTestCount).padEnd(10)}`);
 }
 
-// Main function to process the root directory and generate the report
+// Run script
 function main() {
-  try {
-    console.log("Starting test file processing...");
-    processDirectory(rootDir);
-    console.log("Test file processing completed.");
-    generateReport();
-  } catch (error) {
-    console.error("Error during processing:", error);
-  }
+  processDirectory("./tests"); // Update this if needed
+  generateReport();
 }
 
-// Execute the script
 main();

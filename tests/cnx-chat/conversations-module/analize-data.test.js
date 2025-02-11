@@ -26,7 +26,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Analize data @cnxchatRegression", () => {
+test.describe("Analyze data", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
   let header;
@@ -53,7 +53,7 @@ test.describe("Analize data @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-217-Analize data, using ${assistant}`, { tag: ["@feature=conversations"] }, async () => {
+    test(`TC-217-Analyze data, using ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
       console.log("Running test for:", assistant);
 
       await header.selectAssistant(assistant);

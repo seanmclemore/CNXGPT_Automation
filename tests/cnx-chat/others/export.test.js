@@ -3,7 +3,7 @@ import { Assertions } from "../../../utils/assertions";
 import { PageFactory } from "../../../components/pageFactory";
 const fs = require("fs");
 
-test.describe("Export Tests @cnxchatRegression", () => {
+test.describe("Export Tests", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let header;
   let prompt;

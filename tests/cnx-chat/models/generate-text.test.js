@@ -27,7 +27,7 @@ const assistantsFilePath = path.join(__dirname, "../../../test-data/assistants.j
 const assistantsData = JSON.parse(fs.readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate text @cnxchatRegression", () => {
+test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -53,18 +53,22 @@ test.describe("Generate text @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate text based on a conversation ${assistant}`, { tag: ["@feature=models"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText = /28 states/i;
-      const code = "How many states are there in India";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-      );
-    });
+    test(
+      `Generate text based on a conversation ${assistant}`,
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      async () => {
+        console.log("Running test for:", assistant);
+        const searchText = /28 states/i;
+        const code = "How many states are there in India";
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate text based on any topic ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Generate text based on any topic ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /macos|User Interface/i;
       const code = "Explain macOS operating system and its features";
@@ -75,7 +79,7 @@ test.describe("Generate text @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Summarize text ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Summarize text ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const filePath = path.resolve(__dirname, "../../../test-data/ReactJS.txt");
       const code = "summarize text from attached text file in 100 words";
@@ -89,7 +93,7 @@ test.describe("Generate text @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Question Answering ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Question Answering ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Homebrew|brew install node|Open Terminal/i;
       const code = "how to install nodejs in macbook air m2 laptop";
@@ -100,7 +104,7 @@ test.describe("Generate text @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Text Completion - Type an unfinished sentence ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Text Completion - Type an unfinished sentence ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /in a land far away|where everyone lived in harmony|village|sorry/i;
       const code = 'complete this sentence "Once upon a time, in a land far away, there was a village where"';

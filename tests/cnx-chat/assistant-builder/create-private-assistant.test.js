@@ -5,7 +5,7 @@ import { PageFactory } from "../../../components/pageFactory";
 const randomNum = Math.floor(Math.random() * 1000);
 const assistantName = "automation" + randomNum;
 
-test.describe("Create new assistant @cnxchatRegression", () => {
+test.describe("Create new assistant", { tag: ["@feature=private-assistants", "@cnxchatRegression"] }, () => {
   let loginPage;
   let page;
   let rightMenu;
@@ -29,8 +29,8 @@ test.describe("Create new assistant @cnxchatRegression", () => {
     await page.close();
   });
 
-  test("Create a new private assistant", { tag: ["@feature=assistantBuilder"] }, async () => {
+  test("Create a new private assistant", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
     const isDisplayed = await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
-    assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
+    await assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
   });
 });

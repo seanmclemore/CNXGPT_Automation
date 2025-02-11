@@ -28,7 +28,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate Code @cnxchatRegression", () => {
+test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -52,18 +52,22 @@ test.describe("Generate Code @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Validate data Structures and Algorithms ${assistant}`, { tag: ["@feature=models"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText = `binarySearch`;
-      const code = "implement a binary search algorithm in JavaScript.";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
-      );
-    });
+    test(
+      `Validate data Structures and Algorithms ${assistant}`,
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      async () => {
+        console.log("Running test for:", assistant);
+        const searchText = `binarySearch`;
+        const code = "implement a binary search algorithm in JavaScript.";
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
   });
 
   assistants.forEach((assistant) => {
-    test(`Ask the App to generate code in Python ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Ask the App to generate code in Python ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /if number % 2 == 0:|if num % 2 == 0:/i;
       const code = "write a Python function that checks if a number is even or odd";
@@ -74,25 +78,13 @@ test.describe("Generate Code @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Ask the App to generate code in java ${assistant}`, { tag: ["@feature=models"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText = /if \(number % 2 == 0\)|if \(num % 2 == 0\)|public static void main\(String\[\] args\)/i;
-      const code = "write a Java function that checks if a number is even or odd.";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-      );
-    });
-  });
-
-  assistants.forEach((assistant) => {
     test(
-      `Ask the app to generate code that integrates with DB ${assistant}`,
-      { tag: ["@feature=models"] },
+      `Ask the App to generate code in java ${assistant}`,
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log("Running test for:", assistant);
-        const searchText = /mysql.createConnection/i;
-        const code =
-          "Write a piece of javascript code that integrates with a MySQL database to fetch and display user information.";
+        const searchText = /if \(number % 2 == 0\)|if \(num % 2 == 0\)|public static void main\(String\[\] args\)/i;
+        const code = "write a Java function that checks if a number is even or odd.";
         await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
           assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
         );
@@ -101,7 +93,19 @@ test.describe("Generate Code @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(`Ask the app to generate comments and documentation ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Ask the app to generate code that integrates with DB ${assistant}`, async () => {
+      console.log("Running test for:", assistant);
+      const searchText = /mysql.createConnection/i;
+      const code =
+        "Write a piece of javascript code that integrates with a MySQL database to fetch and display user information.";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+      );
+    });
+  });
+
+  assistants.forEach((assistant) => {
+    test(`Ask the app to generate comments and documentation ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText =
         /Adds? two numbers|This function takes two numerical inputs and returns their sum.|add two numerical values/i;
@@ -115,7 +119,7 @@ return a + b`;
   });
 
   assistants.forEach((assistant) => {
-    test(`Give the app a function ask as to refactor it ${assistant}`, { tag: ["@feature=models"] }, async () => {
+    test(`Give the app a function ask as to refactor it ${assistant}`, async () => {
       console.log("Running test for:", assistant);
       const searchText = /sum\(numbers\) | len\(numbers\)|total \/ count/i;
       const code = `def calc_average(numbers):
@@ -133,18 +137,14 @@ Refactor above code`;
   });
 
   assistants.forEach((assistant) => {
-    test(
-      `Validate the app is capable of generating unit tests ${assistant}`,
-      { tag: ["@feature=models"] },
-      async () => {
-        console.log("Running test for:", assistant);
-        const searchText = /import unittest/i;
-        const code = "write unit tests for the following Python function: def add(a, b): return a + b";
-        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-        );
-      }
-    );
+    test(`Validate the app is capable of generating unit tests ${assistant}`, async () => {
+      console.log("Running test for:", assistant);
+      const searchText = /import unittest/i;
+      const code = "write unit tests for the following Python function: def add(a, b): return a + b";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+      );
+    });
   });
 
   assistants.forEach((assistant) => {

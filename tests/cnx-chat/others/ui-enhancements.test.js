@@ -7,7 +7,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("cnxchat UI enhancements @cnxchatRegression", () => {
+test.describe("cnxchat UI enhancements", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let header;
   let prompt;
@@ -29,7 +29,7 @@ test.describe("cnxchat UI enhancements @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test("Verify assistant is selected after refreshing page @testCoverage @feature=others", async () => {
+    test("Verify assistant is selected after refreshing page", async () => {
       console.log(`Running test: ${test.info().title}`);
       await header.selectAssistant(assistant);
       await page.reload();
@@ -39,7 +39,7 @@ test.describe("cnxchat UI enhancements @cnxchatRegression", () => {
     });
   });
 
-  test("Validate header elements @testCoverage", { tag: ["@feature=others"] }, async () => {
+  test("Validate header elements", async () => {
     console.log(`Running test: ${test.info().title}`);
     await leftSideMenu.openLeftSideNav();
     const isStarIconVisible = await header.verifyStarIconIsVisible();

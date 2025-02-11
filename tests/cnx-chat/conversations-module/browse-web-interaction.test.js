@@ -9,7 +9,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Browse website @cnxchatRegression", () => {
+test.describe("Browse website", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let factory;
   let loginPage;
   let assert;
@@ -33,7 +33,7 @@ test.describe("Browse website @cnxchatRegression", () => {
   assistants.forEach((assistant) => {
     test(
       `Verify browse website is returning content for ${assistant}`,
-      { tag: ["@feature=conversations"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         const searchText = /Wikipedia/i;
         const query = "https://www.wikipedia.org/";
@@ -52,7 +52,7 @@ test.describe("Browse website @cnxchatRegression", () => {
   assistants.forEach((assistant) => {
     test(
       `BUG FIX: https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 - Verify browse website is returning content using url with parameters ${assistant}`,
-      { tag: ["@feature=conversations"] },
+      { tag: ["@cnxchatSmoke"] },
       async () => {
         const searchText = /Walmart|Hammer|CAPTCHA/i;
         const query =

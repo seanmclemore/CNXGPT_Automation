@@ -21,24 +21,28 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Analize data @regression", () => {
+test.describe("Analize data", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-217-Analize data, using ${assistant}`, async ({ chatWindow, assert }) => {
-      console.log("Running test for:", assistant);
+    test(
+      `TC-217-Analize data, using ${assistant}`,
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      async ({ chatWindow, assert }) => {
+        console.log("Running test for:", assistant);
 
-      await chatWindow.header.selectAssistant(assistant);
+        await chatWindow.header.selectAssistant(assistant);
 
-      await chatWindow.prompt.enterTextInTextarea(
-        '{"analysis": "positive", "confidence": 0.95} extract value of confidence'
-      );
-      const searchText = "0.95";
-      const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
-      assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
-    });
+        await chatWindow.prompt.enterTextInTextarea(
+          '{"analysis": "positive", "confidence": 0.95} extract value of confidence'
+        );
+        const searchText = "0.95";
+        const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);
+        assert.assertTrue(actualText.includes(searchText), `translation doesn't match for ${assistant}`);
+      }
+    );
   });
 });

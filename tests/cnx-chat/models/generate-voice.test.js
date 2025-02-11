@@ -21,7 +21,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Read text @cnxchatRegression", () => {
+test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
   let header;
   let prompt;
@@ -46,7 +46,7 @@ test.describe("Read text @cnxchatRegression", () => {
   assistants.forEach((assistant) => {
     test(
       `HGPT-373: Verify user is able to read text after typing and sending a message ${assistant}`,
-      { tag: ["@feature=models"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log(`Running test for assistant: ${assistant}`);
 
@@ -66,7 +66,7 @@ test.describe("Read text @cnxchatRegression", () => {
   assistants.forEach((assistant) => {
     test(
       `HGPT-374: Verify user is able to read text from the response ${assistant}`,
-      { tag: ["@feature=models"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log(`Running test for assistant: ${assistant}`);
 

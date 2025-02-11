@@ -146,6 +146,15 @@ The report includes:
 3. List of test names
 
 Execute the following command line to generate html report:
-node test-coverage.js
+node test-coverage.js @cnxchatSmoke
+node test-coverage.js @adminCenterSmoke
+node test-coverage.js @productionSmoke
 
 The Grouped Report will be saved in saved as ./feature-grouped-report.html
+
+# Test tags
+1. @cnxchatRegression
+2. @adminCenterRegression
+3. @adminCenterSmoke
+4. @cnxchatSmoke
+5. @productionSmoke

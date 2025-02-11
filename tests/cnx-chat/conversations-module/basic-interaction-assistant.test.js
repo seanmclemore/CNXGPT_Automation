@@ -10,7 +10,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
-test.describe("Page Interaction Tests @cnxchatRegression", () => {
+test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let loginPage;
   let header;
   let page;
@@ -32,25 +32,21 @@ test.describe("Page Interaction Tests @cnxchatRegression", () => {
   });
 
   assistants.forEach((assistant) => {
-    test(
-      `should interact with the page using assistant ${assistant}`,
-      { tag: ["@feature=conversations"] },
-      async () => {
-        console.log("Running test");
+    test(`should interact with the page using assistant ${assistant}`, { tag: ["@cnxchatSmoke"] }, async () => {
+      console.log("Running test");
 
-        await header.selectAssistant(assistant);
-        await prompt.enterTextInTextarea("Hello!");
-        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
-        const searchText = /Hello!|Hello|How can I assist you today/i;
-        await assert.assertMatchesRegex(actualContent, searchText, "Search text doesn't match for smartData assistant");
-      }
-    );
+      await header.selectAssistant(assistant);
+      await prompt.enterTextInTextarea("Hello!");
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
+      const searchText = /Hello!|Hello|How can I assist you today/i;
+      await assert.assertMatchesRegex(actualContent, searchText, "Search text doesn't match for smartData assistant");
+    });
   });
 
   assistants.forEach((assistant) => {
     test(
       `Copy chat response content using copy button  ${assistant}`,
-      { tag: ["@feature=conversations"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log("Running test");
         await header.selectAssistant(assistant);

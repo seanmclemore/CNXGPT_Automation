@@ -176,7 +176,7 @@ const fileTestArray = [
   },
 ];
 
-test.describe("Data @cnxchatRegression", () => {
+test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
   let chatWindow;
@@ -203,7 +203,7 @@ test.describe("Data @cnxchatRegression", () => {
     assistants.forEach((assistant) => {
       test(
         `Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
-        { tag: ["@feature=data"] },
+        { tag: ["@cnxchatSmoke", "@productionSmoke"] },
         async () => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);

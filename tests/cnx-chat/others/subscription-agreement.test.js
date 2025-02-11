@@ -3,7 +3,7 @@ import { testPolicyPrivacySubscriptionLinks } from "../../../components/cnx-chat
 import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
 import { Assertions } from "../../../utils/assertions";
 
-test.describe("Test Subscription Policy @cnxchatRegression", () => {
+test.describe("Test Subscription Policy", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
 
@@ -17,7 +17,7 @@ test.describe("Test Subscription Policy @cnxchatRegression", () => {
     await page.close();
   });
 
-  test("should display the Subscription Policy pdf", { tag: ["@feature=others"] }, async ({ page }) => {
+  test("should display the Subscription Policy pdf", async ({ page }) => {
     const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Subscription Agreement", "SubscriptionAgreement");
     await assert.assertTrue(isSuccess);
   });

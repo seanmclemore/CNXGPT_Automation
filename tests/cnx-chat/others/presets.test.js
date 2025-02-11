@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import { Assertions } from "../../../utils/assertions";
 import { PageFactory } from "../../../components/pageFactory";
 
-test.describe("Preset Tests @cnxchatRegression", () => {
+test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let header;
   let prompt;
@@ -23,20 +23,20 @@ test.describe("Preset Tests @cnxchatRegression", () => {
     await chatWindow.getAnyContentFromChatResponse("");
   });
 
-  test("Create new preset @testCoverage", { tag: ["@feature=others"] }, async () => {
+  test("Create new preset", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
     console.log("Running test for creating new presets...");
     const isSpanVisible = await header.savePreset("presetName");
     await assert.assertTrue(isSpanVisible, "Preset was not created");
   });
 
-  test("Edit preset @testCoverage", { tag: ["@feature=others"] }, async () => {
+  test("Edit preset @testCoverage", async () => {
     console.log("Running test for editing presets");
 
     await header.savePreset("presetName");
     await header.editPreset("presetName", "editName");
   });
 
-  test("Select default preset @testCoverage", { tag: ["@feature=others"] }, async () => {
+  test("Select default preset @testCoverage", async () => {
     console.log("Running test for editing presets");
 
     await header.savePreset("presetName");

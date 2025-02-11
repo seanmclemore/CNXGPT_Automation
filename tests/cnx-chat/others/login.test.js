@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
 import { Assertions } from "../../../utils/assertions";
 
-test.describe("Test CNX Chat Login Page @cnxchatRegression", () => {
+test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
 
@@ -16,7 +16,7 @@ test.describe("Test CNX Chat Login Page @cnxchatRegression", () => {
     await page.close();
   });
 
-  test("should display the login page elements @testCoverage", { tag: ["@feature=others"] }, async ({ page }) => {
+  test("should display the login page elements @testCoverage", async ({ page }) => {
     try {
       await assert.assertElementVisible(loginPage.signInButton);
 
