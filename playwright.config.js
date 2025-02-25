@@ -53,7 +53,20 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { outputFolder: "html-report", open: "never" }],
-    ["junit", { outputFile: "test-results/firefox-results.xml" }],
-    ["junit", { outputFile: "test-results/chrome-results.xml" }],
+    [
+      "junit",
+      {
+        outputFile: "test-results/chrome-results.xml",
+        suiteTitle: "ixHS Tests",
+        testCase: {
+          name: "{title}",
+          className: "{filepath}",
+          properties: true,
+          attachments: true,
+          steps: true,
+          annotations: true,
+        },
+      },
+    ],
   ],
 });

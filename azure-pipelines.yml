@@ -33,8 +33,8 @@ jobs:
     matrix:
       Chrome:
         browser: 'chrome'
-      Firefox:
-        browser: 'firefox'
+      # Firefox:
+      #   browser: 'firefox'
 
   steps:
   - task: NodeTool@0
@@ -50,6 +50,7 @@ jobs:
       elif [ "$(Build.Reason)" == "Manual" ]; then
         if [ "$(testType)" == "build" ]; then
           appNameLower=$(echo "$(appName)" | tr '[:upper:]' '[:lower:]')
+          echo "The appName is: $appNameLower";
           if [[ "$appNameLower" == *"cnxgpt"* ]]; then
             echo "Tagging for cnxgpt..."
             echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
@@ -137,9 +138,9 @@ jobs:
     workingDirectory: '$(sourceDirectory)'
     continueOnError: true
     env:
-      email: $(VW_EMAIL)
-      password: $(VW_PASSWORD)
-      CNXCHAT_URL: $(CNXCHAT_URL)
+      email: $(CHAT_EMAIL)
+      password: $(CHAT_PASSWORD)
+      CNXCHAT_URL: $(GPO_BASE_URL)
       ADMIN_URL: $(ADMIN_URL)
       VOICE_URL: $(VOICE_URL)
       
@@ -147,11 +148,12 @@ jobs:
   # Publish test results and generate artifacts
   - task: PublishTestResults@2
     inputs:
-      artifactName: '$(browser)TestResults'
       testResultsFormat: 'JUnit'
-      testResultsFiles: 'test-results/$(browser)-results.xml'  
-      searchFolder: '$(searchFolder)'
+      testResultsFiles: 'test-results/$(browser)-results.xml'
+      testRunTitle: 'Playwright Tests'
+      failTaskOnFailedTests: true
     displayName: 'Publish $(browser) Test Results'
+    condition: succeededOrFailed()
     continueOnError: true
 
   - task: PublishPipelineArtifact@1

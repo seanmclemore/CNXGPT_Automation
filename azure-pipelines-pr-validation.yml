@@ -48,7 +48,7 @@ jobs:
     displayName: 'Download session file from Azure Blob Storage'
 
   - script: |
-      echo "Running Playwright tests for changed files..."
+      echo "Running Playwright tests for changed files...CNXCHAT_URL: $CNXCHAT_URL"
       echo "Source:: $(System.PullRequest.SourceBranch)"
       
       # Fetch both branches explicitly
@@ -78,6 +78,9 @@ jobs:
       echo "Test files to run: ${TEST_FILES[@]}"
       if [ ${#TEST_FILES[@]} -gt 0 ]; then
         export CI=true
+        export CNXCHAT_URL=$(GPO_BASE_URL)
+        export email=$(CHAT_EMAIL)
+        export password=$(CHAT_PASSWORD)
         npx playwright test "${TEST_FILES[@]}" --project="chrome"
       else
         echo "No changed test files found."
@@ -86,4 +89,12 @@ jobs:
     env:
       TEAM_ORG: "CNX-GENAI"
       System.AccessToken: $(System.AccessToken)
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: '**/chrome-results.xml'
+      testRunTitle: 'Playwright Pull Request Tests'
+      failTaskOnFailedTests: true
+    condition: succeededOrFailed()
 

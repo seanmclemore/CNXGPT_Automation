@@ -57,7 +57,14 @@ Uncomment the urls you want to use.
 │ │ └── anyOther.spec.js
 │ ├── admin-center
 │ │ └── yourtest.test.js
+│ ├── api
+│ │ ├── assistants
+│ │ │ └── list-assistants.test.js
 │ └── ... // other test files
+├── api-clients
+│ ├── assistant.client.js
+│ ├── base.client.js
+│ └── endpoints.js
 ├── components
 ├── header
 ├── prompt
@@ -158,3 +165,115 @@ The Grouped Report will be saved in saved as ./feature-grouped-report.html
 3. @adminCenterSmoke
 4. @cnxchatSmoke
 5. @productionSmoke
+6. @API
+
+# API Testing Framework
+
+The framework includes a robust API testing infrastructure built on top of Playwright's API testing capabilities, with advanced features for request/response handling and validation.
+
+## Key Features:
+
+1. **Base API Client**: A reusable base client that handles common API operations and authentication
+2. **Client Architecture**: Modular client structure for different API endpoints (e.g., Assistants API)
+3. **Request Interceptors**: Customizable middleware for request modification and logging
+4. **Response Transformers**: Pipeline for response processing and transformation
+5. **Schema Validation**: JSON Schema validation using Ajv
+6. **Retry Mechanism**: Built-in retry logic for failed requests
+
+## Architecture Components:
+
+### 1. Request Interceptors
+- Middleware system for modifying and logging HTTP requests
+- Chain multiple interceptors for complex request processing
+- Built-in logging interceptor for debugging
+- Usage example:
+```javascript
+const client = new BaseApiClient();
+client.requestInterceptor.use(async (config) => {
+  // Add custom headers
+  config.headers['custom-header'] = 'value';
+  return config;
+});
+```
+
+### 2. Response Transformers
+- Pipeline for processing API responses
+- Transform response data before returning to the caller
+- Built-in JSON transformer for automatic parsing
+- Usage example:
+```javascript
+const client = new BaseApiClient();
+client.responseTransformer.use(async (response) => {
+  // Custom response transformation
+  if (response.headers()['content-type']?.includes('application/json')) {
+    response.transformedData = await response.json();
+  }
+  return response;
+});
+```
+
+### 3. Schema Validation
+- JSON Schema validation using Ajv
+- Pre-defined schemas for API responses
+- Automatic validation in API clients
+- Usage example:
+```javascript
+const client = new BaseApiClient();
+const response = await client.getAssistant(id);
+client.validateSchema(response.data, assistantSchema);
+```
+
+## API Client Structure:
+
+1. **Base Client**
+   - Handles common HTTP operations
+   - Manages authentication headers
+   - Implements retry mechanism
+   - Integrates interceptors and transformers
+
+2. **Specialized Clients**
+   - Assistant Client for managing AI assistants
+   - Endpoints configuration for API routes
+   - Custom response handling for specific endpoints
+   - Schema validation integration
+
+## Running API Tests:
+
+1. Run all API tests:
+```bash
+npx playwright test tests/api/ --config=sessions.config.js
+```
+
+2. Run specific API test suite:
+```bash
+npx playwright test tests/api/assistants/ --config=sessions.config.js
+```
+
+3. Run with tags:
+```bash
+npx playwright test --grep @API --config=sessions.config.js
+```
+
+## Code References:
+- Base API Client: 
+```javascript:api-clients/base.client.js
+startLine: 1
+endLine: 122
+```
+- Request Interceptor: 
+```javascript:utils/request-interceptor.js
+startLine: 1
+endLine: 25
+```
+- Response Transformer: 
+```javascript:utils/response-transformer.js
+startLine: 1
+endLine: 26
+```
+- Schema Validation: 
+```javascript:schemas/assistant.schema.js
+startLine: 1
+endLine: 24
+```
+
+The API framework is designed to work seamlessly with the existing UI testing infrastructure while providing specialized tools and patterns for API testing, request/response handling, and data validation.
