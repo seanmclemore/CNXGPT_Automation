@@ -14,8 +14,8 @@ export async function loginWithout2fa(page, email, password) {
   }
   try {
     const currentUrl = page.url();
-    if (!currentUrl.includes("homunculicious")) {
-      console.log("Current URL does not indicate a homunculicious environment. Skipping loginWithout2fa.");
+    if (!currentUrl.includes("business")) {
+      console.log("Current URL does not indicate a GPO environment. Skipping loginWithout2fa.");
       return;
     }
     console.log("Performing login without 2fa...");

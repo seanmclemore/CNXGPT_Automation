@@ -5,12 +5,10 @@ dotenv.config();
 
 export default defineConfig({
   //globalSetup: path.resolve(__dirname, "./global-setup.js"),
-  globalSetup: process.env.CNXCHAT_URL?.includes("homunculicious")
-    ? undefined
-    : path.resolve(__dirname, "./global-setup.js"),
+  globalSetup: process.env.CNXCHAT_URL?.includes("business") ? undefined : path.resolve(__dirname, "./global-setup.js"),
   use: {
     //storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
-    storageState: process.env.CNXCHAT_URL?.includes("homunculicious")
+    storageState: process.env.CNXCHAT_URL?.includes("business")
       ? undefined
       : path.resolve(__dirname, "./sessions/browser-session.json"),
     baseURL: process.env.CNXCHAT_URL || "https://cnxgpt-qa.azurewebsites.net/c/new",

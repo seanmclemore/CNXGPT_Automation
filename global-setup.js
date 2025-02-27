@@ -101,10 +101,10 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
-  // Skip global setup if running in homunculicious
+  // Skip global setup if running in GPO env
   console.log("I triggered baseURL:", baseURL);
-  if (baseURL.includes("homunculicious")) {
-    console.log("Skipping global setup for homunculicious.");
+  if (baseURL.includes("business")) {
+    console.log("Skipping global setup for GPO env.");
     return;
   }
   // Check if running in CI environment or if session files already exist
@@ -169,6 +169,8 @@ async function performDuoAuth(page, email, password) {
 }
 
 async function performBlockIdAuth(page, email) {
+  await page.fill('input[type="email"]', email);
+  await page.locator('input[type="submit"]').click();
   await page.locator("#username").fill(email);
   await page.locator('button[type="submit"]').click();
   await page.getByRole("button", { name: "yes" }).waitFor({ state: "visible" });

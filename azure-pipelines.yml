@@ -29,6 +29,7 @@ variables:
 jobs:
 - job: RunTests
   displayName: 'Run Playwright Tests'
+  timeoutInMinutes: 120
   strategy:
     matrix:
       Chrome:
@@ -127,6 +128,9 @@ jobs:
           exit 0
       fi
       export CI=true
+      echo "Environment: $(cnxChatUrl)"
+      echo "Email: $(CHAT_EMAIL)"
+      echo "Running test suite @$(testTag)"
       npx playwright test --grep @$(testTag) --project=$(browser) --workers=2
       exitCode=$?
 
@@ -140,11 +144,10 @@ jobs:
     env:
       email: $(CHAT_EMAIL)
       password: $(CHAT_PASSWORD)
-      CNXCHAT_URL: $(GPO_BASE_URL)
+      CNXCHAT_URL: $(cnxChatUrl)
       ADMIN_URL: $(ADMIN_URL)
       VOICE_URL: $(VOICE_URL)
       
-
   # Publish test results and generate artifacts
   - task: PublishTestResults@2
     inputs:
