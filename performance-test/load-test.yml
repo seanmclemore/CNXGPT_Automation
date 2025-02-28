@@ -1,0 +1,185 @@
+trigger: none # Only manual triggers allowed
+
+parameters:
+  - name: 'scenario'
+    displayName: 'Load Test Scenario (smokeTest: defaults to 1vu and 1 iteration), loadTest: normal load, rampTest: gradual increase, enduranceTest: long duration, stressTest: system limits, throughputTest: constant rate, soakTest: fixed 2 hours duration, spikeTest: traffic surge)'
+    type: string
+    default: 'smokeTest'
+    values:
+      - smokeTest
+      - loadTest
+      - rampTest
+      - enduranceTest
+      - stressTest
+      - throughputTest
+      - soakTest
+      - spikeTest
+
+  - name: duration
+    displayName: 'Test Duration (minutes)'
+    type: number
+    default: 1
+    values:
+      - 1
+      - 5
+      - 10
+      - 15
+      - 30
+      - 45
+      - 60
+      - 120
+
+  - name: vus
+    displayName: 'Virtual Users'
+    type: number
+    default: 1
+    values:
+      - 1
+      - 5
+      - 10
+      - 25
+      - 50
+      - 100
+      - 250
+      - 500
+      - 600
+      - 1000
+      - 1500
+      - 2000
+
+  - name: iterations
+    displayName: 'Total Number of Iterations (shared across all VUs)'
+    type: number
+    default: 1
+    values:
+      - 1
+      - 10
+      - 50
+      - 100
+      - 250
+      - 500
+      - 1000
+      - 2500
+      - 5000
+      - 10000
+
+  - name: scriptName
+    displayName: 'Test Script Name'
+    type: string
+    default: 'list-assistants.pt.js'
+    values:
+      - 'list-assistants.pt.js'
+      - 'balance.pt.js'
+      - 'access-level.pt.js'
+
+  - name: environment
+    displayName: 'Target Environment'
+    type: string
+    default: 'qa'
+    values:
+      - 'dev'
+      - 'qa'
+      - 'staging'
+      - 'prod'
+
+  - name: authToken
+    displayName: 'Bearer Authentication Token (include "Bearer" prefix)'
+    type: string
+
+  - name: timeoutSeconds
+    displayName: 'Request Timeout (seconds)'
+    type: number
+    default: 30
+
+  - name: sleepDuration
+    displayName: 'Sleep Duration Between Requests (seconds)'
+    type: number
+    default: 1
+
+  - name: debugMode
+    displayName: 'Enable Debug Logging'
+    type: boolean
+    default: false
+
+pool:
+  vmImage: 'macos-latest'
+
+jobs:
+  - job: PerformanceTests
+    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.environment }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min'
+    steps:
+      - bash: |
+          if [ -z "${{ parameters.authToken }}" ]; then
+            echo "##vso[task.logissue type=error]Authentication Token is required"
+            exit 1
+          fi
+        displayName: 'Validate Auth Token'
+
+      - checkout: self
+        displayName: 'Checkout Repository'
+
+      - task: UseNode@1
+        inputs:
+          version: '20.17.0'
+        displayName: 'Install Node.js'
+
+      - script: |
+          brew install k6
+        displayName: 'Install K6'
+        
+      - bash: |
+          case "${{ parameters.scenario }}" in
+            "soakTest")
+              echo "Running extended duration soak test..."
+              DURATION=120
+              ;;
+            "spikeTest")
+              echo "Running spike test with higher VUs..."
+              VUS=$(((${{ parameters.vus }} * 5)))
+              ;;
+            *)
+              DURATION=${{ parameters.duration }}
+              VUS=${{ parameters.vus }}
+              ;;
+          esac
+          
+          echo "##vso[task.setvariable variable=TEST_DURATION]$DURATION"
+          echo "##vso[task.setvariable variable=TEST_VUS]$VUS"
+        displayName: 'Configure Test Parameters'
+
+      - script: |
+          if [ -z "${{ parameters.authToken }}" ]; then
+            echo "Error: Authentication Token is required"
+            exit 1
+          fi
+          
+          SCRIPT_PATH="performance-test/scripts/${{ parameters.scriptName }}"
+          echo "Script path: ${SCRIPT_PATH}"
+          
+          if [ ! -f "${SCRIPT_PATH}" ]; then
+            echo "Error: Script file not found at ${SCRIPT_PATH}"
+            exit 1
+          fi
+          
+          # Run Load Test and export JSON summary
+          k6 run \
+            --tag "testenv=${{ parameters.environment }}" \
+            --tag "buildNumber=$(Build.BuildNumber)" \
+            --tag "scenario=${{ parameters.scenario }}" \
+            --env "environment=${{ parameters.environment }}" \
+            --env "AUTH_TOKEN=${{ parameters.authToken }}" \
+            --env "scenario=${{ parameters.scenario }}" \
+            --env "DURATION=$(TEST_DURATION)m" \
+            --env "VUS=$(TEST_VUS)" \
+            --env "ITERATIONS=${{ parameters.iterations }}" \
+            --env "debugMode=${{ parameters.debugMode }}" \
+            --summary-export=summary.json \
+            "${SCRIPT_PATH}"
+        displayName: 'Run Load Tests and Export JSON Summary'
+
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(System.DefaultWorkingDirectory)/summary.json'
+          ArtifactName: 'LoadTestSummary'
+          publishLocation: 'Container'
+        displayName: 'Publish Load Test Summary as Artifact'

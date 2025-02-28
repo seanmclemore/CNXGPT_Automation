@@ -31,6 +31,9 @@ export default [
     languageOptions: {
       globals: {
         ...globals.browser,
+        __VU: "readonly",
+        __ITER: "readonly",
+        __ENV: "readonly",
         __dirname: true,
         process: true,
         require: true,

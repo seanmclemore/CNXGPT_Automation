@@ -101,8 +101,8 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
-  // Skip global setup if running in GPO env
-  console.log("I triggered baseURL:", baseURL);
+  // Skip global setup if running in homunculicious
+  console.log("Running global setup...", baseURL);
   if (baseURL.includes("business")) {
     console.log("Skipping global setup for GPO env.");
     return;

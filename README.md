@@ -11,8 +11,8 @@ This framework is designed for end-to-end testing using Playwright with JavaScri
 
 # Setup:
 
-1. Intall Node.js latest version
-2. Install Dependencies: Ensure you have all necessary packages installed using: npm init playwright@latest
+1. Intall Node.js latest version, then run: npm install
+2. Install Dependencies: Ensure you have all necessary packages installed using: npx playwright install
 
 # Configuration:
 
@@ -277,3 +277,30 @@ endLine: 24
 ```
 
 The API framework is designed to work seamlessly with the existing UI testing infrastructure while providing specialized tools and patterns for API testing, request/response handling, and data validation.
+
+# Performance Testing with k6
+This repository contains performance tests for the application using k6.
+
+# Running the Performance Test Locally
+To execute a performance test locally, use the following command:
+k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
+
+# Command Breakdown
+k6 run: Executes the k6 test script.
+--env environment=qa: Specifies the test environment (e.g., qa, staging, prod).
+--env scenario=loadTest: Defines the test scenario (e.g., loadTest, stressTest).
+--env DEBUG_MODE=true: Enables debug logging for detailed test execution logs.
+performance-test/scripts/balance.pt.js: The test script being executed.
+
+# Environment Variables
+
+environment:Specifies the target environment for the test (qa, staging, prod).
+scenario:Defines the type of performance test to run (loadTest, stressTest, etc.).
+DEBUG_MODE:	If set to true, enables debug logging for detailed request/response logs.
+
+# Test Scenarios
+The available test scenarios are defined in load-test-scenarios.js. Modify the scenario variable to run different performance tests.
+
+# Logging
+If DEBUG_MODE=true, additional logs, including response times, status codes, and response bodies, will be printed.
+Errors (e.g., 400, 401, 403, 404, 500) will be logged using console.error(), while successful 200 OK responses will be logged using console.log().
