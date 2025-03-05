@@ -83,7 +83,7 @@ parameters:
       - 'prod'
 
   - name: authToken
-    displayName: 'Bearer Authentication Token (include "Bearer" prefix)'
+    displayName: 'Bearer Authentication Token (exclude "Bearer" prefix)'
     type: string
 
   - name: timeoutSeconds
@@ -161,11 +161,16 @@ jobs:
             exit 1
           fi
           
+          export K6_PROMETHEUS_RW_SERVER_URL="$(K6_PROMETHEUS_RW_SERVER_URL)"
+          export K6_PROMETHEUS_RW_USERNAME="$(K6_PROMETHEUS_RW_USERNAME)"
+          export K6_PROMETHEUS_RW_PASSWORD="$(K6_PROMETHEUS_RW_PASSWORD)"
+
           # Run Load Test and export JSON summary
-          k6 run \
+          k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}"\
             --tag "testenv=${{ parameters.environment }}" \
             --tag "buildNumber=$(Build.BuildNumber)" \
             --tag "scenario=${{ parameters.scenario }}" \
+            --env "RUN_ID=$(Build.BuildNumber)" \
             --env "environment=${{ parameters.environment }}" \
             --env "AUTH_TOKEN=${{ parameters.authToken }}" \
             --env "scenario=${{ parameters.scenario }}" \
@@ -173,8 +178,8 @@ jobs:
             --env "VUS=$(TEST_VUS)" \
             --env "ITERATIONS=${{ parameters.iterations }}" \
             --env "debugMode=${{ parameters.debugMode }}" \
-            --summary-export=summary.json \
-            "${SCRIPT_PATH}"
+            --summary-export=summary.json 
+            
         displayName: 'Run Load Tests and Export JSON Summary'
 
       - task: PublishBuildArtifacts@1

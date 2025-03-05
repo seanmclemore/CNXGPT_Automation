@@ -31,87 +31,94 @@ export const defaults = {
 };
 
 // Common load test scenarios
-export const getScenarios = (testName) => ({
-  smokeTest: {
-    executor: "shared-iterations",
-    vus: 10,
-    iterations: 10,
-    tags: { testid: `${testName} - Smoke Test` },
-    // Note: A quick test to ensure the system is up and running without errors.
-  },
+export const getScenarios = (testName) => {
+  const runId = __ENV.RUN_ID || "(LOCAL)"; // Use a default if RUN_ID is not provided
+  console.log("RUN_ID", __ENV.RUN_ID);
+  // Create a readable timestamp
+  const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
 
-  loadTest: {
-    executor: "shared-iterations",
-    vus: defaults.VUS,
-    iterations: defaults.ITERATIONS,
-    tags: { testid: `${testName} - Load Test` },
-    // Note: Simulates expected user load to ensure the system can handle it.
-  },
+  return {
+    smokeTest: {
+      executor: "shared-iterations",
+      vus: 10,
+      iterations: 10,
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: A quick test to ensure the system is up and running without errors.
+    },
 
-  rampTest: {
-    executor: "ramping-vus",
-    stages: [
-      { duration: "2m", target: Math.round(defaults.VUS * 0.2) },
-      { duration: "5m", target: Math.round(defaults.VUS * 0.5) },
-      { duration: "10m", target: defaults.VUS },
-      { duration: "5m", target: Math.round(defaults.VUS * 0.5) },
-      { duration: "2m", target: Math.round(defaults.VUS * 0.2) },
-    ],
-    tags: { testid: `${testName} - Ramp Test` },
-    // Note: Gradually increases load to identify performance thresholds.
-  },
+    loadTest: {
+      executor: "shared-iterations",
+      vus: defaults.VUS,
+      iterations: defaults.ITERATIONS,
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Simulates expected user load to ensure the system can handle it.
+    },
 
-  enduranceTest: {
-    executor: "constant-vus",
-    vus: defaults.VUS,
-    duration: defaults.DURATION,
-    tags: { testid: `${testName} - Endurance Test` },
-    // Note: Tests system stability over a prolonged period.
-  },
+    rampTest: {
+      executor: "ramping-vus",
+      stages: [
+        { duration: "2m", target: Math.round(defaults.VUS * 0.2) },
+        { duration: "5m", target: Math.round(defaults.VUS * 0.5) },
+        { duration: "10m", target: defaults.VUS },
+        { duration: "5m", target: Math.round(defaults.VUS * 0.5) },
+        { duration: "2m", target: Math.round(defaults.VUS * 0.2) },
+      ],
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Gradually increases load to identify performance thresholds.
+    },
 
-  stressTest: {
-    executor: "ramping-vus",
-    stages: [
-      { duration: "2m", target: defaults.VUS },
-      { duration: "5m", target: Math.round(defaults.VUS * 2) },
-      { duration: "2m", target: Math.round(defaults.VUS * 3) },
-      { duration: "2m", target: 0 },
-    ],
-    tags: { testid: `${testName} - Stress Test` },
-    // Note: Pushes the system beyond its limits to see how it handles high load.
-  },
+    enduranceTest: {
+      executor: "constant-vus",
+      vus: defaults.VUS,
+      duration: defaults.DURATION,
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Tests system stability over a prolonged period.
+    },
 
-  throughputTest: {
-    executor: "constant-arrival-rate",
-    rate: 100,
-    timeUnit: "1m",
-    duration: defaults.DURATION,
-    preAllocatedVUs: 20,
-    maxVUs: Math.max(defaults.VUS, 20), // Ensure maxVUs is at least 20
-    tags: { testid: `${testName} - Throughput Test` },
-    // Note: Ensures the system can handle a specific number of requests per time unit.
-  },
+    stressTest: {
+      executor: "ramping-vus",
+      stages: [
+        { duration: "2m", target: defaults.VUS },
+        { duration: "5m", target: Math.round(defaults.VUS * 2) },
+        { duration: "2m", target: Math.round(defaults.VUS * 3) },
+        { duration: "2m", target: 0 },
+      ],
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Pushes the system beyond its limits to see how it handles high load.
+    },
 
-  soakTest: {
-    executor: "constant-vus",
-    vus: Math.round(defaults.VUS * 0.5),
-    duration: "2h",
-    tags: { testid: `${testName} - Soak Test` },
-    // Note: Identifies memory leaks and other issues over an extended period.
-  },
+    throughputTest: {
+      executor: "constant-arrival-rate",
+      rate: 100,
+      timeUnit: "1m",
+      duration: defaults.DURATION,
+      preAllocatedVUs: 20,
+      maxVUs: Math.max(defaults.VUS, 20), // Ensure maxVUs is at least 20
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Ensures the system can handle a specific number of requests per time unit.
+    },
 
-  spikeTest: {
-    executor: "ramping-vus",
-    stages: [
-      { duration: "1m", target: Math.round(defaults.VUS * 0.5) },
-      { duration: "30s", target: Math.round(defaults.VUS * 5) },
-      { duration: "1m", target: Math.round(defaults.VUS * 0.5) },
-      { duration: "30s", target: 0 },
-    ],
-    tags: { testid: `${testName} - Spike Test` },
-    // Note: Tests the system's ability to handle sudden and extreme increases in load.
-  },
-});
+    soakTest: {
+      executor: "constant-vus",
+      vus: Math.round(defaults.VUS * 0.5),
+      duration: "2h",
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Identifies memory leaks and other issues over an extended period.
+    },
+
+    spikeTest: {
+      executor: "ramping-vus",
+      stages: [
+        { duration: "1m", target: Math.round(defaults.VUS * 0.5) },
+        { duration: "30s", target: Math.round(defaults.VUS * 5) },
+        { duration: "1m", target: Math.round(defaults.VUS * 0.5) },
+        { duration: "30s", target: 0 },
+      ],
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+      // Note: Tests the system's ability to handle sudden and extreme increases in load.
+    },
+  };
+};
 
 // Common thresholds
 export const thresholds = {
