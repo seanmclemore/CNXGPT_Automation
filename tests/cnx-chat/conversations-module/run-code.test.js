@@ -51,7 +51,7 @@ test.describe("Run code", { tag: ["@feature=conversations", "@cnxchatRegression"
   assistants.forEach((assistant) => {
     test(
       `TC-210-212 -Run code: Submit Python script that adds two numbers. ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      { tag: ["@productionSmoke"] },
       async () => {
         const searchText = "5";
         const code = "Input: print(2 + 3)";

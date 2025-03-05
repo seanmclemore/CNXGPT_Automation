@@ -52,18 +52,14 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] 
   });
 
   assistants.forEach((assistant) => {
-    test(
-      `Validate data Structures and Algorithms ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-      async () => {
-        console.log("Running test for:", assistant);
-        const searchText = `binarySearch`;
-        const code = "implement a binary search algorithm in JavaScript.";
-        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-          assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
-        );
-      }
-    );
+    test(`Validate data Structures and Algorithms ${assistant}`, { tag: ["@productionSmoke"] }, async () => {
+      console.log("Running test for:", assistant);
+      const searchText = `binarySearch`;
+      const code = "implement a binary search algorithm in JavaScript.";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
+      );
+    });
   });
 
   assistants.forEach((assistant) => {

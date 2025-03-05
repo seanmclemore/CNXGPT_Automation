@@ -50,7 +50,6 @@ export class CnxLoginPage {
 
     // Wait for the page to fully load
     await this.page.waitForLoadState("load");
-    await this.page.waitForTimeout(1000);
 
     // Check if the homepage icon is already visible, this validation is needed when running a test
     //for the first time without having an existing session file.
@@ -67,8 +66,6 @@ export class CnxLoginPage {
       await this.signInButton.click();
       console.log('Clicked the "Sign In" button.');
       await loginWithout2fa(this.page, process.env.email, process.env.password);
-      // Wait for navigation to complete
-      await this.page.waitForNavigation({ waitUntil: "load" });
       console.log("Navigation to homepage completed.");
       // Wait for the homepage icon to be visible
       await homePageIcon.waitFor({ state: "visible" });

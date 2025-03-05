@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 import path from "path";
 import * as dotenv from "dotenv";
 dotenv.config();
+const retries = process.env.RETRIES ? parseInt(process.env.RETRIES) : 0;
+const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 2;
 
 export default defineConfig({
   //globalSetup: path.resolve(__dirname, "./global-setup.js"),
@@ -21,7 +23,8 @@ export default defineConfig({
   },
   fullyParallel: true,
   testDir: "tests/",
-  retries: 0,
+  retries: retries,
+  workers: workers,
   timeout: 120000,
   projects: [
     {

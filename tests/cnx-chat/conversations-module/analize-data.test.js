@@ -53,7 +53,7 @@ test.describe("Analyze data", { tag: ["@feature=conversations", "@cnxchatRegress
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-217-Analyze data, using ${assistant}`, { tag: ["@cnxchatSmoke1", "@productionSmoke"] }, async () => {
+    test(`TC-217-Analyze data, using ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
       console.log("Running test for:", assistant);
 
       await header.selectAssistant(assistant);

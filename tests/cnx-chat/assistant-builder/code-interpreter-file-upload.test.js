@@ -89,8 +89,12 @@ test.describe(
       await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload 10 files", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
+    test("TC: Code interpreter: Upload 10 files", { tag: ["@productionSmoke"] }, async () => {
       await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn);
+    });
+
+    test("TC: Code interpreter: Upload single file", { tag: ["@cnxchatSmoke"] }, async () => {
+      await assertionsHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadCodeInterpreterBtn);
     });
   }
 );

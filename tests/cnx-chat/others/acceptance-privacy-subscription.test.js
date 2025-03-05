@@ -16,7 +16,7 @@ test.describe("login links Tests", { tag: ["@feature=other-tests", "@cnxchatRegr
 
   test(
     "Verify policy document is up to date using OCR @cnxchatRegression",
-    { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+    { tag: ["@productionSmoke"] },
     async ({ page }) => {
       const [newTab] = await Promise.all([page.context().waitForEvent("page"), loginPage.clickOnAcceptancePolicy()]);
       await newTab.waitForLoadState("load");

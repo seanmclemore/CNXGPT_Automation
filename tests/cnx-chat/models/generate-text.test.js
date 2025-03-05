@@ -53,18 +53,14 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
   });
 
   assistants.forEach((assistant) => {
-    test(
-      `Generate text based on a conversation ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-      async () => {
-        console.log("Running test for:", assistant);
-        const searchText = /28 states/i;
-        const code = "How many states are there in India";
-        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-        );
-      }
-    );
+    test(`Generate text based on a conversation ${assistant}`, { tag: ["@productionSmoke"] }, async () => {
+      console.log("Running test for:", assistant);
+      const searchText = /28 states/i;
+      const code = "How many states are there in India";
+      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+      );
+    });
   });
 
   assistants.forEach((assistant) => {

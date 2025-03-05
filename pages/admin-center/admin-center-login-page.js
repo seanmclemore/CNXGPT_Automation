@@ -1,6 +1,6 @@
-//import config from "../../playwright.config.js";
+import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
-//const { adminURL } = config.use;
+const { adminURL } = config.use;
 
 /**
  * Represents the login section of the Admin Center web application.
@@ -17,12 +17,13 @@ export class AdminCenterLoginPage {
   }
 
   async navigateToAdminLogin() {
-    console.log("Environment URL: ", this.adminURL);
-    if (!this.adminURL) {
-      throw new Error("adminURL is undefined. Check fixture setup.");
+    const url = this.adminURL || adminURL;
+    console.log("Environment URL: ", url);
+    if (!url) {
+      throw new Error("adminURL is undefined.");
     }
-    await this.page.goto(this.adminURL);
-    console.log("Navigated to the login page.");
+    await this.page.goto(url);
+    console.log("Navigated to:" + url);
 
     await loginWithout2fa(this.page, process.env.email, process.env.password);
   }

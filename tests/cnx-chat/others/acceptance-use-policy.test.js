@@ -17,7 +17,7 @@ test.describe("Test Acceptance Use Policy", { tag: ["@feature=other-tests", "@cn
     await page.close();
   });
 
-  test("should display the Acceptance Use Policy pdf", { tag: ["@cnxchatSmoke"] }, async ({ page }) => {
+  test("should display the Acceptance Use Policy pdf", {}, async ({ page }) => {
     const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Acceptance Use Policy", "AcceptanceUsePolicy");
     await assert.assertTrue(isSuccess);
   });

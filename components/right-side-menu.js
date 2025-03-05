@@ -15,9 +15,7 @@ export class RightSideMenu {
   setPage(page) {
     this.page = page;
     this.header.setPage(this.page);
-    this.assistantBuilderBtn = page.getByRole("button", {
-      name: "Assistants",
-    });
+    this.assistantBuilderBtn = page.locator("#assistant-builder-button");
     this.assistantListBtn = page.locator('[data-testid="select-dropdown-button"]').first();
     this.assistantName = page.locator("#name");
     this.assistantDescription = page.locator("#description");
@@ -63,7 +61,7 @@ export class RightSideMenu {
       if (sideNavOpen) {
         console.log("Side navigation is closed, opening it now...");
         await this.openSidebarBtn.click();
-        await this.sideNavState.waitFor({ state: "visible" });
+        await this.assistantBuilderBtn.waitFor({ state: "visible" });
         console.log("Side navigation is now open.");
       } else {
         console.log("Side navigation is already open.");

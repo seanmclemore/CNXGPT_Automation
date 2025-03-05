@@ -146,7 +146,7 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate a product description ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
+    test(`Generate a product description ${assistant}`, {}, async () => {
       console.log("Running test for:", assistant);
       const searchText = /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
       const code =

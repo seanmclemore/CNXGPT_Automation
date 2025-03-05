@@ -40,7 +40,14 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
-
+const singleFileTestArray = [
+  {
+    extension: ".ts",
+    filePath: resolve(__dirname, "../../../test-data/hello_world.ts"),
+    code: "extract and read the data from the attached .ts file",
+    searchText: /TypeScript|Hello, World|console/i,
+  },
+];
 const fileTestArray = [
   {
     extension: ".csv",
@@ -203,12 +210,27 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
     assistants.forEach((assistant) => {
       test(
         `Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
+        { tag: ["@productionSmoke"] },
+        async () => {
+          console.log("Running test for:", assistant);
+          await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
+          const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
+          await assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
+        }
+      );
+    });
+  });
+
+  singleFileTestArray.forEach((fileObj) => {
+    assistants.forEach((assistant) => {
+      test(
+        `Chat with files, upload single file ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
         { tag: ["@cnxchatSmoke", "@productionSmoke"] },
         async () => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
           const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
-          assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
+          await assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
         }
       );
     });

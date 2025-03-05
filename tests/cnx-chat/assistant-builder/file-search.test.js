@@ -49,7 +49,7 @@ test.describe(
       await page.close();
     });
 
-    test("TC: Upload all files in Group 1 and verify", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
+    test("TC: Upload all files in Group 1 and verify", { tag: ["@productionSmoke"] }, async () => {
       await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadFileSearchBtn);
     });
 
@@ -63,6 +63,10 @@ test.describe(
 
     test("TC: Upload all files in Group 4 and verify", {}, async () => {
       await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadFileSearchBtn);
+    });
+
+    test("File search: Upload single file", { tag: ["@cnxchatSmoke"] }, async () => {
+      await assertionsHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadFileSearchBtn);
     });
   }
 );

@@ -66,7 +66,7 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
   assistants.forEach((assistant) => {
     test(
       `HGPT-374: Verify user is able to read text from the response ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      { tag: ["@productionSmoke"] },
       async () => {
         console.log(`Running test for assistant: ${assistant}`);
 

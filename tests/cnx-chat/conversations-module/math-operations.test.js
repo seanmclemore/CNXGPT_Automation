@@ -50,7 +50,7 @@ test.describe("Math operations", { tag: ["@feature=conversations", "@cnxchatRegr
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-226 - Complex math expressions - ${assistant}`, { tag: ["@cnxchatSmoke"] }, async () => {
+    test(`TC-226 - Complex math expressions - ${assistant}`, {}, async () => {
       const searchText = /-12.0|-12|Evaluate/i;
       const code = "Evaluate the following expression: Input: (3 + 5) * (2 - 8) / 4";
       await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>

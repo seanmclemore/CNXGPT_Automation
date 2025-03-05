@@ -32,7 +32,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
   });
 
   assistants.forEach((assistant) => {
-    test(`should interact with the page using assistant ${assistant}`, { tag: ["@cnxchatSmoke"] }, async () => {
+    test(`should interact with the page using assistant ${assistant}`, {}, async () => {
       console.log("Running test");
 
       await header.selectAssistant(assistant);

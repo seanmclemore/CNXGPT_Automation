@@ -54,7 +54,7 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-186-Perform basic translation ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
+    test(`TC-186-Perform basic translation ${assistant}`, { tag: ["@productionSmoke"] }, async () => {
       const searchText = /Hola mundo|Hola, mundo/i;
       const code = "Translate from english to spanish the following: Hello world";
 
