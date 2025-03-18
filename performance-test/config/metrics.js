@@ -14,4 +14,8 @@ export const metrics = {
   status401: new Counter("status_401"),
   status403: new Counter("status_403"),
   status404: new Counter("status_404"),
+  status500: new Counter("status_500"),
+  status502: new Counter("status_502"),
+  status503: new Counter("status_503"),
+  status504: new Counter("status_504"),
 };

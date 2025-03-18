@@ -146,6 +146,10 @@ export function getTargetUrl(environment) {
       return "https://hello-staging.ixplatform.ai";
     case "prod":
       return "https://hello.ixplatform.ai";
+    case "gpo_qa":
+      return "https://business.qa.homunculicious.com";
+    case "gpo_staging":
+      return "https://business.stg.ixhello.com";
     default:
       throw new Error(`Unknown environment: ${environment}`);
   }

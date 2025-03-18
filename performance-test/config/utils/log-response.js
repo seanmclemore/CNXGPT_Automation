@@ -10,6 +10,9 @@ export function logResponse(statusCode, url, response, debugMode) {
     403: "FORBIDDEN ERROR 403",
     404: "NOT FOUND ERROR 404",
     500: "SERVER ERROR 500",
+    502: "BAD GATEWAY ERROR 502",
+    503: "SERVICE UNAVAILABLE ERROR 503",
+    504: "GATEWAY TIMEOUT ERROR 504",
   };
 
   const statusMessage = statusMessages[statusCode] || `OTHER ERROR - ${statusCode}`;

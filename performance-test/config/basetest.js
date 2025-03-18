@@ -12,6 +12,14 @@ const environment = __ENV.ENVIRONMENT || "qa";
 const baseUrl = getTargetUrl(environment);
 const BEARER_TOKEN = __ENV.AUTH_TOKEN || "";
 
+const cookieParams = {
+  aiUser: __ENV.AI_USER,
+  aslbsa: __ENV.ASLBSA,
+  aslbsacors: __ENV.ASLBSACORS,
+  connectSid: __ENV.CONNECT_SID,
+  aiSession: __ENV.AI_SESSION,
+};
+console.log("cookieParams", cookieParams);
 export function makeGetRequest(endpoint) {
   if (!endpoint) {
     console.error("[ERROR] Endpoint not provided!");
@@ -20,16 +28,40 @@ export function makeGetRequest(endpoint) {
 
   group(`GET ${endpoint}`, () => {
     const url = `${baseUrl}${endpoint}`;
-    const headers = getCommonHeader(`Bearer ${BEARER_TOKEN}`);
+    let requestConfig = {};
+    if (BEARER_TOKEN) {
+      requestConfig = {
+        headers: getCommonHeader(`Bearer ${BEARER_TOKEN}`),
+      };
+      console.log("bearer", requestConfig);
+    } else if (cookieParams.connectSid && cookieParams.aiUser) {
+      requestConfig = {
+        headers: getCommonHeader(),
+        cookies: {
+          ai_user: cookieParams.aiUser,
+          ASLBSA: cookieParams.aslbsa,
+          ASLBSACORS: cookieParams.aslbsacors,
+          "connect.sid": cookieParams.connectSid,
+          ai_session: cookieParams.aiSession,
+        },
+      };
+    } else {
+      console.error("[ERROR] No authentication method available. Provide either Bearer token or valid cookies.");
+      return;
+    }
 
     let response;
     try {
-      response = http.get(url, { headers });
+      response = http.get(url, requestConfig);
       const responseTime = response.timings.duration;
       metrics.responseTime.add(responseTime);
-      metrics.responseSize.add(response.body.length);
+      metrics.responseSize.add(response.body ? response.body.length : 0);
 
       switch (response.status) {
+        case 0:
+          metrics.timeoutErrors.add(1);
+          logResponse(0, url, response, debugMode);
+          break;
         case 200:
           metrics.status200.add(1);
           logResponse(200, url, response, debugMode);
@@ -54,8 +86,21 @@ export function makeGetRequest(endpoint) {
           metrics.serverErrors.add(1);
           logResponse(500, url, response, debugMode);
           break;
+        case 502:
+          metrics.status502.add(1);
+          logResponse(502, url, response, debugMode);
+          break;
+        case 503:
+          metrics.status503.add(1);
+          logResponse(503, url, response, debugMode);
+          break;
+        case 504:
+          metrics.status504.add(1);
+          logResponse(504, url, response, debugMode);
+          break;
         default:
           metrics.otherErrors.add(1);
+          console.log("[Other] response.status", response.status);
           logResponse(response.status, url, response, debugMode);
           break;
       }
@@ -72,6 +117,7 @@ export function makeGetRequest(endpoint) {
         [REQUEST FAILED]
         - Time: ${new Date().toISOString()}
         - Error: ${error.message}
+        - Response: ${JSON.stringify(response, null, 2)}
       `);
     }
 
