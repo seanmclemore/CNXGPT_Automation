@@ -67,8 +67,8 @@ test.describe(
         description: "test",
         instruction: "test",
         model: "gpt-4o",
-        ownerSearchKeyword: "sum",
-        ownerName: "Sumit Agrawal",
+        ownerSearchKeyword: "sea",
+        ownerName: "sean mclemore",
         sharedWith: "Share only with Team",
         teams: ["CNX"],
       };
@@ -91,7 +91,7 @@ test.describe(
         `Create ${assistantData.sharedWith} assistant using manage assistant page and verify it in the cnxgpt app`,
         { tag: ["@feature=integration"] },
         async () => {
-          console.log("navigate to admin portal amanage assistant page");
+          console.log("navigate to admin portal manage assistant page");
           await adminCenterLeftMenu.navigateToManageAssistantsUrl();
           assistantFieldsObj.name = assistantName;
           assistantFieldsObj.model = assistantData.model;

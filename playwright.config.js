@@ -1,17 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "path";
 import * as dotenv from "dotenv";
+import { shouldSkipSessionFile } from "./utils/env-helper.js";
 dotenv.config();
 const retries = process.env.RETRIES ? parseInt(process.env.RETRIES) : 0;
 const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 2;
 
 export default defineConfig({
-  //globalSetup: path.resolve(__dirname, "./global-setup.js"),
-  globalSetup: process.env.CNXCHAT_URL?.includes("business") ? undefined : path.resolve(__dirname, "./global-setup.js"),
+  // Global setup should be skipped for GPO or Smart Reply environments
+  globalSetup: shouldSkipSessionFile() ? undefined : path.resolve(__dirname, "./global-setup.js"),
   use: {
-    //storageState: path.resolve(__dirname, "./sessions/browser-session.json"),
-    storageState: process.env.CNXCHAT_URL?.includes("business")
-      ? undefined
+    storageState: shouldSkipSessionFile()
+      ? undefined // Skip session file for demo env, QA env
       : path.resolve(__dirname, "./sessions/browser-session.json"),
     baseURL: process.env.CNXCHAT_URL || "https://cnxgpt-qa.azurewebsites.net/c/new",
     adminURL: process.env.ADMIN_URL || "https://cnxchatadmincenter-qa.azurewebsites.net",

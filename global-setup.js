@@ -1,10 +1,11 @@
 import config from "./playwright.config.js";
+import { isEmployeeProdEnvironment, shouldSkipSessionFile } from "./utils/env-helper.js";
 const { baseURL } = config.use;
 const { chromium } = require("@playwright/test");
 const fs = require("fs");
 const path = require("path");
-
 const statePath = path.resolve(__dirname, "sessions/browser-session.json");
+
 /**
  * Creates a new browser context.
  *
@@ -101,10 +102,14 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
-  // Skip global setup if running in homunculicious
+  if (!process.env.email.includes("concentrix")) {
+    console.log("Skipping global setup, you are trying to use tests account, please use concentrix account instead.");
+    return;
+  }
+  // Skip global setup if launching smart reply envs
   console.log("Running global setup...", baseURL);
-  if (baseURL.includes("business")) {
-    console.log("Skipping global setup for GPO env.");
+  if (shouldSkipSessionFile()) {
+    console.log("Skipping global setup for GPO environments.");
     return;
   }
   // Check if running in CI environment or if session files already exist
@@ -153,19 +158,33 @@ async function globalSetup() {
  * @author Sean McLemore
  */
 async function performDuoAuth(page, email, password) {
-  console.log("Performing login for cnxgpt environment...");
-  await page.fill('input[type="email"]', email);
-  await page.click('input[type="submit"]');
-  await page.locator("#username").fill(email);
-  await page.locator('button[type="submit"]').click();
+  if (isEmployeeProdEnvironment()) {
+    await page.locator("#signInName").fill(email);
+    await page.locator("#continue").click();
+    await page.fill('input[type="email"]', email);
+    await page.click('input[type="submit"]');
+    await page.locator("#username").fill(email);
 
-  await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
+    await page.locator('button[type="submit"]').click();
+    await page.fill("#passwordInput", password);
+    await page.click("#submitButton");
+    await page.getByRole("button", { name: "Yes" }).click();
+    console.log("authentication for GPO demo-stg completed.");
+  } else {
+    console.log("Performing login for smart reply environment...");
+    await page.fill('input[type="email"]', email);
+    await page.click('input[type="submit"]');
+    await page.locator("#username").fill(email);
+    await page.locator('button[type="submit"]').click();
 
-  await page.fill("#passwordInput", password);
-  await page.click("#submitButton");
+    await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
 
-  await page.getByRole("button", { name: "Yes" }).click();
-  console.log("Old Duo authentication completed.");
+    await page.fill("#passwordInput", password);
+    await page.click("#submitButton");
+
+    await page.getByRole("button", { name: "Yes" }).click();
+    console.log("Old Duo authentication completed.");
+  }
 }
 
 async function performBlockIdAuth(page, email) {

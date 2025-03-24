@@ -13,11 +13,6 @@ export async function loginWithout2fa(page, email, password) {
     throw new Error("Email or password is not defined in the environment variables.");
   }
   try {
-    const currentUrl = page.url();
-    if (!currentUrl.includes("business")) {
-      console.log("Current URL does not indicate a GPO environment. Skipping loginWithout2fa.");
-      return;
-    }
     console.log("Performing login without 2fa...");
     await page.locator("#signInName").fill(email);
     await page.locator("#continue").click();

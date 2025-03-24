@@ -1,5 +1,7 @@
 import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
+import { isEmployeeProdEnvironment, isGpoDemoEnvironment, isGpoEnvironment } from "../../utils/env-helper.js";
+import { validateEmailForEnvironment } from "../../utils/email-validation.js";
 const { ChatWindow } = require("../../components/chat-window");
 let chatWindow;
 const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
@@ -22,8 +24,9 @@ export class CnxLoginPage {
   }
 
   async navigateToLogin() {
-    console.log("Environment: " + this.baseURL || baseURL);
-    await this.page.goto(this.baseURL || baseURL); // Base URL is automatically prefixed
+    const urlToUse = this.baseURL || baseURL;
+    console.log("Environment: " + urlToUse);
+    await this.page.goto(this.baseURL || baseURL); // Navigate if not GPO
     console.log("Navigated to the login page.");
   }
 
@@ -60,12 +63,34 @@ export class CnxLoginPage {
     }
 
     try {
-      // Wait for the sign-in button to be visible, and ensure that there are no ongoing requests.
       await this.page.waitForLoadState("networkidle");
-      await this.signInButton.waitFor({ state: "visible" });
-      await this.signInButton.click();
-      console.log('Clicked the "Sign In" button.');
-      await loginWithout2fa(this.page, process.env.email, process.env.password);
+
+      if (!isEmployeeProdEnvironment()) {
+        await this.signInButton.waitFor({ state: "visible" });
+        await this.signInButton.click();
+      }
+      const email = process.env.email || "";
+      // Switch for handling different environments
+      switch (true) {
+        case isEmployeeProdEnvironment():
+          await validateEmailForEnvironment(this.page, email, "production");
+          break;
+
+        case isGpoEnvironment():
+          await validateEmailForEnvironment(this.page, email, "gpo");
+          await loginWithout2fa(this.page, email, process.env.password);
+          break;
+
+        case isGpoDemoEnvironment(): //GPO DEMO env is the only one which can use test accounts
+          await validateEmailForEnvironment(this.page, email, "gpoDemo");
+          await loginWithout2fa(this.page, email, process.env.password);
+          break;
+
+        default:
+          console.log("Unknown environment detected. Using default login flow.");
+          break;
+      }
+
       console.log("Navigation to homepage completed.");
       // Wait for the homepage icon to be visible
       await homePageIcon.waitFor({ state: "visible" });
