@@ -1,35 +1,10 @@
 import { BaseApiClient } from "./base.client";
 import { Endpoints } from "./endpoints";
-import { assistantSchema } from "../schemas/assistant.schema";
-
+import { assistantSchema, assistantToolsSchema } from "../schemas/assistant.schema";
 export class AssistantsClient extends BaseApiClient {
   constructor(context) {
     super();
     this.context = context;
-  }
-
-  async makeRequest(method, url, data = null, options = {}) {
-    try {
-      const config = {
-        ...options,
-        method: method.toUpperCase(),
-        url,
-      };
-
-      if (data) {
-        config.data = JSON.stringify(data);
-      }
-
-      const response = await this.context[method.toLowerCase()](url, config);
-
-      return {
-        status: response.status(),
-        data: await response.json(),
-      };
-    } catch (error) {
-      console.error(`Error making ${method} request to ${url}:`, error);
-      throw error;
-    }
   }
 
   async createAssistant({
@@ -60,10 +35,12 @@ export class AssistantsClient extends BaseApiClient {
     return this.makeRequest("post", Endpoints.assistants.create, payload);
   }
 
+  // Get a specific assistant by ID
   async getAssistant(id) {
     return this.makeRequest("get", Endpoints.assistants.getById(id));
   }
 
+  // List assistants with query parameters (order, limit, etc.)
   async listAssistants(params = { order: "desc", limit: 100 }) {
     const queryParams = new URLSearchParams({
       ...params,
@@ -78,14 +55,17 @@ export class AssistantsClient extends BaseApiClient {
     return response;
   }
 
+  // Update an existing assistant by ID
   async updateAssistant(id, data) {
     return this.makeRequest("patch", Endpoints.assistants.update(id), data);
   }
 
+  // Delete an assistant by ID
   async deleteAssistant(id) {
     return this.makeRequest("delete", Endpoints.assistants.delete(id));
   }
 
+  // Upload an avatar for an assistant
   async uploadAvatar(assistantId, file, metadata) {
     const formData = new FormData();
     formData.append("file", file);
@@ -103,5 +83,42 @@ export class AssistantsClient extends BaseApiClient {
    */
   validateAssistantsSchema(data) {
     this.validateSchema(data, assistantSchema);
+  }
+
+  validateAssistantsToolsSchema(data) {
+    console.log("Validating assistant tools schema");
+    this.validateSchema(data, assistantToolsSchema);
+    console.log("Finished validating assistant tools schema");
+  }
+  /**
+   * Fetches available actions for the assistant
+   *
+   * @author Sean McLemore
+   * @param {Object} [params={}] - The query parameters to include in the request.
+   * @returns {Promise<Object>} The response data from the API.
+   */
+  async getAssistantActions(params = {}) {
+    const endpoint = Endpoints.assistants.action; // Store the endpoint
+    console.log(`Calling endpoint: ${endpoint}`); // Print the endpoint
+
+    const queryParams = new URLSearchParams(params).toString();
+    console.log(`Resolved Endpoint: ${Endpoints.assistants.action}`);
+    return this.makeRequest("get", `${Endpoints.assistants.action}?${queryParams}`);
+  }
+
+  /**
+   * Fetches available tools for Assistants API.
+   *
+   * @author Sean McLemore
+   * @param {Object} [params={}] - The query parameters to include in the request.
+   * @returns {Promise<Object>} The response data from the API.
+   */
+  async getAssistantTools(params = {}) {
+    const endpoint = Endpoints.assistants.tools; // Store the endpoint
+    console.log(`Calling endpoint: ${endpoint}`); // Print the endpoint
+
+    const queryParams = new URLSearchParams(params).toString();
+    console.log(`Resolved Endpoint: ${Endpoints.assistants.tools}`);
+    return this.makeRequest("get", `${Endpoints.assistants.tools}?${queryParams}`);
   }
 }

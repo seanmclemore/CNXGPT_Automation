@@ -7,9 +7,10 @@ dotenv.config();
 
 export const test = base.extend({
   ENV: { ...process.env },
+
   browserForApi: [
     async ({ browser }, use) => {
-      // This runs once per worker
+      //This runs once per worker
       const context = await browser.newContext();
       const page = await context.newPage();
 
@@ -33,13 +34,16 @@ export const test = base.extend({
     { scope: "worker" },
   ],
 
+  // Fixture to create an API context using the storage state
   apiContext: async ({ browserForApi }, use) => {
     const baseClient = new BaseApiClient();
+    // Use the storage state from the browserForApi fixture to create the API context
     const apiContext = await baseClient.createContext(browserForApi.storageState);
     await use(apiContext);
     await apiContext.dispose();
   },
 
+  // Fixture to provide the AssistantClient with the API context
   assistantClient: async ({ apiContext }, use) => {
     const client = new AssistantsClient(apiContext);
     await use(client);

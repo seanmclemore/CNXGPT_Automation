@@ -6,32 +6,73 @@ import Ajv from "ajv";
 export class BaseApiClient {
   constructor() {
     this.baseURL = process.env.API_BASE_URL || "https://business.qa.homunculicious.com";
-    this.defaultHeaders = {
-      accept: "application/json, text/plain, */*",
-      "accept-language": "en-US,en;q=0.9",
-      "cache-control": "no-cache",
-      "content-type": "application/json",
-      pragma: "no-cache",
-      priority: "u=1, i",
-      "sec-fetch-dest": "empty",
-      "sec-fetch-mode": "cors",
-      "sec-fetch-site": "same-origin",
-    };
 
     this.requestInterceptor = new RequestInterceptor();
     this.responseTransformer = new ResponseTransformer();
     this.ajv = new Ajv({ allErrors: true });
 
-    // Add default interceptors and transformers
     this.requestInterceptor.use(createLoggingInterceptor());
     this.responseTransformer.use(jsonTransformer);
   }
 
+  // Generic method for making requests (GET, POST, PATCH, DELETE)
+  async makeRequest(method, url, data = null, options = {}) {
+    try {
+      const config = {
+        ...options,
+        method: method.toUpperCase(),
+        url,
+      };
+
+      // Check if API_DEBUG is set to true
+      const apiDebugEnabled = process.env.API_DEBUG === "true";
+
+      // Log the request data if available and API_DEBUG is true
+      if (data && apiDebugEnabled) {
+        console.log(`Request Data: ${JSON.stringify(data, null, 2)}`);
+      }
+
+      // Make the request and get the response
+      const response = await this.context[method.toLowerCase()](url, config);
+
+      // Log the status code
+      console.log(`Response Status Code: ${response.status()}`);
+
+      // Log the response content if API_DEBUG is true
+      if (apiDebugEnabled) {
+        const responseData = await response.json();
+        console.log(`Response Data: ${JSON.stringify(responseData, null, 2)}`);
+        return {
+          status: response.status(),
+          data: responseData,
+        };
+      }
+
+      // If API_DEBUG is not enabled, just return the status and data
+      const responseData = await response.json();
+      return {
+        status: response.status(),
+        data: responseData,
+      };
+    } catch (error) {
+      // Enhanced error logging for debugging
+      console.error(`Error making ${method} request to ${url}:`, error);
+
+      // Handle 500 error response from the server if any
+      if (error.response) {
+        const errorDetails = await error.response.json();
+        console.error(`Error Response Data: ${JSON.stringify(errorDetails, null, 2)}`);
+      }
+
+      throw error; // Rethrow the error to ensure it's handled elsewhere
+    }
+  }
+
+  // Create API context with storage state
   async createContext(storageState) {
     const context = await request.newContext({
       baseURL: this.baseURL,
-      extraHTTPHeaders: this.defaultHeaders,
-      storageState,
+      storageState, // Using the authenticated session's storage state
       timeout: parseInt(process.env.API_TIMEOUT || "30000"),
     });
 

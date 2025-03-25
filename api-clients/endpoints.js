@@ -35,5 +35,7 @@ export const Endpoints = {
      * @returns {string} Endpoint URL
      */
     delete: (id) => `${BASE_ASSISTANTS_PATH}/${id}`,
+    action: `${BASE_ASSISTANTS_PATH}/actions`,
+    tools: `${BASE_ASSISTANTS_PATH}/tools`,
   },
 };

@@ -17,3 +17,31 @@ export const assistantSchema = {
     },
   },
 };
+
+export const assistantToolsSchema = {
+  type: "array",
+  items: {
+    type: "object",
+    required: ["name", "pluginKey", "description", "icon", "authConfig"],
+    properties: {
+      name: { type: "string" },
+      pluginKey: { type: "string" },
+      description: { type: "string" },
+      icon: { type: "string" },
+      isAuthRequired: { type: "string" },
+      authConfig: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["authField", "label", "description"],
+          properties: {
+            authField: { type: "string" },
+            label: { type: "string" },
+            description: { type: "string" },
+          },
+        },
+      },
+      authenticated: { type: "boolean" },
+    },
+  },
+};
