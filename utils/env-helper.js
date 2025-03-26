@@ -28,6 +28,10 @@ export const URLs = {
   CNXCHAT_EMPLOYEE_PROD: "https://employee.ixhello.com",
   ADMIN_EMPLOYEE_PROD: "https://admincenter.employee.ixhello.com",
 
+  // Internal Prod Environments
+  CNXCHAT_INTERNAL_PROD: "https://business-02.qa.homunculicious.com",
+  ADMIN_INTERNAL_PROD: "https://admincenter.employee.ixhello.com",
+
   // Other environments
   VOICEWORX: "https://portaltest.voiceworx.ai",
 };
@@ -69,6 +73,9 @@ export function isEmployeeProdEnvironment() {
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_EMPLOYEE_PROD || process.env.ADMIN_URL === URLs.ADMIN_EMPLOYEE_PROD;
 }
 
+export function isInternalProdEnvironment() {
+  return process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD;
+}
 // Check if it's any GPO environment (QA, Prod, dev or the new prod env)
 export function isGpoEnvironment() {
   return isGpoQaEnvironment() || isGpoDevEnvironment() || isGpoProdEnvironment();
@@ -76,5 +83,5 @@ export function isGpoEnvironment() {
 
 // Determine if session files should be skipped
 export function shouldSkipSessionFile() {
-  return isGpoQaEnvironment() || isGpoDemoEnvironment();
+  return isGpoQaEnvironment() || isGpoDemoEnvironment() || isInternalProdEnvironment();
 }

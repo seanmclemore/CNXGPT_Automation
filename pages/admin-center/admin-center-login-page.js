@@ -1,6 +1,11 @@
 import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
-import { isEmployeeProdEnvironment, isGpoDemoEnvironment, isGpoEnvironment } from "../../utils/env-helper.js";
+import {
+  isEmployeeProdEnvironment,
+  isGpoDemoEnvironment,
+  isGpoEnvironment,
+  isInternalProdEnvironment,
+} from "../../utils/env-helper.js";
 import { validateEmailForEnvironment } from "../../utils/email-validation.js";
 const { adminURL } = config.use;
 /**
@@ -31,7 +36,7 @@ export class AdminCenterLoginPage {
 
     // Determine which environment is being used
     switch (true) {
-      case isGpoEnvironment(): {
+      case isGpoEnvironment() || isInternalProdEnvironment(): {
         await validateEmailForEnvironment(this.page, email, "gpo");
         await loginWithout2fa(this.page, email, process.env.password);
         break;
