@@ -45,3 +45,16 @@ export const assistantToolsSchema = {
     },
   },
 };
+
+export const assistantSharingSchema = {
+  type: "object",
+  required: ["sharedWith", "teams"],
+  properties: {
+    sharedWith: { type: "string" },
+    teams: {
+      type: "array",
+      items: { type: "object" },
+      minItems: 0,
+    },
+  },
+};

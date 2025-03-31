@@ -1,12 +1,11 @@
 import { BaseApiClient } from "./base.client";
 import { Endpoints } from "./endpoints";
-import { assistantSchema, assistantToolsSchema } from "../schemas/assistant.schema";
+import { assistantSchema, assistantToolsSchema, assistantSharingSchema } from "../schemas/assistant.schema";
 export class AssistantsClient extends BaseApiClient {
   constructor(context) {
     super();
     this.context = context;
   }
-
   async createAssistant({
     name,
     description,
@@ -17,7 +16,7 @@ export class AssistantsClient extends BaseApiClient {
       category: "CX",
       management: {
         sharedWith: "Private",
-        owners: [null],
+        owners: [],
         teams: [],
       },
     },
@@ -37,7 +36,10 @@ export class AssistantsClient extends BaseApiClient {
 
   // Get a specific assistant by ID
   async getAssistant(id) {
-    return this.makeRequest("get", Endpoints.assistants.getById(id));
+    const queryParams = new URLSearchParams({
+      endpoint: "assistants",
+    }).toString();
+    return this.makeRequest("get", `${Endpoints.assistants.getById(id)}?${queryParams}`);
   }
 
   // List assistants with query parameters (order, limit, etc.)
@@ -62,7 +64,10 @@ export class AssistantsClient extends BaseApiClient {
 
   // Delete an assistant by ID
   async deleteAssistant(id) {
-    return this.makeRequest("delete", Endpoints.assistants.delete(id));
+    const queryParams = new URLSearchParams({
+      endpoint: "assistants",
+    }).toString();
+    return this.makeRequest("delete", `${Endpoints.assistants.delete(id)}?${queryParams}`);
   }
 
   // Upload an avatar for an assistant
@@ -89,6 +94,12 @@ export class AssistantsClient extends BaseApiClient {
     console.log("Validating assistant tools schema");
     this.validateSchema(data, assistantToolsSchema);
     console.log("Finished validating assistant tools schema");
+  }
+
+  validateAssistantFetchSchema(data) {
+    console.log("Validating assistant fetch schema");
+    this.validateSchema(data, assistantSharingSchema);
+    console.log("Finished validating assistant  schema");
   }
   /**
    * Fetches available actions for the assistant
@@ -120,5 +131,9 @@ export class AssistantsClient extends BaseApiClient {
     const queryParams = new URLSearchParams(params).toString();
     console.log(`Resolved Endpoint: ${Endpoints.assistants.tools}`);
     return this.makeRequest("get", `${Endpoints.assistants.tools}?${queryParams}`);
+  }
+
+  async getNonRejectedTeamsForAssistant(id) {
+    return this.makeRequest("get", Endpoints.assistants.getNonRejectedTeamsForAssistantById(id));
   }
 }

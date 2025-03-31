@@ -37,5 +37,6 @@ export const Endpoints = {
     delete: (id) => `${BASE_ASSISTANTS_PATH}/${id}`,
     action: `${BASE_ASSISTANTS_PATH}/actions`,
     tools: `${BASE_ASSISTANTS_PATH}/tools`,
+    getNonRejectedTeamsForAssistantById: (id) => `${BASE_ASSISTANTS_PATH}/getNonRejectedTeamsForAssistant/${id}`,
   },
 };
