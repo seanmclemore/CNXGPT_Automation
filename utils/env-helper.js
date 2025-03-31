@@ -30,7 +30,7 @@ export const URLs = {
 
   // Internal Prod Environments
   CNXCHAT_INTERNAL_PROD: "https://business-02.qa.homunculicious.com",
-  ADMIN_INTERNAL_PROD: "https://admincenter.employee.ixhello.com",
+  ADMIN_INTERNAL_PROD: "https://admincenter-02.qa.homunculicious.com",
 
   // Other environments
   VOICEWORX: "https://portaltest.voiceworx.ai",
@@ -83,5 +83,5 @@ export function isGpoEnvironment() {
 
 // Determine if session files should be skipped
 export function shouldSkipSessionFile() {
-  return isGpoQaEnvironment() || isGpoDemoEnvironment() || isInternalProdEnvironment();
+  return isGpoQaEnvironment() || isGpoDemoEnvironment();
 }

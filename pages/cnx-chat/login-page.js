@@ -70,7 +70,8 @@ export class CnxLoginPage {
     try {
       await this.page.waitForLoadState("networkidle");
 
-      if (!isEmployeeProdEnvironment()) {
+      if (!isEmployeeProdEnvironment() && !isInternalProdEnvironment()) {
+        console.log("Clicking on sign in button");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();
       }
@@ -78,15 +79,18 @@ export class CnxLoginPage {
       // Switch for handling different environments
       switch (true) {
         case isEmployeeProdEnvironment():
+          console.log("Found Employee Production environment");
           await validateEmailForEnvironment(this.page, email, "production");
           break;
 
-        case isGpoEnvironment() || isInternalProdEnvironment():
+        case isGpoEnvironment():
+          console.log("Found GPO environment");
           await validateEmailForEnvironment(this.page, email, "gpo");
           await loginWithout2fa(this.page, email, process.env.password);
           break;
 
         case isGpoDemoEnvironment(): //GPO DEMO env is the only one which can use test accounts
+          console.log("Found DEMO environment");
           await validateEmailForEnvironment(this.page, email, "gpoDemo");
           await loginWithout2fa(this.page, email, process.env.password);
           break;
