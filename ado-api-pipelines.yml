@@ -1,0 +1,134 @@
+# No PR trigger
+trigger: none
+
+schedules:
+- cron: "0 2 * * *"  # Runs every day at 2 AM
+  displayName: 'Daily API Test Run'
+  branches:
+    include:
+      - main
+  always: true
+
+variables:
+  - group: automationPipeline
+  - name: sourceDirectory
+    value: '$(Build.SourcesDirectory)'
+  - name: searchFolder
+    value: '$(System.DefaultWorkingDirectory)'
+
+jobs:
+- job: APITests
+  displayName: 'Run Playwright API Tests'
+  timeoutInMinutes: 30
+  pool:
+    vmImage: 'ubuntu-latest'
+
+  steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+    displayName: 'Install Node.js'
+
+  - script: |
+      npm ci
+      npx playwright install chromium
+    displayName: 'Install Dependencies'
+    workingDirectory: '$(sourceDirectory)'
+
+  - task: AzureCLI@2
+    inputs:
+      azureSubscription: 'CNXGPT_ResourceConnection'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        mkdir -p sessions
+        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name browser-session.json --file sessions/browser-session.json --account-key $(azureStorageKey); then
+            echo "browser-session.json not found, creating a new session file on next test run."
+        else
+            echo "Downloaded browser-session.json"
+        fi
+    displayName: 'Download session file from Azure Blob Storage'
+
+  - script: |
+      export CI=true
+      echo "Environment: $CNXCHAT_URL"
+      echo "Number of Workers: $(numberOfWorkers)"
+      echo "Running API tests with tag: $(testTag)"
+      npx playwright test tests/api/ --grep "$(testTag)" --project=chrome --workers=$(numberOfWorkers)
+    displayName: 'Run Playwright API Tests'
+    workingDirectory: '$(sourceDirectory)'
+    env:
+      email: $(CHAT_EMAIL)
+      password: $(CHAT_PASSWORD)
+      CNXCHAT_URL: $(cnxChatUrl)
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: 'test-results/chrome-results.xml'
+      testRunTitle: 'Playwright API Tests'
+      failTaskOnFailedTests: true
+    displayName: 'Publish Test Results'
+    condition: succeededOrFailed()
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      artifactName: 'htmlReport_$(Build.BuildId)_API'
+      publishLocation: 'pipeline'
+      targetPath: '$(System.DefaultWorkingDirectory)/html-report'
+    displayName: 'Publish HTML Report'
+    condition: succeededOrFailed()
+
+  - powershell: |
+      $testResults = Get-Content "test-results/chrome-results.xml" -Raw
+      $xml = [xml]$testResults
+      
+      # Initialize counters
+      $totalPassed = 0
+      $totalFailed = 0
+      $totalSkipped = 0
+      $totalTests = 0
+      $totalTime = 0
+      
+      # Sum up results from all testsuites
+      foreach ($suite in $xml.testsuites.testsuite) {
+          $totalTests += [int]$suite.tests
+          $totalFailed += [int]$suite.failures + [int]$suite.errors
+          $totalSkipped += [int]$suite.skipped
+          $totalTime += [double]$suite.time
+      }
+      $totalPassed = $totalTests - $totalFailed - $totalSkipped
+      
+      # Format time to minutes and seconds
+      $minutes = [math]::Floor($totalTime / 60)
+      $seconds = [math]::Round($totalTime % 60)
+      $formattedTime = "{0}m {1}s" -f $minutes, $seconds
+      
+      echo "##vso[task.setvariable variable=PASSED_TESTS]$totalPassed"
+      echo "##vso[task.setvariable variable=FAILED_TESTS]$totalFailed"
+      echo "##vso[task.setvariable variable=SKIPPED_TESTS]$totalSkipped"
+      echo "##vso[task.setvariable variable=TOTAL_TESTS]$totalTests"
+      echo "##vso[task.setvariable variable=TEST_DURATION]$formattedTime"
+    displayName: 'Parse Test Results'
+    condition: succeededOrFailed()
+
+  - script: |
+      curl -H "Content-Type: application/json" -d '{
+        "text": "# API Test Results Summary\n\n
+        ## Test Details\n
+        - **App Name:** API Tests\n
+        - **Trigger Type:** $(Build.Reason)\n
+        - **Test Tag:** $(testTag)\n
+        - **Build Number:** $(Build.BuildNumber)\n
+        - **Status:** $(Agent.JobStatus)\n
+        - **URL:** $(cnxChatUrl)\n
+        - **Duration:** $(TEST_DURATION)\n\n
+        ## Test Results\n
+        - ✅ Passed: $(PASSED_TESTS)\n
+        - ❌ Failed: $(FAILED_TESTS)\n
+        - ⏭️ Skipped: $(SKIPPED_TESTS)\n
+        - 📊 Total: $(TOTAL_TESTS)\n\n
+        [View Full HTML Report]($(System.TeamFoundationCollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)&view=artifacts)"
+      }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
+    displayName: 'Post Results to Teams'
+    condition: always()
