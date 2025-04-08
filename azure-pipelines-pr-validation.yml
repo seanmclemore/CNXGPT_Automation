@@ -6,7 +6,7 @@ pr:
       - main
 
 variables:
-  - group: automationPipeline 
+  - group: automationPipeline-gpo-qa 
 
 jobs:
 - job: PRValidation

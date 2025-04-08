@@ -1,3 +1,11 @@
+parameters:
+  - name: environment
+    type: string
+    default: 'gpo-qa'
+    values:
+      - 'gpo-qa'
+      - 'qa'
+
 trigger:
   branches:
     include:
@@ -14,8 +22,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  # TODO: to handle other environment later
-  - group: automationPipeline
+  - group: 'automationPipeline-${{ parameters.environment }}'
   - name: sourceDirectory
     value: '$(Build.SourcesDirectory)' 
   - name: searchFolder
@@ -128,7 +135,7 @@ jobs:
           exit 0
       fi
       export CI=true
-      echo "Environment: $(cnxChatUrl)"
+      echo "Environment: $(CNXCHAT_URL)"
       echo "Email: $(CHAT_EMAIL)"
       echo "Number of workers: $(workers)"
       echo "Number of retries: $(retries)"
@@ -146,7 +153,7 @@ jobs:
     env:
       email: $(CHAT_EMAIL)
       password: $(CHAT_PASSWORD)
-      CNXCHAT_URL: $(cnxChatUrl)
+      CNXCHAT_URL: $(CNXCHAT_URL)
       ADMIN_URL: $(ADMIN_URL)
       VOICE_URL: $(VOICE_URL)
 
@@ -209,6 +216,6 @@ jobs:
       
       # Prepare the message for Teams
       curl -H "Content-Type: application/json" -d '{
-        "text": "Pipeline Test Results Summary ($(browser)):\n- **App Name:** $(appName)\n- **Trigger Type:** $(Build.Reason)\n- **Test Tag:** $(testTag)\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(environment)\n\nView full report here: [HTML Report]($(reportLink))"
+        "text": "Pipeline Test Results Summary ($(browser)):\n- **App Name:** $(appName)\n- **Trigger Type:** $(Build.Reason)\n- **Test Tag:** $(testTag)\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(CNXCHAT_URL)\n\nView full report here: [HTML Report]($(reportLink))"
       }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
     displayName: 'Post Test Results to Teams'
