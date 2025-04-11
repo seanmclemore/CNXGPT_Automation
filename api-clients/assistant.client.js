@@ -34,6 +34,29 @@ export class AssistantsClient extends BaseApiClient {
     return this.makeRequest("post", Endpoints.assistants.create, payload);
   }
 
+  async chatWithAssistant({
+    text,
+    sender = "User",
+    parentMessageId = "00000000-0000-0000-0000-000000000000",
+    model = "gpt-4o",
+    assistant_id,
+  }) {
+    const payload = {
+      text,
+      sender,
+      isCreatedByUser: true,
+      parentMessageId,
+      messageId: crypto.randomUUID(), // Generates a unique message ID
+      error: false,
+      model,
+      assistant_id,
+      endpoint: "assistants",
+      isContinued: false,
+    };
+
+    return this.makeRequest("post", Endpoints.assistants.chat, payload);
+  }
+
   // Get a specific assistant by ID
   async getAssistant(id) {
     const queryParams = new URLSearchParams({

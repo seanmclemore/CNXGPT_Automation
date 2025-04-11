@@ -2,6 +2,7 @@
  * API endpoint configurations for different services
  */
 const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
+const BASE_CONVERSATIONS_PATH = "/api/convos";
 
 export const Endpoints = {
   assistants: {
@@ -38,5 +39,13 @@ export const Endpoints = {
     action: `${BASE_ASSISTANTS_PATH}/actions`,
     tools: `${BASE_ASSISTANTS_PATH}/tools`,
     getNonRejectedTeamsForAssistantById: (id) => `${BASE_ASSISTANTS_PATH}/getNonRejectedTeamsForAssistant/${id}`,
+    chat: `${BASE_ASSISTANTS_PATH}/chat`,
+  },
+  conversations: {
+    //Base endpoint for listing all conversations
+    list: BASE_CONVERSATIONS_PATH,
+    getById: (id) => `${BASE_CONVERSATIONS_PATH}/${id}`,
+    genTitle: `${BASE_CONVERSATIONS_PATH}/gen_title`,
+    delete: `${BASE_CONVERSATIONS_PATH}/clear`,
   },
 };

@@ -1,6 +1,6 @@
 import { request } from "@playwright/test";
 import { RequestInterceptor, createLoggingInterceptor } from "../utils/request-interceptor";
-import { ResponseTransformer, jsonTransformer } from "../utils/response-transformer";
+import { ResponseTransformer, jsonTransformer, eventStreamTransformer } from "../utils/response-transformer";
 import Ajv from "ajv";
 
 export class BaseApiClient {
@@ -13,52 +13,35 @@ export class BaseApiClient {
 
     this.requestInterceptor.use(createLoggingInterceptor());
     this.responseTransformer.use(jsonTransformer);
+    this.responseTransformer.use(eventStreamTransformer);
   }
 
-  // Generic method for making requests (GET, POST, PATCH, DELETE)
+  /**
+   * Makes a standard HTTP request and processes JSON or text/html responses.
+   *
+   * @author Ricci Getuaban
+   * @refactored Sean McLemore
+   * @param {string} method - HTTP method (e.g., "GET", "POST").
+   * @param {string} url - The API endpoint URL.
+   * @param {object|null} [data=null] - Optional request payload.
+   * @param {object} [options={}] - Additional request options (e.g., headers).
+   * @returns {Promise<{status: number, data: any}>} - The response status and parsed data.
+   */
   async makeRequest(method, url, data = null, options = {}) {
     try {
-      const config = {
-        ...options,
-        method: method.toUpperCase(),
-        url,
-        data: data ? data : undefined,
-      };
-
-      // Check if API_DEBUG is set to true
-      const apiDebugEnabled = process.env.API_DEBUG === "true";
-      if (data && apiDebugEnabled) {
-        console.log(`Request Data: ${JSON.stringify(data, null, 2)}`);
-      }
-      // Make the request and get the response
+      const config = this.buildRequestConfig(method, url, data, options);
       const response = await this.context[method.toLowerCase()](url, config);
 
-      console.log(`Response Status Code: ${response.status()}`);
-      const responseData = await response.json();
-      // Log the response content if API_DEBUG is true
-      if (apiDebugEnabled) {
-        const responseData = await response.json();
-        console.log(`Response Data: ${JSON.stringify(responseData, null, 2)}`);
-        return {
-          status: response.status(),
-          data: responseData,
-        };
-      }
+      const transformed = await this.responseTransformer.transform(response);
 
-      console.log(`Response Data: ${JSON.stringify(responseData, null, 2)}`);
+      const parsedData = transformed.jsonData ?? transformed.eventData ?? (await transformed.text?.()) ?? null;
 
       return {
-        status: response.status(),
-        data: responseData,
+        status: transformed.status(),
+        data: parsedData,
       };
     } catch (error) {
       console.error(`Error making ${method} request to ${url}:`, error);
-
-      if (error.response) {
-        const errorDetails = await error.response.json();
-        console.error(`Error Response Data: ${JSON.stringify(errorDetails, null, 2)}`);
-      }
-
       throw error;
     }
   }
@@ -134,5 +117,24 @@ export class BaseApiClient {
       throw new Error(`Schema validation failed: ${this.ajv.errorsText(validate.errors)}`);
     }
     return true;
+  }
+
+  /**
+   * Builds a standardized HTTP request configuration.
+   *
+   * @author Sean McLemore
+   * @param {string} method - HTTP method (e.g., "GET", "POST").
+   * @param {string} url - The URL to which the request will be sent.
+   * @param {object|null} [data=null] - Optional request body data.
+   * @param {object} [options={}] - Additional request options (e.g., headers).
+   * @returns {object} The complete request configuration object.
+   */
+  buildRequestConfig(method, url, data = null, options = {}) {
+    return {
+      ...options,
+      method: method.toUpperCase(),
+      url,
+      data: data ? data : undefined,
+    };
   }
 }

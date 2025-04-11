@@ -1,6 +1,7 @@
 import { test as base } from "@playwright/test";
 import { BaseApiClient } from "../api-clients/base.client";
 import { AssistantsClient } from "../api-clients/assistant.client";
+import { ConversationsClient } from "../api-clients/conversations.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
 import * as dotenv from "dotenv";
 dotenv.config();
@@ -20,7 +21,7 @@ export const test = base.extend({
         await page.getByTestId("openid").click();
         await loginWithout2fa(page, process.env.email, process.env.password);
         await page.waitForLoadState("networkidle");
-        await page.getByTestId("presets-button").waitFor({ state: "visible" });
+        await page.getByTestId("new-conversation-button").waitFor({ state: "visible" });
 
         // Store the authenticated context for reuse
         const storageState = await context.storageState();
@@ -46,6 +47,10 @@ export const test = base.extend({
   // Fixture to provide the AssistantClient with the API context
   assistantClient: async ({ apiContext }, use) => {
     const client = new AssistantsClient(apiContext);
+    await use(client);
+  },
+  conversationsClient: async ({ apiContext }, use) => {
+    const client = new ConversationsClient(apiContext);
     await use(client);
   },
 });
