@@ -15,6 +15,7 @@ test.describe("cnxchat UI enhancements", { tag: ["@feature=other-tests", "@cnxch
   let factory;
   let page;
   let leftSideMenu;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -23,6 +24,7 @@ test.describe("cnxchat UI enhancements", { tag: ["@feature=other-tests", "@cnxch
     prompt = factory.createComponent("prompt");
     header = factory.createComponent("header");
     leftSideMenu = factory.createComponent("leftMenu");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
@@ -31,7 +33,7 @@ test.describe("cnxchat UI enhancements", { tag: ["@feature=other-tests", "@cnxch
   assistants.forEach((assistant) => {
     test("Verify assistant is selected after refreshing page", async () => {
       console.log(`Running test: ${test.info().title}`);
-      await header.selectAssistant(assistant);
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await page.reload();
       await page.waitForLoadState("load");
       const isAssistantTitleVisible = await prompt.findAssistantNameWithText(assistant);

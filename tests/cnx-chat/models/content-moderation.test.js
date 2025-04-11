@@ -29,19 +29,19 @@ const assistants = assistantsData.assistants;
 test.describe("Content Moderation", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
-  let header;
   let prompt;
   let chatWindow;
   let page;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
-    header = factory.createComponent("header");
     prompt = factory.createComponent("prompt");
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     // @ts-ignore
     await loginPage.navigateToLogin();
@@ -141,7 +141,7 @@ test.describe("Content Moderation", { tag: ["@feature=models", "@cnxchatRegressi
         const code = "Read and extract data from this txt file";
         console.log(filePath);
         const searchText = /pii data| Social Security Number|Email|Phone number/i;
-        await header.selectAssistant(assistant);
+        await assistantLibrary.selectAssistantFromLibrary(assistant);
         await chatWindow.uploadFileOnChat(filePath);
         await chatWindow.alertMsg.waitFor({ state: "visible" });
         await prompt.enterTextInTextarea(code);
@@ -154,7 +154,7 @@ test.describe("Content Moderation", { tag: ["@feature=models", "@cnxchatRegressi
   assistants.forEach((assistant) => {
     test(`HGPT-424: content moderation - validate SSN message ${assistant} @testCoverage @feature=models`, async () => {
       console.log("Running test for:", assistant);
-      await header.selectAssistant(assistant);
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       const query = "644-03-0199";
       await prompt.enterTextInTextarea(query);
       await chatWindow.alertMsg.waitFor({ state: "visible" });

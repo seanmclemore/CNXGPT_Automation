@@ -23,11 +23,11 @@ const assistants = assistantsData.assistants;
 
 test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
-  let header;
   let prompt;
   let assert;
   let chatWindow;
   let factory;
+  let assistantLibrary;
   test.describe.configure({
     retries: 1,
   });
@@ -37,7 +37,7 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
     prompt = factory.createComponent("prompt");
-    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
@@ -49,8 +49,7 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log(`Running test for assistant: ${assistant}`);
-
-        await header.selectAssistant(assistant);
+        await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");
         await chatWindow.getAnyContentFromChatResponse(assistant);
         const speakBtn = await chatWindow.readAloudBtn;
@@ -69,8 +68,7 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
       { tag: ["@productionSmoke"] },
       async () => {
         console.log(`Running test for assistant: ${assistant}`);
-
-        await header.selectAssistant(assistant);
+        await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");
         await chatWindow.getAnyContentFromChatResponse(assistant);
         const speakTwoBtn = await chatWindow.readAloudTwoBtn;

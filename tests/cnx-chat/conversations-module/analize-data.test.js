@@ -29,18 +29,18 @@ const assistants = assistantsData.assistants;
 test.describe("Analyze data", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
-  let header;
   let prompt;
   let chatWindow;
   let page;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
-    header = factory.createComponent("header");
     prompt = factory.createComponent("prompt");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     prompt = new Prompt(page);
     assert = new Assertions(page);
     chatWindow = new ChatWindow(page);
@@ -55,9 +55,7 @@ test.describe("Analyze data", { tag: ["@feature=conversations", "@cnxchatRegress
   assistants.forEach((assistant) => {
     test(`TC-217-Analyze data, using ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
       console.log("Running test for:", assistant);
-
-      await header.selectAssistant(assistant);
-
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await prompt.enterTextInTextarea('{"analysis": "positive", "confidence": 0.95} extract value of confidence');
       const searchText = "0.95";
       const actualText = await chatWindow.getContentFromChatResponse(assistant, searchText);

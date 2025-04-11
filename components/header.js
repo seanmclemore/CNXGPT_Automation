@@ -26,6 +26,7 @@ export class Header {
     this.presetFirstOption = page.locator("div[type=button] div[role=menuitem]").first();
     this.exportShareBtn = page.locator("#export-share");
     this.exportBtn = page.getByRole("button", { name: "Export" });
+    this.createAssistantBtn = page.getByRole("button", { name: "Create Assistant", exact: true });
   }
 
   /**

@@ -22,12 +22,12 @@ import { PageFactory } from "../../../components/pageFactory";
 test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
-  let header;
   let prompt;
   let page;
   let chatWindow;
   let leftSideMenu;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -36,7 +36,7 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
     leftSideMenu = factory.createComponent("leftMenu");
     prompt = factory.createComponent("prompt");
     chatWindow = factory.createComponent("chatWindow");
-    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
 
     // @ts-ignore
@@ -51,7 +51,7 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
 
   test("TC-122-Shared Links through left panel", async () => {
     const promptMessage = "Can you tell me a fun fact?";
-    await header.selectAssistant("SmartDev");
+    await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
     const chatResponse = await chatWindow.captureResponse(promptMessage);
     console.log(chatResponse);
@@ -64,7 +64,7 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
 
   test("TC-123-Shared Links through Export Menu", async () => {
     const promptMessage = "Can you tell me a fun fact?";
-    await header.selectAssistant("SmartDev");
+    await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
     const chatResponse = await chatWindow.captureResponse(promptMessage);
     console.log(chatResponse);
@@ -76,7 +76,7 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
 
   test.skip("TC-119,120-Shared Links through Profile settings", async () => {
     const promptMessage = "Can you tell me a fun fact?";
-    await header.selectAssistant("SmartDev");
+    await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
     const chatResponse = await chatWindow.captureResponse(promptMessage);
     console.log(chatResponse);

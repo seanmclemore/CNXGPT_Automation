@@ -31,18 +31,18 @@ const assistants = assistantsData.assistants;
 test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
-  let header;
   let prompt;
   let chatWindow;
   let page;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
-    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     prompt = factory.createComponent("prompt");
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
@@ -86,8 +86,7 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
 
   assistants.forEach((assistant) => {
     test(`TC-189-Translation: Between Multiple Languages ${assistant}`, async () => {
-      await header.selectAssistant(assistant);
-
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await prompt.enterTextInTextarea(
         'Translate "Good morning" from English to Japanese, Russian, and Arabic to verify correctness.'
       );

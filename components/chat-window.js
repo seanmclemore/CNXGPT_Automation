@@ -1,4 +1,7 @@
 //@ts-check
+
+import { AssistantLibrary } from "./assistant-library";
+
 /**
  * Represents the window section of the chat, where the user can see the actual conversation.
  * Provides methods to interact with elements within this window.
@@ -14,6 +17,7 @@ export class ChatWindow {
   constructor(page) {
     this.page = page;
     this.header = new Header(this.page);
+    this.assstantLibrary = new AssistantLibrary(this.page);
     this.prompt = new Prompt(this.page);
     this.leftMenu = new LeftSideMenu(this.page);
     this.rightMenu = new RightSideMenu(this.page);
@@ -177,7 +181,8 @@ export class ChatWindow {
    */
   async verifyChatResponseByText(assistant, code, searchText, assertionMethod) {
     console.log(`Running test for: ${assistant} with code: ${code}`);
-    await this.header.selectAssistant(assistant);
+    //await this.header.selectAssistant(assistant);
+    await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.prompt.enterTextInTextarea(code);
     // @ts-ignore
     const actualText = await this.getContentFromChatResponse(
@@ -201,7 +206,8 @@ export class ChatWindow {
    */
   async verifyChatResponse(assistant, query, searchText, assertionMethod) {
     console.log(`Running test for: ${assistant} with query: ${query}`);
-    await this.header.selectAssistant(assistant);
+    // await this.header.selectAssistant(assistant);
+    await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.prompt.enterTextInTextarea(query);
     const actualText = await this.getAnyContentFromChatResponse(assistant);
     await assertionMethod(actualText, searchText);
@@ -251,7 +257,8 @@ export class ChatWindow {
    * @author Sean Mclemore
    */
   async sendMessageToAssistant(assistant, message) {
-    await this.header.selectAssistant(assistant);
+    // await this.header.selectAssistant(assistant);
+    await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.prompt.enterTextInTextarea(message);
   }
 
@@ -282,7 +289,8 @@ export class ChatWindow {
   }
 
   async selectAssistantAndUploadFile(assistant, filePath, text) {
-    await this.header.selectAssistant(assistant);
+    //await this.header.selectAssistant(assistant);
+    await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.uploadFileOnChat(filePath);
     const fileName = path.basename(filePath);
     console.log(fileName);

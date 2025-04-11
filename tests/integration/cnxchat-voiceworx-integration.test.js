@@ -21,20 +21,19 @@ test.describe("cnxchat and voiceworx @voiceworXIntegration", () => {
   let cnxchatLoginPage;
   let cnxchatChatWindow;
   let cnxchatPrompt;
-  let cnxchatHeader;
   let assert;
   let factory;
   let voiceworxBlueprint;
   let assistantPublishList;
   let voiceworxCustomAppsPage;
   let cnxchatRightSideMenu;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page }) => {
     factory = new PageFactory(page);
     cnxchatLoginPage = factory.createPage("cnxchatlogin");
     cnxchatChatWindow = factory.createComponent("chatWindow");
     cnxchatPrompt = factory.createComponent("prompt");
-    cnxchatHeader = factory.createComponent("header");
     voiceworxLoginPage = factory.createPage("voiceworxSignInPage");
     voiceworxCustomAppsPage = factory.createPage("voiceworxCustomAppsPage");
     voiceworxBlueprint = factory.createComponent("blueprint");
@@ -44,12 +43,13 @@ test.describe("cnxchat and voiceworx @voiceworXIntegration", () => {
     await voiceworxBlueprint.createAssistant(assistantName, "any description");
     await voiceworxCustomAppsPage.publishVoiceworxAssistant(assistantName);
     cnxchatRightSideMenu = factory.createComponent("rightMenu");
+    assistantLibrary = factory.createComponent("assistantLibrary");
   });
 
   test("Interact with voiceworx assistant from cnxchat", { tag: ["@feature=integration"] }, async () => {
     await cnxchatLoginPage.navigateToLogin();
     await cnxchatLoginPage.tryClickSignInButton();
-    await cnxchatHeader.selectAssistant(assistantName);
+    await assistantLibrary.selectAssistantFromLibrary(assistantName);
     await cnxchatPrompt.enterTextInTextarea("Hello!");
     const actualContent = await cnxchatChatWindow.getAnyContentFromChatResponse(assistantName);
     const searchText = /Hello!|Hello|How can I assist you today/i;

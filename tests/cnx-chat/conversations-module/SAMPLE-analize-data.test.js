@@ -28,14 +28,13 @@ test.describe("Analize data", { tag: ["@feature=conversations", "@cnxchatRegress
   });
 
   assistants.forEach((assistant) => {
-    test(
+    test.skip(
       `TC-217-Analize data, using ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
 
         await chatWindow.header.selectAssistant(assistant);
-
         await chatWindow.prompt.enterTextInTextarea(
           '{"analysis": "positive", "confidence": 0.95} extract value of confidence'
         );

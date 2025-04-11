@@ -3,12 +3,14 @@
  * Provides methods to interact with elements within the sidebar.
  */
 import { validateAlertMessage } from "../utils/e-alerts-helper";
+import { AssistantLibrary } from "./assistant-library";
 const { Header } = require("../components/header");
 
 export class RightSideMenu {
   constructor(page) {
     this.page = page;
     this.header = new Header(this.page);
+    this.assistantLibrary = new AssistantLibrary(this.page);
     this.setPage(this.page);
   }
 
@@ -21,8 +23,8 @@ export class RightSideMenu {
     this.assistantDescription = page.locator("#description");
     this.assistantInstructions = page.locator("#instructions");
     this.listbox = page.locator('ul[role="listbox"]');
-    this.categoryListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(1);
-    this.sharedWithListBtn = page.locator('[data-testid="select-dropdown-button"]').nth(2);
+    this.categoryListBtn = page.getByTestId("assistant-category-select").getByTestId("select-dropdown-button");
+    this.sharedWithListBtn = page.getByTestId("assistant-shared-with-select").getByTestId("select-dropdown-button");
     this.createBtn = page.getByRole("button", { name: "Create", exact: true });
     this.deleteButton = page.getByRole("menuitem", {
       name: "Delete Assistant",
@@ -37,6 +39,7 @@ export class RightSideMenu {
     this.sideNavState = page.locator('div.sidenav [data-collapsed="true"]');
     this.alertMsg = page.getByRole("alert");
     this.fileManagerBtn = page.locator("#files-manager-button");
+    this.searchAssistantInput = page.getByTestId("search-bar-input");
     return this;
   }
 
@@ -254,7 +257,6 @@ export class RightSideMenu {
    */
   async createNewAssistant(name, description, instructions, category, sharedWith, teamName = "") {
     await this.page.waitForLoadState("domcontentloaded");
-    await this.goToCreateNewAssistantForm();
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
     await this.selectSharedWith(sharedWith);
@@ -351,18 +353,13 @@ export class RightSideMenu {
    * @author Sean Mclemore
    */
   async deleteAssistant(assistantName) {
-    await this.header.selectAssistant(assistantName);
-    //assitant panel is hidden
-    //it is clicking on save button instead of delete menu
-    await this.page
-      .locator("div")
-      .filter({ hasText: /^Save$/ })
-      .getByRole("button")
-      .first()
-      .click();
-    await this.deleteButton.waitFor({ state: "visible" });
-    await this.deleteButton.click();
-    await this.page.getByRole("button", { name: "Delete" }).click();
+    await this.page.getByTestId("home-button").first().click();
+    await this.searchAssistantInput.waitFor({ state: "visible" });
+    await this.searchAssistantInput.fill(assistantName);
+    await this.page.getByTestId("assistant-card-menu-button").first().click();
+    await this.page.getByTestId("delete-assistant-button").first().click();
+    await this.page.getByTestId("home-button").click();
+
     console.log("Deleted assistant:" + assistantName);
   }
 
@@ -429,25 +426,19 @@ export class RightSideMenu {
       for (const [index, filePath] of listoffilespath.entries()) {
         const fileName = listofFiles[index];
         console.log(`Uploading file: ${filePath}`);
-
         try {
           await uploadBtnLocator.setInputFiles([filePath]);
-          console.log(`File ${fileName} uploaded.`);
 
-          if (this.saveBtn) {
-            await this.saveBtn.waitFor({ state: "visible" });
-            await this.saveBtn.click();
-            console.log(`Save button clicked after uploading ${fileName}.`);
-          } else {
-            console.error("Save button not found.");
-          }
+          //Added static wait since Save button is not disabled while file is being uploaded and upload process is quite slow
+          await this.page.waitForTimeout(6000);
+
+          //file upload message is not showing while uploading file under file search bug raised IXHS-1887.
+          //await this.page.locator("role=alert", { hasText: "File uploaded and processed successfully" }).waitFor({state:"visible",timeout:20000});
+          console.log(`File ${fileName} uploaded.`);
         } catch (uploadError) {
           console.error(`Error uploading file ${fileName}: ${uploadError.message}. Skipping to next file.`);
         }
-
-        continue;
       }
-
       console.log("File upload process completed.");
     } catch (overallError) {
       console.error("Unexpected error during file upload process:", overallError);
@@ -489,11 +480,11 @@ export class RightSideMenu {
    * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
    * @author Sean Mclemore
    */
-  async verifyUploadedFiles(fileNames) {
+  async verifyUploadedFiles(fileNames, assistantName) {
     const errorMessages = [];
-
-    for (const fileName of fileNames) {
-      try {
+    try {
+      await this.assistantLibrary.editAssistant(assistantName);
+      for (const fileName of fileNames) {
         const fileElement = this.page.locator('div.truncate:has-text("' + fileName + '")');
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
@@ -504,12 +495,12 @@ export class RightSideMenu {
           console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
           errorMessages.push(`Upload failed for ${fileName}`);
         }
-      } catch (error) {
-        console.error(`Error while verifying upload for ${fileName}:`, error);
-        errorMessages.push(`Upload failed for ${fileName}`);
       }
+    } catch (error) {
+      console.error("Error while verifying upload for", error);
+      errorMessages.push("Upload failed for file");
     }
-
+    await this.page.locator("div[title='Cancel']").click();
     return errorMessages;
   }
 

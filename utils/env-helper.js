@@ -74,8 +74,13 @@ export function isEmployeeProdEnvironment() {
 }
 
 export function isInternalProdEnvironment() {
+  console.log(
+    "Is internal envs:",
+    process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD
+  );
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD;
 }
+
 // Check if it's any GPO environment (QA, Prod, dev or the new prod env)
 export function isGpoEnvironment() {
   return isGpoQaEnvironment() || isGpoDevEnvironment() || isGpoProdEnvironment();
@@ -83,5 +88,5 @@ export function isGpoEnvironment() {
 
 // Determine if session files should be skipped
 export function shouldSkipSessionFile() {
-  return isGpoQaEnvironment() || isGpoDemoEnvironment();
+  return isGpoQaEnvironment() || isGpoDemoEnvironment() || isInternalProdEnvironment();
 }

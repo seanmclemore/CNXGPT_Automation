@@ -19,28 +19,27 @@ const assistantName = "QA-Voiceworx" + randomNum;
 let cnxchatLoginPage;
 let cnxchatChatWindow;
 let cnxchatPrompt;
-let cnxchatHeader;
 let assert;
 let factory;
 let cnxchatLeftSideMenu;
 let actualContent;
 let searchText;
+let assistantLibrary;
 
 test.beforeEach(async ({ page }) => {
   factory = new PageFactory(page);
   cnxchatLoginPage = factory.createPage("cnxchatlogin");
   cnxchatChatWindow = factory.createComponent("chatWindow");
   cnxchatPrompt = factory.createComponent("prompt");
-  cnxchatHeader = factory.createComponent("header");
   assert = new Assertions(page);
   cnxchatLeftSideMenu = factory.createComponent("leftMenu");
+  assistantLibrary = factory.createComponent("assistantLibrary");
 });
 
 test("voiceworx-cnxchat: verify conversation history", { tag: ["@feature=integration"] }, async () => {
   await cnxchatLoginPage.navigateToLogin();
   await cnxchatLoginPage.tryClickSignInButton();
-  await cnxchatHeader.selectAssistant("GPT Service Assistant Test 3.1");
-
+  await assistantLibrary.selectAssistantFromLibrary("GPT Service Assistant Test 3.1");
   await cnxchatPrompt.enterTextInTextarea("what is voiceworx?");
   actualContent = await cnxchatChatWindow.getAnyContentFromChatResponse(assistantName);
   searchText = /Hello!|Voiceworx|Voice/i;

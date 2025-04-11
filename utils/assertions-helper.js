@@ -3,6 +3,7 @@ import { PageFactory } from "../components/pageFactory";
 import { Assertions } from "../utils/assertions";
 let rightMenu;
 let factory;
+let assistantLibrary;
 const fileList = resolve(__dirname, "../test-data");
 
 export class AssertionsHelper {
@@ -11,6 +12,7 @@ export class AssertionsHelper {
     factory = new PageFactory(page);
     this.assert = new Assertions(page);
     rightMenu = factory.createComponent("rightMenu");
+    assistantLibrary = factory.createComponent("assistantLibrary");
   }
 
   /**
@@ -27,6 +29,7 @@ export class AssertionsHelper {
    *@author Sean Mclemore
    */
   async uploadAndVerifyFiles(groupFiles, assistantName, uploadBtn) {
+    await assistantLibrary.editAssistant(assistantName);
     for (const file of groupFiles) {
       const filePath = join(fileList, file); // Get the full file path
       console.log(`Uploading file: ${filePath}`);
@@ -34,17 +37,33 @@ export class AssertionsHelper {
       // Trigger the upload for the current file
       await rightMenu.fileUpload(assistantName, [file], [filePath], uploadBtn);
 
-      // Verify the file upload was successful or not
-      const errorMessage = await rightMenu.verifyUploadedFiles([file]);
-      console.log(`ERROR MESSAGES COUNT for ${file}: ${errorMessage.length}`);
-
-      // If there are any errors, perform a soft assertion
-      if (errorMessage.length > 0) {
-        console.log(`Soft assertion for file: ${file}`);
-        await this.assert.softAssert(errorMessage); // Add errors to soft assert
-      } else {
-        console.log(`File ${file} uploaded successfully.`);
+      const uploadingPopup = this.page.locator('div:has-text("uploading"), span:has-text("uploaded")').first();
+      await uploadingPopup.waitFor({ state: "visible" });
+      while (await uploadingPopup.isVisible()) {
+        console.log("Waiting for upload to complete...");
+        await this.page.waitForTimeout(100); // Add a small wait before checking again
       }
+    }
+    if (rightMenu.saveBtn) {
+      await rightMenu.saveBtn.waitFor({ state: "visible" });
+      await rightMenu.saveBtn.click();
+      await rightMenu.alertMsg.waitFor({ state: "hidden", timeout: 5000 });
+      const updatedPopup = this.page.locator('div:has-text("updated")').first();
+      await updatedPopup.waitFor({ state: "visible" });
+      console.log("Save button clicked after uploading files");
+    } else {
+      console.error("Save button not found.");
+    }
+    // Verify the file upload was successful or not
+    const errorMessage = await rightMenu.verifyUploadedFiles(groupFiles, assistantName);
+    console.log(`ERROR MESSAGES COUNT for : ${errorMessage.length}`);
+
+    // If there are any errors, perform a soft assertion
+    if (errorMessage.length > 0) {
+      console.log(`Soft assertion for file: `);
+      await this.assert.softAssert(errorMessage); // Add errors to soft assert
+    } else {
+      console.log(`File uploaded successfully.`);
     }
     await this.assert.checkErrors(); // If there were any soft assertion failures, it will throw and fail the test
   }

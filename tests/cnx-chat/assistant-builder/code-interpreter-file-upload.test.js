@@ -1,9 +1,7 @@
 import { test } from "@playwright/test";
 import { PageFactory } from "../../../components/pageFactory";
 import { AssertionsHelper } from "../../../utils/assertions-helper";
-
-const randomNum = Math.floor(Math.random() * 1000);
-const assistantName = `automation-CodeInterpreter${randomNum}`;
+import { getRandomNumber } from "../../../utils/random-number-helper";
 
 const filesToUploadGroup1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
 
@@ -49,23 +47,33 @@ test.describe(
     let factory;
     let assertionsHelper;
     let uploadCodeInterpreterBtn;
+    let header;
+    let assistantLibrary;
+    let randomNum;
+    let assistantName;
 
     test.beforeEach(async ({ page: p }) => {
       page = p;
       factory = new PageFactory(page);
+      randomNum = getRandomNumber(100, 1000);
+      assistantName = `automation-CodeInterpreter${randomNum}`;
       loginPage = factory.createComponent("login");
       rightMenu = factory.createComponent("rightMenu");
+      header = factory.createComponent("header");
+      assistantLibrary = factory.createComponent("assistantLibrary");
       assertionsHelper = new AssertionsHelper(page);
       uploadCodeInterpreterBtn = rightMenu.fileUploadCodeInterpreterBtn;
       await loginPage.navigateToLogin();
       await loginPage.tryClickSignInButton();
+
+      await header.createAssistantBtn.waitFor({ state: "visible" });
+      await header.createAssistantBtn.click();
+      await assistantLibrary.expandAssistantBuilderIfCollapsed();
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
     });
 
     test.afterEach(async () => {
-      await page.waitForTimeout(3000);
-      await rightMenu.clickDeleteButton(assistantName);
-      console.log("Assistant deleted");
+      await assistantLibrary.deleteAssistant(assistantName);
       await page.close();
     });
 

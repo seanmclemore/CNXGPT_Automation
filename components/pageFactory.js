@@ -22,6 +22,7 @@ import { VoiceworxCustomAppsPage } from "../pages/voiceworx/voiceworx-custom-app
 //Admin center components
 import { AdminCenterLeftPanel } from "./admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
+import { AssistantLibrary } from "./assistant-library";
 
 const { ChatWindow } = require("./chat-window");
 
@@ -57,6 +58,8 @@ export class PageFactory {
         return new AssistantPublishList(this.page);
       case "voiceworxNavigation":
         return new VoiceworxNavigationBar(this.page);
+      case "assistantLibrary":
+        return new AssistantLibrary(this.page);
       default:
         throw new Error(`Unknown page type: ${type}`);
     }

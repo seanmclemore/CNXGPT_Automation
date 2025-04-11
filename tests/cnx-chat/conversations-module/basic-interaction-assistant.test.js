@@ -12,12 +12,12 @@ const assistants = assistantsData.assistants;
 
 test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   let loginPage;
-  let header;
   let page;
   let prompt;
   let assert;
   let chatWindow;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
@@ -25,7 +25,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
     prompt = factory.createComponent("prompt");
-    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
@@ -35,7 +35,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
     test(`should interact with the page using assistant ${assistant}`, {}, async () => {
       console.log("Running test");
 
-      await header.selectAssistant(assistant);
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await prompt.enterTextInTextarea("Hello!");
       const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
       const searchText = /Hello!|Hello|How can I assist you today/i;
@@ -49,7 +49,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async () => {
         console.log("Running test");
-        await header.selectAssistant(assistant);
+        await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");
         const actualContent = await chatWindow.getAnyContentFromChatResponse(assistant);
         const searchText = /Hello!|Hello|How can I assist you today/i;

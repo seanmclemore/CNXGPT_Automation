@@ -32,19 +32,19 @@ const assistants = assistantsData.assistants;
 test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
   let loginPage;
   let assert;
-  let header;
   let prompt;
   let chatWindow;
   let page;
   let factory;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
-    header = factory.createComponent("header");
     prompt = factory.createComponent("prompt");
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     // @ts-ignore
     await loginPage.navigateToLogin();
@@ -63,7 +63,7 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
       const code = "Generate description for this image";
       console.log(filePath);
       const searchText = /nature|sunset|mountain|breathtaking mountain|stunning landscape/i;
-      await header.selectAssistant(assistant);
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await chatWindow.uploadFileOnChat(filePath);
       await page.waitForTimeout(3000);
       await prompt.enterTextInTextarea(code);

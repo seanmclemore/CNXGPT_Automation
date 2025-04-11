@@ -7,8 +7,6 @@ import {
   isInternalProdEnvironment,
 } from "../../utils/env-helper.js";
 import { validateEmailForEnvironment } from "../../utils/email-validation.js";
-const { ChatWindow } = require("../../components/chat-window");
-let chatWindow;
 const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
 /**
  * Represents the login section of the web application.
@@ -24,7 +22,6 @@ export class CnxLoginPage {
     this.signInButton = page.getByTestId("openid");
     this.heading = page.getByRole("heading");
     this.privacyPolicyLink = page.locator("a", { hasText: "Privacy Policy" });
-    chatWindow = new ChatWindow(this.page);
     this.baseURL = url;
   }
 
@@ -54,7 +51,7 @@ export class CnxLoginPage {
   }
 
   async tryClickSignInButton() {
-    const homePageIcon = this.page.getByTestId("presets-button"); // Using data-testid for the homepage icon
+    const homePageIcon = this.page.getByTestId("home-button");
 
     // Wait for the page to fully load
     await this.page.waitForLoadState("load");
@@ -69,8 +66,8 @@ export class CnxLoginPage {
 
     try {
       await this.page.waitForLoadState("networkidle");
-
-      if (!isEmployeeProdEnvironment() && !isInternalProdEnvironment()) {
+      //If you are using an environment which uses session files, then the sign in button should be ignored
+      if (!isEmployeeProdEnvironment()) {
         console.log("Clicking on sign in button");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();
@@ -83,7 +80,7 @@ export class CnxLoginPage {
           await validateEmailForEnvironment(this.page, email, "production");
           break;
 
-        case isGpoEnvironment():
+        case isGpoEnvironment() || isInternalProdEnvironment():
           console.log("Found GPO environment");
           await validateEmailForEnvironment(this.page, email, "gpo");
           await loginWithout2fa(this.page, email, process.env.password);
@@ -104,8 +101,6 @@ export class CnxLoginPage {
       // Wait for the homepage icon to be visible
       await homePageIcon.waitFor({ state: "visible" });
       console.log("Homepage icon is visible.");
-
-      await chatWindow.cxDefaultTitle.waitFor({ state: "visible" });
     } catch (error) {
       console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions

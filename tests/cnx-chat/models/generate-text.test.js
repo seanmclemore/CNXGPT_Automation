@@ -33,14 +33,14 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
   let chatWindow;
   let page;
   let factory;
-  let header;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     chatWindow = factory.createComponent("chatWindow");
-    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     assert = new Assertions(page);
     // @ts-ignore
     await loginPage.navigateToLogin();
@@ -81,7 +81,7 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
       const code = "summarize text from attached text file in 100 words";
       console.log(filePath);
       const searchText = /JavaScript library|React|facebook/i;
-      await header.selectAssistant(assistant);
+      await assistantLibrary.selectAssistantFromLibrary(assistant);
       await chatWindow.uploadFileAndEnterTextOnChat(filePath, code);
       const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
       assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
