@@ -13,11 +13,12 @@ export function getTestOptions() {
     fail(`[ERROR] Scenario for ${scenario} not found. Please check your test configuration.`);
   }
 
-  // Return the test options, using the scenario name as key
+  // Return the test options, using the scenario name as key and including thresholds
   return {
     scenarios: {
       [scenario]: selectedScenario,
     },
+    thresholds: thresholds,
   };
 }
 
@@ -39,7 +40,7 @@ export const getScenarios = (testName) => {
 
   return {
     smokeTest: {
-      executor: "shared-iterations",
+      executor: "per-vu-iterations",
       vus: 10,
       iterations: 10,
       tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
@@ -47,7 +48,7 @@ export const getScenarios = (testName) => {
     },
 
     loadTest: {
-      executor: "shared-iterations",
+      executor: "per-vu-iterations",
       vus: defaults.VUS,
       iterations: defaults.ITERATIONS,
       tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
@@ -119,38 +120,9 @@ export const getScenarios = (testName) => {
     },
   };
 };
-
 // Common thresholds
 export const thresholds = {
-  http_req_duration: ["p(95)<35000"],
+  http_req_duration: [{ threshold: `avg<${__ENV.AVG_RESPONSE_TIME || 25000}`, abortOnFail: true }],
   http_req_failed: ["rate<0.01"],
-  success: ["rate>0.95"],
-  errors: ["rate<0.05"],
-  timeout_errors: ["count<10"],
-  server_500_errors: ["count<10"],
-  response_time: ["p(95)<30000", "p(99)<35000"],
-  requests_per_second: ["rate>=10"],
-  data_transfer_rate: ["rate<1000000"], // 1MB/s
-  validation_errors: ["count<5"],
-  business_logic_errors: ["count<5"],
-  status_401: [{ threshold: "count==0", abortOnFail: true }],
+  http_reqs: ["rate>0"],
 };
-
-export function getTargetUrl(environment) {
-  switch (environment) {
-    case "dev":
-      return "https://ix-hello2.azurewebsites.net";
-    case "qa":
-      return "https://cnxgpt-qa.azurewebsites.net";
-    case "staging":
-      return "https://hello-staging.ixplatform.ai";
-    case "prod":
-      return "https://hello.ixplatform.ai";
-    case "gpo_qa":
-      return "https://business.qa.homunculicious.com";
-    case "gpo_staging":
-      return "https://business.stg.ixhello.com";
-    default:
-      throw new Error(`Unknown environment: ${environment}`);
-  }
-}

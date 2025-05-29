@@ -48,11 +48,12 @@ parameters:
       - 2000
 
   - name: iterations
-    displayName: 'Total Number of Iterations (shared across all VUs)'
+    displayName: 'Total Number of Iterations (per VUs)'
     type: number
     default: 1
     values:
       - 1
+      - 5
       - 10
       - 50
       - 100
@@ -73,16 +74,9 @@ parameters:
       - 'access-level.pt.js'
 
   - name: environment
-    displayName: 'Target Environment'
+    displayName: 'Target Environment URL'
     type: string
-    default: 'qa'
-    values:
-      - 'dev'
-      - 'qa'
-      - 'gpo_qa'
-      - 'staging'
-      - 'gpo_staging'
-      - 'prod'
+    default: 'https://qa-01-employee.ixplatform.ai/'
 
   - name: authToken
     displayName: 'Bearer Authentication Token (exclude "Bearer" prefix)'
@@ -95,9 +89,16 @@ parameters:
     default: 'n/a'
 
   - name: timeoutSeconds
-    displayName: 'Request Timeout (seconds)'
+    displayName: 'HTTP Request Timeout (seconds)'
     type: number
-    default: 30
+    default: 60
+    values:
+      - 5
+      - 10
+      - 30
+      - 60
+      - 120
+      - 300
 
   - name: sleepDuration
     displayName: 'Sleep Duration Between Requests (seconds)'
@@ -109,14 +110,28 @@ parameters:
     type: boolean
     default: false
 
-
+  - name: avgResponseTime
+    displayName: 'Expected Average Response Time (seconds)'
+    type: number
+    default: 25
+    values:
+      - 0.5
+      - 1
+      - 2
+      - 3
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 30
 
 pool:
   vmImage: 'macos-latest'
 
 jobs:
   - job: PerformanceTests
-    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.environment }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min'
+    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min  - ${{ parameters.environment }}'
     steps:
       - bash: |
           if [ "${{ parameters.authToken }}" = "n/a" ] && [ "${{ parameters.cookies }}" = "n/a" ]; then
@@ -256,7 +271,9 @@ jobs:
             --env "DURATION=$(TEST_DURATION)m" \
             --env "VUS=$(TEST_VUS)" \
             --env "ITERATIONS=${{ parameters.iterations }}" \
+            --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
             --env "debugMode=${{ parameters.debugMode }}" \
+            --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
             --summary-export=summary.json 
             
         displayName: 'Run Load Tests and Export JSON Summary'
