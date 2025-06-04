@@ -6,11 +6,12 @@ export const URLs = {
   ADMIN_QA: "https://cnxchatadmincenter-qa.azurewebsites.net",
 
   // GPO QA Environments
-  GPO_QA: "https://business.qa.homunculicious.com",
-  ADMIN_GPO_QA: "https://admincenter.qa.homunculicious.com",
+  GPO_QA: "https://qa-01-employee.ixplatform.ai",
+  ADMIN_GPO_QA: "https://admincenter.qa-01-employee.ixplatform.ai",
 
   //GPO DEV environments
-  ADMIN_GPO_DEV: "https://business.dev.homunculicious.com",
+  CNXCHAT_GPO_DEV: "https://business.dev.homunculicious.com",
+  CNXCHAT_GPO_DEV2: "https://business-02.dev.homunculicious.com",
 
   // Staging Environments
   CNXCHAT_STAGING: "https://hello-staging.ixplatform.ai",
@@ -32,6 +33,10 @@ export const URLs = {
   CNXCHAT_INTERNAL_PROD: "https://business-02.qa.homunculicious.com",
   ADMIN_INTERNAL_PROD: "https://admincenter-02.qa.homunculicious.com",
 
+  // EU Environments
+  CNXCHAT_EU_PROD: "https://eu.employee.ixhello.com",
+  ADMIN_EU_PROD: "https://eu.admincenter.employee.ixhello.com",
+
   // Other environments
   VOICEWORX: "https://portaltest.voiceworx.ai",
 };
@@ -50,12 +55,16 @@ export function isGpoDemoEnvironment() {
 
 // Check if it's the GPO QA environment
 export function isGpoQaEnvironment() {
+  console.log(
+    "Is GPO QA envs:",
+    process.env.CNXCHAT_URL === URLs.GPO_QA || process.env.ADMIN_URL === URLs.ADMIN_GPO_QA
+  );
   return process.env.CNXCHAT_URL === URLs.GPO_QA || process.env.ADMIN_URL === URLs.ADMIN_GPO_QA;
 }
 
 // Check if it's the GPO QA environment
 export function isGpoDevEnvironment() {
-  return process.env.CNXCHAT_URL === URLs.ADMIN_GPO_DEV;
+  return process.env.CNXCHAT_URL === URLs.CNXCHAT_GPO_DEV || process.env.CNXCHAT_URL === URLs.CNXCHAT_GPO_DEV2;
 }
 
 // Check if it's the GPO QA environment
@@ -81,6 +90,9 @@ export function isInternalProdEnvironment() {
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD;
 }
 
+export function isEUProdEnvironment() {
+  return process.env.CNXCHAT_URL === URLs.CNXCHAT_EU_PROD || process.env.ADMIN_URL === URLs.ADMIN_EU_PROD;
+}
 // Check if it's any GPO environment (QA, Prod, dev or the new prod env)
 export function isGpoEnvironment() {
   return isGpoQaEnvironment() || isGpoDevEnvironment() || isGpoProdEnvironment();

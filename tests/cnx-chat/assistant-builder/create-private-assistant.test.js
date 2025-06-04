@@ -11,14 +11,21 @@ test.describe("Create new assistant", { tag: ["@feature=private-assistants", "@c
   let rightMenu;
   let assert;
   let factory;
+  let header;
+  let assistantLibrary;
 
   test.beforeEach(async ({ page: p }) => {
     page = p;
     factory = new PageFactory(page);
     loginPage = factory.createComponent("login");
     rightMenu = factory.createComponent("rightMenu");
+    header = factory.createComponent("header");
+    assistantLibrary = factory.createComponent("assistantLibrary");
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
+    await header.createAssistantBtn.waitFor({ state: "visible" });
+    await header.createAssistantBtn.click();
+    await assistantLibrary.expandAssistantBuilderIfCollapsed();
     assert = new Assertions(page);
   });
 

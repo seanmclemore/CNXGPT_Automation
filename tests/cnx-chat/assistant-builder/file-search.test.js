@@ -52,7 +52,9 @@ test.describe(
     });
 
     test.afterEach(async () => {
-      await page.waitForTimeout(3000);
+      console.log("Refreshing page:::");
+      await this.page.waitForTimeout(3000);
+      await page.reload();
       await assistantLibrary.deleteAssistant(assistantName);
       console.log("Assistant deleted");
       await page.close();

@@ -1,6 +1,6 @@
 const { resolve, join } = require("path");
 import { PageFactory } from "../components/pageFactory";
-import { Assertions } from "../utils/assertions";
+import { Assertions } from "./assertions";
 let rightMenu;
 let factory;
 let assistantLibrary;
@@ -29,6 +29,16 @@ export class AssertionsHelper {
    *@author Sean Mclemore
    */
   async uploadAndVerifyFiles(groupFiles, assistantName, uploadBtn) {
+    const uploadingPopup = this.page
+      .locator(
+        `
+  div:has-text("uploading"),
+  span:has-text("uploaded"),
+  div.whitespace-pre-wrap.text-left:has-text("File uploaded and processed successfully")
+`
+      )
+      .first();
+
     await assistantLibrary.editAssistant(assistantName);
     for (const file of groupFiles) {
       const filePath = join(fileList, file); // Get the full file path
@@ -37,7 +47,6 @@ export class AssertionsHelper {
       // Trigger the upload for the current file
       await rightMenu.fileUpload(assistantName, [file], [filePath], uploadBtn);
 
-      const uploadingPopup = this.page.locator('div:has-text("uploading"), span:has-text("uploaded")').first();
       await uploadingPopup.waitFor({ state: "visible" });
       while (await uploadingPopup.isVisible()) {
         console.log("Waiting for upload to complete...");
@@ -45,12 +54,14 @@ export class AssertionsHelper {
       }
     }
     if (rightMenu.saveBtn) {
+      await uploadingPopup.waitFor({ state: "hidden", timeout: 5000 });
       await rightMenu.saveBtn.waitFor({ state: "visible" });
       await rightMenu.saveBtn.click();
       await rightMenu.alertMsg.waitFor({ state: "hidden", timeout: 5000 });
       const updatedPopup = this.page.locator('div:has-text("updated")').first();
       await updatedPopup.waitFor({ state: "visible" });
       console.log("Save button clicked after uploading files");
+      await this.page.waitForTimeout(3000);
     } else {
       console.error("Save button not found.");
     }
@@ -66,5 +77,6 @@ export class AssertionsHelper {
       console.log(`File uploaded successfully.`);
     }
     await this.assert.checkErrors(); // If there were any soft assertion failures, it will throw and fail the test
+    console.log("File validations completed:::");
   }
 }

@@ -44,17 +44,15 @@ export class AssistantLibrary {
    * @param {string} assistantName - assistant name
    */
   async deleteAssistant(assistantName) {
-    console.log("delete the assistant");
-    await this.page.getByTestId("search-bar-input").waitFor();
+    console.log("Searching assistant");
     await this.page.getByTestId("search-bar-input").fill(assistantName);
+    console.log("Found assistant");
     await this.page.waitForTimeout(2000);
-    await this.page.locator('button[id*="headlessui-menu-button-"]').nth(1).waitFor({ state: "visible" });
-    await this.page.locator('button[id*="headlessui-menu-button-"]').nth(1).click();
-    await this.page.waitForTimeout(2000);
-    await this.page.getByRole("menuitem", { name: "Delete" }).waitFor({ state: "visible" });
-    await this.page.getByRole("menuitem", { name: "Delete" }).click();
-
-    await this.page.getByRole("button", { name: "Delete" }).click();
+    console.log("clicking on the 3 dots card");
+    await this.page.getByTestId("assistant-card-menu-button").click();
+    console.log("clicked on the 3 dots card");
+    await this.page.getByTestId("delete-assistant-button").click();
+    await this.page.getByTestId("selection-dialog-close").click();
     console.log("deleted assistant: " + assistantName);
   }
 

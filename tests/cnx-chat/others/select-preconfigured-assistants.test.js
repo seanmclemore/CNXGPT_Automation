@@ -19,7 +19,7 @@ test.describe("Preconfigured assistant Tests", { tag: ["@feature=other-tests", "
 
   test("Select preconfigured assistant  @testCoverage", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
     console.log(`Running test: ${test.info().title}`);
-    await chatWindow.selectPreconfiguredAssistant("SmartPlan");
+    await chatWindow.selectPreconfiguredAssistant("SmartContent");
     const isSmartPlanVisible = await chatWindow.verifyAssistantName("SmartPlan");
     await assert.assertTrue(isSmartPlanVisible, "preconfigured assistant was not selected");
   });

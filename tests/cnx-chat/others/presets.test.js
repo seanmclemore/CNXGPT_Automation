@@ -18,7 +18,7 @@ test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
     header = factory.createComponent("header");
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
-    await loginPage.tryClickSignInButton();
+    await loginPage.tryClickSignInButton("");
     await prompt.enterTextInTextarea("Hello!");
     await chatWindow.getAnyContentFromChatResponse("");
   });

@@ -2,6 +2,7 @@ import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
 import {
   isEmployeeProdEnvironment,
+  isEUProdEnvironment,
   isGpoDemoEnvironment,
   isGpoEnvironment,
   isInternalProdEnvironment,
@@ -50,7 +51,7 @@ export class CnxLoginPage {
     await this.signInButton.click();
   }
 
-  async tryClickSignInButton() {
+  async tryClickSignInButton(clickOnAssistantLibraryIcon = "yes") {
     const homePageIcon = this.page.getByTestId("home-button");
 
     // Wait for the page to fully load
@@ -67,13 +68,13 @@ export class CnxLoginPage {
     try {
       await this.page.waitForLoadState("networkidle");
       //If you are using an environment which uses session files, then the sign in button should be ignored
-      if (!isEmployeeProdEnvironment()) {
+      if (!isEmployeeProdEnvironment() && !isEUProdEnvironment()) {
         console.log("Clicking on sign in button");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();
       }
       const email = process.env.email || "";
-      // Switch for handling different environments
+
       switch (true) {
         case isEmployeeProdEnvironment():
           console.log("Found Employee Production environment");
@@ -104,6 +105,9 @@ export class CnxLoginPage {
     } catch (error) {
       console.error("Error during sign-in process:", error.message);
       // Handle the error as needed, such as logging or further actions
+    }
+    if (clickOnAssistantLibraryIcon.toLowerCase() === "yes") {
+      await homePageIcon.click();
     }
   }
 }

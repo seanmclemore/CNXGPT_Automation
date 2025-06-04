@@ -73,15 +73,4 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
     console.log(linkResponse);
     assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
   });
-
-  test.skip("TC-119,120-Shared Links through Profile settings", async () => {
-    const promptMessage = "Can you tell me a fun fact?";
-    await assistantLibrary.selectAssistantFromLibrary("SmartDev");
-    await prompt.enterTextInTextarea(promptMessage);
-    const chatResponse = await chatWindow.captureResponse(promptMessage);
-    console.log(chatResponse);
-    const captureResponse = await leftSideMenu.profileSharedLinkSteps(promptMessage);
-    console.log(captureResponse);
-    assert.assertEquals(chatResponse, captureResponse, "Prompt response matches");
-  });
 });

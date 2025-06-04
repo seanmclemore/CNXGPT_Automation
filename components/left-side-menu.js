@@ -22,7 +22,7 @@ export class LeftSideMenu {
     this.leftSideNavState = page.getByText("Open sidebar").nth(1);
     this.leftChatBtn = page.locator("div[data-testid='edit-menu-button'] button").nth(0);
     this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');
-    this.shareButton = page.getByRole("button", { name: "Share" });
+    this.shareButton = page.getByTestId("share-button");
     this.createLink = page.getByRole("button", { name: "Create link" });
     this.copyLink = page.getByRole("button", { name: "Copy link" });
     this.exportLink = page.locator("button#export-share");

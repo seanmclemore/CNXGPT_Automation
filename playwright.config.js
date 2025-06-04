@@ -13,8 +13,8 @@ export default defineConfig({
     storageState: shouldSkipSessionFile()
       ? undefined // Skip session file for demo env, QA env
       : path.resolve(__dirname, "./sessions/browser-session.json"),
-    baseURL: process.env.CNXCHAT_URL || "https://cnxgpt-qa.azurewebsites.net/c/new",
-    adminURL: process.env.ADMIN_URL || "https://cnxchatadmincenter-qa.azurewebsites.net",
+    baseURL: process.env.CNXCHAT_URL || "https://qa-01-employee.ixplatform.ai",
+    adminURL: process.env.ADMIN_URL || "https://admincenter.qa-01-employee.ixplatform.ai",
     voiceworxURL: process.env.VOICE_URL || "https://portaltest.voiceworx.ai",
     trace: "on-first-retry",
     screenshot: "only-on-failure",

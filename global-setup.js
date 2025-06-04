@@ -1,5 +1,10 @@
 import config from "./playwright.config.js";
-import { isEmployeeProdEnvironment, isInternalProdEnvironment, shouldSkipSessionFile } from "./utils/env-helper.js";
+import {
+  isEmployeeProdEnvironment,
+  isEUProdEnvironment,
+  isInternalProdEnvironment,
+  shouldSkipSessionFile,
+} from "./utils/env-helper.js";
 const { baseURL } = config.use;
 const { chromium } = require("@playwright/test");
 const fs = require("fs");
@@ -158,7 +163,7 @@ async function globalSetup() {
  * @author Sean McLemore
  */
 async function performDuoAuth(page, email, password) {
-  if (isEmployeeProdEnvironment() || isInternalProdEnvironment()) {
+  if (isEmployeeProdEnvironment() || isInternalProdEnvironment() || isEUProdEnvironment()) {
     await page.locator("#signInName").fill(email);
     await page.locator("#continue").click();
     await page.fill('input[type="email"]', email);

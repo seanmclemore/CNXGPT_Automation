@@ -64,7 +64,7 @@ test.describe(
       assertionsHelper = new AssertionsHelper(page);
       uploadCodeInterpreterBtn = rightMenu.fileUploadCodeInterpreterBtn;
       await loginPage.navigateToLogin();
-      await loginPage.tryClickSignInButton();
+      await loginPage.tryClickSignInButton("yes");
 
       await header.createAssistantBtn.waitFor({ state: "visible" });
       await header.createAssistantBtn.click();

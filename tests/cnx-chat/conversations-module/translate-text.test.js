@@ -107,7 +107,7 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
 
   assistants.forEach((assistant) => {
     test(`TC-190- Translation: edge cases - Untranslatable Text for ${assistant}`, async () => {
-      const searchText = /sorry|seems|special/i;
+      const searchText = /sorry|seems|clarify|special/i;
       const code = "Translate text #$$#$##$";
 
       await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>

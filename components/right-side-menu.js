@@ -477,15 +477,17 @@ export class RightSideMenu {
    * and returns a failure message for that file.
    *
    * @param {string[]} fileNames - An array of file names to verify.
+   * @param assistantName
    * @returns {Promise<string[]>} A promise that resolves to an array of successfully verified file names.
    * @author Sean Mclemore
    */
   async verifyUploadedFiles(fileNames, assistantName) {
+    console.error("Verifying all files were uploaded:::");
     const errorMessages = [];
     try {
       await this.assistantLibrary.editAssistant(assistantName);
       for (const fileName of fileNames) {
-        const fileElement = this.page.locator('div.truncate:has-text("' + fileName + '")');
+        const fileElement = this.page.locator(`text=${fileName.trim()}`);
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
@@ -500,7 +502,8 @@ export class RightSideMenu {
       console.error("Error while verifying upload for", error);
       errorMessages.push("Upload failed for file");
     }
-    await this.page.locator("div[title='Cancel']").click();
+    //await this.page.locator("div[title='Cancel']").click();
+    console.error("Finished Verifying all files were uploaded:::");
     return errorMessages;
   }
 
