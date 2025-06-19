@@ -98,42 +98,9 @@ jobs:
       npm run lint
     displayName: 'Install dependencies, install browsers, and lint'
     workingDirectory: '$(sourceDirectory)'
-  
-  # Download existing session files from Azure Blob Storage
-  - task: AzureCLI@2
-    inputs:
-      azureSubscription: 'CNXGPT_ResourceConnection'
-      scriptType: 'bash'
-      scriptLocation: 'inlineScript'
-      inlineScript: |
-        mkdir -p sessions
-        # Download session file based on browser
-        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name browser-session.json --file sessions/browser-session.json --account-key $(azureStorageKey); then
-            echo "browser-session.json not found, creating a new session file on next test run."
-        else
-            echo "Downloaded browser-session.json"
-        fi
-        
-    displayName: 'Download session file from Azure Blob Storage'
-
-  # Check for Session Files and Set Variable
-  - script: |
-      echo "Checking for session files..."
-      ls -la sessions/
-
-      if [ ! -f sessions/browser-session.json ]; then
-        echo "No chrome session files found. Skipping tests."
-        echo "##vso[task.setvariable variable=skipTests]true"
-        exit 1
-      fi
-    displayName: 'Check for Session File'
 
   # Run tests based on browser
   - script: |
-      if [ ! -z "$(skipTests)" ]; then
-          echo "Skipping tests for $(browser)."
-          exit 0
-      fi
       export CI=true
       echo "Environment: $(CNXCHAT_URL)"
       echo "Email: $(CHAT_EMAIL)"
