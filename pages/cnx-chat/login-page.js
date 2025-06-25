@@ -1,6 +1,7 @@
 import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
 import {
+  isCnxProdEnvironment,
   isEmployeeProdEnvironment,
   isEUProdEnvironment,
   isGpoDemoEnvironment,
@@ -68,7 +69,7 @@ export class CnxLoginPage {
     try {
       await this.page.waitForLoadState("networkidle");
       //If you are using an environment which uses session files, then the sign in button should be ignored
-      if (!isEmployeeProdEnvironment() && !isEUProdEnvironment()) {
+      if (!isEmployeeProdEnvironment() && !isEUProdEnvironment() && !isCnxProdEnvironment()) {
         console.log("Clicking on sign in button");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();

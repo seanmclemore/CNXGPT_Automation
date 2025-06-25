@@ -1,5 +1,7 @@
 import config from "./playwright.config.js";
 import {
+  getDetectedEnvironment,
+  isCnxProdEnvironment,
   isEmployeeProdEnvironment,
   isEUProdEnvironment,
   isInternalProdEnvironment,
@@ -50,7 +52,6 @@ async function performLogin(page) {
     if (!email || !password) {
       throw new Error("Email or password is not defined in the environment variables.");
     }
-
     await page.goto(baseURL);
     const signInButton = page.getByTestId("openid");
     await signInButton.waitFor({ state: "visible" });
@@ -107,6 +108,9 @@ async function saveAuthState(context, statePath) {
  */
 
 async function globalSetup() {
+  console.log("globalSetup started");
+  console.log("Detected Environment:", getDetectedEnvironment());
+  console.log("process.env.email:", process.env.email);
   if (!process.env.email.includes("concentrix")) {
     console.log("Skipping global setup, you are trying to use tests account, please use concentrix account instead.");
     return;
@@ -117,13 +121,13 @@ async function globalSetup() {
     console.log("Skipping global setup for GPO environments.");
     return;
   }
+  console.log("Passed email check, continuing global setup");
   // Check if running in CI environment or if session files already exist
   const skipGlobalSetup = process.env.CI || fs.existsSync(statePath);
   if (skipGlobalSetup) {
     console.log("Skipping global setup. Session file exists or CI environment detected.");
     return;
   }
-
   // Launch the browser and create a new context
   const browser = await chromium.launch({ headless: false });
   let context;
@@ -163,7 +167,7 @@ async function globalSetup() {
  * @author Sean McLemore
  */
 async function performDuoAuth(page, email, password) {
-  if (isEmployeeProdEnvironment() || isInternalProdEnvironment() || isEUProdEnvironment()) {
+  if (isEmployeeProdEnvironment() || isInternalProdEnvironment() || isEUProdEnvironment() || isCnxProdEnvironment()) {
     await page.locator("#signInName").fill(email);
     await page.locator("#continue").click();
     await page.fill('input[type="email"]', email);

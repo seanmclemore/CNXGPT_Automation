@@ -1,10 +1,6 @@
 import * as dotenv from "dotenv";
 dotenv.config();
 export const URLs = {
-  // SmartReply (QA) Environments
-  SMART_REPLY_QA: "https://cnxgpt-qa.azurewebsites.net",
-  ADMIN_QA: "https://cnxchatadmincenter-qa.azurewebsites.net",
-
   // GPO QA Environments
   GPO_QA: "https://qa-01-employee.ixplatform.ai",
   ADMIN_GPO_QA: "https://admincenter.qa-01-employee.ixplatform.ai",
@@ -37,14 +33,13 @@ export const URLs = {
   CNXCHAT_EU_PROD: "https://eu.employee.ixhello.com",
   ADMIN_EU_PROD: "https://eu.admincenter.employee.ixhello.com",
 
+  // cnx prod internal Environments
+  CNXCHAT_CNX_PROD: "https://www.ixhello.com",
+  ADMIN_CNX_PROD: "https://admincenter.ixhello.com",
+
   // Other environments
   VOICEWORX: "https://portaltest.voiceworx.ai",
 };
-
-// Check if it's the SmartReply (QA) environment
-export function isSmartReplyEnv() {
-  return process.env.CNXCHAT_URL === URLs.SMART_REPLY_QA || process.env.ADMIN_URL === URLs.ADMIN_QA;
-}
 
 // Check if it's the GPO Demo environment
 export function isGpoDemoEnvironment() {
@@ -55,10 +50,6 @@ export function isGpoDemoEnvironment() {
 
 // Check if it's the GPO QA environment
 export function isGpoQaEnvironment() {
-  console.log(
-    "Is GPO QA envs:",
-    process.env.CNXCHAT_URL === URLs.GPO_QA || process.env.ADMIN_URL === URLs.ADMIN_GPO_QA
-  );
   return process.env.CNXCHAT_URL === URLs.GPO_QA || process.env.ADMIN_URL === URLs.ADMIN_GPO_QA;
 }
 
@@ -72,22 +63,17 @@ export function isGpoProdEnvironment() {
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_GPO_PROD || process.env.ADMIN_URL === URLs.ADMIN_GPO_PROD;
 }
 
-// Check if it's the Staging environment
-export function isStagingEnvironment() {
-  return process.env.CNXCHAT_URL === URLs.CNXCHAT_STAGING || process.env.ADMIN_URL === URLs.ADMIN_STAGING;
-}
-
 // Check if it's the Employee Prod environment
 export function isEmployeeProdEnvironment() {
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_EMPLOYEE_PROD || process.env.ADMIN_URL === URLs.ADMIN_EMPLOYEE_PROD;
 }
 
 export function isInternalProdEnvironment() {
-  console.log(
-    "Is internal envs:",
-    process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD
-  );
   return process.env.CNXCHAT_URL === URLs.CNXCHAT_INTERNAL_PROD || process.env.ADMIN_URL === URLs.ADMIN_INTERNAL_PROD;
+}
+
+export function isCnxProdEnvironment() {
+  return process.env.CNXCHAT_URL === URLs.CNXCHAT_CNX_PROD || process.env.ADMIN_URL === URLs.ADMIN_CNX_PROD;
 }
 
 export function isEUProdEnvironment() {
@@ -98,7 +84,38 @@ export function isGpoEnvironment() {
   return isGpoQaEnvironment() || isGpoDevEnvironment() || isGpoProdEnvironment();
 }
 
-// Determine if session files should be skipped
+export function getDetectedEnvironment() {
+  if (isEmployeeProdEnvironment()) {
+    return "EMPLOYEE_PROD";
+  }
+  if (isEUProdEnvironment()) {
+    return "EU_PROD";
+  }
+  if (isInternalProdEnvironment()) {
+    return "INTERNAL_PROD";
+  }
+  if (isCnxProdEnvironment()) {
+    return "CNX_PROD";
+  }
+  if (isGpoProdEnvironment()) {
+    return "GPO_PROD";
+  }
+  if (isGpoQaEnvironment()) {
+    return "GPO_QA";
+  }
+  if (isGpoDevEnvironment()) {
+    return "GPO_DEV";
+  }
+  if (isGpoDemoEnvironment()) {
+    return "GPO_DEMO";
+  }
+  return "UNKNOWN";
+}
+
 export function shouldSkipSessionFile() {
-  return isGpoQaEnvironment() || isGpoDemoEnvironment() || isInternalProdEnvironment();
+  const result = isGpoQaEnvironment() || isGpoDemoEnvironment() || isInternalProdEnvironment();
+  console.log(
+    `[shouldSkipSessionFile] GPO_QA: ${isGpoQaEnvironment()}, GPO_DEMO: ${isGpoDemoEnvironment()}, INTERNAL_PROD: ${isInternalProdEnvironment()} => Result: ${result}`
+  );
+  return result;
 }
