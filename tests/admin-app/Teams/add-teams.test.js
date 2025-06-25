@@ -12,76 +12,63 @@
  *
  * @author Lalitha
  */
-
-import { test } from "@playwright/test";
-import { PageFactory } from "../../components/pageFactory";
-import { Assertions } from "../../utils/assertions";
-import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
+import { test } from "../../../fixtures/admin-center.fixture";
+import { validateToastAlertMessage } from "../../../utils/e-alerts-helper";
 
 test.describe(
   "Admin center - Teams -Add Team module",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
-    let page;
-    let adminCenterloginPage;
-    let adminCenterTeamPage;
-    let factory;
-    let assert;
     const randomNum = Math.floor(Math.random() * 1000);
     const teamName = `QA-NewTeam${randomNum}`;
     const renameTeam = `QA-RenameTeam${randomNum}`;
-    const teamMembers = ["Sumit Agrawal", "Sean McLemore"];
+    const teamMembers = ["S. Lalitha .", "Bharathsimha Koneti"];
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
-      adminCenterloginPage = factory.createPage("adminCenterlogin");
-      adminCenterTeamPage = factory.createPage("adminCenterTeams");
-      assert = new Assertions(page);
-
-      await adminCenterloginPage.navigateToAdminLogin();
+    test.beforeEach(async ({ adminTab, adminCenterLoginPage, adminCenterTeamPage, assert }) => {
+      await adminCenterLoginPage.navigateToAdminLogin();
 
       //Precondition - Add Team
       await adminCenterTeamPage.addTeam(teamName);
-      const teamVerify = await validateToastAlertMessage(page, teamName + " created.");
+      const teamVerify = await validateToastAlertMessage(adminTab, teamName + " created.");
       await assert.assertTrue(teamVerify);
-      await page.reload();
-      const teamIsVisible = page.getByText(teamName, { exact: true });
+      await adminTab.reload();
+      const teamIsVisible = adminTab.getByText(teamName, { exact: true });
       await assert.assertElementVisible(teamIsVisible);
     });
 
-    test.afterEach(async () => {
+    test.afterEach(async ({ adminCenterTeamPage, adminTab, assert }) => {
       //Precondition - Delete Team
       await adminCenterTeamPage.selectNewTeamName(renameTeam);
       await adminCenterTeamPage.deleteTeam(renameTeam);
       const validationMsg = renameTeam + " was deleted.";
-      const deleteNotification = await validateToastAlertMessage(page, validationMsg);
+      const deleteNotification = await validateToastAlertMessage(adminTab, validationMsg);
       await assert.assertTrue(deleteNotification);
-
-      const teamNotVisible = page.getByText(renameTeam, { exact: true });
+      const teamNotVisible = adminTab.getByText(renameTeam, { exact: true });
       await assert.assertElementNotVisible(teamNotVisible);
-      await page.close();
+      await adminTab.close();
     });
 
     test(
       "HGPT 829,110- Verify the count of member in Add Team Member and Rename Team",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
+      async ({ adminTab, adminCenterTeamPage, assert }) => {
         await adminCenterTeamPage.selectNewTeamName(teamName);
         await adminCenterTeamPage.addTeamMemberButton();
         const previousMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
+        console.log("PreviousMemberCount-", previousMemberCount);
         await adminCenterTeamPage.addTeamMember(teamMembers);
         await adminCenterTeamPage.addTeamMemberButton();
         const updatedMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
+        console.log("updatedMemberCount ", updatedMemberCount);
         await assert.assertEquals(updatedMemberCount, previousMemberCount - 2);
         await adminCenterTeamPage.cancelButton();
         await adminCenterTeamPage.goBack();
         await adminCenterTeamPage.selectNewTeamName(teamName);
         await adminCenterTeamPage.editTeam(renameTeam);
         const validationMsg = "Team " + renameTeam + " renamed.";
-        const teamRenameVerify = await validateToastAlertMessage(page, validationMsg);
+        const teamRenameVerify = await validateToastAlertMessage(adminTab, validationMsg);
         await assert.assertTrue(teamRenameVerify);
-        const teamRenameIsVisible = page.getByText(renameTeam, { exact: true });
+        const teamRenameIsVisible = adminTab.getByText(renameTeam, { exact: true });
         await assert.assertElementVisible(teamRenameIsVisible);
       }
     );

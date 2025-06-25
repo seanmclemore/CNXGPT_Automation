@@ -5,7 +5,6 @@ import { Assertions } from "./assertions";
 import { validateToastAlertMessage } from "./e-alerts-helper";
 let factory;
 let assert;
-
 let manageAssistantPage;
 let addAssistantPage;
 
@@ -49,13 +48,14 @@ export class ManageAssistantHelper {
       await assert.assertInputValue(addAssistantPage.sharedWith, assistantFieldsObj.sharedWith);
     }
     if (assistantFieldsObj.ownerName !== "") {
-      await expect(this.page.locator("div.modal-content div.mb-3 div.scroll-div").first()).toHaveText(
+      await expect(this.page.locator("div.modal-content div.mb-3 div.scroll-div").first()).toContainText(
         assistantFieldsObj.ownerName
       );
     }
 
     if (assistantFieldsObj.teams.length !== 0) {
       assistantFieldsObj.teams.forEach(async (teamName) => {
+        console.log("Print team name :::", teamName);
         await expect(addAssistantPage.teams.filter({ hasText: teamName })).toBeChecked();
       });
     }

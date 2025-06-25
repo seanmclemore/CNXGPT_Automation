@@ -1,53 +1,31 @@
 /**
  * @module Navigations
+ * This test involves admin center pages such as teams,team assistant,Team configuration,Token Request
+ * Redis cache navigation
+ * @author Lalitha
  */
 
-import { test } from "@playwright/test";
-import { PageFactory } from "../../components/pageFactory";
-import { Assertions } from "../../utils/assertions";
+import { test } from "../../../fixtures/admin-center.fixture";
 
 test.describe(
   "Test Admin Center Navigations",
   { tag: ["@feature=adminCenter-Navigation", "@adminCenterRegression"] },
-  () => {
-    let assert;
-    let factory;
-    let adminCenterloginPage;
-    let adminCenterLeftMenu;
-    let teamsPage;
-    let teamAssistantsPage;
-    let teamConfigurationsPage;
-    let manageAssistantsPage;
-    let tokenRequestsPage;
-    let redisCachePage;
-
-    test.beforeEach(async ({ page }) => {
-      factory = new PageFactory(page);
-      assert = new Assertions(page);
-
-      adminCenterloginPage = factory.createPage("adminCenterlogin");
-      adminCenterLeftMenu = factory.createComponent("adminCenterLeftPanel");
-      teamsPage = factory.createPage("adminCenterTeams");
-      teamAssistantsPage = factory.createPage("teamAssistantPage");
-      teamConfigurationsPage = factory.createPage("teamConfigurationsPage");
-      manageAssistantsPage = factory.createPage("manageAssistantPage");
-      tokenRequestsPage = factory.createPage("tokenRequestsPage");
-      redisCachePage = factory.createPage("redisCachePage");
-
-      await adminCenterloginPage.navigateToAdminLogin();
+  async () => {
+    test.beforeEach(async ({ adminCenterLoginPage }) => {
+      await adminCenterLoginPage.navigateToAdminLogin();
     });
 
-    test.afterEach(async ({ page }) => {
-      await page.close();
+    test.afterEach(async ({ adminTab }) => {
+      await adminTab.close();
     });
 
     // Test the "Teams" panel navigation and verify if a element button renders
     test(
       "Should be able to navigate into the Teams page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Teams");
-        await assert.assertElementVisible(teamsPage.addteamBtn);
+      async ({ adminCenterLeftPanel, assert, adminCenterTeamPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Teams");
+        await assert.assertElementVisible(adminCenterTeamPage.addteamBtn);
       }
     );
 
@@ -55,8 +33,8 @@ test.describe(
     test(
       "Should be able to navigate into the Team Assistants page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Team Assistants");
+      async ({ adminCenterLeftPanel, assert, teamAssistantsPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Team Assistants");
         await assert.assertElementVisible(teamAssistantsPage.refreshBtn);
       }
     );
@@ -65,8 +43,8 @@ test.describe(
     test(
       "Should be able to navigate into the Team Configurations page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Team Configurations");
+      async ({ adminCenterLeftPanel, assert, teamConfigurationsPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Team Configurations");
         await assert.assertElementVisible(teamConfigurationsPage.selectTeamDropdown);
       }
     );
@@ -75,9 +53,9 @@ test.describe(
     test(
       "Should be able to navigate into the Manage Assistants page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Manage Assistants");
-        await assert.assertElementVisible(manageAssistantsPage.addAssistantBtn);
+      async ({ adminCenterLeftPanel, assert, manageAssistantPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Manage Assistants");
+        await assert.assertElementVisible(manageAssistantPage.addAssistantBtn);
       }
     );
 
@@ -85,8 +63,8 @@ test.describe(
     test(
       "Should be able to navigate into the Token Requests page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Token Requests");
+      async ({ adminCenterLeftPanel, assert, tokenRequestsPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Token Requests");
         await assert.assertElementVisible(tokenRequestsPage.searchBox);
       }
     );
@@ -95,8 +73,8 @@ test.describe(
     test(
       "Should be able to navigate into the Redis Cache page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        await adminCenterLeftMenu.navigateToMenuByText("Redis Cache");
+      async ({ adminCenterLeftPanel, assert, redisCachePage }) => {
+        await adminCenterLeftPanel.navigateToMenuByText("Redis Cache");
         await assert.assertElementVisible(redisCachePage.searchBox);
       }
     );

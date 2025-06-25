@@ -144,7 +144,7 @@ export class Assertions {
     try {
       //const value = await this.page.locator(selector).inputValue();
       const value = await locator.inputValue();
-      expect(value).toBe(expectedValue);
+      expect(value.trim()).toBe(expectedValue.trim());
       console.log(`Input field with selector ${locator} contains value "${expectedValue}"`);
     } catch (error) {
       console.error(

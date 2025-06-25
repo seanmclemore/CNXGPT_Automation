@@ -16,12 +16,12 @@ export const test = base.extend({
   },
 
   adminCenterLoginPage: async ({ adminTab, adminURL }, use) => {
-    const adminCenterloginPage = new AdminCenterLoginPage(adminTab, adminURL);
-    await use(adminCenterloginPage);
+    const adminCenterLoginPage = new AdminCenterLoginPage(adminTab, adminURL);
+    await use(adminCenterLoginPage);
   },
   adminCenterTeamPage: async ({ adminTab }, use) => {
-    const adminCenterTeams = new AdminCenterTeamPage(adminTab);
-    await use(adminCenterTeams);
+    const adminCenterTeamPage = new AdminCenterTeamPage(adminTab);
+    await use(adminCenterTeamPage);
   },
   teamAssistantsPage: async ({ adminTab }, use) => {
     const teamAssistantsPage = new TeamAssistantsPage(adminTab);

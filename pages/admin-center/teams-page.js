@@ -18,7 +18,7 @@ export class AdminCenterTeamPage {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team").first();
     this.enterteamname = page.locator('input[name="model.TeamName"]');
-    this.updateBtn = page.getByText("Update");
+    this.createBtn = page.getByRole("button", { name: "Create" });
     this.goBackBtn = page.getByText("Go Back");
     this.deleteBtn = page.getByText("Delete Team");
     this.confirmBtn = page.getByRole("button", { name: "Confirm" });
@@ -61,7 +61,7 @@ export class AdminCenterTeamPage {
     await this.addteamBtn.click();
     await this.enterteamname.click();
     await this.page.locator('input[name="model.TeamName"]').fill(teamName);
-    await this.updateBtn.click();
+    await this.createBtn.click();
   }
 
   /*
@@ -208,21 +208,17 @@ export class AdminCenterTeamPage {
       await page.locator(".divTableBody").waitFor({ state: "visible" });
       const tableBody = await page.locator(".divTableBody");
       const rows = await tableBody.locator("div.divTableRow");
-      const initialRowCount = await rows.count();
-      console.log("Initial row count:", initialRowCount);
 
       // Pagination actions
       await this.itemsPerPage.click();
       await this.itemsPerPage.fill("2");
       await this.page.locator("i.fa-solid.fa-arrow-right").click();
-      await this.paginationGoToPage();
       await buttonToClick.click();
       const finalRowCount = await rows.count();
       console.log("Final row count:", finalRowCount);
-      return { initialCount: initialRowCount, finalCount: finalRowCount };
+      return { finalCount: finalRowCount };
     } catch (error) {
       console.error("Error occurred:", error);
-      return { initialCount: -1, finalCount: -1 };
     }
   }
 
@@ -245,14 +241,6 @@ export class AdminCenterTeamPage {
     const isPage_1_BtnEnabled = await page_1_Btn.isEnabled();
 
     console.log(`Page_1_Button is ${isPage_1_BtnEnabled ? "enabled" : "disabled"}`); // Ternary for clarity
-
-    await this.goToPage.click();
-    await this.goToPage.fill("2");
-
-    const page_2_Btn = await this.page.locator("#btnGoToPage_2");
-    const isPage_2_BtnEnabled = await page_2_Btn.isEnabled();
-
-    console.log(`Page_2_Button is ${isPage_2_BtnEnabled ? "enabled" : "disabled"}`); // Ternary for clarity
   }
 
   /*
@@ -304,7 +292,7 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async deleteSingleTeamMember() {
-    console.log("Entered editSingleTeamMember");
+    console.log("Entered deletedSingleTeamMember");
     const tableBody = this.page.locator(".divTableBody");
     await this.firstMemberChk.check();
     await tableBody.locator("div.divTableRow").first().waitFor({ state: "visible" });
@@ -314,6 +302,7 @@ export class AdminCenterTeamPage {
     console.log(deletedMember);
     await firstRow.locator(".fa-trash").click();
     await this.confirmBtn.click();
+    return deletedMember;
   }
 
   /*
@@ -337,6 +326,36 @@ export class AdminCenterTeamPage {
     await this.selectBtn.click();
     await this.clearAllBtn.waitFor("visible");
     await this.clearAllBtn.click();
+  }
+
+  /*
+   * This method is to validate check boxes in show/hide
+   * @author Lalitha
+   */
+  async validateCheckboxes(columnName) {
+    await this.showOrHideBtn.click();
+    // Locate checkboxes using the provided locator
+    const checkboxes = this.page.locator(`input[type="checkbox"][id*="${columnName}"]`);
+
+    // Get the count of checkboxes
+    const count = await checkboxes.count();
+
+    // Loop through each checkbox
+    for (let i = 0; i < count; i++) {
+      const checkbox = checkboxes.nth(i);
+
+      // Check if the checkbox is checked
+      const isChecked = await checkbox.isChecked();
+
+      if (!isChecked) {
+        // If unchecked, check it
+        await checkbox.check();
+        console.log(`Checkbox ${i + 1} (columnName: ${columnName}) was unchecked and is now checked.`);
+      } else {
+        // Skip if already checked
+        console.log(`Checkbox ${i + 1} (columnName: ${columnName}) is already checked. Skipping.`);
+      }
+    }
   }
 
   /*

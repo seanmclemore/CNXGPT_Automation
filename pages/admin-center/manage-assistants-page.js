@@ -47,9 +47,9 @@ export class ManageAssistantsPage {
       hasText: assistantName,
     });
     const row = teamCell.locator("..");
-    const button = row.locator("i.fa-trash");
-    await button.waitFor({ state: "visible" });
-    await button.click();
+    const deleteBtn = row.locator("div.divTableCell i.fa-solid.fa-trash.icon-small");
+    await deleteBtn.waitFor({ state: "visible" });
+    await deleteBtn.click();
     await this.removeAssistantconfirmationBtn.waitFor({ state: "visible" });
     await this.removeAssistantconfirmationBtn.click();
   }
@@ -109,19 +109,8 @@ export class ManageAssistantsPage {
     if (assistantFieldsObj.model !== "") {
       await addAssistantPage.model.selectOption(assistantFieldsObj.model);
     }
-
-    await this.page.locator("form").filter({ hasText: "Assistant Name Category" }).getByRole("textbox").nth(4).click();
-    await this.page
-      .locator("form")
-      .filter({ hasText: "Assistant Name Category" })
-      .getByRole("textbox")
-      .nth(4)
-      .fill(assistantFieldsObj.ownerSearchKeyword);
-
-    await this.page.getByLabel(assistantFieldsObj.ownerName).check();
     addAssistantPage.sharedWith.waitFor({ state: "visible" });
     addAssistantPage.sharedWith.selectOption(assistantFieldsObj.sharedWith);
-
     console.log(assistantFieldsObj.teams);
     if (assistantFieldsObj.teams.length !== 0) {
       for (const teamName of assistantFieldsObj.teams) {

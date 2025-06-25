@@ -10,7 +10,7 @@
  * @author Sean Mclemore
  */
 
-import { test } from "../../fixtures/admin-center.fixture.js";
+import { test } from "../../../fixtures/admin-center.fixture.js";
 
 test.describe(
   "Admin center - Teams - Add Team Member module",

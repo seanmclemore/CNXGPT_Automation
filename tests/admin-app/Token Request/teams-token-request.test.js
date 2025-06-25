@@ -14,23 +14,12 @@
  * @author Lalitha
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../utils/assertions";
-import { PageFactory } from "../../components/pageFactory";
+import { test } from "../../../fixtures/admin-center.fixture";
 
 test.describe(
   "Generate a token balance request and reject the token request",
   { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
-  () => {
-    let assert;
-    let factory;
-    let adminCenterLeftMenu;
-    let adminCenterloginPage;
-    let adminCenterTeamAssistantsPage;
-    let adminCenterTeamPage;
-    let tokenRequestsPage;
-    let page;
-
+  async () => {
     const teamName = "QAAssistantTest";
     const requestName = "admincenter_qatestuser";
     const userOneEmail = "test@abc.com";
@@ -43,38 +32,45 @@ test.describe(
     const numRows = 2;
     const numRow = 1;
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
-      assert = new Assertions(page);
-      adminCenterloginPage = factory.createPage("adminCenterlogin");
-      adminCenterLeftMenu = factory.createComponent("adminCenterLeftPanel");
-      adminCenterTeamPage = factory.createPage("adminCenterTeams");
-      adminCenterTeamAssistantsPage = factory.createPage("teamAssistantPage");
-      tokenRequestsPage = factory.createPage("tokenRequestsPage");
+    test.beforeEach(
+      async ({
+        adminCenterLoginPage,
+        adminCenterTeamPage,
+        tokenRequestsPage,
+        assert,
+        adminCenterLeftPanel,
+        teamAssistantsPage,
+      }) => {
+        await adminCenterLoginPage.navigateToAdminLogin();
+        await teamAssistantsPage.clickOnTeamFromList(teamName);
+        await adminCenterTeamPage.selectClearCheck();
+        await adminCenterTeamPage.showOrHide(true, columnNames);
+        await tokenRequestsPage.searchRequest(userName);
+        await adminCenterTeamPage.tokenPendingStatus(numRow);
+        const initialTokenStatus = await adminCenterTeamPage.setUserTokenPendingStatus(numRow);
+        const element = initialTokenStatus[0];
+        const actualStatus = String(element).toLowerCase() === "true";
+        console.log("Actual status:", actualStatus);
+        await assert.assertTrue(actualStatus);
+        await adminCenterLeftPanel.clickOnTokenRequestMenu();
+        await tokenRequestsPage.addUsersInTokenRequests(userNames);
+        await adminCenterLeftPanel.clickOnteamMenu();
+        await teamAssistantsPage.clickOnTeamFromList(teamName);
+      }
+    );
 
-      await adminCenterloginPage.navigateToAdminLogin();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
-      await adminCenterTeamPage.selectClearCheck();
-      await adminCenterTeamPage.showOrHide(true, columnNames);
-      await tokenRequestsPage.searchRequest(userName);
-      await adminCenterTeamPage.tokenPendingStatus(numRow);
-      const initialTokenStatus = await adminCenterTeamPage.setUserTokenPendingStatus(numRow);
-      const element = initialTokenStatus[0];
-      const actualStatus = String(element).toLowerCase() === "true";
-      console.log("Actual status:", actualStatus);
-      await assert.assertTrue(actualStatus);
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
-      await tokenRequestsPage.addUsersInTokenRequests(userNames);
-      await adminCenterLeftMenu.clickOnteamMenu();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
+    test.afterEach(async ({ adminTab }) => {
+      await adminTab.close();
     });
 
-    test.afterEach(async () => {
-      await page.close();
-    });
-
-    test("HGPT - 107 Reject token request for single team member using Request Token for Selected Button", async () => {
+    test("HGPT - 107 Reject token request for single team member using Request Token for Selected Button", async ({
+      adminCenterTeamPage,
+      tokenRequestsPage,
+      assert,
+      adminCenterLeftPanel,
+      teamAssistantsPage,
+      adminTab,
+    }) => {
       await adminCenterTeamPage.selectClearCheck();
       await adminCenterTeamPage.showOrHide(true, columnNames);
       await tokenRequestsPage.searchRequest(requestName);
@@ -86,35 +82,42 @@ test.describe(
       const tokenStatusString = tokenStatus.toString();
       await assert.assertEquals("True", tokenStatusString);
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
       const previousTokenRequestCount = await tokenRequestsPage.tokenRequestCount();
       console.log("previousTokenRequestCount " + previousTokenRequestCount);
 
       await tokenRequestsPage.searchRequest(requestName);
       await tokenRequestsPage.rejectTokenRequest(1);
-      const rejectedText = await page.getByText("Rejected was completed for").textContent();
+      const rejectedText = await adminTab.getByText("Rejected was completed for").textContent();
       console.log(rejectedText);
       const trimmedText = rejectedText.trim();
       const actualText = trimmedText.replace(/\s+/g, " ");
       await assert.assertEquals(`Rejected was completed for 1 Emails: ${userOneEmail}`, actualText);
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
-      await page.reload();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
+      await adminTab.reload();
 
       const nextTokenRequestCount = await tokenRequestsPage.tokenRequestCount(1);
       console.log(nextTokenRequestCount);
       const tokenRequestCountDecreased = nextTokenRequestCount < previousTokenRequestCount;
       assert.assertTrue(tokenRequestCountDecreased);
 
-      await adminCenterLeftMenu.clickOnteamMenu();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
+      await adminCenterLeftPanel.clickOnteamMenu();
+      await teamAssistantsPage.clickOnTeamFromList(teamName);
       await tokenRequestsPage.searchRequest(requestName);
       const newTokenStatus = await adminCenterTeamPage.tokenPendingStatus(1);
       const newTokenStatusString = newTokenStatus.toString();
       await assert.assertEquals("False", newTokenStatusString);
     });
 
-    test("HGPT -860 Reject token request for single team member using Request Token Icon", async () => {
+    test("HGPT -860 Reject token request for single team member using Request Token Icon", async ({
+      adminCenterTeamPage,
+      tokenRequestsPage,
+      adminCenterLeftPanel,
+      assert,
+      teamAssistantsPage,
+      adminTab,
+    }) => {
       await adminCenterTeamPage.selectClearCheck();
       await adminCenterTeamPage.showOrHide(true, columnNames);
       await tokenRequestsPage.searchRequest(requestName);
@@ -126,35 +129,39 @@ test.describe(
       const tokenStatusString = tokenStatus.toString();
       await assert.assertEquals("True", tokenStatusString);
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
       const previousTokenRequestCount = await tokenRequestsPage.tokenRequestCount();
       console.log("previousTokenRequestCount " + previousTokenRequestCount);
 
       await tokenRequestsPage.searchRequest(requestName);
       await tokenRequestsPage.rejectTokenRequest(1);
-      const rejectedText = await page.getByText("Rejected was completed for").textContent();
+      const rejectedText = await adminTab.getByText("Rejected was completed for").textContent();
       console.log(rejectedText);
       const trimmedText = rejectedText.trim();
       const actualText = trimmedText.replace(/\s+/g, " ");
       await assert.assertEquals(`Rejected was completed for 1 Emails: ${userOneEmail}`, actualText);
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
-      await page.reload();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
+      await adminTab.reload();
 
       const nextTokenRequestCount = await tokenRequestsPage.tokenRequestCount();
       console.log(nextTokenRequestCount);
       const tokenRequestCountDecreased = nextTokenRequestCount < previousTokenRequestCount;
       assert.assertTrue(tokenRequestCountDecreased);
 
-      await adminCenterLeftMenu.clickOnteamMenu();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
+      await adminCenterLeftPanel.clickOnteamMenu();
+      await teamAssistantsPage.clickOnTeamFromList(teamName);
       await tokenRequestsPage.searchRequest(requestName);
       const newTokenStatus = await adminCenterTeamPage.tokenPendingStatus(1);
       const newTokenStatusString = newTokenStatus.toString();
       await assert.assertEquals("False", newTokenStatusString);
     });
 
-    test("HGPT - 859 Validate token request for user with max tokens using Request Token for Selected Button", async () => {
+    test("HGPT - 859 Validate token request for user with max tokens using Request Token for Selected Button", async ({
+      adminCenterTeamPage,
+      tokenRequestsPage,
+      assert,
+    }) => {
       await adminCenterTeamPage.selectClearCheck();
       await adminCenterTeamPage.showOrHide(true, columnNames);
       await tokenRequestsPage.searchRequest(userNameWithTokens);
@@ -162,7 +169,14 @@ test.describe(
       await assert.assertEquals("1 Member(s) Requested. 0 valid Member(s) processed.", confirmmessage);
     });
 
-    test("HGPT - 856 Select multiple team members using Request Token for Selected Button and reject the token request", async () => {
+    test("HGPT - 856 Select multiple team members using Request Token for Selected Button and reject the token request", async ({
+      adminCenterTeamPage,
+      adminCenterLeftPanel,
+      tokenRequestsPage,
+      teamAssistantsPage,
+      assert,
+      adminTab,
+    }) => {
       await adminCenterTeamPage.selectClearCheck();
       await adminCenterTeamPage.showOrHide(true, columnNames);
       await tokenRequestsPage.searchRequest(multipleUserName);
@@ -176,28 +190,28 @@ test.describe(
       await assert.assertArrayContainsAllElements(expectedStatus, fetchCellStatus);
       console.log("Status shows true for multiple team members passed");
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
       const previousTokenRequestCount = await tokenRequestsPage.tokenRequestCount();
       console.log("previousTokenRequestCount " + previousTokenRequestCount);
 
       await tokenRequestsPage.searchRequest(multipleUserName);
       await tokenRequestsPage.rejectTokenRequest(2);
-      const rejectedText = await page.getByText("Rejected was completed for").textContent();
+      const rejectedText = await adminTab.getByText("Rejected was completed for").textContent();
       console.log(rejectedText);
       const trimmedText = rejectedText.trim();
       const actualText = trimmedText.replace(/\s+/g, " ");
       await assert.assertEquals(`Rejected was completed for 2 Emails: ${userOneEmail} ${userTwoEmail}`, actualText);
 
-      await adminCenterLeftMenu.clickOnTokenRequestMenu();
-      await page.reload();
+      await adminCenterLeftPanel.clickOnTokenRequestMenu();
+      await adminTab.reload();
 
       const nextTokenRequestCount = await tokenRequestsPage.tokenRequestCount();
       console.log(nextTokenRequestCount);
       const tokenRequestCountDecreased = nextTokenRequestCount < previousTokenRequestCount;
       assert.assertTrue(tokenRequestCountDecreased);
 
-      await adminCenterLeftMenu.clickOnteamMenu();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
+      await adminCenterLeftPanel.clickOnteamMenu();
+      await teamAssistantsPage.clickOnTeamFromList(teamName);
       await tokenRequestsPage.searchRequest(requestName);
       const newTokenStatus = await adminCenterTeamPage.tokenPendingStatus(1);
       const finalStatus = ["False", "False"];

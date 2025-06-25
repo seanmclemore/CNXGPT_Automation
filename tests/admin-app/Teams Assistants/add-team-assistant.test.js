@@ -14,24 +14,15 @@
  * @author Lalitha
  */
 
-import { test } from "@playwright/test";
-import { PageFactory } from "../../components/pageFactory";
-import { Assertions } from "../../utils/assertions";
+import { test } from "../../../fixtures/admin-center.fixture";
 import { console } from "inspector";
 
 test.describe(
   "Admin center - Team Assistant - Show/Hide, Approve/Pending Assistant Count",
   { tag: ["@feature=adminCenter-add-teams-assistants", "@adminCenterRegression"] },
   async () => {
-    let page;
-    let adminCenterloginPage;
-    let adminCenterTeamPage;
-    let adminCenterLeftPanelPage;
-    let factory;
-    let assert;
-    let adminCenterTeamAssistantsPage;
-    const teamName = "QAAssistantTest";
-    const columnNames = ["AssistantDescription", "CreatedBy", "CreatedOn", "TeamReviewer", "TeamReviewedDate"];
+    const teamName = "Engineering";
+    const columnNames = ["AssistantDescription", "CreatedBy", "CreatedAt", "TeamReviewer", "TeamReviewedDate"];
     const columnTitles = ["Description", "Created by", "Created on", "Reviewer", "Review Date"];
     const hideStatus = "Hide";
     const showStatus = "Show";
@@ -42,38 +33,28 @@ test.describe(
     const newAssistant = "New assistants";
     const activeAssistant = "Active assistants";
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
-      adminCenterloginPage = factory.createPage("adminCenterlogin");
-      adminCenterTeamPage = factory.createPage("adminCenterTeams");
-      adminCenterLeftPanelPage = factory.createComponent("adminCenterLeftPanel");
-      adminCenterTeamAssistantsPage = factory.createPage("teamAssistantPage");
-      assert = new Assertions(page);
-
-      await adminCenterloginPage.navigateToAdminLogin();
-      await adminCenterLeftPanelPage.clickOnTeamAssistantMenu();
-      await adminCenterTeamAssistantsPage.clickOnTeamFromList(teamName);
+    test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel, teamAssistantsPage }) => {
+      await adminCenterLoginPage.navigateToAdminLogin();
+      await adminCenterLeftPanel.clickOnTeamAssistantMenu();
+      await teamAssistantsPage.clickOnTeamFromList(teamName);
     });
 
-    test.afterEach(async () => {
-      await page.close();
+    test.afterEach(async ({ adminTab }) => {
+      await adminTab.close();
     });
 
     test(
       "HGPT 653-657 - Show/Hide all column names in Team Assistant page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
+      async ({ adminCenterTeamPage, assert }) => {
         //Hide all the column names
-        await adminCenterTeamPage.selectClearCheck();
+        await adminCenterTeamPage.validateCheckboxes(columnNames);
         await adminCenterTeamPage.showOrHide(false, columnNames);
         for (const columnName of columnTitles) {
           const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
           await assert.assertElementNotVisible(columnHeaderLocator);
         }
 
-        //Show all the column names
-        await adminCenterTeamPage.selectClearCheck();
         await adminCenterTeamPage.showOrHide(true, columnNames);
         for (const columnName of columnTitles) {
           const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);
@@ -86,10 +67,12 @@ test.describe(
     test(
       "HGPT 114,765- Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        const assistantTabCount = await adminCenterTeamAssistantsPage.teamAssistanttab(activeAssistant);
-        const { actualAssistantCount, assistantCount } =
-          await adminCenterTeamAssistantsPage.approveOrPendingAssistantCount(approveText, approveIndexToExtract);
+      async ({ teamAssistantsPage, assert }) => {
+        const assistantTabCount = await teamAssistantsPage.teamAssistanttab(activeAssistant);
+        const { actualAssistantCount, assistantCount } = await teamAssistantsPage.approveOrPendingAssistantCount(
+          approveText,
+          approveIndexToExtract
+        );
         await assert.assertEquals(actualAssistantCount, assistantCount);
         await assert.assertEquals(actualAssistantCount, assistantTabCount);
       }
@@ -98,10 +81,12 @@ test.describe(
     test(
       "HGPT 536,766- Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async () => {
-        const assistantTabCount = await adminCenterTeamAssistantsPage.teamAssistanttab(newAssistant);
-        const { actualAssistantCount, assistantCount } =
-          await adminCenterTeamAssistantsPage.approveOrPendingAssistantCount(pendingText, pendingIndexToExtract);
+      async ({ teamAssistantsPage, assert }) => {
+        const assistantTabCount = await teamAssistantsPage.teamAssistanttab(newAssistant);
+        const { actualAssistantCount, assistantCount } = await teamAssistantsPage.approveOrPendingAssistantCount(
+          pendingText,
+          pendingIndexToExtract
+        );
         await assert.assertEquals(actualAssistantCount, assistantCount);
         await assert.assertEquals(actualAssistantCount, assistantTabCount);
       }

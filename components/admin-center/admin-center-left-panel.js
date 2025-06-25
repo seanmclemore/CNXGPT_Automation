@@ -53,6 +53,15 @@ export class AdminCenterLeftPanel {
     }
   }
 
+  async clickOnManageAssistantMenu() {
+    try {
+      await this.manageAssistantsMenu.click();
+      await waitForLoader(this.page);
+    } catch (error) {
+      console.error("Error clicking on team assistant menu:", error);
+    }
+  }
+
   /**
    * Navigates to the "Team Assistants" page and waits for the necessary elements to load.
    *
