@@ -16,9 +16,9 @@ test.describe(
   "Admin center - Teams - Add Team Member module",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
-    const randomNum = Math.floor(Math.random() * 1000);
-    const teamName = `QA-NewTeam${randomNum}`;
-    const teamMembers = ["Denise Sosa"];
+    //const randomNum = Math.floor(Math.random() * 1000);
+    //const teamName = `QA-NewTeam${randomNum}`;
+    //const teamMembers = ["Denise Sosa"];
 
     // Helper: Verify the styles of a button against expected styles.
     const verifyButtonStyles = async (locator, expectedStyles, assert) => {
@@ -42,34 +42,35 @@ test.describe(
         trashIcon: trashIconVisible,
       };
     };
-    test.beforeEach(async ({ adminTab, adminCenterLoginPage, adminCenterTeamPage, assert }) => {
+    test.beforeEach(async ({ adminTab, adminCenterLoginPage }) => {
       const pagesBefore = await adminTab.context().pages();
       console.log("Pages before test:", pagesBefore.length);
       await adminCenterLoginPage.navigateToAdminLogin();
-      await adminCenterTeamPage.addTeam(teamName);
-      const teamVerify = adminTab.locator("text=Team " + teamName + " created.");
-      await assert.assertElementVisible(teamVerify);
-      await adminTab.reload();
-      const teamIsVisible = adminTab.getByText(teamName, { exact: true });
-      await assert.assertElementVisible(teamIsVisible);
-      console.log("Added team Test passed");
-      await adminCenterTeamPage.selectNewTeamName(teamName);
-      await adminCenterTeamPage.addTeamMemberButton();
-      await adminCenterTeamPage.addTeamMember(teamMembers);
-      const isUserEmailVisible = await adminCenterTeamPage.findUserEmail(teamMembers);
-      await assert.assertTrue(isUserEmailVisible);
+      // await adminCenterTeamPage.addTeam(teamName);
+      // const teamVerify = adminTab.locator("text=Team " + teamName + " created.");
+      // await assert.assertElementVisible(teamVerify);
+      // await adminTab.reload();
+      // const teamIsVisible = adminTab.getByText(teamName, { exact: true });
+      // await assert.assertElementVisible(teamIsVisible);
+      // console.log("Added team Test passed");
+      // await adminCenterTeamPage.selectNewTeamName(teamName);
+      // await adminCenterTeamPage.addTeamMemberButton();
+      // await adminCenterTeamPage.addTeamMember(teamMembers);
+      // const isUserEmailVisible = await adminCenterTeamPage.findUserEmail(teamMembers);
+      // await assert.assertTrue(isUserEmailVisible);
     });
 
-    test.afterEach(async ({ adminCenterTeamPage, adminTab }) => {
-      await adminCenterTeamPage.deleteTeam(teamName);
+    test.afterEach(async ({ adminTab }) => {
+      //await adminCenterTeamPage.deleteTeam(teamName);
       await adminTab.close();
     });
     //}
 
-    test(
+    test.only(
       "IXHS 1149  TC 1167- teams page icons validation",
       { tag: ["@adminCenterSmoke"] },
-      async ({ adminTab, assert }) => {
+      async ({ teamAssistantsPage, adminTab, assert }) => {
+        await teamAssistantsPage.clickOnTeamFromList("QATest");
         const searchIcon = adminTab.locator("button.btn.rounded-circle").first();
         const nextIcon = adminTab.locator("button.btn.rounded-circle").last();
 

@@ -88,6 +88,7 @@ export class ManageAssistantsPage {
    */
   async searchAssistant(assistantName) {
     console.log("Search assistant: " + assistantName);
+    await this.page.waitForSelector('input[type="text"]', { state: "visible" });
     await this.searchBox.waitFor({ state: "visible" });
     await this.searchBox.fill("");
     await this.searchBox.fill(assistantName);

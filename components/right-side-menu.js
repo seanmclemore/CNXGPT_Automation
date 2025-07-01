@@ -4,6 +4,7 @@
  */
 import { validateAlertMessage } from "../utils/e-alerts-helper";
 import { AssistantLibrary } from "./assistant-library";
+import { expect } from "@playwright/test";
 const { Header } = require("../components/header");
 
 export class RightSideMenu {
@@ -34,7 +35,7 @@ export class RightSideMenu {
       .filter({ hasText: "Create Assistant" });
     this.fileUploadCodeInterpreterBtn = page.locator('button#code-interpreter-upload-button input[type="file"]');
     this.fileSearchuploadBtn = page.locator('button#vector-stores-upload-button input[type="file"]');
-    this.saveBtn = page.getByText("Save");
+    this.saveBtn = page.locator("#create-save-button");
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
     this.sideNavState = page.locator('div.sidenav [data-collapsed="true"]');
     this.alertMsg = page.getByRole("alert");
@@ -105,6 +106,8 @@ export class RightSideMenu {
    * @author {Sean Mclemore}
    */
   async fillNewAssistantForm(name, description, instructions) {
+    await this.assistantName.waitFor({ state: "visible" }); // Wait for it to show up
+    await expect(this.assistantName).toBeEnabled();
     await this.assistantName.fill(name);
     console.log("Entered name");
 

@@ -87,7 +87,7 @@ npx eslint . --ignore-pattern 'html-report/**' --ignore-pattern 'test-data/**'
 
 # Run test by given group
 
-npx playwright test --grep @smoke --headed --config=sessions.config.js
+npx playwright test --grep @cnxchatSmoke --headed --config=playwright.config.js
 
 # Code Quality and Linting
 
@@ -166,6 +166,11 @@ The Grouped Report will be saved in saved as ./feature-grouped-report.html
 4. @cnxchatSmoke
 5. @productionSmoke
 6. @API
+
+# Run smoke tests:
+npx playwright test --grep @cnxchatSmoke --headed --config=playwright.config.js --project=chrome --workers=1
+npx playwright test --grep @adminCenterSmoke --headed --config=playwright.config.js --project=chrome --workers=1
+
 
 # API Testing Framework
 
@@ -281,9 +286,26 @@ The API framework is designed to work seamlessly with the existing UI testing in
 # Performance Testing with k6
 This repository contains performance tests for the application using k6.
 
+# Configuring the performance framework
+1. Verify the K6 version executing: which k6
+2. Install K6:  brew install k6
+
 # Running the Performance Test Locally
 To execute a performance test locally, use the following command:
 k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
+
+Examples:
+k6 run \
+--env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
+--env scenario=loadTest \
+--env DEBUG_MODE=true \
+--env AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
+--env ASLBSA='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
+--env ASLBSACORS='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
+--env CONNECT_SID='s%3ATDfpySoFPNO7ZTJFw6QYB_WRgMrPW-X2.CCtOrz0OL6d3Q7%2B1ZB8RpmleILE4KlOb%2BZ2bhJKXaD4' \
+--env AI_SESSION='L/Qwag1pDHs+Q4Zsiid0XH|1751293032505|1751293042192' \
+performance-test/scripts/balance.pt.js
+
 
 # Command Breakdown
 k6 run: Executes the k6 test script.

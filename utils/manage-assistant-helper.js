@@ -53,11 +53,13 @@ export class ManageAssistantHelper {
       );
     }
 
+    const teamsContainer = this.page.locator("div.mb-3", {
+      has: this.page.locator("label.form-label.sectionTitle", { hasText: "Teams:" }),
+    });
     if (assistantFieldsObj.teams.length !== 0) {
-      assistantFieldsObj.teams.forEach(async (teamName) => {
-        console.log("Print team name :::", teamName);
-        await expect(addAssistantPage.teams.filter({ hasText: teamName })).toBeChecked();
-      });
+      for (const teamName of assistantFieldsObj.teams) {
+        await expect(teamsContainer).toContainText(teamName);
+      }
     }
 
     await addAssistantPage.closeBtn.click();

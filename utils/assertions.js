@@ -209,6 +209,38 @@ export class Assertions {
     }
   }
 
+  async assertIsChecked(element, message = "Checkbox is not checked.") {
+    try {
+      await expect(element).toBeChecked();
+      console.log("Assertion passed: Checkbox is checked.");
+    } catch (error) {
+      console.error(message);
+      console.error(error);
+      throw new Error(message);
+    }
+  }
+
+  async assertIsNotChecked(element, message = "Checkbox is checked.") {
+    try {
+      await expect(element).not.toBeChecked;
+      console.log("Assertion passed: Checkbox is not checked.");
+    } catch (error) {
+      console.error(message);
+      console.error(error);
+      throw new Error(message);
+    }
+  }
+
+  async assertHasAttribute(element, attributeName, expectedValue, message = "Attribute assertion failed.") {
+    try {
+      expect(element).toHaveAttribute(attributeName, expectedValue);
+      console.log(`Assertion passed: ${attributeName} = ${expectedValue}`);
+    } catch (error) {
+      console.error(`${message}`);
+      console.error(`${error} Attribute: ${attributeName}, Expected: ${expectedValue}`);
+      throw new Error(message);
+    }
+  }
   /**
    * Asserts that a given string matches a specified regular expression.
    *

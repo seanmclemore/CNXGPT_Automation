@@ -44,6 +44,7 @@ export class AssistantLibrary {
    * @param {string} assistantName - assistant name
    */
   async deleteAssistant(assistantName) {
+    this.page.reload();
     console.log("Searching assistant");
     await this.page.getByTestId("search-bar-input").fill(assistantName);
     console.log("Found assistant");

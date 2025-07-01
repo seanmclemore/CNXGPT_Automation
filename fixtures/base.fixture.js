@@ -1,10 +1,13 @@
 import { test as base } from "@playwright/test";
 import { Assertions } from "../utils/assertions";
+import { AssertionsHelper } from "../utils/assertions-helper";
 
 // POM Classes
 import { CnxLoginPage } from "../pages/cnx-chat/login-page";
 import { ChatWindow } from "../components/chat-window";
 import { RightSideMenu } from "../components/right-side-menu";
+import { Header } from "../components/header";
+import { AssistantLibrary } from "../components/assistant-library";
 
 import fs from "fs";
 import path from "path";
@@ -45,6 +48,10 @@ export const test = base.extend({
     const assert = new Assertions(page);
     await use(assert);
   },
+  assertionHelper: async ({ page }, use) => {
+    const assertionHelper = new AssertionsHelper(page);
+    await use(assertionHelper);
+  },
 
   loginPage: async ({ page, baseURL }, use) => {
     const loginPage = new CnxLoginPage(page, baseURL);
@@ -62,5 +69,13 @@ export const test = base.extend({
   rightMenu: async ({ page }, use) => {
     const rightMenu = new RightSideMenu(page);
     await use(rightMenu);
+  },
+  header: async ({ page }, use) => {
+    const header = new Header(page);
+    await use(header);
+  },
+  assistantLibrary: async ({ page }, use) => {
+    const assistantLibrary = new AssistantLibrary(page);
+    await use(assistantLibrary);
   },
 });

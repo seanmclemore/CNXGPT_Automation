@@ -54,6 +54,20 @@ export async function validateToastAlertMessage(page, expectedMessage) {
   }
 }
 
+export async function AdminCenterValidateToastAlertMessage(page, expectedMessage) {
+  const toastMessage = page.locator("div.toast-body", { hasText: expectedMessage });
+  await toastMessage.waitFor({ state: "visible" });
+
+  const isDisplayed = await toastMessage.isVisible();
+  if (!isDisplayed) {
+    console.error(`Confirmation message '${expectedMessage}' was not displayed.`);
+    return false;
+  } else {
+    await toastMessage.waitFor({ state: "hidden" });
+    return true;
+  }
+}
+
 /**
  * Waits for a confirmation message (alert) to be visible and then checks if it is displayed.
  * After verifying the visibility of the message, it waits for the message to disappear.

@@ -1,7 +1,5 @@
-import { test } from "@playwright/test";
-import { PageFactory } from "../../../components/pageFactory";
-import { AssertionsHelper } from "../../../utils/assertions-helper";
 import { getRandomNumber } from "../../../utils/random-number-helper";
+import { test } from "../../../fixtures/base.fixture";
 
 const filesToUploadGroup1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
 
@@ -41,27 +39,13 @@ test.describe(
   "TC: assistant builder code interpreter Upload",
   { tag: ["@feature=cnxchat-code-interpreter-file-upload"] },
   () => {
-    let page;
-    let loginPage;
-    let rightMenu;
-    let factory;
-    let assertionsHelper;
     let uploadCodeInterpreterBtn;
-    let header;
-    let assistantLibrary;
     let randomNum;
     let assistantName;
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
+    test.beforeEach(async ({ loginPage, rightMenu, header, assistantLibrary }) => {
       randomNum = getRandomNumber(100, 1000);
       assistantName = `automation-CodeInterpreter${randomNum}`;
-      loginPage = factory.createComponent("login");
-      rightMenu = factory.createComponent("rightMenu");
-      header = factory.createComponent("header");
-      assistantLibrary = factory.createComponent("assistantLibrary");
-      assertionsHelper = new AssertionsHelper(page);
       uploadCodeInterpreterBtn = rightMenu.fileUploadCodeInterpreterBtn;
       await loginPage.navigateToLogin();
       await loginPage.tryClickSignInButton("yes");
@@ -72,37 +56,41 @@ test.describe(
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
     });
 
-    test.afterEach(async () => {
+    test.afterEach(async ({ page, assistantLibrary }) => {
       await assistantLibrary.deleteAssistant(assistantName);
       await page.close();
     });
 
-    test("TC: Code interpreter: Upload all files in Group 1", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
+    test("TC: Code interpreter: Upload all files in Group 1", async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload all files in Group 2", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
+    test("TC: Code interpreter: Upload all files in Group 2", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload all files in Group 3", { tag: ["@cnxchatRegression"] }, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
+    test(
+      "TC: Code interpreter: Upload all files in Group 3",
+      { tag: ["@cnxchatRegression"] },
+      async ({ assertionHelper }) => {
+        await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadCodeInterpreterBtn);
+      }
+    );
+
+    test("TC: Code interpreter: Upload all files in Group 4", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload all files in Group 4", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadCodeInterpreterBtn);
+    test("TC: Code interpreter: Upload all files in Group 5", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload all files in Group 5", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
+    test("TC: Code interpreter: Upload 10 files", { tag: ["@productionSmoke"] }, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn);
     });
 
-    test("TC: Code interpreter: Upload 10 files", { tag: ["@productionSmoke"] }, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadSmokeTest, assistantName, uploadCodeInterpreterBtn);
-    });
-
-    test("TC: Code interpreter: Upload single file", { tag: ["@cnxchatSmoke"] }, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadCodeInterpreterBtn);
+    test("TC: Code interpreter: Upload single file", { tag: ["@cnxchatSmoke"] }, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadCodeInterpreterBtn);
     });
   }
 );

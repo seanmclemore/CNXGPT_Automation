@@ -41,10 +41,13 @@ export class TeamAssistantsPage {
    */
   async clickOnTeamFromList(teamname) {
     await waitForLoader(this.page);
-    console.log("Select team from the list...");
-    const teamItem = this.page.locator("div.divTableRow.team-row >> div.divTableCell", {
-      hasText: teamname,
-    });
+    console.log("Choose team from the list...");
+    const teamItem = this.page
+      .locator("div.divTableRow.team-row >> div.divTableCell", {
+        hasText: teamname,
+        exact: true,
+      })
+      .first();
     await teamItem.waitFor({ state: "visible" });
     await teamItem.click();
     await waitForLoader(this.page);

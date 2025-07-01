@@ -197,6 +197,9 @@ async function performDuoAuth(page, email, password) {
 }
 
 async function performBlockIdAuth(page, email) {
+  await page.getByRole("textbox", { name: "Work email" }).fill(email);
+  await page.getByRole("button", { name: "Next" });
+  //await page.fill('input[type="email"]', email);
   await page.fill('input[type="email"]', email);
   await page.locator('input[type="submit"]').click();
   await page.locator("#username").fill(email);

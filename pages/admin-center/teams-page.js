@@ -1,4 +1,5 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
+import { AdminCenterValidateToastAlertMessage } from "../../utils/e-alerts-helper";
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
  * Provides methods to interact with elements within the teams page.
@@ -18,7 +19,8 @@ export class AdminCenterTeamPage {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team").first();
     this.enterteamname = page.locator('input[name="model.TeamName"]');
-    this.createBtn = page.getByRole("button", { name: "Create" });
+    this.createBtn = page.getByRole("button", { name: "Update" });
+    this.createTeamBtn = page.getByRole("button", { name: "Create" });
     this.goBackBtn = page.getByText("Go Back");
     this.deleteBtn = page.getByText("Delete Team");
     this.confirmBtn = page.getByRole("button", { name: "Confirm" });
@@ -61,7 +63,7 @@ export class AdminCenterTeamPage {
     await this.addteamBtn.click();
     await this.enterteamname.click();
     await this.page.locator('input[name="model.TeamName"]').fill(teamName);
-    await this.createBtn.click();
+    await this.createTeamBtn.click();
   }
 
   /*
@@ -148,6 +150,7 @@ export class AdminCenterTeamPage {
       await button.click();
     }
     await this.addmemberSearch.click();
+    await AdminCenterValidateToastAlertMessage(this.page, +"Members");
   }
 
   /*
@@ -204,7 +207,7 @@ export class AdminCenterTeamPage {
     console.log("pagination method");
     try {
       const buttonToClick = page.locator(buttonSelector);
-      console.log(buttonToClick);
+      console.log("Select Button :", buttonToClick);
       await page.locator(".divTableBody").waitFor({ state: "visible" });
       const tableBody = await page.locator(".divTableBody");
       const rows = await tableBody.locator("div.divTableRow");
@@ -219,6 +222,7 @@ export class AdminCenterTeamPage {
       return { finalCount: finalRowCount };
     } catch (error) {
       console.error("Error occurred:", error);
+      return { finalCount: 0 }; // Default return to prevent undefined
     }
   }
 
@@ -291,6 +295,31 @@ export class AdminCenterTeamPage {
    * delete first row team member
    * @author Lalitha
    */
+  async searchAndDeleteSingleTeamMember(memberName) {
+    const searchBox = this.page
+      .getByRole("article")
+      .locator("div", { hasText: "Select All | Clear All (Current page) Show/Hide" })
+      .getByRole("textbox");
+
+    await searchBox.fill(memberName);
+    await searchBox.press("Enter");
+
+    // Wait for the result to appear
+    //const cell = this.page.locator("div.divTableCell").filter({ hasText: new RegExp(`^${memberName}$`) });
+    const cell = this.page.getByText(memberName);
+    try {
+      await cell.waitFor({ state: "visible", timeout: 5000 });
+
+      const row = cell.locator("..");
+      const trashIcon = row.locator("i.fa-solid.fa-trash");
+      await trashIcon.click();
+      await this.confirmBtn.click();
+
+      console.log(`Deleted: ${memberName}`);
+    } catch {
+      console.log(`Not found or not visible: ${memberName}`);
+    }
+  }
   async deleteSingleTeamMember() {
     console.log("Entered deletedSingleTeamMember");
     const tableBody = this.page.locator(".divTableBody");
@@ -369,6 +398,7 @@ export class AdminCenterTeamPage {
       throw new Error("columnNames must be an array of strings");
     }
     await this.showOrHideBtn.click();
+    await this.page.locator("button.btn-link >> i.fa-circle-xmark").waitFor({ state: "visible" });
     for (const columnName of columnNames) {
       // Wait for the checkbox to become visible
       await this.page.waitForSelector(`input[type="checkbox"][id*="${columnName}"]`, { state: "visible" });
@@ -383,9 +413,7 @@ export class AdminCenterTeamPage {
         throw new Error(`Checkbox for ${columnName} was not set to the expected state.`);
       }
     }
-
     await this.okBtn.click();
-    await this.page.waitForTimeout(5000);
   }
 
   /*
@@ -396,8 +424,10 @@ export class AdminCenterTeamPage {
    */
   async getColumnHeaderLocator(showStatus, columnName) {
     if (showStatus === "Hide") {
+      await this.page.waitForSelector(`role=button[name="${columnName}"]`, { state: "hidden" });
       return this.page.getByRole("button", { name: columnName });
     } else if (showStatus === "Show") {
+      await this.page.waitForSelector(`role=button[name="${columnName}"]`, { state: "visible" });
       return this.page.locator(`button.header-link:has-text("${columnName}")`);
     } else {
       throw new Error(`Invalid showStatus: ${showStatus}`);

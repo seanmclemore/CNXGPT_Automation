@@ -1,6 +1,4 @@
-import { test } from "@playwright/test";
-import { PageFactory } from "../../../components/pageFactory";
-import { AssertionsHelper } from "../../../utils/assertions-helper";
+import { test } from "../../../fixtures/base.fixture";
 import { getRandomNumber } from "../../../utils/random-number-helper";
 
 const filesToUploadGroup1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
@@ -21,28 +19,14 @@ test.describe(
   "TC: assistant builder-Code interpreter file upload",
   { tag: ["@feature=assistantBuilder", "@cnxchatRegression"] },
   () => {
-    let page;
-    let loginPage;
-    let rightMenu;
-    let factory;
-    let assertionsHelper;
     let uploadFileSearchBtn;
-    let header;
-    let assistantLibrary;
     let randomNum;
     let assistantName;
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
+    test.beforeEach(async ({ loginPage, rightMenu, header, assistantLibrary }) => {
       randomNum = getRandomNumber(100, 1000);
       assistantName = `automation-CodeInterpreter${randomNum}`;
-      loginPage = factory.createComponent("login");
-      rightMenu = factory.createComponent("rightMenu");
-      header = factory.createComponent("header");
-      assistantLibrary = factory.createComponent("assistantLibrary");
       uploadFileSearchBtn = rightMenu.fileSearchuploadBtn;
-      assertionsHelper = new AssertionsHelper(page);
       await loginPage.navigateToLogin();
       await loginPage.tryClickSignInButton();
       await header.createAssistantBtn.waitFor({ state: "visible" });
@@ -51,33 +35,33 @@ test.describe(
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
     });
 
-    test.afterEach(async () => {
+    test.afterEach(async ({ page, assistantLibrary }) => {
       console.log("Refreshing page:::");
-      await this.page.waitForTimeout(3000);
+      await page.waitForTimeout(3000);
       await page.reload();
       await assistantLibrary.deleteAssistant(assistantName);
       console.log("Assistant deleted");
       await page.close();
     });
 
-    test("TC: Upload all files in Group 1 and verify", { tag: ["@productionSmoke"] }, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadFileSearchBtn);
+    test("TC: Upload all files in Group 1 and verify", { tag: ["@productionSmoke"] }, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup1, assistantName, uploadFileSearchBtn);
     });
 
-    test("TC: Upload all files in Group 2 and verify", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadFileSearchBtn);
+    test("TC: Upload all files in Group 2 and verify", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup2, assistantName, uploadFileSearchBtn);
     });
 
-    test("TC: Upload all files in Group 3 and verify", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadFileSearchBtn);
+    test("TC: Upload all files in Group 3 and verify", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup3, assistantName, uploadFileSearchBtn);
     });
 
-    test("TC: Upload all files in Group 4 and verify", {}, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadFileSearchBtn);
+    test("TC: Upload all files in Group 4 and verify", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup4, assistantName, uploadFileSearchBtn);
     });
 
-    test("File search: Upload single file", { tag: ["@cnxchatSmoke"] }, async () => {
-      await assertionsHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadFileSearchBtn);
+    test("File search: Upload single file", { tag: ["@cnxchatSmoke"] }, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(["world.cpp"], assistantName, uploadFileSearchBtn);
     });
   }
 );

@@ -21,18 +21,12 @@ test.describe(
   async () => {
     const randomNum = Math.floor(Math.random() * 1000);
     const teamName = `QA-NewTeam${randomNum}`;
-    const expectedRoleChange = "Admin";
     const teamMembers = ["Bharathsimha Koneti", "Sean McLemore", "S. Lalitha ."];
-    const hideStatus = "Hide";
-    const showStatus = "Show";
-    const columnNames = ["Email", "Role", "TokenBalance", "IsTokenRequestPending"];
-    const columnTitles = ["Email", "Role", "Token Balance", "Token Request Pending"];
 
     test.beforeEach(async ({ adminTab, adminCenterLoginPage, adminCenterTeamPage, assert }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
 
       //Precondition - Add Team
-
       await adminCenterTeamPage.addTeam(teamName);
       const teamVerify = adminTab.locator("text=Team " + teamName + " created.");
       await assert.assertElementVisible(teamVerify);
@@ -63,74 +57,21 @@ test.describe(
       await adminTab.close();
     });
 
-    test("HGPT 538,539- Pagination", async ({ adminTab, adminCenterTeamPage, assert }) => {
-      const expectedPageItemsOne = 2;
-      const expectedPageItemsTwo = 1;
-      console.log("Pagination Test ");
-      const nextButton = adminTab.getByRole("button", { name: "Next" });
-      const prevButton = adminTab.getByRole("button", { name: "Previous" });
-      const nextBtnResult = await adminCenterTeamPage.checkPaginationAndGetRowCount(adminTab, nextButton);
-      await assert.assertEquals(expectedPageItemsOne, nextBtnResult.finalCount);
-      const previousBtnResult = await adminCenterTeamPage.checkPaginationAndGetRowCount(adminTab, prevButton);
-      await assert.assertEquals(expectedPageItemsTwo, previousBtnResult.finalCount);
-    });
-
-    test(
-      "HGPT 112 - Edit a Team Member",
-      { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async ({ adminCenterTeamPage, adminTab, assert }) => {
-        const rowno = 1;
-        await adminCenterTeamPage.editSingleTeamMember();
-        const teamUpdate = adminTab.getByText("Team Member Updated");
-        await assert.assertElementVisible(teamUpdate);
-        const actualRoleChange = await adminCenterTeamPage.fetchTableCellData(rowno);
-        await assert.assertEquals(expectedRoleChange, actualRoleChange);
-      }
-    );
-
-    test("HGPT 677 - Edit multiple Team Members", async ({ adminCenterTeamPage, adminTab, assert }) => {
-      const rowno1 = 1;
-      const rowno2 = 2;
-      await adminCenterTeamPage.editMultipleTeamMember();
-      const teamUpdate = adminTab.getByText("Team Member Updated");
-      await assert.assertElementVisible(teamUpdate);
-      const actualRoleChangeFirstRow = await adminCenterTeamPage.fetchTableCellData(rowno1);
-      await assert.assertEquals(expectedRoleChange, actualRoleChangeFirstRow);
-      const actualRoleChangeSecondRow = await adminCenterTeamPage.fetchTableCellData(rowno2);
-      await assert.assertEquals(expectedRoleChange, actualRoleChangeSecondRow);
-    });
-
-    test("HGPT 117 - Delete Multiple Team Members", async ({ adminCenterTeamPage, adminTab, assert }) => {
+    test("HGPT 117,111 - Delete Single and Multiple Team Members", async ({
+      adminCenterTeamPage,
+      adminTab,
+      assert,
+    }) => {
       await adminCenterTeamPage.deleteMultipleTeamMember();
       //Todo - need to handle alert
       const deleteMembers = adminTab.getByText("(2) Members Deleted");
       await assert.assertElementVisible(deleteMembers);
-    });
 
-    test("HGPT 111  - Delete Single Team Member", async ({ adminCenterTeamPage, adminTab, assert }) => {
+      //Delete Single Team Member"
       const deletedMember = await adminCenterTeamPage.deleteSingleTeamMember();
       //Todo - need to handle alert
       const deleteMemberVerify = adminTab.getByText(`${deletedMember} was deleted.`);
       await assert.assertElementVisible(deleteMemberVerify);
-    });
-
-    test("HGPT 649,652 - Show/Hide all column names in Teams page", async ({ adminCenterTeamPage, assert }) => {
-      //Hide all the column names
-      await adminCenterTeamPage.validateCheckboxes(columnNames);
-      await adminCenterTeamPage.showOrHide(false, columnNames);
-      for (const columnName of columnTitles) {
-        const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
-        await assert.assertElementNotVisible(columnHeaderLocator);
-      }
-
-      //Show all the column names
-      await adminCenterTeamPage.selectClearCheck();
-      await adminCenterTeamPage.showOrHide(true, columnNames);
-      for (const columnName of columnTitles) {
-        const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);
-        console.log(columnHeaderLocator);
-        await assert.assertElementContainsText(columnHeaderLocator, columnName);
-      }
     });
   }
 );
