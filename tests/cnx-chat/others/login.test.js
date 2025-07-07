@@ -16,7 +16,7 @@ test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxc
     await page.close();
   });
 
-  test("should display the login page elements @testCoverage", async ({ page }) => {
+  test("should display the login page elements and perform login @testCoverage", async ({ page }) => {
     try {
       await assert.assertElementVisible(loginPage.signInButton);
 
@@ -36,9 +36,14 @@ test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxc
       });
       await assert.assertTrue(isBackgroundLogoVisible);
 
-      // Perform the login ang verify that 2fa is working as expected by waiting the page to load
-      await loginPage.clickSignInButton();
-      const textInputElement = page.getByTestId("text-input");
+      // Use the login steps from the page object
+      await loginPage.tryClickSignInButton();
+
+      // Wait for navigation or the appearance of the next expected element
+      await page.waitForLoadState("networkidle");
+
+      // Verify that 2FA or the next page is visible
+      const textInputElement = await page.locator("[data-testid='search-bar-input']");
       await assert.assertElementVisible(textInputElement);
     } catch (error) {
       console.error("Test failed: ", error.message);

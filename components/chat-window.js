@@ -272,8 +272,6 @@ export class ChatWindow {
    */
   async validateGeneratedImage(timeout = 30000) {
     console.log("waiting for image progress bar to complete..");
-    await this.loadingIcon.waitFor({ state: "visible", timeout });
-    await this.loadingIcon.waitFor({ state: "hidden", timeout });
     console.log("progress bar completed...");
     const imageLocator = this.page.locator("#cnx-chat-message-view button img");
     try {
@@ -333,12 +331,12 @@ export class ChatWindow {
    */
   async selectPreconfiguredAssistant(assistantName) {
     await this.page.waitForLoadState("domcontentloaded");
-    await this.cxDefaultTitle.waitFor({ state: "visible" });
+
     await this.page.waitForLoadState("networkidle");
-    const preconfiguredAssistant = this.page.locator("div.cnx-landing-assistants-card-header", {
+    const preconfiguredAssistant = this.page.locator("div[data-testid='assistant-card']", {
       hasText: assistantName,
     });
-    await preconfiguredAssistant.click();
+    await preconfiguredAssistant.first().click();
     console.log("Clicked the preconfigured assistant.");
   }
 

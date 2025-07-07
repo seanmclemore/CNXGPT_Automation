@@ -54,12 +54,18 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
     await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
     const chatResponse = await chatWindow.captureResponse(promptMessage);
-    console.log(chatResponse);
+    console.log("Chat Response:", chatResponse);
     await leftSideMenu.leftPanelShareLink();
     await leftSideMenu.createSharedLink(promptMessage);
     const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage);
-    console.log(linkResponse);
-    assert.assertTrue(chatResponse.includes(linkResponse), "Prompt response matches");
+    console.log("Link Response:", linkResponse);
+
+    // Compare the actual chat response in the new window with the original chat response
+    // Assuming copyLinkNewWindow returns the chat response from the shared link
+    assert.assertTrue(
+      linkResponse && chatResponse && linkResponse.trim() === chatResponse.trim(),
+      `Prompt response matches: expected "${chatResponse}", got "${linkResponse}"`
+    );
   });
 
   test("TC-123-Shared Links through Export Menu", async () => {

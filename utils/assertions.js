@@ -1,5 +1,8 @@
 const { expect } = require("@playwright/test");
 
+/**
+ * @param {Playwright.Page | null} page
+ */
 export class Assertions {
   constructor(page = null) {
     this.page = page;

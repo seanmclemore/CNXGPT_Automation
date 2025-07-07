@@ -5,7 +5,7 @@ import Ajv from "ajv";
 
 export class BaseApiClient {
   constructor() {
-    this.baseURL = process.env.API_BASE_URL || "https://business.qa.homunculicious.com";
+    this.baseURL = process.env.API_BASE_URL || "https://qa-01-employee.ixplatform.ai";
 
     this.requestInterceptor = new RequestInterceptor();
     this.responseTransformer = new ResponseTransformer();

@@ -23,7 +23,6 @@ test.describe("Export Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
     assert = new Assertions(page);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
-    //await page.getByTestId("new-conversation-button").click();
     await page
       .locator("div")
       .filter({ hasText: /^HelloSay hello to accelerated productivity CategoryGeneral$/ })

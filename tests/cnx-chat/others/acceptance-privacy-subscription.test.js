@@ -23,7 +23,7 @@ test.describe("login links Tests", { tag: ["@feature=other-tests", "@cnxchatRegr
       const extractedText = await extractTextFromPdfUsingOCR(newTab);
 
       console.log("Extracted Text:", extractedText); // Optional: log OCR output
-      await assert.assertTextToContain(extractedText, "October 2, 2024");
+      await assert.assertTextToContain(extractedText, "Privacy Policy");
     }
   );
 

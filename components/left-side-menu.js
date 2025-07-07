@@ -22,7 +22,7 @@ export class LeftSideMenu {
     this.leftSideNavState = page.getByText("Open sidebar").nth(1);
     this.leftChatBtn = page.locator("div[data-testid='edit-menu-button'] button").nth(0);
     this.leftChatMessage = page.locator('(//div[@title="Assistant"]//following::div)[1]');
-    this.shareButton = page.getByTestId("share-button");
+    this.shareButton = page.locator("button[data-testid='share-button'] svg");
     this.createLink = page.getByRole("button", { name: "Create link" });
     this.copyLink = page.getByRole("button", { name: "Copy link" });
     this.exportLink = page.locator("button#export-share");
@@ -97,6 +97,7 @@ export class LeftSideMenu {
    */
   async createSharedLink() {
     try {
+      await this.page.waitForTimeout(4000);
       await this.shareButton.click();
       await this.createLink.click();
       console.log("Clicked on the shareButton and createLink");
@@ -153,7 +154,7 @@ export class LeftSideMenu {
     await this.sharedLinks.click();
 
     const newPage = await pagePromise;
-    // await this.page.waitForNavigation({ waitUntil: "load" });
+    
     await newPage.waitForLoadState();
     await this.page.waitForTimeout(4000);
     const pageUrl = await newPage.url();
