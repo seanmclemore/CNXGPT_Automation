@@ -51,6 +51,7 @@ export class AdminCenterTeamPage {
     this.cancelBtn = page.getByRole("button", { name: "Cancel" });
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
+    this.searchbtn = page.locator(".fas fa-search");
   }
 
   /*
@@ -140,8 +141,10 @@ export class AdminCenterTeamPage {
    */
   async addTeamMember(memberList) {
     await this.memberSearch.click();
+    console.log("test1 --", memberList);
     // for each loop to add more members to the team
     for (const member of memberList) {
+      console.log("test2 --", member);
       await this.memberSearch.fill(member);
       await this.searchIcon.click();
       await this.page.waitForTimeout(2000);
@@ -254,11 +257,21 @@ export class AdminCenterTeamPage {
    */
   async editSingleTeamMember() {
     console.log("Entered editSingleTeamMember");
-    this.editIcon.click();
-    this.roleComboBox.click();
+
+    // Click on the edit icon, assuming it's properly defined
+    await this.editIcon.click();
+
+    // Wait for the role combo box to be visible and clickable
+    await this.roleComboBox.waitFor({ state: "visible" });
+    await this.roleComboBox.click();
+
     const selectElement = this.page.locator("select.form-control");
-    //Value 3 is "Admin"
+
+    // Wait for the select element to be ready for interaction
+    await selectElement.waitFor({ state: "attached" });
+    // Select the option with value "3" (Admin)
     await selectElement.selectOption({ value: "3" });
+    await this.roleUpdateBtn.waitFor({ state: "visible" });
     await this.roleUpdateBtn.click();
   }
 
@@ -269,8 +282,9 @@ export class AdminCenterTeamPage {
    */
   async editMultipleTeamMember() {
     console.log("Entered editMultipleTeamMember");
-    await this.firstMemberChk.check();
-    await this.secondMemberChk.check();
+    await this.selectBtn.waitFor({ state: "visible" });
+    await this.selectBtn.click();
+    await this.page.waitForTimeout(2000);
     await this.editSeletedBtn.click();
     await this.roleComboBox.click();
     const selectElement = this.page.locator("select.form-control");
@@ -290,36 +304,47 @@ export class AdminCenterTeamPage {
     return memberStatusCell.textContent();
   }
 
-  /*
-   * This method is to delete an existing team member
-   * delete first row team member
-   * @author Lalitha
-   */
+  async searchSingleTeamMember(memberName) {
+    const searchBox = this.page
+      .getByRole("article")
+      .locator("div", { hasText: "Select All | Clear All (Current page) Show/Hide" })
+      .getByRole("textbox");
+    await searchBox.fill(memberName);
+    const buttonLocator = this.page.getByRole("button", { name: "" });
+    await buttonLocator.click();
+    await this.page.waitForTimeout(3000);
+    const cell = this.page.getByText(memberName, { exact: true }).first();
+    await cell.waitFor({ state: "visible", timeout: 3000 });
+  }
+
   async searchAndDeleteSingleTeamMember(memberName) {
     const searchBox = this.page
       .getByRole("article")
       .locator("div", { hasText: "Select All | Clear All (Current page) Show/Hide" })
       .getByRole("textbox");
-
+    console.log("Show member :", memberName);
     await searchBox.fill(memberName);
-    await searchBox.press("Enter");
-
-    // Wait for the result to appear
-    //const cell = this.page.locator("div.divTableCell").filter({ hasText: new RegExp(`^${memberName}$`) });
-    const cell = this.page.getByText(memberName);
+    const buttonLocator = this.page.getByRole("button", { name: "" });
+    await buttonLocator.click();
+    const cell = this.page.getByText(memberName, { exact: true });
     try {
       await cell.waitFor({ state: "visible", timeout: 5000 });
-
       const row = cell.locator("..");
       const trashIcon = row.locator("i.fa-solid.fa-trash");
       await trashIcon.click();
       await this.confirmBtn.click();
-
       console.log(`Deleted: ${memberName}`);
     } catch {
       console.log(`Not found or not visible: ${memberName}`);
     }
   }
+
+  /*
+   * This method is to delete an existing team member
+   * delete first row team member
+   * @author Lalitha
+   */
+
   async deleteSingleTeamMember() {
     console.log("Entered deletedSingleTeamMember");
     const tableBody = this.page.locator(".divTableBody");
@@ -352,9 +377,12 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async selectClearCheck() {
+    await this.selectBtn.waitFor({ state: "visible" });
     await this.selectBtn.click();
-    await this.clearAllBtn.waitFor("visible");
+    await this.page.waitForTimeout(2000);
+    await this.clearAllBtn.waitFor({ state: "visible" });
     await this.clearAllBtn.click();
+    await this.page.waitForTimeout(2000);
   }
 
   /*

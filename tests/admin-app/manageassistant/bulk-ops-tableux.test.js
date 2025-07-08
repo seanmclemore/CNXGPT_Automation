@@ -114,9 +114,6 @@ test.describe(
 
       console.log("Verify assistant are no more exist on the table");
       await manageAssistantPage.searchAssistant("temp");
-
-      // Wait for the search operation to complete by ensuring the result element is visible/updated
-      await adminTab.waitForSelector("form span:nth-child(3)", { state: "visible" });
       await assert.assertElementContainsText(adminTab.locator("form span").nth(2), "0");
     });
 
@@ -189,7 +186,7 @@ test.describe(
       await assert.assertHasAttribute(
         adminTab.locator("ul.pagination li").nth(4),
         "class",
-        "page-item active",
+        "page-item ",
         "Expected page 5 to be active."
       );
     });

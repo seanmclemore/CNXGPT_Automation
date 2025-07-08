@@ -251,8 +251,10 @@ npx playwright test tests/api/ --config=sessions.config.js
 
 2. Run specific API test suite:
 ```bash
-npx playwright test tests/api/assistants/ --config=sessions.config.js
+npx playwright test --grep tests/api/assistants/chat-assistant.test.js --config=playwright.config.js
 ```
+
+node --trace-deprecation tests/api/assistants/chat-assistant.test.js
 
 3. Run with tags:
 ```bash

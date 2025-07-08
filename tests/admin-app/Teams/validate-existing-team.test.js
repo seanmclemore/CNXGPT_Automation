@@ -39,6 +39,7 @@ test.describe(
       async ({ teamAssistantsPage, adminCenterTeamPage, adminTab, assert }) => {
         await teamAssistantsPage.clickOnTeamFromList("QATest");
         const rowno = 1;
+        await adminCenterTeamPage.selectClearCheck();
         await adminCenterTeamPage.editSingleTeamMember();
         const teamUpdate = adminTab.getByText("Team Member Updated");
         await assert.assertElementVisible(teamUpdate);
