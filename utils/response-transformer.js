@@ -87,3 +87,49 @@ export const eventStreamTransformer = async (response) => {
 
   return response;
 };
+
+/**
+ * Transforms a Playwright APIResponse from a file upload request.
+ *
+ * This transformer safely parses the response body as JSON or text,
+ * attaches the parsed data to the response object as `uploadData`,
+ * and validates that the input is a valid Playwright APIResponse.
+ *
+ * @author Sean McLemore
+ *
+ * @param {import('@playwright/test').APIResponse} response - The Playwright APIResponse object.
+ * @returns {Promise<import('@playwright/test').APIResponse>} The same response object with `uploadData` property attached.
+ * @throws {Error} Throws if the input is not a valid APIResponse or if parsing the response body fails.
+ */
+export const fileUploadTransformer = async (response) => {
+  if (!response) {
+    throw new Error("Response is required");
+  }
+
+  const isApiResponse =
+    typeof response.status === "function" &&
+    typeof response.json === "function" &&
+    typeof response.headers === "function";
+
+  if (!isApiResponse) {
+    console.error("DEBUG: Invalid response passed to transformer:", response);
+    throw new Error("Invalid response object passed to fileUploadTransformer");
+  }
+
+  try {
+    const status = response.status();
+    console.log(`fileUploadTransformer: Response status: ${status}`);
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      data = await response.text();
+    }
+
+    response.uploadData = data; // Attach for downstream use
+    return response;
+  } catch (error) {
+    throw new Error(`File upload transformation failed: ${error.message}`);
+  }
+};

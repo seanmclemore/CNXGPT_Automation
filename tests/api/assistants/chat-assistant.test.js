@@ -3,7 +3,7 @@ import { test, expect } from "../../../fixtures/api.fixture";
 test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assistants"] }, () => {
   let conversationId;
 
-  test.beforeEach(async ({ assistantClient }) => {
+  test.beforeEach(async ({ assistantClient, assert }) => {
     const messageData = {
       text: "hello",
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
@@ -12,94 +12,109 @@ test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assi
     const response = await assistantClient.chatWithAssistant(messageData);
     expect(response.status).toBe(200);
     const chatData = response.data;
-    const filteredData = chatData.filter((item) => item && item.includes("Hello"));
-    const firstEvent = filteredData.length > 0 ? JSON.parse(filteredData[0]) : null;
+    const firstEvent = findMessageContaining(chatData, "Hello");
     conversationId = firstEvent ? firstEvent.conversationId : null;
-    expect(conversationId).toBeTruthy(); // ensure we have a valid ID
+    await assert.assertIsTruthy(conversationId, "Conversation ID should be defined"); // ensure we have a valid ID
   });
 
-  test.afterEach(async ({ conversationsClient }) => {
-    if (conversationId) {
-      const deleteResponse = await conversationsClient.deleteConversationById(conversationId);
-      expect(deleteResponse.status).toBe(201);
-    }
-  });
-
-  test("Generate conversation title", async ({ conversationsClient }) => {
+  test("Generate conversation title", async ({ conversationsClient, assert }) => {
     const response = await conversationsClient.generateConversationTitle(conversationId);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
   });
 
-  test.only("Math operations", async ({ assistantClient }) => {
+  test("Math operations", async ({ assistantClient, assert }) => {
     const messageData = {
       text: "Calculate 23 + 45",
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
 
     const response = await assistantClient.chatWithAssistant(messageData);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
     // Assuming the response includes a calculation result as a text string
-    const filteredData = chatData.filter((item) => item && item.includes("68"));
-    expect(filteredData.length).toBeGreaterThan(0); // Check that calculation result is present
+    const filteredData = findMessageContaining(chatData, "68");
+    await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy");
   });
 
-  test("Analyse Data", async ({ assistantClient }) => {
+  test("Analyse Data", async ({ assistantClient, assert }) => {
     const messageData = {
       text: 'type:{"analysis": "positive", "confidence": 0.95} extract value of confidence',
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
     const response = await assistantClient.chatWithAssistant(messageData);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
 
-    const filteredData = chatData.filter((item) => item && item.includes("0.95"));
-    expect(filteredData.length).toBeGreaterThan(0); // Check that calculation result is present
+    const filteredData = findMessageContaining(chatData, "0.95");
+    await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy");
   });
 
-  test("Run code", async ({ assistantClient }) => {
+  test("Run code", async ({ assistantClient, assert }) => {
     const messageData = {
       text: "Give the output of console.log(2 + 3)",
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
     const response = await assistantClient.chatWithAssistant(messageData);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
 
-    const filteredData = chatData.filter((item) => item && item.includes("5"));
-    expect(filteredData.length).toBeGreaterThan(0); // Check that calculation result is present
+    const filteredData = findMessageContaining(chatData, "5");
+    await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy"); // Check that calculation result is present
   });
 
-  test("Translation", async ({ assistantClient }) => {
+  test("Translation", async ({ assistantClient, assert }) => {
     const messageData = {
       text: 'Translate "Good morning" from English to Russian and verify.',
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
     const response = await assistantClient.chatWithAssistant(messageData);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
 
     // Assuming the response includes a calculation result as a text string
-    const filteredData = chatData.filter((item) => item && item.includes("Доброе утро"));
-    expect(filteredData.length).toBeGreaterThan(0); // Check that calculation result is present
+    const filteredData = findMessageContaining(chatData, "Доброе утро");
+    await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy"); // Check that calculation result is present
   });
 
-  test("Online Search", async ({ assistantClient }) => {
+  test("Online Search", async ({ assistantClient, assert }) => {
     const messageData = {
       text: "What is the weather in India?",
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
     const response = await assistantClient.chatWithAssistant(messageData);
-    expect(response.status).toBe(200);
+    await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
 
     // Assuming the response includes a calculation result as a text string
-    const filteredData = chatData.filter((item) => item && item.includes("India"));
-    expect(filteredData.length).toBeGreaterThan(0); // Check that calculation result is present
+    const filteredData = findMessageContaining(chatData, "India");
+    await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy"); // Check that calculation result is present
   });
 });
+
+function parseEvents(chatData) {
+  const lines = chatData.split("\n");
+  const messages = [];
+
+  for (const line of lines) {
+    if (line.startsWith("data: ")) {
+      try {
+        const json = JSON.parse(line.slice(6)); // remove "data: "
+        messages.push(json);
+      } catch (err) {
+        console.log(err);
+      }
+    }
+  }
+
+  return messages;
+}
+
+function findMessageContaining(chatData, keyword) {
+  const messages = parseEvents(chatData);
+  return messages.find((msg) => msg.text && msg.text.toLowerCase().includes(keyword.toLowerCase()));
+}

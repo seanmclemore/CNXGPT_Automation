@@ -4,6 +4,8 @@ import { AssistantsClient } from "../api-clients/assistant.client";
 import { ConversationsClient } from "../api-clients/conversations.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
 import * as dotenv from "dotenv";
+import { FilesClient } from "../api-clients/files.client";
+import { Assertions } from "../utils/assertions";
 dotenv.config();
 
 export const test = base.extend({
@@ -51,6 +53,14 @@ export const test = base.extend({
   },
   conversationsClient: async ({ apiContext }, use) => {
     const client = new ConversationsClient(apiContext);
+    await use(client);
+  },
+  assert: async ({ page }, use) => {
+    const assert = new Assertions(page);
+    await use(assert);
+  },
+  filesClient: async ({ apiContext }, use) => {
+    const client = new FilesClient(apiContext);
     await use(client);
   },
 });

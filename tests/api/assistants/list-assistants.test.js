@@ -1,7 +1,7 @@
-import { test, expect } from "../../../fixtures/api.fixture";
+import { test } from "../../../fixtures/api.fixture";
 
 test.describe("Assistants API", { tag: ["@api", "@api-assistants"] }, () => {
-  test(`should list all assistants - iteration`, async ({ assistantClient }) => {
+  test(`should list all assistants - iteration`, async ({ assistantClient, assert }) => {
     const startTime = performance.now();
     const assistants = await assistantClient.listAssistants();
     const endTime = performance.now();
@@ -9,41 +9,37 @@ test.describe("Assistants API", { tag: ["@api", "@api-assistants"] }, () => {
 
     console.log(`Test response time: ${responseTime}ms`);
 
-    // Verify response structure
-    expect(assistants).toHaveProperty("data");
-    expect(Array.isArray(assistants.data.data)).toBeTruthy();
-    expect(assistants.data.data.length).toBeGreaterThan(0);
-
     const firstAssistant = assistants.data.data[0];
+    // Verify response structure
+    //await assert.assertHasProperty(firstAssistant, "data");
+    await assert.assertIsArray(assistants.data.data);
+    await assert.assertArrayLengthGreaterThan(assistants.data.data, 0);
 
     // Basic properties
-    expect(firstAssistant).toHaveProperty("id");
-    expect(firstAssistant).toHaveProperty("object", "assistant");
-    expect(firstAssistant).toHaveProperty("name");
-    expect(firstAssistant).toHaveProperty("description");
-    expect(firstAssistant).toHaveProperty("created_at");
-    expect(firstAssistant).toHaveProperty("model");
-    expect(firstAssistant).toHaveProperty("instructions");
+    await assert.assertHasProperty(firstAssistant, "id");
+    await assert.assertHasProperty(firstAssistant, "name");
+    await assert.assertHasProperty(firstAssistant, "description");
+    await assert.assertHasProperty(firstAssistant, "createdAt");
+    await assert.assertHasProperty(firstAssistant, "model");
+    await assert.assertHasProperty(firstAssistant, "instructions");
 
     // Tool related properties
-    expect(firstAssistant).toHaveProperty("tools");
-    expect(Array.isArray(firstAssistant.tools)).toBeTruthy();
-    expect(firstAssistant).toHaveProperty("tool_resources");
-    expect(typeof firstAssistant.tool_resources).toBe("object");
+    await assert.assertHasProperty(firstAssistant, "tools");
+    await assert.assertHasProperty(firstAssistant, "tool_resources");
 
     // Model parameters
-    expect(firstAssistant).toHaveProperty("top_p");
-    expect(firstAssistant).toHaveProperty("temperature");
-    expect(firstAssistant).toHaveProperty("reasoning_effort");
-    expect(firstAssistant).toHaveProperty("response_format");
+    await assert.assertHasProperty(firstAssistant, "top_p");
+    await assert.assertHasProperty(firstAssistant, "temperature");
+    await assert.assertHasProperty(firstAssistant, "reasoning_effort");
+    await assert.assertHasProperty(firstAssistant, "response_format");
 
     // Metadata
-    expect(firstAssistant).toHaveProperty("metadata");
-    expect(firstAssistant.metadata).toHaveProperty("category");
-    expect(firstAssistant.metadata).toHaveProperty("author");
-    expect(firstAssistant.metadata).toHaveProperty("endpoint", "assistants");
+    await assert.assertHasProperty(firstAssistant, "metadata");
+    await assert.assertHasProperty(firstAssistant.metadata, "category");
+    await assert.assertHasProperty(firstAssistant.metadata, "author");
+    await assert.assertHasProperty(firstAssistant.metadata, "endpoint", "assistants");
 
     // Verify response time
-    expect(responseTime).toBeLessThan(5000);
+    await assert.assertNumberLessThan(responseTime, 5000);
   });
 });

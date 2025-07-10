@@ -3,6 +3,7 @@
  */
 const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
 const BASE_CONVERSATIONS_PATH = "/api/convos";
+const BASE_FILES_PATH = "/api/files";
 
 export const Endpoints = {
   assistants: {
@@ -47,5 +48,13 @@ export const Endpoints = {
     getById: (id) => `${BASE_CONVERSATIONS_PATH}/${id}`,
     genTitle: `${BASE_CONVERSATIONS_PATH}/gen_title`,
     delete: `${BASE_CONVERSATIONS_PATH}/clear`,
+  },
+  files: {
+    /**
+     * Upload files endpoint
+     */
+    upload: BASE_FILES_PATH,
+    list: `${BASE_FILES_PATH}`,
+    delete: BASE_FILES_PATH,
   },
 };

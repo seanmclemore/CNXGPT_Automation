@@ -1,6 +1,11 @@
 import { request } from "@playwright/test";
 import { RequestInterceptor, createLoggingInterceptor } from "../utils/request-interceptor";
-import { ResponseTransformer, jsonTransformer, eventStreamTransformer } from "../utils/response-transformer";
+import {
+  ResponseTransformer,
+  jsonTransformer,
+  eventStreamTransformer,
+  fileUploadTransformer,
+} from "../utils/response-transformer";
 import Ajv from "ajv";
 
 export class BaseApiClient {
@@ -32,16 +37,70 @@ export class BaseApiClient {
       const config = this.buildRequestConfig(method, url, data, options);
       const response = await this.context[method.toLowerCase()](url, config);
 
-      const transformed = await this.responseTransformer.transform(response);
+      // Auto-detect if transformation is needed
+      const isTransformable = response && typeof response.headers === "function";
 
-      const parsedData = transformed.jsonData ?? transformed.eventData ?? (await transformed.text?.()) ?? null;
+      if (isTransformable) {
+        const transformed = await this.responseTransformer.transform(response);
+
+        const parsedData = transformed.jsonData ?? transformed.eventData ?? (await transformed.text?.()) ?? null;
+
+        return {
+          status: transformed.status(),
+          data: parsedData,
+        };
+      } else {
+        // Plain object or Axios-style response
+        const status = typeof response.status === "function" ? response.status() : response.status;
+        const json = typeof response.json === "function" ? await response.json() : response.data;
+        return { status, data: json };
+      }
+    } catch (error) {
+      console.error(`Error making ${method.toUpperCase()} request to ${url}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Makes a multipart HTTP request using Playwright's native multipart support.
+   *
+   * This method is designed specifically for file uploads or requests that require
+   * multipart/form-data encoding. It bypasses any retry or interceptor logic and
+   * applies a custom transformer to handle the file upload response.
+   *
+   * @author Sean McLemore
+   *
+   * @param {string} method - The HTTP method to use (e.g., "POST").
+   * @param {string} url - The API endpoint URL.
+   * @param {object|null} data - The multipart form data object, structured according to Playwright's expectations.
+   * @param {object} [options={}] - Additional request options (e.g., headers).
+   *
+   * @returns {Promise<{status: number, data: any}>} - The HTTP response status and the transformed response data.
+   *
+   * @throws {Error} Throws if the response is not a valid Playwright APIResponse or if the request fails.
+   */
+  async makeMultipartRequest(method, url, data = null, options = {}) {
+    try {
+      const rawResponse = await this.context.fetch(url, {
+        method: method.toUpperCase(),
+        multipart: data,
+        ...options,
+      });
+
+      // Make sure it’s a real APIResponse object
+      if (typeof rawResponse?.status !== "function" || typeof rawResponse?.json !== "function") {
+        console.error("❌ Not a valid APIResponse:", rawResponse);
+        throw new Error("Expected Playwright APIResponse, but got something else");
+      }
+
+      const transformed = await fileUploadTransformer(rawResponse);
 
       return {
         status: transformed.status(),
-        data: parsedData,
+        data: transformed.uploadData,
       };
     } catch (error) {
-      console.error(`Error making ${method} request to ${url}:`, error);
+      console.error(`❌ Error in makeMultipartRequest to ${url}:`, error);
       throw error;
     }
   }
@@ -80,23 +139,37 @@ export class BaseApiClient {
   async retryRequest(requestFn, options, maxRetries = 3, delay = 1000) {
     let lastError;
 
-    // Attach payload to options, so we can access it
-    const payload = options.body || {}; // Assuming body contains the payload
-
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const response = await requestFn(options);
+        let responseData;
 
-        // Check for server error status codes (5xx)
-        if ([500, 502, 503, 504].includes(response.status())) {
-          const responseBody = await response.json();
-          console.error(`Attempt ${attempt}: Server error (${response.status()}) encountered.`);
-          console.error("Response Body:", JSON.stringify(responseBody, null, 2));
-          console.error("Request Payload:", JSON.stringify(payload, null, 2));
-          throw new Error(`Server error: ${response.status()}`);
+        try {
+          responseData = await response.json();
+        } catch (jsonError) {
+          // JSON parse failed — fallback to raw text
+          responseData = await response.text();
+          console.warn(`Warning: Failed to parse JSON response on attempt ${attempt}. Response text:\n`, responseData);
+          console.warn("Additional error:", jsonError);
         }
 
-        return await this.responseTransformer.transform(response);
+        console.log(`Attempt ${attempt} response status:`, response.status());
+
+        if ([500, 502, 503, 504].includes(response.status())) {
+          if (responseData && typeof responseData === "object" && responseData.message) {
+            console.error(`Server error message on attempt ${attempt}:`, responseData.message);
+            throw new Error(`Server error ${response.status()}: ${responseData.message}`);
+          } else {
+            console.error(`Server response data on attempt ${attempt}:`, responseData);
+            throw new Error(`Server error ${response.status()}`);
+          }
+        }
+
+        // If success, return response data and status
+        return {
+          status: response.status(),
+          data: responseData,
+        };
       } catch (error) {
         lastError = error;
         console.warn(`Request failed (attempt ${attempt}/${maxRetries}):`, error.message);
@@ -106,6 +179,7 @@ export class BaseApiClient {
         }
       }
     }
+
     throw lastError;
   }
 

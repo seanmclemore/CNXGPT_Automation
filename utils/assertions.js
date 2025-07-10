@@ -334,4 +334,80 @@ export class Assertions {
       throw error;
     }
   }
+
+  /**
+   * Asserts that a given object has the specified property.
+   *
+   * @param {Object} obj - The object to check.
+   * @param {string} property - The name of the property to assert.
+   * @param {string} [message='Expected object to have the specified property.'] - Custom error message.
+   * @throws {Error} Throws an error if the property does not exist.
+   * @author Sean Mclemore
+   */
+  async assertHasProperty(obj, property, message = "Expected object to have the specified property.") {
+    try {
+      expect(obj).toHaveProperty(property);
+      console.log(`Assertion passed: Object has property "${property}".`);
+    } catch (error) {
+      console.error(`${message} Missing property: "${property}".`);
+      console.error(error);
+      throw new Error(message);
+    }
+  }
+
+  /**
+   * Asserts that a value is an array.
+   *
+   * @param {any} value - The value to check.
+   * @param {string} [message] - Optional custom error message.
+   */
+  async assertIsArray(value, message = "Expected value to be an array.") {
+    try {
+      expect(Array.isArray(value)).toBe(true);
+      console.log("Assertion passed: Value is an array.");
+    } catch (error) {
+      console.error(message);
+      console.error(error);
+      throw new Error(message);
+    }
+  }
+
+  /**
+   * Asserts that an array has a length greater than a specified minimum.
+   *
+   * @param {Array} array - The array to check.
+   * @param {number} minLength - The minimum length the array should have.
+   * @param {string} [message] - Optional custom error message.
+   */
+  async assertArrayLengthGreaterThan(array, minLength, message) {
+    const defaultMsg = `Expected array length to be greater than ${minLength}, but got ${array.length}`;
+    try {
+      expect(array.length).toBeGreaterThan(minLength);
+      console.log(`Assertion passed: Array length is greater than ${minLength}.`);
+    } catch (error) {
+      console.error(message || defaultMsg);
+      console.error(error);
+      throw new Error(message || defaultMsg);
+    }
+  }
+
+  /**
+   * Asserts that a number is less than a specified threshold.
+   *
+   * @param {number} actualValue - The actual number to check.
+   * @param {number} maxThreshold - The maximum allowed value.
+   * @param {string} [message] - Optional custom error message.
+   * @author Sean Mclemore
+   */
+  async assertNumberLessThan(actualValue, maxThreshold, message) {
+    const defaultMessage = `Expected value to be less than ${maxThreshold}, but got ${actualValue}`;
+    try {
+      expect(actualValue).toBeLessThan(maxThreshold);
+      console.log(`Assertion passed: ${actualValue} is less than ${maxThreshold}`);
+    } catch (error) {
+      console.warn(error);
+      console.error(message || defaultMessage);
+      throw new Error(message || defaultMessage);
+    }
+  }
 }
