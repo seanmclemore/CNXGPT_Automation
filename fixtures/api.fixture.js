@@ -3,11 +3,12 @@ import { BaseApiClient } from "../api-clients/base.client";
 import { AssistantsClient } from "../api-clients/assistant.client";
 import { ConversationsClient } from "../api-clients/conversations.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
+import { EndpointsClient } from "../api-clients/endpoints.client";
+import { AccessLevelClient } from "../api-clients/accessLevel.client";
 import * as dotenv from "dotenv";
 import { FilesClient } from "../api-clients/files.client";
 import { Assertions } from "../utils/assertions";
 dotenv.config();
-
 export const test = base.extend({
   ENV: { ...process.env },
 
@@ -55,6 +56,16 @@ export const test = base.extend({
     const client = new ConversationsClient(apiContext);
     await use(client);
   },
+  // Fixture to provide the Endpoints with the API context
+  endpointsClient: async ({ apiContext }, use) => {
+    const client = new EndpointsClient(apiContext);
+    await use(client);
+  },
+  // Fixture to provide the AccessLevelClient with the API context
+  accessLevelClient: async ({ apiContext }, use) => {
+    const client = new AccessLevelClient(apiContext);
+    await use(client);
+  },
   assert: async ({ page }, use) => {
     const assert = new Assertions(page);
     await use(assert);
@@ -64,5 +75,4 @@ export const test = base.extend({
     await use(client);
   },
 });
-
 export { expect } from "@playwright/test";

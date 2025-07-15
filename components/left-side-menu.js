@@ -152,9 +152,7 @@ export class LeftSideMenu {
 
     const pagePromise = this.page.context().waitForEvent("page");
     await this.sharedLinks.click();
-
     const newPage = await pagePromise;
-
     await newPage.waitForLoadState();
     await this.page.waitForTimeout(4000);
     const pageUrl = await newPage.url();

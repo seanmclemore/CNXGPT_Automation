@@ -3,6 +3,8 @@
  */
 const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
 const BASE_CONVERSATIONS_PATH = "/api/convos";
+const BASE_ENDPOINTS_PATH = "/api/endpoints";
+const BASE_ACCESSLEVEL_PATH = "/api/accesslevel";
 const BASE_FILES_PATH = "/api/files";
 
 export const Endpoints = {
@@ -48,6 +50,15 @@ export const Endpoints = {
     getById: (id) => `${BASE_CONVERSATIONS_PATH}/${id}`,
     genTitle: `${BASE_CONVERSATIONS_PATH}/gen_title`,
     delete: `${BASE_CONVERSATIONS_PATH}/clear`,
+  },
+
+  endpoints: {
+    list: BASE_ENDPOINTS_PATH,
+  },
+
+  useraccess: {
+    list: BASE_ACCESSLEVEL_PATH,
+    getById: () => `${BASE_ACCESSLEVEL_PATH}`,
   },
   files: {
     /**
