@@ -1,17 +1,11 @@
 import config from "./playwright.config.js";
-import {
-  getDetectedEnvironment,
-  isCnxProdEnvironment,
-  isEmployeeProdEnvironment,
-  isEUProdEnvironment,
-  isInternalProdEnvironment,
-  shouldSkipSessionFile,
-} from "./utils/env-helper.js";
-const { baseURL } = config.use;
-const { chromium } = require("@playwright/test");
-const fs = require("fs");
-const path = require("path");
+import { getEnvProfile, shouldSkipSessionFile } from "./utils/env-helper.js";
+import { chromium } from "@playwright/test";
+import fs from "fs";
+import path from "path";
+
 const statePath = path.resolve(__dirname, "sessions/browser-session.json");
+const { baseURL } = config.use;
 
 /**
  * Creates a new browser context.
@@ -24,7 +18,6 @@ const statePath = path.resolve(__dirname, "sessions/browser-session.json");
  * @param {import('playwright').Browser} browser - The Playwright browser object used to create the new context.
  * @returns {Promise<import('playwright').BrowserContext>} - A promise that resolves to the newly created browser context.
  */
-
 async function createNewContext(browser) {
   return await browser.newContext({
     recordVideo: {
@@ -45,39 +38,34 @@ async function createNewContext(browser) {
  * @returns {Promise<void>} - A promise that resolves when the login process is complete.
  */
 async function performLogin(page) {
-  try {
-    const email = process.env.email;
-    const password = process.env.password;
-    const authMethod = process.env.authMethod || "duo";
-    if (!email || !password) {
-      throw new Error("Email or password is not defined in the environment variables.");
-    }
-    await page.goto(baseURL);
-    const signInButton = page.getByTestId("openid");
-    await signInButton.waitFor({ state: "visible" });
-    if (await signInButton.isVisible()) {
-      await signInButton.click();
-      // const currentUrl = page.url();
+  const email = process.env.email;
+  const password = process.env.password;
 
-      if (authMethod === "duo") {
-        console.log("Performing login for old environment...");
-        await performDuoAuth(page, email, password);
-      } else if (authMethod === "blockid") {
-        await performBlockIdAuth(page, email);
-      } else {
-        console.log("Login failed: Unsupported authentication method");
-        return false;
-      }
-    } else {
-      console.log("Sign-in button not visible.");
-      return false;
+  if (!email || !password) {
+    throw new Error("Email or password is not defined in environment variables.");
+  }
+
+  await page.goto(baseURL);
+  const signInButton = page.getByTestId("openid");
+  await signInButton.waitFor({ state: "visible" });
+
+  if (await signInButton.isVisible()) {
+    await signInButton.click();
+
+    const envProfile = getEnvProfile(baseURL);
+    if (!envProfile) {
+      throw new Error(`No environment profile found for ${baseURL}`);
     }
-    await page.getByTestId("presets-button").waitFor({ state: "visible" });
-    return true;
-  } catch (error) {
-    console.error("Error during login:", error);
+
+    // Always use Duo-style auth (performAuth)
+    await performAuth(page, email, password);
+  } else {
+    console.log("Sign-in button not visible.");
     return false;
   }
+
+  await page.getByTestId("presets-button").waitFor({ state: "visible" });
+  return true;
 }
 
 /**
@@ -106,106 +94,74 @@ async function saveAuthState(context, statePath) {
  * @returns {Promise<void>} - A promise that resolves when the setup is complete.
  *
  */
-
 async function globalSetup() {
   console.log("globalSetup started");
-  console.log("Detected Environment:", getDetectedEnvironment());
   console.log("process.env.email:", process.env.email);
-  if (!process.env.email.includes("concentrix")) {
-    console.log("Skipping global setup, you are trying to use tests account, please use concentrix account instead.");
+
+  if (!process.env.email || !process.env.email.includes("concentrix")) {
+    console.log("Skipping global setup: tests must run with a 'concentrix' email.");
     return;
   }
-  // Skip global setup if launching smart reply envs
+
   console.log("Running global setup...", baseURL);
+
   if (shouldSkipSessionFile()) {
-    console.log("Skipping global setup for GPO environments.");
+    console.log("Skipping global setup due to environment profile (GPO or Internal).");
     return;
   }
-  console.log("Passed email check, continuing global setup");
-  // Check if running in CI environment or if session files already exist
-  const skipGlobalSetup = process.env.CI || fs.existsSync(statePath);
-  if (skipGlobalSetup) {
-    console.log("Skipping global setup. Session file exists or CI environment detected.");
+
+  if (process.env.CI || fs.existsSync(statePath)) {
+    console.log("Skipping global setup: CI environment or session file already exists.");
     return;
   }
-  // Launch the browser and create a new context
+
   const browser = await chromium.launch({ headless: false });
   let context;
 
   try {
     context = await createNewContext(browser);
     const page = await context.newPage();
+
     const loginSuccessful = await performLogin(page);
 
     if (loginSuccessful) {
       await saveAuthState(context, statePath);
     } else {
-      console.log(`Login failed for. Session state file will not be created.`);
+      console.log("Login failed; session state file will not be created.");
     }
 
     await page.close();
   } catch (error) {
-    console.error(`Global setup failed:`, error);
+    console.error("Global setup failed:", error);
     throw error;
   } finally {
     if (context) {
       await context.close();
-    } // Ensure context is closed
-    console.log(`Closing browser.`);
+    }
+    console.log("Closing browser.");
     await browser.close();
   }
 }
 
 /**
- * Performs Duo authentication by filling in the provided email and password, and completing the Duo authentication flow.
+ * Performs blockId authentication by filling in the provided email, and completing the blockId authentication flow.
  *
  * @async
  * @param {import('playwright').Page} page - Playwright page object.
  * @param {string} email - User email for sign-in.
- * @param {string} password - User password.
  * @throws {Error} Throws if any action fails or element is not found.
  * @author Sean McLemore
  */
-async function performDuoAuth(page, email, password) {
-  if (isEmployeeProdEnvironment() || isInternalProdEnvironment() || isEUProdEnvironment() || isCnxProdEnvironment()) {
-    await page.locator("#signInName").fill(email);
-    await page.locator("#continue").click();
-    await page.fill('input[type="email"]', email);
-    await page.click('input[type="submit"]');
-    await page.locator("#username").fill(email);
-
-    await page.locator('button[type="submit"]').click();
-    await page.fill("#passwordInput", password);
-    await page.click("#submitButton");
-    await page.getByRole("button", { name: "Yes" }).click();
-    console.log("authentication for GPO demo-stg completed.");
-  } else {
-    console.log("Performing login for smart reply environment...");
-    await page.fill('input[type="email"]', email);
-    await page.click('input[type="submit"]');
-    await page.locator("#username").fill(email);
-    await page.locator('button[type="submit"]').click();
-
-    await page.locator("#passwordInput").waitFor({ state: "visible", timeout: 100000 });
-
-    await page.fill("#passwordInput", password);
-    await page.click("#submitButton");
-
-    await page.getByRole("button", { name: "Yes" }).click();
-    console.log("Old Duo authentication completed.");
-  }
-}
-
-async function performBlockIdAuth(page, email) {
-  await page.getByRole("textbox", { name: "Work email" }).fill(email);
-  await page.getByRole("button", { name: "Next" });
-  //await page.fill('input[type="email"]', email);
+async function performAuth(page, email) {
+  await page.locator("#signInName").fill(email);
+  await page.locator("#continue").click();
   await page.fill('input[type="email"]', email);
-  await page.locator('input[type="submit"]').click();
+  await page.click('input[type="submit"]');
   await page.locator("#username").fill(email);
   await page.locator('button[type="submit"]').click();
-  await page.getByRole("button", { name: "yes" }).waitFor({ state: "visible" });
   await page.getByRole("button", { name: "Yes" }).click();
+  console.log("Duo authentication completed.");
 }
 
-module.exports = globalSetup;
+// noinspection JSUnusedGlobalSymbols
+export default globalSetup;

@@ -50,7 +50,6 @@ export class BaseApiClient {
           data: parsedData,
         };
       } else {
-        // Plain object or Axios-style response
         const status = typeof response.status === "function" ? response.status() : response.status;
         const json = typeof response.json === "function" ? await response.json() : response.data;
         return { status, data: json };

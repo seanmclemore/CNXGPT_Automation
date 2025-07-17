@@ -1,18 +1,11 @@
 import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
-import {
-  isCnxProdEnvironment,
-  isEmployeeProdEnvironment,
-  isEUProdEnvironment,
-  isGpoDemoEnvironment,
-  isGpoEnvironment,
-  isInternalProdEnvironment,
-} from "../../utils/env-helper.js";
-import { validateEmailForEnvironment } from "../../utils/email-validation.js";
-const { baseURL } = config.use; // TODO: remove when all login instantiation passes the url
+import { getEnvProfile } from "../../utils/env-helper.js";
+import { validateEmailByProfile } from "../../utils/email-validation.js";
+const { baseURL } = config.use;
+
 /**
  * Represents the login section of the web application.
- * Provides methods to interact with elements within the login page.
  */
 export class CnxLoginPage {
   constructor(page, url = null) {
@@ -30,7 +23,7 @@ export class CnxLoginPage {
   async navigateToLogin() {
     const urlToUse = this.baseURL || baseURL;
     console.log("Environment: " + urlToUse);
-    await this.page.goto(this.baseURL || baseURL); // Navigate if not GPO
+    await this.page.goto(urlToUse);
     console.log("Navigated to the login page.");
   }
 
@@ -48,6 +41,7 @@ export class CnxLoginPage {
     await this.privacyPolicyLink.click();
     await this.page.waitForLoadState("domcontentloaded");
   }
+
   async clickSignInButton() {
     await this.signInButton.click();
   }
@@ -55,58 +49,52 @@ export class CnxLoginPage {
   async tryClickSignInButton(clickOnAssistantLibraryIcon = "yes") {
     const homePageIcon = this.page.getByTestId("home-button");
 
-    // Wait for the page to fully load
     await this.page.waitForLoadState("load");
 
-    // Check if the homepage icon is already visible, this validation is needed when running a test
-    //for the first time without having an existing session file.
     const isHomePageVisible = await homePageIcon.isVisible({ timeout: 5000 }).catch(() => false);
     if (isHomePageVisible) {
       console.log("Already on the homepage, skipping sign-in step.");
-      return; // If already on homepage, skip sign-in
+      return;
     }
 
     try {
       await this.page.waitForLoadState("networkidle");
-      //If you are using an environment which uses session files, then the sign in button should be ignored
-      if (!isEmployeeProdEnvironment() && !isEUProdEnvironment() && !isCnxProdEnvironment()) {
-        console.log("Clicking on sign in button");
-        await this.signInButton.waitFor({ state: "visible" });
-        await this.signInButton.click();
-      }
+
+      const currentURL = new URL(this.page.url());
+      const hostname = currentURL.hostname;
+      const profile = getEnvProfile(hostname);
       const email = process.env.email || "";
 
-      switch (true) {
-        case isEmployeeProdEnvironment():
-          console.log("Found Employee Production environment");
-          await validateEmailForEnvironment(this.page, email, "production");
-          break;
-
-        case isGpoEnvironment() || isInternalProdEnvironment():
-          console.log("Found GPO environment");
-          await validateEmailForEnvironment(this.page, email, "gpo");
-          await loginWithout2fa(this.page, email, process.env.password);
-          break;
-
-        case isGpoDemoEnvironment(): //GPO DEMO env is the only one which can use test accounts
-          console.log("Found DEMO environment");
-          await validateEmailForEnvironment(this.page, email, "gpoDemo");
-          await loginWithout2fa(this.page, email, process.env.password);
-          break;
-
-        default:
-          console.log("Unknown environment detected. Using default login flow.");
-          break;
+      // Validate email rules
+      try {
+        await validateEmailByProfile(this.page, email, profile);
+      } catch (error) {
+        console.error("Email validation failed:", error.message);
+        throw error;
       }
 
-      console.log("Navigation to homepage completed.");
-      // Wait for the homepage icon to be visible
+      if (profile.hasSignInButton) {
+        console.log("Sign-in button will be clicked according to profile.");
+        await this.signInButton.waitFor({ state: "visible" });
+        await this.signInButton.click();
+
+        if (!profile.usesSession) {
+          console.log("Logging in without 2FA for non-session environment.");
+          await loginWithout2fa(this.page, email, process.env.password);
+        } else {
+          console.log("Environment uses session. Skipping loginWithout2fa.");
+        }
+      } else {
+        console.log("Sign-in button not needed for this environment.");
+      }
+
       await homePageIcon.waitFor({ state: "visible" });
       console.log("Homepage icon is visible.");
     } catch (error) {
       console.error("Error during sign-in process:", error.message);
-      // Handle the error as needed, such as logging or further actions
+      throw error;
     }
+
     if (clickOnAssistantLibraryIcon.toLowerCase() === "yes") {
       await homePageIcon.click();
     }

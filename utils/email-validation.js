@@ -1,40 +1,29 @@
-// Generic function to validate the email based on the environment
-export async function validateEmailForEnvironment(page, email, environment) {
-  switch (environment) {
-    case "production":
-      console.log("Production environment detected.");
-      if (email.includes("concentrix")) {
-        console.log("prod Environment detected with 'concentrix' email. Will use session file.");
-        return true;
-      } else {
-        console.log("Non-2FA accounts are not supported in this environment. Ending the test.");
-        await page.context().browser().close();
-        throw new Error("Non-2FA accounts are not supported in this environment.");
-      }
+/**
+ * Validates the email based on environment profile flags.
+ * Closes browser and throws an error if validation fails.
+ *
+ * @param {import('playwright').Page} page
+ * @param {string} email - The login email
+ * @param {object} profile - The environment profile (from environmentProfiles)
+ * @returns {Promise<boolean>} true if valid, otherwise throws
+ * @author Sean McLemore
+ */
+export async function validateEmailByProfile(page, email, profile) {
+  const isConcentrix = email.includes("concentrix");
+  const browser = page.context().browser();
+  console.log(`[validateEmailByProfile] Email: ${email}`);
+  console.log(`[validateEmailByProfile] Profile:`, profile);
 
-    case "gpo":
-      console.log("GPO Environment detected.");
-      if (email.includes("concentrix")) {
-        console.log("GPO Environment detected with 'concentrix' email. Closing browser.");
-        await page.context().browser().close();
-        throw new Error("GPO Environment detected with 'concentrix' email. Closing browser.");
-      } else {
-        console.log("GPO Environment detected. Using test account login.");
-        return true;
-      }
-
-    case "gpoDemo":
-      console.log("GPO Demo Environment detected.");
-      if (email.includes("concentrix")) {
-        console.log("Demo environment, 2FA accounts are not supported in this environment. Ending the test.");
-        await page.context().browser().close();
-        throw new Error("2FA accounts are not supported in this environment.");
-      } else {
-        return true;
-      }
-
-    default:
-      console.log("Unknown environment detected. Using default login flow.");
-      return true;
+  if (profile.rejectsCorporateEmail && isConcentrix) {
+    console.log("Concentrix emails are not supported in this environment.");
+    try {
+      await browser.close();
+    } catch (error) {
+      console.log(error);
+    }
+    throw new Error("Concentrix emails are not supported in this environment.");
   }
+
+  console.log("Email passed validation for environment.");
+  return true;
 }
