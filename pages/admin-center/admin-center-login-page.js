@@ -1,9 +1,6 @@
-import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
 import { getEnvProfile } from "../../utils/env-helper.js";
 import { validateEmailByProfile } from "../../utils/email-validation.js";
-
-const { adminURL } = config.use;
 
 /**
  * Represents the login section of the Admin Center web application.
@@ -20,20 +17,20 @@ export class AdminCenterLoginPage {
   }
 
   async navigateToAdminLogin() {
-    const url = this.adminURL || adminURL;
+    const urlToUse = this.adminURL;
 
-    if (!url) {
-      throw new Error("adminURL is undefined.");
+    if (!urlToUse) {
+      throw new Error("baseURL is undefined. Make sure adminURL is set in your .env file or passed via fixture.");
     }
+    console.log("Environment: " + urlToUse);
 
-    console.log("Environment URL: ", url);
-    await this.page.goto(url);
-    console.log("Navigated to:", url);
+    await this.page.goto(urlToUse);
+    console.log("Navigated to:", urlToUse);
 
     const email = process.env.email || "";
 
     // Get profile for this environment URL
-    const profile = getEnvProfile(url);
+    const profile = getEnvProfile(urlToUse);
 
     // Validate email based on profile name
     try {

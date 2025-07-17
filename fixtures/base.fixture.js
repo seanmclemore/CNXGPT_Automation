@@ -15,7 +15,8 @@ const user2SessionFile = path.resolve("./sessions/user2-session.json");
 
 // Extend the test with custom fixtures
 export const test = base.extend({
-  adminURL: ["", { option: true }],
+  adminURL: [process.env.ADMIN_URL, { option: true }],
+  baseURL: [process.env.CNXCHAT_URL, { option: true }],
   voiceworxURL: ["", { option: true }],
   page: async ({ page }, use) => {
     await use(page);

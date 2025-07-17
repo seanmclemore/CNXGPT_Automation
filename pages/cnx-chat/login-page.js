@@ -1,8 +1,6 @@
-import config from "../../playwright.config.js";
 import { loginWithout2fa } from "../../utils/login-b2c-helper";
 import { getEnvProfile } from "../../utils/env-helper.js";
 import { validateEmailByProfile } from "../../utils/email-validation.js";
-const { baseURL } = config.use;
 
 /**
  * Represents the login section of the web application.
@@ -21,9 +19,13 @@ export class CnxLoginPage {
   }
 
   async navigateToLogin() {
-    const urlToUse = this.baseURL || baseURL;
+    const urlToUse = this.baseURL;
+    if (!urlToUse) {
+      throw new Error("baseURL is undefined. Make sure BASE_URL is set in your .env file or passed via fixture.");
+    }
     console.log("Environment: " + urlToUse);
     await this.page.goto(urlToUse);
+
     console.log("Navigated to the login page.");
   }
 
