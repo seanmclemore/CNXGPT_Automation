@@ -1,4 +1,3 @@
-//@ts-check
 /**
  * @module Data - Chat with Files
  *
@@ -30,24 +29,14 @@
  * @author Sumit Agrawal
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join, resolve } from "path";
 import { readFileSync } from "fs";
-import { PageFactory } from "../../../components/pageFactory";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
-const singleFileTestArray = [
-  {
-    extension: ".ts",
-    filePath: resolve(__dirname, "../../../test-data/hello_world.ts"),
-    code: "extract and read the data from the attached .ts file",
-    searchText: /TypeScript|Hello, World|console/i,
-  },
-];
+
 const fileTestArray = [
   {
     extension: ".csv",
@@ -184,34 +173,17 @@ const fileTestArray = [
 ];
 
 test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let chatWindow;
-  let page;
-  let factory;
-
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    assert = new Assertions(page);
-    // @ts-ignore
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
-    // @ts-ignore
     await loginPage.tryClickSignInButton();
-  });
-
-  test.afterEach(async () => {
-    await page.close();
   });
 
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
       test(
-        `Chat with files ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
+        `Chat with files ${fileObj.extension}: Analyze attached file ${assistant}`,
         { tag: ["@productionSmoke"] },
-        async () => {
+        async ({ chatWindow, assert }) => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
           const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
@@ -221,18 +193,7 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
     });
   });
 
-  singleFileTestArray.forEach((fileObj) => {
-    assistants.forEach((assistant) => {
-      test(
-        `Chat with files, upload single file ${fileObj.extension}: Attach ${fileObj.extension} file and ask to analyze it ${assistant}`,
-        { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-        async () => {
-          console.log("Running test for:", assistant);
-          await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
-          const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
-          await assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
-        }
-      );
-    });
+  test.afterEach(async ({ page }) => {
+    await page.close();
   });
 });

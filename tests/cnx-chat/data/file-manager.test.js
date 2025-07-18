@@ -1,4 +1,3 @@
-//@ts-check
 /**
  * @module Data - Generate files using prompt and download it
  *
@@ -27,48 +26,27 @@
  * **File Manager: Ask the assistant go create a rb file and try to download it** - Test Case HGPT-237
  * **File Manager: Ask the assistant go create a sh file and try to download it** - Test Case HGPT-236
  * **File Manager: Ask the assistant go create a zip file and try to download it** - Test Case HGPT-230
- * 
+ *
 
  * @author Sumit Agrawal
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join } from "path";
 import { readFileSync } from "fs";
-import { PageFactory } from "../../../components/pageFactory";
 import { Actions } from "../../../utils/actions";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let chatWindow;
-  let page;
-  let factory;
-  let rightMenu;
   let action;
 
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    rightMenu = factory.createComponent("rightMenu");
-    assert = new Assertions(page);
+  test.beforeEach(async ({ page, loginPage }) => {
     action = new Actions(page);
-    // @ts-ignore
     await loginPage.navigateToLogin();
-    // @ts-ignore
     await loginPage.tryClickSignInButton();
-  });
-
-  test.afterEach(async () => {
-    await page.close();
   });
 
   const fileTestArray = [
@@ -187,19 +165,19 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   fileTestArray.forEach((fileObj) => {
     assistants.forEach((assistant) => {
       test(
-        `File Manager: Ask the assistant go create a ${fileObj.extension} file and try to download it ${assistant}`,
+        `File Manager: Create a ${fileObj.extension} file and download it (${assistant})`,
         { tag: ["@productionSmoke"] },
-        async () => {
-          console.log("Running test for:", assistant);
+        async ({ page, chatWindow, assert }) => {
           const searchText = fileObj.searchText;
           const code = fileObj.code;
+
           await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
             assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
           );
+
           const downloadLink = page.locator(".text-message .markdown a").nth(0);
           const isLinkVisible = await downloadLink.isVisible();
 
-          //In some cases, direct download link is not provided by model hence if block added
           if (isLinkVisible) {
             console.log("download link is visible");
             const downloadPromise = page.waitForEvent("download");
@@ -215,13 +193,13 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
 
   assistants.forEach((assistant) => {
     test(
-      `HGPT-241:Verify downloaded file in the file manager section ${assistant}`,
+      `HGPT-241: Verify downloaded file in file manager section (${assistant})`,
       { tag: ["@productionSmoke"] },
-      async () => {
-        console.log("Running test for:", assistant);
+      async ({ page, chatWindow, rightMenu, assert }) => {
         const query = "Generate pdf file with sample employees data and provide download link";
         await chatWindow.sendMessageToAssistant(assistant, query);
         await chatWindow.readAloud.nth(1).waitFor({ state: "visible" });
+
         const downloadLink = page.locator(".text-message .markdown a").nth(0);
         await downloadLink.waitFor({ state: "visible", timeout: 10000 });
         const isLinkVisible = await downloadLink.isVisible();
@@ -243,5 +221,9 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
         }
       }
     );
+  });
+
+  test.afterEach(async ({ page }) => {
+    await page.close();
   });
 });

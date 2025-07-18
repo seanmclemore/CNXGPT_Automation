@@ -18,51 +18,38 @@
  * @author Sumit Agrawal
  */
 
-import { test, expect } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join, resolve } from "path";
 import { readFileSync } from "fs";
-import { PageFactory } from "../../../components/pageFactory";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let prompt;
-  let chatWindow;
-  let page;
-  let factory;
-  let assistantLibrary;
-
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    prompt = factory.createComponent("prompt");
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    assistantLibrary = factory.createComponent("assistantLibrary");
-    assert = new Assertions(page);
-    // @ts-ignore
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
-    // @ts-ignore
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({ page }) => {
     await page.close();
   });
 
   assistants.forEach((assistant) => {
-    test(`Generate description for the image ${assistant}`, async () => {
+    // Test Case HGPT-347
+    test(`Generate description for the image ${assistant}`, async ({
+      chatWindow,
+      prompt,
+      page,
+      assert,
+      assistantLibrary,
+    }) => {
       console.log("Running test for:", assistant);
       const filePath = resolve(__dirname, "../../../test-data/naturephoto.jpg");
       const code = "Generate description for this image";
-      console.log(filePath);
       const searchText = /nature|sunset|mountain|breathtaking mountain|stunning landscape/i;
+
       await assistantLibrary.selectAssistantFromLibrary(assistant);
       await chatWindow.uploadFileOnChat(filePath);
       await page.waitForTimeout(3000);
@@ -71,10 +58,9 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
       const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
       assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Ask the app to generate SQL queries ${assistant}`, async () => {
+    // Test Case HGPT-298
+    test(`Ask the app to generate SQL queries ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText =
         /SELECT \*\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;|SELECT product_name, price\s+FROM inventory\s+ORDER BY price DESC\s+LIMIT 10;/i;
@@ -83,23 +69,25 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Generate JSON Data ${assistant}`, { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText =
-        /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
-      const code =
-        "JSON object representing a user profile, including fields for firstname, lastName, age, and a list of purchased items.";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-      );
-    });
-  });
+    // Test Case HGPT-344
+    test(
+      `Generate JSON Data ${assistant}`,
+      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      async ({ chatWindow, assert }) => {
+        console.log("Running test for:", assistant);
+        const searchText =
+          /{\s+"userProfile":\s+{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[|{\s+"firstName":\s"\w+",\s+"lastName":\s"\w+",\s+"age":\s\d+,\s+"purchasedItems":\s\[/i;
+        const code =
+          "JSON object representing a user profile, including fields for firstname, lastName, age, and a list of purchased items.";
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
 
-  assistants.forEach((assistant) => {
-    test(`Generating Sample Customer Data ${assistant}`, async () => {
+    // Test Case HGPT-400
+    test(`Generating Sample Customer Data ${assistant}`, async ({ chatWindow, assert, page }) => {
       console.log("Running test for:", assistant);
       const searchText = /Customer Information Dataset|customer information|Download Customer Data CSV/i;
       const code =
@@ -109,20 +97,19 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
       );
 
       await page.waitForTimeout(5000);
-      expect(page.locator(".text-message .markdown a").nth(0)).toBeVisible({
-        timeout: 30000,
-      });
-      // Start waiting for download before clicking. Note no await.
+      assert.assertElementVisible(
+        page.locator(".text-message .markdown a").nth(0),
+        `Search text doesn't match for ${assistant}`
+      );
+
       const downloadPromise = page.waitForEvent("download");
       await page.locator(".text-message .markdown a").nth(0).click({ timeout: 5000 });
       const download = await downloadPromise;
-      // Wait for the download process to complete and save the downloaded file somewhere.
       await download.saveAs("test-results/" + download.suggestedFilename());
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Generate tabular Data ${assistant}`, async () => {
+    // Test Case HGPT-399
+    test(`Generate tabular Data ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /Month|Projected Sales|Growth Rate/i;
       const code =
@@ -131,10 +118,9 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Generate web test Data ${assistant}`, async () => {
+    // Test Case HGPT-348
+    test(`Generate web test Data ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /User ID|Username|Password|Profile Picture URL/i;
       const code =
@@ -143,10 +129,9 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Generate a product description ${assistant}`, {}, async () => {
+    // Test Case HGPT-343
+    test(`Generate a product description ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /Heart Rate Monitoring|Built-in GPS|Long Battery Life|Sleep Tracking|smartwatch/i;
       const code =
@@ -155,10 +140,9 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Generate Data generation script ${assistant}`, async () => {
+    // Test Case HGPT-300
+    test(`Generate Data generation script ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /import pandas as pd|from faker import Faker|fake = Faker\(\)/i;
       const code =

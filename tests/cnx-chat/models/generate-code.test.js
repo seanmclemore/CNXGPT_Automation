@@ -17,53 +17,41 @@
  * @author Sumit Agrawal
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join } from "path";
 import { readFileSync } from "fs";
-import { PageFactory } from "../../../components/pageFactory";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let chatWindow;
-  let page;
-  let factory;
-
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    assert = new Assertions(page);
-    // @ts-ignore
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
-    // @ts-ignore
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({ page }) => {
     await page.close();
   });
 
   assistants.forEach((assistant) => {
-    test(`Validate data Structures and Algorithms ${assistant}`, { tag: ["@productionSmoke"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText = `binarySearch`;
-      const code = "implement a binary search algorithm in JavaScript.";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
-      );
-    });
-  });
+    // Test Case HGPT-409
+    test(
+      `Validate data Structures and Algorithms ${assistant}`,
+      { tag: ["@productionSmoke"] },
+      async ({ chatWindow, assert }) => {
+        console.log("Running test for:", assistant);
+        const searchText = `binarySearch`;
+        const code = "implement a binary search algorithm in JavaScript.";
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertTrue(actualContent.includes(searchText), `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
 
-  assistants.forEach((assistant) => {
-    test(`Ask the App to generate code in Python ${assistant}`, async () => {
+    // Test Case HGPT-295
+    test(`Ask the App to generate code in Python ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /if number % 2 == 0:|if num % 2 == 0:/i;
       const code = "write a Python function that checks if a number is even or odd";
@@ -71,13 +59,12 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
+    // Test Case HGPT-294
     test(
       `Ask the App to generate code in java ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-      async () => {
+      async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
         const searchText = /if \(number % 2 == 0\)|if \(num % 2 == 0\)|public static void main\(String\[\] args\)/i;
         const code = "write a Java function that checks if a number is even or odd.";
@@ -86,10 +73,9 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] 
         );
       }
     );
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Ask the app to generate code that integrates with DB ${assistant}`, async () => {
+    // Test Case HGPT-296
+    test(`Ask the app to generate code that integrates with DB ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /mysql.createConnection/i;
       const code =
@@ -98,10 +84,9 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] 
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Ask the app to generate comments and documentation ${assistant}`, async () => {
+    // Test Case HGPT-297
+    test(`Ask the app to generate comments and documentation ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText =
         /Adds? two numbers|This function takes two numerical inputs and returns their sum.|add two numerical values/i;
@@ -112,12 +97,11 @@ return a + b`;
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Give the app a function ask as to refactor it ${assistant}`, async () => {
+    // Test Case HGPT-349
+    test(`Give the app a function ask as to refactor it ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
-      const searchText = /sum\(numbers\) | len\(numbers\)|total \/ count/i;
+      const searchText = /sum\(numbers\)|len\(numbers\)|total \/ count/i;
       const code = `def calc_average(numbers):
 total = 0
 count = 0
@@ -130,10 +114,9 @@ Refactor above code`;
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Validate the app is capable of generating unit tests ${assistant}`, async () => {
+    // Test Case HGPT-411
+    test(`Validate the app is capable of generating unit tests ${assistant}`, async ({ chatWindow, assert }) => {
       console.log("Running test for:", assistant);
       const searchText = /import unittest/i;
       const code = "write unit tests for the following Python function: def add(a, b): return a + b";
@@ -141,17 +124,20 @@ Refactor above code`;
         assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
       );
     });
-  });
 
-  assistants.forEach((assistant) => {
-    test(`Translate code to different programming languages ${assistant}`, { tag: ["@feature=models"] }, async () => {
-      console.log("Running test for:", assistant);
-      const searchText =
-        /public static double Multiply|public int Multiply|public static int Multiply|public double Multiply/i;
-      const code = "Translate this Python function into C# : def multiply(x, y): return x * y";
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-      );
-    });
+    // Test Case HGPT-410
+    test(
+      `Translate code to different programming languages ${assistant}`,
+      { tag: ["@feature=models"] },
+      async ({ chatWindow, assert }) => {
+        console.log("Running test for:", assistant);
+        const searchText =
+          /public static double Multiply|public int Multiply|public static int Multiply|public double Multiply/i;
+        const code = "Translate this Python function into C# : def multiply(x, y): return x * y";
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
   });
 });

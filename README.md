@@ -42,7 +42,7 @@ Run all tests including the ones without any global setup:
 npm run test:all
 
 Running all tests using workers and generate html report:
-CNXGPT_Automation % npx playwright test tests/cnx-chat/ --config=sessions.config.js --project=chrome --reporter=html --workers=2
+CNXGPT_Automation % npx playwright test tests/cnx-chat/ --config=playwright.config.js --project=chrome --reporter=html --workers=2
 
 # Running test passing envitonment var
 

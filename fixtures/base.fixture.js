@@ -11,6 +11,7 @@ import { AssistantLibrary } from "../components/assistant-library";
 
 import fs from "fs";
 import path from "path";
+import { Prompt } from "../components/prompt";
 const user2SessionFile = path.resolve("./sessions/user2-session.json");
 
 // Extend the test with custom fixtures
@@ -78,5 +79,9 @@ export const test = base.extend({
   assistantLibrary: async ({ page }, use) => {
     const assistantLibrary = new AssistantLibrary(page);
     await use(assistantLibrary);
+  },
+  prompt: async ({ page }, use) => {
+    const prompt = new Prompt(page);
+    await use(prompt);
   },
 });

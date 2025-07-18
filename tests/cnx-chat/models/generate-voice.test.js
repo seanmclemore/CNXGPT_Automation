@@ -11,50 +11,43 @@
  * @module GenerateVoice
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join } from "path";
 import { readFileSync } from "fs";
-const { PageFactory } = require("../../../components/pageFactory");
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
+const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
 test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let prompt;
-  let assert;
-  let chatWindow;
-  let factory;
-  let assistantLibrary;
   test.describe.configure({
     retries: 1,
   });
 
-  test.beforeEach(async ({ page }) => {
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    prompt = factory.createComponent("prompt");
-    assistantLibrary = factory.createComponent("assistantLibrary");
-    assert = new Assertions(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 
+  test.afterEach(async ({ page }) => {
+    await page.close();
+  });
+
   assistants.forEach((assistant) => {
+    // HGPT-373: Read aloud user-typed message
     test(
       `HGPT-373: Verify user is able to read text after typing and sending a message ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-      async () => {
+      async ({ assistantLibrary, prompt, chatWindow, assert }) => {
         console.log(`Running test for assistant: ${assistant}`);
         await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");
         await chatWindow.getAnyContentFromChatResponse(assistant);
+
         const speakBtn = await chatWindow.readAloudBtn;
         await speakBtn.waitFor({ state: "visible" });
         await speakBtn.click();
+
         const stopBtn = await chatWindow.readStopBtn;
         await stopBtn.waitFor({ state: "visible" });
         await assert.assertElementVisible(stopBtn, 10000);
@@ -63,25 +56,24 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
   });
 
   assistants.forEach((assistant) => {
+    // HGPT-374: Read aloud system-generated message
     test(
       `HGPT-374: Verify user is able to read text from the response ${assistant}`,
       { tag: ["@productionSmoke"] },
-      async () => {
+      async ({ assistantLibrary, prompt, chatWindow, assert }) => {
         console.log(`Running test for assistant: ${assistant}`);
         await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");
         await chatWindow.getAnyContentFromChatResponse(assistant);
+
         const speakTwoBtn = await chatWindow.readAloudTwoBtn;
         await speakTwoBtn.waitFor({ state: "visible" });
         await speakTwoBtn.click();
+
         const stopTwoBtn = await chatWindow.readStopTwoBtn;
         await stopTwoBtn.waitFor({ state: "visible" });
         await assert.assertElementVisible(stopTwoBtn, 10000);
       }
     );
-  });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
   });
 });
