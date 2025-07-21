@@ -32,21 +32,6 @@ jobs:
       npx playwright install chromium 
     displayName: 'Install Playwright Chrome Browsers'
 
-  # Download existing session files from Azure Blob Storage
-  - task: AzureCLI@2
-    inputs:
-      azureSubscription: 'CNXGPT_ResourceConnection'
-      scriptType: 'bash'
-      scriptLocation: 'inlineScript'
-      inlineScript: |
-        mkdir -p sessions
-        if ! az storage blob download --account-name ixhellodevrg97e6 --container-name qa-automation-sessions --name browser-session.json --file sessions/browser-session.json --account-key $(azureStorageKey); then
-            echo "browser-session.json not found, creating a new session file on next test run."
-        else
-            echo "Downloaded browser-session.json"
-        fi
-    displayName: 'Download session file from Azure Blob Storage'
-
   - script: |
       echo "Running Playwright tests for changed files...CNXCHAT_URL: $CNXCHAT_URL"
       echo "Source:: $(System.PullRequest.SourceBranch)"

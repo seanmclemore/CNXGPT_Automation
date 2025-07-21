@@ -21,7 +21,7 @@ test.describe(
   "Admin center - Team Assistant - Show/Hide, Approve/Pending Assistant Count",
   { tag: ["@feature=adminCenter-add-teams-assistants", "@adminCenterRegression"] },
   async () => {
-    const teamName = "QATest1";
+    const teamName = "IXHE-QA-Test1";
     const columnNames = ["AssistantDescription", "CreatedBy", "CreatedAt", "TeamReviewer", "TeamReviewedDate"];
     const columnTitles = ["Description", "Created by", "Created on", "Reviewer", "Review Date"];
     const hideStatus = "Hide";

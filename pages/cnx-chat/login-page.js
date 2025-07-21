@@ -25,7 +25,6 @@ export class CnxLoginPage {
     }
     console.log("Environment: " + urlToUse);
     await this.page.goto(urlToUse);
-
     console.log("Navigated to the login page.");
   }
 

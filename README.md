@@ -297,17 +297,20 @@ To execute a performance test locally, use the following command:
 k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
 
 Examples:
+AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
+ASLBSA='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
+ASLBSACORS='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
+CONNECT_SID='s%3ArpsAQNujESsFqDbTsdsf89hyMvMx6SOh.k5H%2FMlLo6Z64KjzkXeAt1JWSDn9hV9QVxhQ%2BRb3cEJE' \
+AI_SESSION='bVT87yBwVSDkXzIBoZTbye|1752779484260|1752779498864' \
 k6 run \
 --env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
 --env scenario=loadTest \
 --env DEBUG_MODE=true \
---env AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
---env ASLBSA='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
---env ASLBSACORS='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
---env CONNECT_SID='s%3AAcQ_1ukuLJHyDC-2SRRJ-zFOHN--8vfs.TFmAqL%2F9PY5ZKo5PdH0o8u4wPyXRXJCcvUOIoMZed3g' \
---env AI_SESSION='dUQb5WzdV4gg8Oso99PU6z|1751893258117|1751893258117' \
-performance-test/scripts/balance.pt.js
-
+--env VUS=10 \
+--env ITERATIONS=10 \
+--env DURATION=1m \
+--env AVG_RESPONSE_TIME=25000 \
+cnxgpt-performance-test/scripts/balance.pt.js
 
 # Command Breakdown
 k6 run: Executes the k6 test script.
@@ -328,3 +331,16 @@ The available test scenarios are defined in load-test-scenarios.js. Modify the s
 # Logging
 If DEBUG_MODE=true, additional logs, including response times, status codes, and response bodies, will be printed.
 Errors (e.g., 400, 401, 403, 404, 500) will be logged using console.error(), while successful 200 OK responses will be logged using console.log().
+
+# Running the Browser-based Performance Test Locally
+ k6 run admin-center-performance-test/scripts/teams-assistants-navigation-test.js \
+--env ADMIN_URL=https://admincenter.qa-01-employee.ixplatform.ai/ \
+--env email=user23@example.com \
+--env password=Password123 --env vus=1 --env iterations=1
+
+# K6 Browser recomended configuration
+recommended setups might be:
+VUs	Iterations per VU	Total Iterations	Use Case
+1	 30-50	             30-50	            Quick functional smoke tests
+3	 15-30	             45-90	            Medium load, stability check
+5	 10-20	             50-100	            Higher load, but still safe

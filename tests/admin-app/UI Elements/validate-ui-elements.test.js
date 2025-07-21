@@ -66,11 +66,11 @@ test.describe(
     });
     //}
 
-    test.only(
+    test(
       "IXHS 1149  TC 1167- teams page icons validation",
       { tag: ["@adminCenterSmoke"] },
       async ({ teamAssistantsPage, adminTab, assert }) => {
-        await teamAssistantsPage.clickOnTeamFromList("QATest");
+        await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
         const searchIcon = adminTab.locator("button.btn.rounded-circle").first();
         const nextIcon = adminTab.locator("button.btn.rounded-circle").last();
 

@@ -37,7 +37,7 @@ test.describe(
       "HGPT 112 - Edit a Team Member",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, adminCenterTeamPage, adminTab, assert }) => {
-        await teamAssistantsPage.clickOnTeamFromList("QATest");
+        await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
         const rowno = 1;
         await adminCenterTeamPage.selectClearCheck();
         await adminCenterTeamPage.editSingleTeamMember();
@@ -56,7 +56,7 @@ test.describe(
     }) => {
       const rowno1 = 2;
       const rowno2 = 2;
-      await teamAssistantsPage.clickOnTeamFromList("QATest");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       await adminCenterTeamPage.editMultipleTeamMember();
       const teamUpdate = adminTab.getByText("Team Member Updated");
       await assert.assertElementVisible(teamUpdate);
@@ -71,7 +71,7 @@ test.describe(
       adminCenterTeamPage,
       assert,
     }) => {
-      await teamAssistantsPage.clickOnTeamFromList("QATest");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       //Hide all the column names
       await adminCenterTeamPage.validateCheckboxes(columnNames);
       await adminCenterTeamPage.showOrHide(false, columnNames);
@@ -91,7 +91,7 @@ test.describe(
     });
 
     test("HGPT 538,539- Pagination", async ({ teamAssistantsPage, adminTab, adminCenterTeamPage, assert }) => {
-      await teamAssistantsPage.clickOnTeamFromList("QATest");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       const expectedPageItemsOne = 2;
       const expectedPageItemsTwo = 2;
       console.log("Pagination Test ");

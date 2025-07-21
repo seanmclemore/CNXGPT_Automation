@@ -24,7 +24,7 @@ test.describe(
 
     test.afterEach(async ({ adminCenterTeamPage, teamAssistantsPage, adminTab }) => {
       await adminTab.reload();
-      await teamAssistantsPage.clickOnTeamFromList("QATest1");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       await adminCenterTeamPage.searchAndDeleteSingleTeamMember(memberName);
       await adminTab.close();
     });
@@ -33,7 +33,7 @@ test.describe(
       "HGPT 829,110 - Verify the count of member in Add Team Member",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminTab, adminCenterTeamPage, teamAssistantsPage, assert }) => {
-        await teamAssistantsPage.clickOnTeamFromList("QATest1");
+        await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
         const memberCell = adminTab.getByText(memberName, { exact: true });
 
         const memberVisible = await memberCell.isVisible();

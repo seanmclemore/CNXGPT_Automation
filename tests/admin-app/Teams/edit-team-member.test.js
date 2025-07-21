@@ -29,7 +29,7 @@ test.describe(
 
     test.afterEach(async ({ adminCenterTeamPage, teamAssistantsPage, adminTab }) => {
       await adminTab.reload();
-      await teamAssistantsPage.clickOnTeamFromList("QATest1");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       await adminCenterTeamPage.selectClearCheck();
 
       for (const memberName of memberList) {
@@ -51,7 +51,7 @@ test.describe(
       "HGPT 112 - Edit a Team Member",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, adminCenterTeamPage, adminTab, assert }) => {
-        await teamAssistantsPage.clickOnTeamFromList("QATest1");
+        await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
         const rowno = 1;
         const memberName = "Sathyaraj Vadivel";
         await adminCenterTeamPage.selectClearCheck();
@@ -88,7 +88,7 @@ test.describe(
       const rowno1 = 1;
       const rowno2 = 2;
       const memberRole = "Member";
-      await teamAssistantsPage.clickOnTeamFromList("QATest1");
+      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
 
       await adminCenterTeamPage.selectClearCheck();
 
