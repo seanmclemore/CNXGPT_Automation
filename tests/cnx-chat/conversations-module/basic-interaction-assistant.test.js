@@ -1,5 +1,4 @@
 import { test } from "../../../fixtures/base.fixture";
-import { Prompt } from "../../../components/prompt";
 import { join } from "path";
 import { readFileSync } from "fs";
 
@@ -8,10 +7,7 @@ const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
-  let prompt;
-
-  test.beforeEach(async ({ page, loginPage }) => {
-    prompt = new Prompt(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
@@ -21,6 +17,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
       chatWindow,
       assert,
       assistantLibrary,
+      prompt,
     }) => {
       console.log("Running test");
 
@@ -36,7 +33,7 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
     test(
       `Copy chat response content using copy button ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-      async ({ page, chatWindow, assert, assistantLibrary }) => {
+      async ({ page, chatWindow, assert, assistantLibrary, prompt }) => {
         console.log("Running test");
         await assistantLibrary.selectAssistantFromLibrary(assistant);
         await prompt.enterTextInTextarea("Hello!");

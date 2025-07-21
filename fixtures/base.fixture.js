@@ -8,10 +8,11 @@ import { ChatWindow } from "../components/chat-window";
 import { RightSideMenu } from "../components/right-side-menu";
 import { Header } from "../components/header";
 import { AssistantLibrary } from "../components/assistant-library";
+import { Prompt } from "../components/prompt";
+import { LeftSideMenu } from "../components/left-side-menu";
 
 import fs from "fs";
 import path from "path";
-import { Prompt } from "../components/prompt";
 const user2SessionFile = path.resolve("./sessions/user2-session.json");
 
 // Extend the test with custom fixtures
@@ -83,5 +84,9 @@ export const test = base.extend({
   prompt: async ({ page }, use) => {
     const prompt = new Prompt(page);
     await use(prompt);
+  },
+  leftSideMenu: async ({ page }, use) => {
+    const leftSideMenu = new LeftSideMenu(page);
+    await use(leftSideMenu);
   },
 });

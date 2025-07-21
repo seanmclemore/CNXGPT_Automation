@@ -15,41 +15,22 @@
  * @author Lalitha
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
-import { PageFactory } from "../../../components/pageFactory";
+import { test } from "../../../fixtures/base.fixture";
 
 test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let prompt;
-  let page;
-  let chatWindow;
-  let leftSideMenu;
-  let factory;
-  let assistantLibrary;
-
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    leftSideMenu = factory.createComponent("leftMenu");
-    prompt = factory.createComponent("prompt");
-    chatWindow = factory.createComponent("chatWindow");
-    assistantLibrary = factory.createComponent("assistantLibrary");
-    assert = new Assertions(page);
-
-    // @ts-ignore
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
-    // @ts-ignore
+
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async () => {
-    await page.close();
-  });
-
-  test("TC-122-Shared Links through left panel", async () => {
+  test("TC-122-Shared Links through left panel", async ({
+    assistantLibrary,
+    prompt,
+    leftSideMenu,
+    assert,
+    chatWindow,
+  }) => {
     const promptMessage = "Can you tell me a fun fact?";
     await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
@@ -68,7 +49,13 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
     );
   });
 
-  test("TC-123-Shared Links through Export Menu", async () => {
+  test("TC-123-Shared Links through Export Menu", async ({
+    assistantLibrary,
+    prompt,
+    leftSideMenu,
+    assert,
+    chatWindow,
+  }) => {
     const promptMessage = "Can you tell me a fun fact?";
     await assistantLibrary.selectAssistantFromLibrary("SmartDev");
     await prompt.enterTextInTextarea(promptMessage);
@@ -77,6 +64,12 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
     await leftSideMenu.headerShareLink();
     const linkResponse = await leftSideMenu.copyLinkNewWindow(promptMessage);
     console.log(linkResponse);
-    assert.assertTrue(chatResponse.includes(linkResponse), `Prompt response matches`);
+    assert.assertTrue(
+      linkResponse && chatResponse && linkResponse.trim() === chatResponse.trim(),
+      `Prompt response matches: expected "${chatResponse}", got "${linkResponse}"`
+    );
+  });
+  test.afterEach(async ({ page }) => {
+    await page.close();
   });
 });

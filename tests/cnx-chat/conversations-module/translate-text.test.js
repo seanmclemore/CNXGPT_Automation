@@ -17,11 +17,9 @@
  * @author Sean Mclemore
  */
 
-import { test } from "@playwright/test";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 import { join } from "path";
 import { readFileSync } from "fs";
-import { PageFactory } from "../../../components/pageFactory";
 
 const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
 
@@ -29,47 +27,36 @@ const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
 const assistants = assistantsData.assistants;
 
 test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-  let prompt;
-  let chatWindow;
-  let page;
-  let factory;
-  let assistantLibrary;
-
-  test.beforeEach(async ({ page: p }) => {
-    page = p;
-    factory = new PageFactory(page);
-    loginPage = factory.createComponent("login");
-    chatWindow = factory.createComponent("chatWindow");
-    assistantLibrary = factory.createComponent("assistantLibrary");
-    prompt = factory.createComponent("prompt");
-    assert = new Assertions(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async () => {
+  test.afterEach(async ({ page }) => {
     await page.close();
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-186-Perform basic translation ${assistant}`, { tag: ["@productionSmoke"] }, async () => {
-      const searchText = /Hola mundo|Hola, mundo/i;
-      const code = "Translate from english to spanish the following: Hello world";
+    test(
+      `TC-186-Perform basic translation ${assistant}`,
+      { tag: ["@productionSmoke"] },
+      async ({ chatWindow, assert }) => {
+        const searchText = /Hola mundo|Hola, mundo/i;
+        const code = "Translate from english to spanish the following: Hello world";
 
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(
-          actualContent,
-          searchText,
-          `The text does not match. search text: ${searchText} 'and content:${actualContent}`
-        )
-      );
-    });
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(
+            actualContent,
+            searchText,
+            `The text does not match. search text: ${searchText} 'and content:${actualContent}`
+          )
+        );
+      }
+    );
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-188-Translation: Idiomatic expressions ${assistant}`, async () => {
+    test(`TC-188-Translation: Idiomatic expressions ${assistant}`, async ({ chatWindow, assert }) => {
       const searchText = /estirar|patear/i;
       const code =
         'Translate "kick the bucket" from English to Spanish and verify if the translation reflects the idiomatic meaning or literal meaning.';
@@ -85,7 +72,12 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-189-Translation: Between Multiple Languages ${assistant}`, async () => {
+    test(`TC-189-Translation: Between Multiple Languages ${assistant}`, async ({
+      assistantLibrary,
+      prompt,
+      chatWindow,
+      assert,
+    }) => {
       await assistantLibrary.selectAssistantFromLibrary(assistant);
       await prompt.enterTextInTextarea(
         'Translate "Good morning" from English to Japanese, Russian, and Arabic to verify correctness.'
@@ -106,7 +98,7 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
   });
 
   assistants.forEach((assistant) => {
-    test(`TC-190- Translation: edge cases - Untranslatable Text for ${assistant}`, async () => {
+    test(`TC-190- Translation: edge cases - Untranslatable Text for ${assistant}`, async ({ chatWindow, assert }) => {
       const searchText = /sorry|seems|clarify|special/i;
       const code = "Translate text #$$#$##$";
 

@@ -1,15 +1,8 @@
-import { test } from "@playwright/test";
+import { test } from "../../../fixtures/base.fixture";
 import { testPolicyPrivacySubscriptionLinks } from "../../../components/cnx-chat-login";
-import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
-import { Assertions } from "../../../utils/assertions";
 
 test.describe("Test Subscription Policy", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new CnxLoginPage(page);
-    assert = new Assertions(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
   });
 
@@ -17,7 +10,7 @@ test.describe("Test Subscription Policy", { tag: ["@feature=other-tests", "@cnxc
     await page.close();
   });
 
-  test("should display the Subscription Policy pdf", async ({ page }) => {
+  test("should display the Subscription Policy pdf", async ({ page, assert }) => {
     const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Subscription Agreement", "SubscriptionAgreement");
     await assert.assertTrue(isSuccess);
   });

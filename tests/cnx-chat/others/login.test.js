@@ -1,14 +1,7 @@
-import { test } from "@playwright/test";
-import { CnxLoginPage } from "../../../pages/cnx-chat/login-page";
-import { Assertions } from "../../../utils/assertions";
+import { test } from "../../../fixtures/base.fixture";
 
 test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
-  let loginPage;
-  let assert;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new CnxLoginPage(page);
-    assert = new Assertions(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
   });
 
@@ -16,7 +9,11 @@ test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxc
     await page.close();
   });
 
-  test("should display the login page elements and perform login @testCoverage", async ({ page }) => {
+  test("should display the login page elements and perform login @testCoverage", async ({
+    page,
+    loginPage,
+    assert,
+  }) => {
     try {
       await assert.assertElementVisible(loginPage.signInButton);
 
