@@ -246,7 +246,7 @@ client.validateSchema(response.data, assistantSchema);
 
 1. Run all API tests:
 ```bash
-npx playwright test tests/api/ --config=sessions.config.js
+npx playwright test tests/api/ --config=playwright.config.js
 ```
 
 2. Run specific API test suite:

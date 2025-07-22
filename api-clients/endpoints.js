@@ -3,8 +3,7 @@
  */
 const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
 const BASE_CONVERSATIONS_PATH = "/api/convos";
-const BASE_ENDPOINTS_PATH = "/api/endpoints";
-const BASE_ACCESSLEVEL_PATH = "/api/accesslevel";
+const BASE_MESSAGES_PATH = "/api/messages";
 const BASE_FILES_PATH = "/api/files";
 
 export const Endpoints = {
@@ -44,6 +43,7 @@ export const Endpoints = {
     getNonRejectedTeamsForAssistantById: (id) => `${BASE_ASSISTANTS_PATH}/getNonRejectedTeamsForAssistant/${id}`,
     chat: `${BASE_ASSISTANTS_PATH}/chat`,
   },
+
   conversations: {
     //Base endpoint for listing all conversations
     list: BASE_CONVERSATIONS_PATH,
@@ -52,14 +52,31 @@ export const Endpoints = {
     delete: `${BASE_CONVERSATIONS_PATH}/clear`,
   },
 
-  endpoints: {
-    list: BASE_ENDPOINTS_PATH,
+  /**
+   * An object containing API endpoint paths for messages.
+   */
+  messages: {
+    /**
+     * Base endpoint for listing assistants
+     */
+    list: BASE_MESSAGES_PATH,
+
+    /**
+     * Gets the path for a specific conversation by its ID.
+     * @param {string} id - The ID of the conversation.
+     * @returns {string} The path to access the conversation messages.
+     */
+    getByConvId: (id) => `${BASE_MESSAGES_PATH}/${id}`,
+
+    /**
+     * Gets the path for a specific message within a conversation.
+     * @param {string} conversationId - The ID of the conversation.
+     * @param {string} messageId - The ID of the message.
+     * @returns {string} The path to access the specific message.
+     */
+    getByConvMessId: (conversationId, messageId) => `${BASE_MESSAGES_PATH}/${conversationId}/${messageId}`,
   },
 
-  useraccess: {
-    list: BASE_ACCESSLEVEL_PATH,
-    getById: () => `${BASE_ACCESSLEVEL_PATH}`,
-  },
   files: {
     /**
      * Upload files endpoint

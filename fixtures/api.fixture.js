@@ -2,6 +2,7 @@ import { test as base } from "@playwright/test";
 import { BaseApiClient } from "../api-clients/base.client";
 import { AssistantsClient } from "../api-clients/assistant.client";
 import { ConversationsClient } from "../api-clients/conversations.client";
+import { MessagesClient } from "../api-clients/messages.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
 import { EndpointsClient } from "../api-clients/endpoints.client";
 import { AccessLevelClient } from "../api-clients/accessLevel.client";
@@ -64,6 +65,10 @@ export const test = base.extend({
   // Fixture to provide the AccessLevelClient with the API context
   accessLevelClient: async ({ apiContext }, use) => {
     const client = new AccessLevelClient(apiContext);
+    await use(client);
+  },
+  messagesClient: async ({ apiContext }, use) => {
+    const client = new MessagesClient(apiContext);
     await use(client);
   },
   assert: async ({ page }, use) => {

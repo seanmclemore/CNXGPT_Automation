@@ -1,4 +1,5 @@
 import { test, expect } from "../../../fixtures/api.fixture";
+import { findMessageContaining } from "../../../utils/chat-parser";
 
 test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assistants"] }, () => {
   let conversationId;
@@ -12,7 +13,9 @@ test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assi
     const response = await assistantClient.chatWithAssistant(messageData);
     expect(response.status).toBe(200);
     const chatData = response.data;
+    console.log("validate chatData --", chatData);
     const firstEvent = findMessageContaining(chatData, "Hello");
+    await assert.assertIsTruthy(firstEvent, "Expected filtered data to be truthy");
     conversationId = firstEvent ? firstEvent.conversationId : null;
     await assert.assertIsTruthy(conversationId, "Conversation ID should be defined"); // ensure we have a valid ID
   });
@@ -27,12 +30,12 @@ test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assi
       text: "Calculate 23 + 45",
       assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     };
-
     const response = await assistantClient.chatWithAssistant(messageData);
     await assert.assertEquals(200, response.status, "Expected response status to be 200");
 
     const chatData = response.data;
     // Assuming the response includes a calculation result as a text string
+    console.log("validate chatData --", chatData);
     const filteredData = findMessageContaining(chatData, "68");
     await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy");
   });
@@ -95,26 +98,3 @@ test.describe("Assistants API - chat with assistant", { tag: ["@api", "@api-assi
     await assert.assertIsTruthy(filteredData, "Expected filtered data to be truthy"); // Check that calculation result is present
   });
 });
-
-function parseEvents(chatData) {
-  const lines = chatData.split("\n");
-  const messages = [];
-
-  for (const line of lines) {
-    if (line.startsWith("data: ")) {
-      try {
-        const json = JSON.parse(line.slice(6)); // remove "data: "
-        messages.push(json);
-      } catch (err) {
-        console.log(err);
-      }
-    }
-  }
-
-  return messages;
-}
-
-function findMessageContaining(chatData, keyword) {
-  const messages = parseEvents(chatData);
-  return messages.find((msg) => msg.text && msg.text.toLowerCase().includes(keyword.toLowerCase()));
-}
