@@ -4,5 +4,5 @@ import { getTestOptions } from "../config/load-test-scenarios.js";
 export const options = getTestOptions();
 
 export default function () {
-  makeGetRequest("/accesslevel");
+  makeGetRequest("/api/accesslevel");
 }
