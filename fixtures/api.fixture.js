@@ -9,6 +9,7 @@ import { AccessLevelClient } from "../api-clients/accessLevel.client";
 import * as dotenv from "dotenv";
 import { FilesClient } from "../api-clients/files.client";
 import { Assertions } from "../utils/assertions";
+import { ModelsClient } from "../api-clients/models.client.js";
 dotenv.config();
 export const test = base.extend({
   ENV: { ...process.env },
@@ -77,6 +78,10 @@ export const test = base.extend({
   },
   filesClient: async ({ apiContext }, use) => {
     const client = new FilesClient(apiContext);
+    await use(client);
+  },
+  modelsClient: async ({ apiContext }, use) => {
+    const client = new ModelsClient(apiContext);
     await use(client);
   },
 });

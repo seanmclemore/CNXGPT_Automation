@@ -5,6 +5,8 @@ const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
 const BASE_CONVERSATIONS_PATH = "/api/convos";
 const BASE_MESSAGES_PATH = "/api/messages";
 const BASE_FILES_PATH = "/api/files";
+const BASE_MODELS_PATH = "/api/models";
+const BASE_ENDPOINTS_PATH = "/api/endpoints";
 
 export const Endpoints = {
   assistants: {
@@ -84,5 +86,68 @@ export const Endpoints = {
     upload: BASE_FILES_PATH,
     list: `${BASE_FILES_PATH}`,
     delete: BASE_FILES_PATH,
+  },
+  models: {
+    /**
+     * Base endpoint for listing models
+     */
+    list: BASE_MODELS_PATH,
+    /**
+     * Get endpoint for a specific model by ID
+     * @param {string} id - Model ID
+     * @returns {string} Endpoint URL
+     */
+    getById: (id) => `${BASE_MODELS_PATH}/${id}`,
+
+    /**
+     * Create endpoint for new models
+     */
+    create: BASE_MODELS_PATH,
+
+    /**
+     * Update endpoint for existing model
+     * @param {string} id - Model ID
+     * @returns {string} Endpoint URL
+     */
+    update: (id) => `${BASE_MODELS_PATH}/${id}`,
+
+    /**
+     * Delete endpoint for removing a model
+     * @param {string} id - Model ID
+     * @returns {string} Endpoint URL
+     */
+    delete: (id) => `${BASE_MODELS_PATH}/${id}`,
+  },
+  endpoints: {
+    /**
+     * Base endpoint for listing endpoints
+     */
+    list: BASE_ENDPOINTS_PATH,
+
+    /**
+     * Get endpoint for a specific endpoint by ID
+     * @param {string} id - Endpoint ID
+     * @returns {string} Endpoint URL
+     */
+    getById: (id) => `${BASE_ENDPOINTS_PATH}/${id}`,
+
+    /**
+     * Create endpoint for new endpoints
+     */
+    create: `${BASE_ENDPOINTS_PATH}`,
+
+    /**
+     * Update endpoint for existing endpoint
+     * @param {string} id - Endpoint ID
+     * @returns {string} Endpoint URL
+     */
+    update: (id) => `${BASE_ENDPOINTS_PATH}/${id}`,
+
+    /**
+     * Delete endpoint for removing an endpoint
+     * @param {string} id - Endpoint ID
+     * @returns {string} Endpoint URL
+     */
+    delete: (id) => `${BASE_ENDPOINTS_PATH}/${id}`,
   },
 };
