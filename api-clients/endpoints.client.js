@@ -18,4 +18,4 @@ export class EndpointsClient extends BaseApiClient {
   validateEndpointsSchema(data) {
     this.validateSchema(data, EndpointsSchema);
   }
-};
+}

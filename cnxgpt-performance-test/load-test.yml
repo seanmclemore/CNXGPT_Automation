@@ -73,6 +73,12 @@ parameters:
       - 'balance.pt.js'
       - 'access-level.pt.js'
       - 'chat-with-assistant.pt.js'
+      - 'user.pt.js'
+      - 'conversations.pt.js'
+      - 'actions.pt.js'
+      - 'plugins.pt.js'
+      - 'tools.pt.js'
+      - 'trial.pt.js'
 
   - name: environment
     displayName: 'Target Environment URL'

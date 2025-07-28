@@ -5,6 +5,8 @@ const BASE_ASSISTANTS_PATH = "/api/assistants/v2";
 const BASE_CONVERSATIONS_PATH = "/api/convos";
 const BASE_MESSAGES_PATH = "/api/messages";
 const BASE_FILES_PATH = "/api/files";
+const BASE_USER_PATH = "/api/user";
+const BASE_LIBRARY_PATH = "/assistant-library";
 const BASE_MODELS_PATH = "/api/models";
 const BASE_ENDPOINTS_PATH = "/api/endpoints";
 
@@ -86,6 +88,13 @@ export const Endpoints = {
     upload: BASE_FILES_PATH,
     list: `${BASE_FILES_PATH}`,
     delete: BASE_FILES_PATH,
+  },
+  user: {
+    getUser: BASE_USER_PATH,
+    pinAssistant: `${BASE_USER_PATH}/pinAssistant`,
+  },
+  assistantLibrary: {
+    getAssistantLibrary: BASE_LIBRARY_PATH,
   },
   models: {
     /**

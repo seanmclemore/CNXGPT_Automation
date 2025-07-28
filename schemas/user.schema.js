@@ -1,0 +1,41 @@
+export const userSchema = {
+  type: "object",
+  required: [
+    "id",
+    "orgId",
+    "openidId",
+    "provider",
+    "email",
+    "name",
+    "username",
+    "emailVerified",
+    "plugins",
+    "createdAt",
+    "updatedAt",
+    "pinnedAssistants",
+  ],
+  properties: {
+    id: { type: "string" },
+    orgId: { type: "string" },
+    openidId: { type: "string" },
+    provider: { type: "string", enum: ["openid"] },
+    email: { type: "string" },
+    name: { type: "string" },
+    username: { type: "string" },
+    emailVerified: { type: "boolean" },
+    plugins: {
+      type: "array",
+      items: {},
+    },
+    createdAt: { type: "string" },
+    updatedAt: { type: "string" },
+    trialExpiresAt: {
+      anyOf: [{ type: "string" }, { type: "null" }],
+    },
+    pinnedAssistants: {
+      type: "array",
+      items: {},
+    },
+  },
+  additionalProperties: false,
+};
