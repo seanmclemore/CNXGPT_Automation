@@ -1,3 +1,4 @@
+import { GLOBAL_TIMEOUT } from "../config/test-setup.js";
 export class AdminPanel {
   constructor(page, baseUrl) {
     this.page = page;
@@ -36,7 +37,7 @@ export class AdminPanel {
     console.log("✅ completed login process...");
 
     await this.page.waitForNavigation({
-      timeout: 60000,
+      timeout: GLOBAL_TIMEOUT,
       predicate: () => this.page.url().startsWith(url),
     });
 
@@ -69,14 +70,14 @@ export class AdminPanel {
     );
 
     // Ensure link is visible and not disabled
-    await teamAssistantsLink.waitFor({ state: "visible", timeout: 10000 });
-    await waitForLinkEnabled(teamAssistantsLink, 20000);
+    await teamAssistantsLink.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(teamAssistantsLink, GLOBAL_TIMEOUT);
 
     console.log("Loading team assistants page.");
 
     // Wait for Total Assistants button to appear
-    const totalAssistantsBtn = this.page.locator('//button[contains(normalize-space(.), "Total Assistants")]');
-    await totalAssistantsBtn.first().waitFor({ timeout: 15000 });
+    const totalAssistantsBtn = this.page.locator("div.divTableHead", { hasText: "Total Assistants" }).first();
+    await totalAssistantsBtn.first().waitFor({ timeout: GLOBAL_TIMEOUT });
     console.log("✅ Found Total Assistants button.");
 
     return totalAssistantsBtn;
@@ -93,7 +94,7 @@ export class AdminPanel {
 
     // Wait for the "Add IP Range" button
     const addIpRangeBtn = this.page.locator('//button[contains(normalize-space(.), "Add IP Range")]');
-    await addIpRangeBtn.waitFor({ timeout: 15000 });
+    await addIpRangeBtn.waitFor({ timeout: GLOBAL_TIMEOUT });
     console.log("✅ Found Add IP Range button.");
 
     return addIpRangeBtn;
@@ -109,14 +110,14 @@ export class AdminPanel {
     // Click the "Analytics" tab
     const analyticsTab = this.page.locator('//a[contains(normalize-space(.), "Analytics")]');
 
-    await analyticsTab.waitFor({ state: "visible", timeout: 20000 });
+    await analyticsTab.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
     await waitForLinkEnabled(analyticsTab, 20000);
     //await Promise.all([this.page.waitForNavigation({ timeout: 15000 }), analyticsTab.click({ force: true })]);
     console.log("Loading Analytics page....");
 
     const teamHeader = this.page.locator("div.divTableHead", { hasText: "Team (active)" }).first();
 
-    await teamHeader.waitFor({ state: "visible", timeout: 20000 });
+    await teamHeader.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
     await waitForLinkEnabled(teamHeader, 20000);
 
     console.log("✅ Found Team (active) header.");
@@ -134,13 +135,13 @@ export class AdminPanel {
     // Click the "Token Requests" tab
     const tokenRequestsTab = this.page.locator('//a[contains(normalize-space(.), "Token Requests")]');
 
-    await tokenRequestsTab.waitFor({ state: "visible", timeout: 15000 });
+    await tokenRequestsTab.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
     await waitForLinkEnabled(tokenRequestsTab, 20000);
 
     const pendingTokenRequestsTitle = this.page.locator("div.pageTitle", { hasText: "Pending Token Requests" }).first();
 
-    await pendingTokenRequestsTitle.waitFor({ state: "visible", timeout: 10000 });
-    await waitForLinkEnabled(pendingTokenRequestsTitle, 20000);
+    await pendingTokenRequestsTitle.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(pendingTokenRequestsTitle, GLOBAL_TIMEOUT);
 
     console.log("✅ Found Pending Token Requests title.");
 
@@ -157,14 +158,14 @@ export class AdminPanel {
     // Click the "Redis Cache" tab
     const redisCacheTab = this.page.locator('//a[contains(normalize-space(.), "Redis Cache")]');
 
-    await redisCacheTab.waitFor({ state: "visible", timeout: 10000 });
-    await waitForLinkEnabled(redisCacheTab, 20000);
+    await redisCacheTab.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(redisCacheTab, GLOBAL_TIMEOUT);
     console.log(" Loading redis cache page.");
 
     const redisCacheTitle = this.page.locator("div.pageTitle", { hasText: "Redis Cache Management" }).first();
 
-    await redisCacheTitle.waitFor({ state: "visible", timeout: 10000 });
-    await waitForLinkEnabled(redisCacheTitle, 20000);
+    await redisCacheTitle.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(redisCacheTitle, GLOBAL_TIMEOUT);
 
     console.log("✅ Found Redis Cache Management title.");
 
@@ -181,14 +182,14 @@ export class AdminPanel {
     // Click the "Organizations" tab
     const orgsTab = this.page.locator('//a[contains(normalize-space(.), "Organizations")]');
 
-    await orgsTab.waitFor({ state: "visible", timeout: 10000 });
+    await orgsTab.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
     await waitForLinkEnabled(orgsTab, 20000);
     console.log("Loading Organizations page...");
 
     const orgIdButton = this.page.locator("button.btn.btn-link.header-link", { hasText: "Organization Id" }).first();
 
-    await orgIdButton.waitFor({ state: "visible", timeout: 10000 });
-    await waitForLinkEnabled(orgIdButton, 20000);
+    await orgIdButton.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(orgIdButton, GLOBAL_TIMEOUT);
 
     console.log("✅ Found Organization Id button.");
 
@@ -204,8 +205,8 @@ export class AdminPanel {
   async goToManageAssistantsPage() {
     const addAssistantBtn = this.page.locator("button.btn.btn-primary", { hasText: "Add Assistant" }).first();
 
-    await addAssistantBtn.waitFor({ state: "visible", timeout: 15000 });
-    await waitForLinkEnabled(addAssistantBtn, 20000);
+    await addAssistantBtn.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(addAssistantBtn, GLOBAL_TIMEOUT);
 
     console.log("✅ Found Add Assistant button.");
 

@@ -132,6 +132,8 @@ parameters:
       - 20
       - 25
       - 30
+      - 35
+      - 60
 
 pool:
   vmImage: 'macos-latest'

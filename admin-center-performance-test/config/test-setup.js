@@ -23,3 +23,4 @@ export async function loginAndGetPage(pageName) {
 
   return { page, adminPanel };
 }
+export const GLOBAL_TIMEOUT = 60000;

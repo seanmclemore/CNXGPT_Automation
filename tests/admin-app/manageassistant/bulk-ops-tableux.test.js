@@ -1,5 +1,6 @@
 /**
  * @module ManageAssistants
+ * @deprecated This test represents a high risk, if ran in prod envs.
  *
  * This module covers test cases for manage assistant page
  *
@@ -36,7 +37,7 @@ test.describe(
         ownerSearchKeyword: "sum",
         ownerName: "Sumit Agrawal",
         sharedWith: "Share only with Team",
-        teams: ["QATest1"],
+        teams: ["IXHE-QA-Test1"],
       };
 
       randomNum = Math.floor(Math.random() * 1000);
@@ -80,7 +81,7 @@ test.describe(
       }
     });
 
-    test("Verify bulk delete functionality on manage assistant page", async ({
+    test.skip("Verify bulk delete functionality on manage assistant page", async ({
       manageAssistantPage,
       assert,
       adminTab,
@@ -89,7 +90,7 @@ test.describe(
       for (let i = 1; i < 3; i++) {
         assistantFieldsObj.name = assistantName.concat("temp") + i;
         console.log("Assistant name: " + assistantFieldsObj.name);
-        assistantFieldsObj.teams = ["QATest1", "QATest2"];
+        assistantFieldsObj.teams = ["IXHE-QA-Test1", "IXHE-QA-Test2"];
         console.log(assistantFieldsObj);
         await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
       }

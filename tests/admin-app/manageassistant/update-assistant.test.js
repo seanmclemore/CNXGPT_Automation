@@ -33,7 +33,7 @@ test.describe(
         ownerSearchKeyword: "sum",
         ownerName: "",
         sharedWith: "Share only with Team",
-        teams: ["QATest1"],
+        teams: ["IXHE-QA-Test1"],
       };
 
       randomNum = Math.floor(Math.random() * 1000);

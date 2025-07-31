@@ -37,7 +37,7 @@ test.describe(
         ownerSearchKeyword: "sum",
         ownerName: "",
         sharedWith: "Share only with Team",
-        teams: ["QATest1"],
+        teams: ["IXHE-QA-Test1"],
       };
 
       randomNum = Math.floor(Math.random() * 1000);
@@ -62,7 +62,7 @@ test.describe(
 
     test("Create new team assistant using manage assistant page", async ({ addAssistantPage }) => {
       assistantFieldsObj.name = assistantName;
-      assistantFieldsObj.teams = ["QATest1", "QATest2"];
+      assistantFieldsObj.teams = ["IXHE-QA-Test1", "IXHE-QA-Test2"];
       console.log(assistantFieldsObj);
       await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
       console.log("Validate fields on newly created assistant");
