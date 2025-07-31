@@ -33,6 +33,8 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
     return;
   }
 
+  let response;
+
   group(`${method} ${endpoint}`, () => {
     const url = `${baseUrl}${endpoint}`;
     let requestConfig = {};
@@ -91,9 +93,7 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
       requestConfig.responseType = "text";
     }
 
-    let response;
     try {
-      // Make the appropriate request based on the method
       switch (method.toUpperCase()) {
         case "GET":
           response = http.get(url, requestConfig);
@@ -181,7 +181,6 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
           console.error("Received 200 status but no valid event stream data");
         }
       } else {
-        // For non-event stream responses, check if it's valid JSON
         isValidResponse = isJson(response.body);
       }
 
@@ -201,6 +200,9 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
 
     sleep(defaults.SLEEP_DURATION);
   });
+
+  console.log("Returning response:", response);
+  return response;
 }
 
 /**

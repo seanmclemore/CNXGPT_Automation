@@ -87,6 +87,7 @@ parameters:
       - 'plugins.pt.js'
       - 'tools.pt.js'
       - 'trial.pt.js'
+      - 'get-message.pt.js'
 
   - name: environment
     displayName: 'Target Environment URL'
