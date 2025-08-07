@@ -1,7 +1,14 @@
+let runIdLogged = false;
 export function logResponse(statusCode, url, response, debugMode) {
   if (!debugMode) {
     return;
-  } // Only log if debug mode is disabled
+  } // Only log if debug mode is enabled
+
+  // Log RUN_ID only once
+  if (__ENV.RUN_ID && !runIdLogged) {
+    console.log(`RUN_ID ${__ENV.RUN_ID}`);
+    runIdLogged = true;
+  }
 
   const statusMessages = {
     200: "SUCCESS - 200 OK",
