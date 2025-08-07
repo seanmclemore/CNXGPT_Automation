@@ -25,7 +25,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"] }, () => {
+test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"], retries: 1 }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();

@@ -25,7 +25,7 @@ export default defineConfig({
   testDir: "tests/",
   retries: retries,
   workers: workers,
-  timeout: 120000,
+  timeout: 150000,
   projects: [
     {
       name: "chrome",

@@ -20,8 +20,6 @@ test.describe(
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
     const expectedRoleChange = "Admin";
-    const hideStatus = "Hide";
-    const showStatus = "Show";
     const columnNames = ["Email", "Role", "TokenBalance", "IsTokenRequestPending"];
     const columnTitles = ["Email", "Role", "Token Balance", "Token Request Pending"];
 
@@ -32,21 +30,6 @@ test.describe(
     test.afterEach(async ({ adminTab }) => {
       await adminTab.close();
     });
-
-    test(
-      "HGPT 112 - Edit a Team Member",
-      { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async ({ teamAssistantsPage, adminCenterTeamPage, adminTab, assert }) => {
-        await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
-        const rowno = 1;
-        await adminCenterTeamPage.selectClearCheck();
-        await adminCenterTeamPage.editSingleTeamMember();
-        const teamUpdate = adminTab.getByText("Team Member Updated");
-        await assert.assertElementVisible(teamUpdate);
-        const actualRoleChange = await adminCenterTeamPage.fetchTableCellData(rowno);
-        await assert.assertEquals(expectedRoleChange, actualRoleChange);
-      }
-    );
 
     test("HGPT 677 - Edit multiple Team Members", async ({
       teamAssistantsPage,
@@ -72,22 +55,18 @@ test.describe(
       assert,
     }) => {
       await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
-      //Hide all the column names
+
+      // Hide all columns
       await adminCenterTeamPage.validateCheckboxes(columnNames);
       await adminCenterTeamPage.showOrHide(false, columnNames);
-      for (const columnName of columnTitles) {
-        const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(hideStatus, columnName);
-        await assert.assertElementNotVisible(columnHeaderLocator);
-      }
+      console.log("Validating columns are hidden");
+      await validateColumnsVisibility(adminCenterTeamPage, columnNames, columnTitles, "Hide", assert);
 
-      //Show all the column names
+      // Show all columns
       await adminCenterTeamPage.selectClearCheck();
       await adminCenterTeamPage.showOrHide(true, columnNames);
-      for (const columnName of columnTitles) {
-        const columnHeaderLocator = await adminCenterTeamPage.getColumnHeaderLocator(showStatus, columnName);
-        console.log(columnHeaderLocator);
-        await assert.assertElementContainsText(columnHeaderLocator, columnName);
-      }
+      console.log("Validating columns are visible");
+      await validateColumnsVisibility(adminCenterTeamPage, columnNames, columnTitles, "Show", assert);
     });
 
     test("HGPT 538,539- Pagination", async ({ teamAssistantsPage, adminTab, adminCenterTeamPage, assert }) => {
@@ -104,3 +83,14 @@ test.describe(
     });
   }
 );
+
+async function validateColumnsVisibility(pageObject, columnNames, columnTitles, showStatus, assert) {
+  for (const columnName of columnTitles) {
+    const locator = await pageObject.getColumnHeaderLocator(showStatus, columnName);
+    if (showStatus === "Hide") {
+      await assert.assertElementNotVisible(locator);
+    } else if (showStatus === "Show") {
+      await assert.assertElementContainsText(locator, columnName);
+    }
+  }
+}

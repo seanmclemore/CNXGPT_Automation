@@ -17,7 +17,8 @@
 import { test } from "../../../fixtures/admin-center.fixture";
 import { ManageAssistantHelper } from "../../../utils/manage-assistant-helper";
 
-test.describe(
+//This test is not prt of the release. will be part of release 1.6
+test.describe.skip(
   "Check manage assistant functionality",
   { tag: ["@feature=adminCenter-manage-assistants", "@adminCenterRegression"] },
   () => {

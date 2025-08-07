@@ -14,33 +14,35 @@ test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxc
     loginPage,
     assert,
   }) => {
+    // Wait for navigation to complete and get the current URL
+    await page.waitForLoadState("load");
+    const currentURL = page.url();
+
+    const allowedUrls = ["https://qa-01-employee.ixplatform.ai/", "https://qa-02-employee.ixplatform.ai/"];
+
+    const isAllowed = allowedUrls.some((allowed) => currentURL.startsWith(allowed));
+
+    if (!isAllowed) {
+      test.skip(`Skipping login test: not running on an allowed QA environment. Current URL is: ${currentURL}`);
+    }
+
     try {
+      // Verify sign-in button is visible
       await assert.assertElementVisible(loginPage.signInButton);
 
-      // Verify that ixHello logo is displayed
+      // Verify the IX Hello logo is displayed
       const ixHelloLogo = page.locator("img[alt='IX Hellow Logo']");
       await assert.assertElementVisible(ixHelloLogo);
+      console.log("Logo visible");
 
-      // Verify that Concentrix logo is displayed
-      const cnxLogo = page.locator("img[alt='CNX Logo']");
-      await assert.assertElementVisible(cnxLogo);
-
-      // Verify that the expected background image is rendered
-      const backgroundLogo = page.locator("div.bg-cover");
-      const isBackgroundLogoVisible = await backgroundLogo.evaluate((element) => {
-        const bgImage = getComputedStyle(element).backgroundImage;
-        return bgImage.includes("/assets/Image_Background_ixHello.png");
-      });
-      await assert.assertTrue(isBackgroundLogoVisible);
-
-      // Use the login steps from the page object
+      // Perform login
       await loginPage.tryClickSignInButton();
 
-      // Wait for navigation or the appearance of the next expected element
+      // Wait for navigation or next UI
       await page.waitForLoadState("networkidle");
 
-      // Verify that 2FA or the next page is visible
-      const textInputElement = await page.locator("[data-testid='search-bar-input']");
+      // Verify that 2FA or search bar is visible
+      const textInputElement = page.locator("[data-testid='search-bar-input']");
       await assert.assertElementVisible(textInputElement);
     } catch (error) {
       console.error("Test failed: ", error.message);

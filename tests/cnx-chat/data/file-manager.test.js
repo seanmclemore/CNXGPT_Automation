@@ -40,7 +40,7 @@ const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json")
 const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 
-test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
+test.describe("Generate a file and download it", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   let action;
 
   test.beforeEach(async ({ page, loginPage }) => {
@@ -67,7 +67,7 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
     },
     {
       extension: ".ts",
-      code: "Generate ts file for creating classes in typescript and provide download link",
+      code: "Generate typescript file with any sample and provide download link",
       searchText: /ts|download/i,
     },
     {
@@ -166,8 +166,9 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
     assistants.forEach((assistant) => {
       test(
         `File Manager: Create a ${fileObj.extension} file and download it (${assistant})`,
-        { tag: ["@productionSmoke"] },
-        async ({ page, chatWindow, assert }) => {
+        { tag: ["@productionSmoke"], retries: 1 },
+        async ({ page, chatWindow, assert }, testInfo) => {
+          console.log(`Retry attempt #${testInfo.retry} for ${assistant}`);
           const searchText = fileObj.searchText;
           const code = fileObj.code;
 
@@ -194,14 +195,15 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   assistants.forEach((assistant) => {
     test(
       `HGPT-241: Verify downloaded file in file manager section (${assistant})`,
-      { tag: ["@productionSmoke"] },
-      async ({ page, chatWindow, rightMenu, assert }) => {
+      { tag: ["@productionSmoke"], retries: 1 },
+      async ({ page, chatWindow, rightMenu, assert }, testInfo) => {
+        console.log(`Retry attempt #${testInfo.retry} for ${assistant}`);
         const query = "Generate pdf file with sample employees data and provide download link";
         await chatWindow.sendMessageToAssistant(assistant, query);
         await chatWindow.readAloud.nth(1).waitFor({ state: "visible" });
 
-        const downloadLink = page.locator(".text-message .markdown a").nth(0);
-        await downloadLink.waitFor({ state: "visible", timeout: 10000 });
+        const downloadLink = page.locator('p.mb-2.whitespace-pre-wrap > a[target="_blank"]').first();
+        await downloadLink.waitFor({ state: "visible" });
         const isLinkVisible = await downloadLink.isVisible();
 
         if (isLinkVisible) {

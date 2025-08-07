@@ -20,6 +20,8 @@ export class TeamAssistantsPage {
     this.refreshBtn = page.locator('button[title="Refresh"]');
     this.modalClose = page.locator('div.modal-footer button:has-text("Close")');
     this.btnGoBack = page.locator('button:has-text("Go Back")');
+    //this.teamAssistantsTitle = page.locator('"div.pageTitle", { hasText: "Team Assistants" }');
+    this.teamAssistantsTitle = page.locator("div.pageTitle", { hasText: "Team Assistants" });
   }
 
   /**
@@ -52,6 +54,7 @@ export class TeamAssistantsPage {
       hasText: teamname,
     });
     await sectionTitle.waitFor({ state: "visible" });
+    console.log("clicked", teamItem);
   }
 
   /**

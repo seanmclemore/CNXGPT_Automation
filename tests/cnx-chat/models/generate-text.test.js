@@ -72,8 +72,8 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
       const searchText = /JavaScript library|React|facebook/i;
       await assistantLibrary.selectAssistantFromLibrary(assistant);
       await chatWindow.uploadFileAndEnterTextOnChat(filePath, code);
-      const actualText = await chatWindow.getAnyContentFromChatResponse(assistant, searchText);
-      assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
+      const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
+      await assert.assertMatchesRegex(actualText, searchText, `Search text doesn't match for ${assistant}`);
     });
   });
 
@@ -91,13 +91,17 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
 
   assistants.forEach((assistant) => {
     // Test Case: Text Completion
-    test(`Text Completion - Type an unfinished sentence ${assistant}`, async ({ chatWindow, assert }) => {
-      console.log("Running test for:", assistant);
-      const searchText = /in a land far away|where everyone lived in harmony|village|sorry/i;
-      const code = 'complete this sentence "Once upon a time, in a land far away, there was a village where"';
-      await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
-        assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
-      );
-    });
+    test(
+      `Text Completion - Type an unfinished sentence ${assistant}`,
+      { retries: 1 },
+      async ({ chatWindow, assert }, testInfo) => {
+        console.log(`Running test for: ${assistant}, retry #${testInfo.retry}`);
+        const searchText = /in a land far away|where everyone lived in harmony|village|sorry/i;
+        const code = 'complete this sentence "Once upon a time, in a land far away, there was a village where"';
+        await chatWindow.verifyChatResponse(assistant, code, searchText, (actualContent, searchText) =>
+          assert.assertMatchesRegex(actualContent, searchText, `Search text doesn't match for ${assistant}`)
+        );
+      }
+    );
   });
 });

@@ -35,7 +35,8 @@ test.describe(
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, teamAssistantsPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Team Assistants");
-        await assert.assertElementVisible(teamAssistantsPage.refreshBtn);
+        await teamAssistantsPage.teamAssistantsTitle.waitFor({ state: "visible" });
+        await assert.assertElementVisible(teamAssistantsPage.teamAssistantsTitle);
       }
     );
 
@@ -75,7 +76,8 @@ test.describe(
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, redisCachePage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Redis Cache");
-        await assert.assertElementVisible(redisCachePage.searchBox);
+        await redisCachePage.redisCacheTitle.waitFor({ state: "visible" });
+        await assert.assertElementVisible(redisCachePage.redisCacheTitle);
       }
     );
 

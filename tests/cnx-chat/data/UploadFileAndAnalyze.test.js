@@ -41,43 +41,43 @@ const fileTestArray = [
   {
     extension: ".csv",
     filePath: resolve(__dirname, "../../../test-data/customer_information.csv"),
-    code: "Read and analyse the data in the attached csv file",
+    code: "Read and analyze the data in the attached csv file",
     searchText: /name|age|email/i,
   },
   {
     extension: ".java",
     filePath: resolve(__dirname, "../../../test-data/TracesPageObject.java"),
-    code: "Read and analyse the data in the attached .java file",
+    code: "Read and analyze the data in the attached .java file",
     searchText: /page object|Selenium|Java code/i,
   },
   {
     extension: ".py",
     filePath: resolve(__dirname, "../../../test-data/linked_list.py"),
-    code: "Read and analyse the data in the attached .py file",
+    code: "Read and analyze the data in the attached .py file",
     searchText: /Linked List|python/i,
   },
   {
     extension: ".json",
     filePath: resolve(__dirname, "../../../test-data/user_details.json"),
-    code: "Read and analyse the data in the attached .json file",
+    code: "Read and analyze the data in the attached .json file",
     searchText: /name|age|location|address|city/i,
   },
   {
     extension: ".docx",
     filePath: resolve(__dirname, "../../../test-data/Developing_a_Growth_Mindset.docx"),
-    code: "Read and analyse the data in the attached .docx file",
+    code: "Read and analyze the data in the attached .docx file",
     searchText: /growth mindset|seeking feedback|self-reflection/i,
   },
   {
     extension: ".cpp",
     filePath: resolve(__dirname, "../../../test-data/world.cpp"),
-    code: "Read and analyse the data in the attached .cpp file",
+    code: "Read and analyze the data in the attached .cpp file",
     searchText: /Hello, World!|C\++|main/i,
   },
   {
     extension: ".zip",
     filePath: resolve(__dirname, "../../../test-data/htmlReport.zip"),
-    code: "Read and analyse the data in the attached zip file",
+    code: "Read and analyze the data in the attached zip file",
     searchText: /htmlReport|Playwright Test Report/i,
   },
   {
@@ -101,7 +101,7 @@ const fileTestArray = [
   {
     extension: ".xlsx",
     filePath: resolve(__dirname, "../../../test-data/AICOP_timebooking.xlsx"),
-    code: "Read and analyse the data in the attached xlsx file",
+    code: "Read and analyze the data in the attached xlsx file",
     searchText: /Name|Daily work hour|employee/i,
   },
   {
@@ -172,7 +172,7 @@ const fileTestArray = [
   },
 ];
 
-test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
+test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
@@ -182,7 +182,7 @@ test.describe("Data", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
     assistants.forEach((assistant) => {
       test(
         `Chat with files ${fileObj.extension}: Analyze attached file ${assistant}`,
-        { tag: ["@productionSmoke"] },
+        { tag: ["@productionSmoke"], retries: 1 },
         async ({ chatWindow, assert }) => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);

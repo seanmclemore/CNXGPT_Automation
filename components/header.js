@@ -161,7 +161,7 @@ export class Header {
    * @author Sean McLemore
    */
   async verifyStarIconIsVisible() {
-    const locator = this.page.getByTestId("nav-new-chat-button");
+    const locator = this.page.getByTestId("new-conversation-button");
     return await verifyElementPresence(locator);
   }
 }

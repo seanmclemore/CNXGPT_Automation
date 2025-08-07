@@ -2,6 +2,7 @@
  * @module TokenRequests
  */
 import { waitForLoader } from "../../utils/admin-center-helper";
+import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 export class TokenRequestsPage {
   constructor(page) {
     this.setPage(page);
@@ -9,12 +10,10 @@ export class TokenRequestsPage {
 
   setPage(page) {
     this.page = page;
-    this.pageTitle = page.locator("div.pageTitle", { hasText: "Pending Token Requests" });
-    this.searchBtn = page.locator("button.btn.rounded-circle i.fas.fa-search");
+    this.searchBtn = page.getByRole("button").filter({ has: page.locator("i.fas.fa-search") });
     this.searchBox = page.locator('input[type="text"]').first();
     this.selectAllBtn = page.locator("button.btn.btn-link", { hasText: "Select All" });
     this.clearAllBtn = page.locator("button.btn.btn-link", { hasText: "Clear All" });
-    this.alertLabel = page.locator("div.alert.alert-info[role='alert']");
     this.confirmBtn = page.getByRole("button", { name: "Confirm" });
     this.rejectUserBtn = page.getByRole("button", { name: "Reject" }).first();
   }
@@ -30,8 +29,16 @@ export class TokenRequestsPage {
       await this.searchBox.clear();
       await this.searchBox.fill(requestName);
       await this.searchBtn.click();
+      await this.searchBtn.waitFor({ state: "visible" });
+      await this.searchBtn.click({ timeout: 5000 });
+      await this.searchBox.press("Enter");
+      const emailLocator = this.page.locator("div.divTableCell", { hasText: requestName });
+      await emailLocator.waitFor({ state: "visible", timeout: 5000 }); // adjust timeout as needed
+
+      return true;
     } catch (error) {
       console.error(`Error searching for: ${requestName}`, error);
+      return false;
     }
   }
 
@@ -47,6 +54,49 @@ export class TokenRequestsPage {
     }
     await this.rejectUserBtn.click();
     await this.confirmBtn.click();
+  }
+
+  /**
+   * Handles acceptance or rejection of a user request in a UI table.
+   *
+   * Finds the row matching the provided user name, clicks the appropriate action button
+   * (e.g., "Approve" or "Reject"), confirms the action in a dialog, and validates
+   * the toast message confirming success.
+   *
+   * @async
+   * @function acceptOrRejectRequest
+   * @param {string} userName - The name of the user whose request will be handled.
+   * @param {"Approve" | "Reject"} action - The action to perform on the request.
+   * @returns {Promise<boolean>} Resolves to true if the action was completed successfully, false otherwise.
+   *
+   * @throws Will log and return false if any step fails (e.g., element not found or timeout).
+   *
+   * @author Sean McLemore
+   */
+  async acceptOrRejectRequest(userName, action) {
+    try {
+      const row = this.page.locator("div.divTableRow", { hasText: userName }).first();
+      await row.waitFor({ state: "visible", timeout: 5000 });
+
+      const actionBtn = row.locator("button", { hasText: action }).first();
+      await actionBtn.waitFor({ state: "visible", timeout: 5000 });
+      await actionBtn.click();
+
+      console.log(`Clicked ${action} for user: ${userName}`);
+
+      const dialogButtonClass = action === "Reject" ? "btn-danger" : "btn-primary";
+      const confirmBtn = this.page.locator(`button.btn.${dialogButtonClass}`, { hasText: action });
+      await confirmBtn.waitFor({ state: "visible", timeout: 5000 });
+      await confirmBtn.click();
+
+      const expectedToast = action === "Reject" ? "Rejected" : "Approved";
+      await validateToastAlertMessage(this.page, expectedToast);
+
+      return true;
+    } catch (error) {
+      console.error(`Failed to ${action.toLowerCase()} request for user ${userName}:`, error);
+      return false;
+    }
   }
 
   /*

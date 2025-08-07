@@ -12,15 +12,16 @@
  * HGPT -859 Validate token request for user with max tokens using Request Token for Selected Button
  * HGPT -856 Select multiple team members using Request Token for Selected Button and reject the token request
  * @author Lalitha
+ * @deprecated the mayority of the scenarios are not good candidate for automation, no data available to test it, and too many steps.
  */
 
 import { test } from "../../../fixtures/admin-center.fixture";
 
-test.describe(
+test.describe.skip(
   "Generate a token balance request and reject the token request",
   { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
   async () => {
-    const teamName = "QAAssistantTest";
+    const teamName = "IXHE-QA-Test1";
     const requestName = "admincenter_qatestuser";
     const userOneEmail = "test@abc.com";
     const userTwoEmail = "test1@abc.com";
@@ -28,7 +29,7 @@ test.describe(
     const userNameWithTokens = "lalitha";
     const multipleUserName = "admincenter";
     const userNames = ["admincenter_qatestuser1", "admincenter_qatestuser"];
-    const userName = "QAtestuser_TokenRequest";
+    //const userName = "QAtestuser_TokenRequest";
     const numRows = 2;
     const numRow = 1;
 
@@ -43,10 +44,10 @@ test.describe(
       }) => {
         await adminCenterLoginPage.navigateToAdminLogin();
         await teamAssistantsPage.clickOnTeamFromList(teamName);
-        await adminCenterTeamPage.selectClearCheck();
-        await adminCenterTeamPage.showOrHide(true, columnNames);
-        await tokenRequestsPage.searchRequest(userName);
-        await adminCenterTeamPage.tokenPendingStatus(numRow);
+        //await adminCenterTeamPage.selectClearCheck();
+        // await adminCenterTeamPage.showOrHide(true, columnNames);
+        await tokenRequestsPage.searchRequest("user23@example.com");
+        //await adminCenterTeamPage.tokenPendingStatus(numRow);
         const initialTokenStatus = await adminCenterTeamPage.setUserTokenPendingStatus(numRow);
         const element = initialTokenStatus[0];
         const actualStatus = String(element).toLowerCase() === "true";

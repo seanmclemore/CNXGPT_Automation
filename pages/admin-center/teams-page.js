@@ -1,5 +1,5 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
-import { AdminCenterValidateToastAlertMessage } from "../../utils/e-alerts-helper";
+import { AdminCenterValidateToastAlertMessage, validateToastAlertMessage } from "../../utils/e-alerts-helper";
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
  * Provides methods to interact with elements within the teams page.
@@ -30,7 +30,7 @@ export class AdminCenterTeamPage {
     this.addmemberSearch = page.getByRole("button", { name: "Add", exact: true });
     this.goToPage = page.getByRole("textbox").nth(1);
     this.itemsPerPage = page.getByRole("Textbox").nth(2);
-    this.editIcon = page.locator(".fa-regular").first();
+    this.editIcon = page.locator("i.fa-pen-to-square").first();
     this.roleComboBox = page.getByRole("combobox");
     this.roleUpdateBtn = page.getByRole("button", { name: "Update" });
     this.roleCellData = page.getByText("Admin", { exact: true });
@@ -52,6 +52,49 @@ export class AdminCenterTeamPage {
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
     this.searchbtn = page.locator(".fas fa-search");
+  }
+
+  async requestMoreTokens() {
+    try {
+      await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
+      await this.page.locator('span[aria-label="Request more tokens"]').first().waitFor({ state: "visible" });
+      // Find all rows that have the 'Request more tokens' icon
+      const rows = this.page.locator('div.divTableRow:has(span[aria-label="Request more tokens"])');
+      const rowCount = await rows.count();
+
+      console.log("Found rows with request icon:", rowCount);
+
+      if (rowCount === 0) {
+        throw new Error("No user with 'Request more tokens' icon found.");
+      }
+
+      // Get the first row with the icon
+      const firstRow = rows.first();
+
+      // Get the user name from the second cell in that row
+      const userName = await firstRow.locator("div.divTableCell").nth(1).innerText();
+      console.log("Requesting token for user:", userName);
+
+      // Click the request icon in the same row
+      const requestIcon = firstRow.locator('span[aria-label="Request more tokens"]');
+      await requestIcon.waitFor({ state: "visible" });
+      await requestIcon.click();
+
+      // Click the 'Request' button in the dialog
+      const requestButton = this.page.locator("button.btn.btn-danger", { hasText: "Request" });
+      await requestButton.waitFor({ state: "visible" });
+      await requestButton.click();
+
+      // Wait for the confirmation toast
+      await validateToastAlertMessage(this.page, `Token Requested for ${userName}`);
+      console.log("Token request confirmed for:", userName);
+
+      // Return the user name
+      return userName;
+    } catch (error) {
+      console.error("Failed to request more tokens:", error);
+      throw error;
+    }
   }
 
   /*
@@ -132,6 +175,7 @@ export class AdminCenterTeamPage {
    */
   async addTeamMemberButton() {
     await this.addTeamMemberBtn.click();
+    console.log("Clicked on add team member button");
   }
 
   /*
@@ -140,6 +184,7 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async addTeamMember(memberList) {
+    console.log("Adding team members:", memberList);
     await this.memberSearch.click();
     console.log("test1 --", memberList);
     // for each loop to add more members to the team
@@ -154,6 +199,7 @@ export class AdminCenterTeamPage {
     }
     await this.addmemberSearch.click();
     await AdminCenterValidateToastAlertMessage(this.page, +"Members");
+    console.log("Added all members", memberList);
   }
 
   /*
@@ -273,6 +319,7 @@ export class AdminCenterTeamPage {
     await selectElement.selectOption({ value: "3" });
     await this.roleUpdateBtn.waitFor({ state: "visible" });
     await this.roleUpdateBtn.click();
+    console.log("updated member");
   }
 
   /*
@@ -383,6 +430,7 @@ export class AdminCenterTeamPage {
     await this.clearAllBtn.waitFor({ state: "visible" });
     await this.clearAllBtn.click();
     await this.page.waitForTimeout(2000);
+    console.log("selected clear check");
   }
 
   /*
@@ -451,12 +499,18 @@ export class AdminCenterTeamPage {
    * @author Lalitha
    */
   async getColumnHeaderLocator(showStatus, columnName) {
+    const columnLocator = this.page.locator(`.divTableHead`, {
+      hasText: columnName,
+    });
+
     if (showStatus === "Hide") {
-      await this.page.waitForSelector(`role=button[name="${columnName}"]`, { state: "hidden" });
-      return this.page.getByRole("button", { name: columnName });
+      console.log(`Validating column '${columnName}' is hidden`);
+      await columnLocator.waitFor({ state: "hidden" });
+      return columnLocator;
     } else if (showStatus === "Show") {
-      await this.page.waitForSelector(`role=button[name="${columnName}"]`, { state: "visible" });
-      return this.page.locator(`button.header-link:has-text("${columnName}")`);
+      console.log(`Validating column '${columnName}' is visible`);
+      await columnLocator.waitFor({ state: "visible" });
+      return columnLocator;
     } else {
       throw new Error(`Invalid showStatus: ${showStatus}`);
     }

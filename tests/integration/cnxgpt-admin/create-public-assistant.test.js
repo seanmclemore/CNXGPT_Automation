@@ -12,8 +12,8 @@
  */
 
 import { test } from "@playwright/test";
-import { Assertions } from "../../utils/assertions";
-import { PageFactory } from "../../components/pageFactory";
+import { Assertions } from "../../../utils/assertions";
+import { PageFactory } from "../../../components/pageFactory";
 
 const randomNum = Math.floor(Math.random() * 1000);
 const assistantName = "automation-PA" + randomNum;

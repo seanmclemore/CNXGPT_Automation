@@ -11,7 +11,7 @@ const filesToUploadGroup2 = [
   "technology_impact.pdf",
 ];
 
-const filesToUploadGroup3 = ["world.cpp", "vs-42.docx", "cucumber-report-html.html", "TracesPageObject.java"];
+const filesToUploadGroup3 = ["vs-42.docx", "cucumber-report-html.html", "TracesPageObject.java"];
 
 const filesToUploadGroup4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.css"];
 

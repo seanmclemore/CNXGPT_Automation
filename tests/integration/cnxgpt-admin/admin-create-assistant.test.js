@@ -14,9 +14,9 @@
  */
 
 import { test } from "@playwright/test";
-import { PageFactory } from "../../components/pageFactory";
-import { ManageAssistantHelper } from "../../utils/manage-assistant-helper";
-import { Assertions } from "../../utils/assertions";
+import { PageFactory } from "../../../components/pageFactory";
+import { ManageAssistantHelper } from "../../../utils/manage-assistant-helper";
+import { Assertions } from "../../../utils/assertions";
 
 test.describe(
   "Create assistant using manage assistant page and verify in cnxgpt app",

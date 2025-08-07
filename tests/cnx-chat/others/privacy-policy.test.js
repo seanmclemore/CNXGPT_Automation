@@ -1,6 +1,7 @@
 import { test } from "../../../fixtures/base.fixture";
 import { testPolicyPrivacySubscriptionLinks } from "../../../components/cnx-chat-login";
 
+// Bug https://concentrixgpo.atlassian.net/browse/IXHS-2626
 test.describe("Test Privacy Policy", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();

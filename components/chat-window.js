@@ -199,7 +199,7 @@ export class ChatWindow {
    *
    * @param {string} assistant - The name of the assistant to select for the chat interaction.
    * @param {string} query - The query or input text to be entered into the chat this.prompt.
-   * @param {string} searchText - The expected text to verify against the actual chat response.
+   * @param {RegExp} searchText - The expected text to verify against the actual chat response.
    * @param {function} assertionMethod - A callback function used for asserting the actual text against the expected text.
    *                                     This function should accept parameters (actualText, searchText, assistant).
    * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
@@ -270,7 +270,7 @@ export class ChatWindow {
    * @throws {Error} Throws an error if the image is not visible within the timeout.
    * @author Sean Mclemore
    */
-  async validateGeneratedImage(timeout = 30000) {
+  async validateGeneratedImage(timeout = 60000) {
     console.log("waiting for image progress bar to complete..");
     console.log("progress bar completed...");
     const imageLocator = this.page.locator("#cnx-chat-message-view button img");

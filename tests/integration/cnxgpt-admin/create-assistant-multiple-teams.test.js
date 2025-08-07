@@ -11,9 +11,9 @@
  */
 
 import { test } from "@playwright/test";
-import { Assertions } from "../../utils/assertions";
-import { PageFactory } from "../../components/pageFactory";
-import { clickAdminCenterFromProfile } from "../../utils/admin-center-helper";
+import { Assertions } from "../../../utils/assertions";
+import { PageFactory } from "../../../components/pageFactory";
+import { clickAdminCenterFromProfile } from "../../../utils/admin-center-helper";
 
 const assistantName = "automation-" + Date.now();
 

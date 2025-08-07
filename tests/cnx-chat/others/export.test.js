@@ -39,7 +39,7 @@ test.describe("Export Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
       const fileName = download.suggestedFilename();
       await download.saveAs("test-results/" + fileName);
 
-      assert.assertIsTruthy(fs.existsSync("test-results/" + fileName));
+      await assert.assertIsTruthy(fs.existsSync("test-results/" + fileName));
     });
   });
 

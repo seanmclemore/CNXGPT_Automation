@@ -79,7 +79,8 @@ test.describe(
       }
     );
 
-    test("HGPT 677 - Edit multiple Team Members", async ({
+    //this test has too many steps and needs to be refactored
+    test.skip("HGPT 677 - Edit multiple Team Members", async ({
       teamAssistantsPage,
       adminCenterTeamPage,
       adminTab,

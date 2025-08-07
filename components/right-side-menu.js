@@ -487,10 +487,12 @@ export class RightSideMenu {
   async verifyUploadedFiles(fileNames, assistantName) {
     console.error("Verifying all files were uploaded:::");
     const errorMessages = [];
+    let initialFIleName;
     try {
       await this.assistantLibrary.editAssistant(assistantName);
       for (const fileName of fileNames) {
-        const fileElement = this.page.locator(`text=${fileName.trim()}`);
+        const fileElement = this.page.locator(`text=${fileName.trim()}`).first();
+        //const fileElement = this.page.getByTestId("code-files").getByText(`text=${fileName.trim()}`);
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
@@ -499,11 +501,12 @@ export class RightSideMenu {
         } else {
           console.warn(`File ${fileName} did not appear after upload (possibly invalid or failed upload).`);
           errorMessages.push(`Upload failed for ${fileName}`);
+          initialFIleName = fileName;
         }
       }
     } catch (error) {
       console.error("Error while verifying upload for", error);
-      errorMessages.push("Upload failed for file");
+      errorMessages.push("Upload failed for file:" + initialFIleName);
     }
     //await this.page.locator("div[title='Cancel']").click();
     console.error("Finished Verifying all files were uploaded:::");
