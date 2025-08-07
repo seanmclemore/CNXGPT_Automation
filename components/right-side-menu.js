@@ -492,7 +492,6 @@ export class RightSideMenu {
       await this.assistantLibrary.editAssistant(assistantName);
       for (const fileName of fileNames) {
         const fileElement = this.page.locator(`text=${fileName.trim()}`).first();
-        //const fileElement = this.page.getByTestId("code-files").getByText(`text=${fileName.trim()}`);
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 

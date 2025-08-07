@@ -17,10 +17,8 @@ export class TeamAssistantsPage {
     this.newAssistantsTab = page.locator("div[class*='cnx-tabs']:has-text('New assistants')");
     this.approveAssistantconfirmationBtn = page.locator("button.btn.btn-primary", { hasText: "Approve" });
     this.approvedMsg = page.locator("div.modalfinal-header", { hasText: "Approved Successfully" });
-    this.refreshBtn = page.locator('button[title="Refresh"]');
     this.modalClose = page.locator('div.modal-footer button:has-text("Close")');
     this.btnGoBack = page.locator('button:has-text("Go Back")');
-    //this.teamAssistantsTitle = page.locator('"div.pageTitle", { hasText: "Team Assistants" }');
     this.teamAssistantsTitle = page.locator("div.pageTitle", { hasText: "Team Assistants" });
   }
 

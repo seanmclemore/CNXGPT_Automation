@@ -18,8 +18,9 @@ const cookieParams = {
   connectSid: __ENV.CONNECT_SID,
   aiSession: __ENV.AI_SESSION,
 };
-console.log("cookieParams", cookieParams);
-
+if (debugMode) {
+  console.log("cookieParams", cookieParams);
+}
 /**
  * Makes an HTTP request with the specified method
  * @param {string} method - The HTTP method (GET, POST, etc.)
@@ -201,7 +202,9 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
     sleep(defaults.SLEEP_DURATION);
   });
 
-  console.log("Returning response:", response);
+  if (debugMode) {
+    console.log("Returning response:", response);
+  }
   return response;
 }
 

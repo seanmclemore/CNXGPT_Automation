@@ -19,7 +19,6 @@ export class AdminCenterTeamPage {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team").first();
     this.enterteamname = page.locator('input[name="model.TeamName"]');
-    this.createBtn = page.getByRole("button", { name: "Update" });
     this.createTeamBtn = page.getByRole("button", { name: "Create" });
     this.goBackBtn = page.getByText("Go Back");
     this.deleteBtn = page.getByText("Delete Team");
@@ -33,27 +32,39 @@ export class AdminCenterTeamPage {
     this.editIcon = page.locator("i.fa-pen-to-square").first();
     this.roleComboBox = page.getByRole("combobox");
     this.roleUpdateBtn = page.getByRole("button", { name: "Update" });
-    this.roleCellData = page.getByText("Admin", { exact: true });
     this.firstMemberChk = page.getByRole("checkbox").nth(1);
     this.secondMemberChk = page.getByRole("checkbox").nth(2);
     this.editSeletedBtn = page.getByRole("button", { name: "Edit Selected" });
-    this.deleteIcon = page.locator("div.divTableRow i.fa-solid.icon-small").nth(1);
     this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
     this.okBtn = page.getByRole("button", { name: "Ok", exact: true });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
     this.tokenRequestBtn = page.getByText("Request Tokens for Selected");
     this.tokenRequestIcon = page.locator(".fa-regular").first();
     this.requestBtn = page.getByRole("button", { name: "Request", exact: true });
-    this.emailCheckboxLabel = page.getByRole("row", { name: "Email" }).locator("label");
-    this.addCnxToAllBtn = page.locator('button:has-text("Add CNX to All")');
     this.updateBtn = page.getByText("Update");
     this.searchIcon = page.locator(".fa-solid.fa-magnifying-glass");
     this.cancelBtn = page.getByRole("button", { name: "Cancel" });
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
-    this.searchbtn = page.locator(".fas fa-search");
   }
 
+  /**
+   * Requests more tokens for the first user found in the table
+   * who has the "Request more tokens" icon visible.
+   *
+   * This method:
+   *  - Waits for the token request table and icon to become visible
+   *  - Locates the first user row with the "Request more tokens" icon
+   *  - Extracts the user's name from the second table cell
+   *  - Clicks the token request icon and confirms the request
+   *  - Waits for the success toast to validate the action
+   *
+   * @async
+   * @function
+   * @returns {Promise<string>} The name of the user for whom the token request was made.
+   * @throws {Error} If no user with the "Request more tokens" icon is found or the request process fails.
+   * @author Sean McLemore
+   */
   async requestMoreTokens() {
     try {
       await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
@@ -89,7 +100,6 @@ export class AdminCenterTeamPage {
       await validateToastAlertMessage(this.page, `Token Requested for ${userName}`);
       console.log("Token request confirmed for:", userName);
 
-      // Return the user name
       return userName;
     } catch (error) {
       console.error("Failed to request more tokens:", error);
