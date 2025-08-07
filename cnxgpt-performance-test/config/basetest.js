@@ -9,6 +9,10 @@ import { defaults } from "./load-test-scenarios.js";
 import { getCommonHeader } from "./headers.js";
 import { logResponse } from "./utils/log-response.js";
 
+if (__VU === 1 && __ITER === 0 && __ENV.RUN_ID) {
+  console.log(`RUN_ID ${__ENV.RUN_ID}`);
+}
+
 const debugMode = __ENV.DEBUG_MODE === "true";
 const baseUrl = __ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai/";
 const BEARER_TOKEN = __ENV.AUTH_TOKEN || "";
