@@ -34,7 +34,7 @@ export const defaults = {
 // Common load test scenarios
 export const getScenarios = (testName) => {
   const runId = __ENV.RUN_ID || "(LOCAL)"; // Use a default if RUN_ID is not provided
-  console.log("RUN_ID", __ENV.RUN_ID);
+  //console.log("RUN_ID", __ENV.RUN_ID);
   // Create a readable timestamp
   const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
 

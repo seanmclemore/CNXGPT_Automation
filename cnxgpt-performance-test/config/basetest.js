@@ -1,17 +1,11 @@
 // eslint-disable-next-line import/no-unresolved
 import { check, sleep, group } from "k6";
 // eslint-disable-next-line import/no-unresolved
-import { __ITER, __VU } from "k6/execution";
-// eslint-disable-next-line import/no-unresolved
 import http from "k6/http";
 import { metrics } from "./metrics.js";
 import { defaults } from "./load-test-scenarios.js";
 import { getCommonHeader } from "./headers.js";
 import { logResponse } from "./utils/log-response.js";
-
-if (__VU === 1 && __ITER === 0 && __ENV.RUN_ID) {
-  console.log(`RUN_ID ${__ENV.RUN_ID}`);
-}
 
 const debugMode = __ENV.DEBUG_MODE === "true";
 const baseUrl = __ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai/";
@@ -271,13 +265,6 @@ export function makePutRequest(endpoint, payload, options) {
 
 export function makeDeleteRequest(endpoint, payload, options) {
   return makeRequest("DELETE", endpoint, payload, options);
-}
-
-export default function () {
-  // Log RUN_ID only once on first VU first iteration
-  if (__VU === 1 && __ITER === 0 && __ENV.RUN_ID) {
-    console.log(`RUN_ID ${__ENV.RUN_ID}`);
-  }
 }
 
 function isJson(body) {

@@ -1,6 +1,9 @@
 import { makePostRequest } from "../config/basetest.js";
 import { getTestOptions } from "../config/load-test-scenarios.js";
 import { createChatPayload, generateRandomId, testMessages } from "../config/utils/chat-utils.js";
+import { setup as commonSetup } from "../config/setup.js";
+
+export { commonSetup as setup };
 
 export const options = getTestOptions();
 
