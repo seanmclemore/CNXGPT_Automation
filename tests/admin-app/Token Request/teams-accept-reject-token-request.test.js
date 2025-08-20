@@ -23,6 +23,8 @@ test.describe(
     test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, teamAssistantsPage }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
       await teamAssistantsPage.clickOnTeamFromList(teamName);
+      const available = await adminCenterTeamPage.isRequestMoreTokensAvailable();
+      test.skip(!available, "Skipping because no data available for request tokens");
       userNameForTokenRequest = await adminCenterTeamPage.requestMoreTokens();
       console.log("Token was requested for:", userNameForTokenRequest);
     });

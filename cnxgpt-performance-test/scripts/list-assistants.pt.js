@@ -7,5 +7,5 @@ export { commonSetup as setup };
 export const options = getTestOptions();
 
 export default function () {
-  makeGetRequest("/api/assistants/v2?order=desc&limit=100&endpoint=assistants");
+  makeGetRequest("/api/assistants/v2?endpoint=assistants");
 }

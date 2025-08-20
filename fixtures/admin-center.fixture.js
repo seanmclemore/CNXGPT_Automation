@@ -9,6 +9,7 @@ import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
 
 import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
+import { AccessControlPage } from "../pages/admin-center/access-control-page";
 
 export const test = base.extend({
   adminTab: async ({ page }, use) => {
@@ -50,5 +51,9 @@ export const test = base.extend({
   redisCachePage: async ({ adminTab }, use) => {
     const redisCachePage = new RedisCachePage(adminTab);
     await use(redisCachePage);
+  },
+  accessControlPage: async ({ adminTab }, use) => {
+    const accessControlPage = new AccessControlPage(adminTab);
+    await use(accessControlPage);
   },
 });

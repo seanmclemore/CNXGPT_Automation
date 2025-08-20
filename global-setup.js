@@ -161,6 +161,9 @@ async function performAuth(page, email) {
   await page.locator('button[type="submit"]').click();
   await page.getByRole("button", { name: "Yes" }).click();
   console.log("Duo authentication completed.");
+  console.log("Selecting org...");
+  await page.locator('div.organization_option:has-text("Concentrix1") input[type="radio"]').check();
+  await page.locator("#continue").click();
 }
 
 // noinspection JSUnusedGlobalSymbols

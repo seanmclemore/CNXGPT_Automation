@@ -29,7 +29,7 @@ export class AssertionsHelper {
    *@author Sean Mclemore
    */
   async uploadAndVerifyFiles(groupFiles, assistantName, uploadBtn) {
-    const uploadingPopup = this.page
+    this.page
       .locator(
         `
   div:has-text("uploading"),
@@ -38,7 +38,9 @@ export class AssertionsHelper {
 `
       )
       .first();
-
+    const uploadingPopup = this.page.locator(
+      'div.whitespace-pre-wrap.text-left:has-text("File uploaded and processed successfully")'
+    );
     await assistantLibrary.editAssistant(assistantName);
     for (const file of groupFiles) {
       const filePath = join(fileList, file); // Get the full file path

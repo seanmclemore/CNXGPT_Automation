@@ -55,7 +55,7 @@ export async function validateToastAlertMessage(page, expectedMessage) {
 }
 
 export async function AdminCenterValidateToastAlertMessage(page, expectedMessage) {
-  const toastMessage = page.locator("div.toast-body", { hasText: expectedMessage });
+  const toastMessage = page.locator("div.toast-body", { hasText: expectedMessage }).first();
   await toastMessage.waitFor({ state: "visible" });
 
   const isDisplayed = await toastMessage.isVisible();

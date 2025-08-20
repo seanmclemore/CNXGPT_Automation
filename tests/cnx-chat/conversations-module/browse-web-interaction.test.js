@@ -39,7 +39,7 @@ test.describe("Browse website", { tag: ["@feature=conversations", "@cnxchatRegre
 
   assistants.forEach((assistant) => {
     test(
-      `BUG FIX: https://dev.azure.com/CNX-GENAI/CNXChatGPT/_workitems/edit/699 - Verify browse website is returning content using url with parameters ${assistant}`,
+      `Verify browse website is returning content using url with parameters ${assistant}`,
       { tag: ["@cnxchatSmoke"] },
       async ({ chatWindow, assert }) => {
         const searchText = /Walmart|Hammer|CAPTCHA/i;

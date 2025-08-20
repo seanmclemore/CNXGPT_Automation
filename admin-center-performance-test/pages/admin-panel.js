@@ -148,6 +148,22 @@ export class AdminPanel {
     return pendingTokenRequestsTitle;
   }
 
+  async goToAccessControl() {
+    // Click the "Token Requests" tab
+    const accessControlTab = this.page.locator('[data-testid="access-control-nav-link"]');
+
+    await accessControlTab.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(accessControlTab, GLOBAL_TIMEOUT);
+
+    const accessControlTitle = this.page.locator("div.pageTitle", { hasText: "Access Control" }).first();
+
+    await accessControlTitle.waitFor({ state: "visible", timeout: GLOBAL_TIMEOUT });
+    await waitForLinkEnabled(accessControlTitle, GLOBAL_TIMEOUT);
+
+    console.log("✅ Found Pending Token Requests title.");
+
+    return accessControlTitle;
+  }
   /**
    * Navigates to the Redis Cache page and waits for the Redis Cache Management title.
    *

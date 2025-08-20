@@ -65,7 +65,7 @@ test.describe(
     );
 
     test(
-      "BUG: IXHS-2630 - HGPT 114,765- Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
+      "BUG-2728: IXHS-2630 - HGPT 114,765- Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
         const assistantTabCount = await teamAssistantsPage.teamAssistanttab(activeAssistant);
@@ -79,7 +79,7 @@ test.describe(
     );
 
     test(
-      "BUG: IXHS-2630 - HGPT 536,766- Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
+      "BUG-2728: IXHS-2630 - HGPT 536,766- Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
         const assistantTabCount = await teamAssistantsPage.teamAssistanttab(newAssistant);

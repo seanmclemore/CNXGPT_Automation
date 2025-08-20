@@ -65,17 +65,17 @@ export const environmentProfiles = {
   // CNXGPT GPO QA2
   "qa-02-employee.ixplatform.ai": {
     name: "GPO_QA",
-    usesSession: false,
+    usesSession: true,
     hasSignInButton: true,
-    rejectsCorporateEmail: true,
+    rejectsCorporateEmail: false,
   },
 
   // ADMIN CENTER GPO QA2
   "admincenter.qa-02-employee.ixplatform.ai": {
     name: "GPO_QA_ADMIN",
-    usesSession: false,
+    usesSession: true,
     hasSignInButton: true,
-    rejectsCorporateEmail: true,
+    rejectsCorporateEmail: false,
   },
 
   // CNXGPT GPO DEV1

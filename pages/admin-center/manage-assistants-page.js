@@ -43,11 +43,13 @@ export class ManageAssistantsPage {
     console.log("Navigating to manage assistant page...");
     await adminCenterLeftPanel.navigateToManageAssistantsUrl();
     await this.searchAssistant(assistantName);
-    const teamCell = this.page.locator(`div.divTableCell`, {
-      hasText: assistantName,
-    });
+    const teamCell = this.page
+      .locator(`div.divTableCell`, {
+        hasText: assistantName,
+      })
+      .first();
     const row = teamCell.locator("..");
-    const deleteBtn = row.locator("div.divTableCell i.fa-solid.fa-trash.icon-small");
+    const deleteBtn = row.getByTestId("delete-assistant-icon");
     await deleteBtn.waitFor({ state: "visible" });
     await deleteBtn.click();
     await this.removeAssistantconfirmationBtn.waitFor({ state: "visible" });

@@ -162,6 +162,15 @@ export class AdminCenterLeftPanel {
       throw error;
     }
   }
+  async navigateToMenuByTestId(menuName) {
+    try {
+      const menu = this.page.getByTestId(menuName);
+      await menu.click();
+    } catch (error) {
+      console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);
+      throw error;
+    }
+  }
 
   /*
    * This method is to click on token request menu in the left panel

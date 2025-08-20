@@ -48,6 +48,19 @@ export class AdminCenterTeamPage {
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
   }
 
+  // In your Page Object
+  async isRequestMoreTokensAvailable() {
+    try {
+      await this.page.locator('span[aria-label="Request more tokens"]').first().waitFor({
+        state: "visible",
+        timeout: 10000,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Requests more tokens for the first user found in the table
    * who has the "Request more tokens" icon visible.

@@ -21,7 +21,7 @@ test.describe(
 
     // Test the "Teams" panel navigation and verify if a element button renders
     test(
-      "Should be able to navigate into the Teams page",
+      "IXHS-365: Navigate to the Teams page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, adminCenterTeamPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Teams");
@@ -31,7 +31,7 @@ test.describe(
 
     // Test the "Team Assistants" panel navigation and verify if a unique element renders
     test(
-      "Should be able to navigate into the Team Assistants page",
+      "IXHS-364: navigate into the Team Assistants page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, teamAssistantsPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Team Assistants");
@@ -42,7 +42,7 @@ test.describe(
 
     // Test the "Team Configurations" panel navigation and verify if a unique element renders
     test(
-      "Should be able to navigate into the Team Configurations page",
+      "IXHS-2682 Team Configurations page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, teamConfigurationsPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Team Configurations");
@@ -72,12 +72,23 @@ test.describe(
 
     // Test the "Redis Cache" panel navigation and verify if a unique element renders
     test(
-      "Should be able to navigate into the Redis Cache page",
+      "IXHS-: Redis Cache page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, redisCachePage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Redis Cache");
         await redisCachePage.redisCacheTitle.waitFor({ state: "visible" });
         await assert.assertElementVisible(redisCachePage.redisCacheTitle);
+      }
+    );
+
+    // Test the "Access control" panel navigation and verify if a unique element renders
+    test(
+      "IXHS-2681: Navigate to access control page",
+      { tag: ["@adminCenterSmoke", "@productionSmoke"] },
+      async ({ adminCenterLeftPanel, assert, accessControlPage }) => {
+        await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link");
+        await accessControlPage.pageTitle.waitFor({ state: "visible" });
+        await assert.assertElementVisible(accessControlPage.pageTitle);
       }
     );
 
