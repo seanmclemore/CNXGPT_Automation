@@ -39,15 +39,22 @@ export class AssistantLibrary {
     console.log("Edit assistant form is opened");
   }
 
+  async searchAssistant(assistantName) {
+    console.log("Searching assistant");
+
+    const searchInput = this.page.getByTestId("search-bar-input");
+    await searchInput.waitFor({ state: "visible" });
+    await searchInput.fill(assistantName);
+
+    console.log("Found assistant");
+  }
   /**
    * This method will delete the private assistant
    * @param {string} assistantName - assistant name
    */
   async deleteAssistant(assistantName) {
     this.page.reload();
-    console.log("Searching assistant");
-    await this.page.getByTestId("search-bar-input").fill(assistantName);
-    console.log("Found assistant");
+    await this.searchAssistant(assistantName);
     await this.page.waitForTimeout(2000);
     console.log("clicking on the 3 dots card");
     await this.page.getByTestId("assistant-card-menu-button").click();

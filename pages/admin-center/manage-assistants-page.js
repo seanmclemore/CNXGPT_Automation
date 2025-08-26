@@ -19,9 +19,10 @@ export class ManageAssistantsPage {
     const factory = new PageFactory(page);
     adminCenterLeftPanel = factory.createComponent("adminCenterLeftPanel");
     this.searchBox = page.locator('input[type="text"]').first();
+    this.searchAssistantBtn = page.getByTestId("search-button-assistant-search");
     this.removeAssistantconfirmationBtn = page.locator("button", { hasText: "Remove" });
     this.addAssistantBtn = page.getByRole("button", { name: "Add Assistant" });
-    this.searchBtn = page.locator("form button.btn.rounded-circle").first();
+    this.searchBtn = page.getByRole("button", { name: /search/i });
     addAssistantPage = factory.createPage("addAssistantPage");
     this.showHideBtn = page.getByRole("button", { name: "Show/Hide" });
     this.selectAllBtn = page.getByRole("button", { name: "Select All" });
@@ -125,6 +126,7 @@ export class ManageAssistantsPage {
     }
 
     await addAssistantPage.addBtn.click();
+    await addAssistantPage.addBtn.waitFor({ state: "hidden" });
     await this.searchBox.fill(assistantFieldsObj.name);
     await this.searchBox.press("Enter");
   }

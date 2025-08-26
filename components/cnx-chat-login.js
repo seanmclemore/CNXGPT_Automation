@@ -12,6 +12,8 @@ export async function testPolicyPrivacySubscriptionLinks(page, linkText, expecte
     const newTab = await popupEvent;
 
     await newTab.waitForLoadState();
+    console.log("url: " + newTab.url());
+    console.log("expected url: " + expectedUrlEndpoint);
     await assert.assertMatchesRegex(newTab.url(), new RegExp(expectedUrlEndpoint));
     await newTab.close();
 

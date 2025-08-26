@@ -155,8 +155,10 @@ export class AdminCenterLeftPanel {
    */
   async navigateToMenuByText(menuName) {
     try {
+      console.log("navigate to ", menuName);
       const menu = this.page.getByRole("link", { name: menuName });
       await menu.click();
+      console.log("navigated ", menuName);
     } catch (error) {
       console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);
       throw error;
@@ -165,7 +167,9 @@ export class AdminCenterLeftPanel {
   async navigateToMenuByTestId(menuName) {
     try {
       const menu = this.page.getByTestId(menuName);
+      await menu.waitFor({ state: "visible" });
       await menu.click();
+      console.log(`Successfully navigated to menu: ${menuName}`);
     } catch (error) {
       console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);
       throw error;

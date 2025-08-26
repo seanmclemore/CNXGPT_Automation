@@ -309,9 +309,11 @@ export class ChatWindow {
    * @author Sean McLemore
    */
   async verifyAssistantNameIsVisible(assistantName) {
-    const assistant = this.page.locator("div.text-center.text-2xl.font-medium.dark\\:text-white", {
-      hasText: assistantName,
-    });
+    const assistant = this.page
+      .locator("h3.line-clamp-1.text-lg.font-medium.leading-none.text-white", {
+        hasText: assistantName,
+      })
+      .first();
     await assistant.waitFor({ state: "visible" });
     return assistant.isVisible();
   }

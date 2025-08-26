@@ -76,9 +76,11 @@ export class TeamAssistantsPage {
    */
   async approveOrRejectAssistants(assistantName, buttonText, goBack = false) {
     console.log("Verifying button: " + buttonText);
-    await this.newAssistantsTab.waitFor({ state: "visible" });
-    await this.newAssistantsTab.click();
+
     try {
+      await this.newAssistantsTab.waitFor({ state: "visible" });
+      await this.newAssistantsTab.click();
+
       const teamCell = this.page.locator(`div.divTableCell`, {
         hasText: assistantName,
       });
@@ -87,16 +89,23 @@ export class TeamAssistantsPage {
       const approveOrRejectBtn = row.locator(`div.divTableCell button:has-text("${buttonText}")`);
       await approveOrRejectBtn.waitFor({ state: "visible" });
       await approveOrRejectBtn.click();
-      await await this.approveAssistantconfirmationBtn.waitFor({ state: "visible" });
+
+      await this.approveAssistantconfirmationBtn.waitFor({ state: "visible" });
       await this.approveAssistantconfirmationBtn.click();
+
       await this.approvedMsg.waitFor({ state: "visible" });
+
       console.log(`Clicked the '${buttonText}' button for team '${assistantName}'`);
+
       if (goBack) {
         await this.modalClose.click();
         await this.btnGoBack.click();
       }
+
+      return true; // process completed successfully
     } catch (error) {
       console.error(`Error clicking the button for team '${assistantName}':`, error);
+      return false; // process failed
     }
   }
 

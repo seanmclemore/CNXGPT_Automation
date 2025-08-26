@@ -15,8 +15,7 @@ export class AdminCenterLoginPage {
     this.page = page;
     this.adminURL = url;
   }
-
-  async navigateToAdminLogin() {
+  async goToAdminCenter() {
     const urlToUse = this.adminURL;
 
     if (!urlToUse) {
@@ -26,7 +25,11 @@ export class AdminCenterLoginPage {
 
     await this.page.goto(urlToUse);
     console.log("Navigated to:", urlToUse);
+    return urlToUse;
+  }
 
+  async navigateToAdminLogin() {
+    const urlToUse = await this.goToAdminCenter();
     const email = process.env.email || "";
 
     // Get profile for this environment URL

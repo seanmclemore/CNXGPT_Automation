@@ -162,8 +162,17 @@ async function performAuth(page, email) {
   await page.getByRole("button", { name: "Yes" }).click();
   console.log("Duo authentication completed.");
   console.log("Selecting org...");
-  await page.locator('div.organization_option:has-text("Concentrix1") input[type="radio"]').check();
-  await page.locator("#continue").click();
+
+  const hostname = new URL(page.url()).hostname;
+  const envProfile = getEnvProfile(hostname);
+  console.log(`GlobalSetup env profile ${envProfile.name}`);
+  // Skip organization selection for production environments
+  if (!["EMPLOYEE_PROD", "EU_PROD", "CNX_PROD"].includes(envProfile.name)) {
+    await page.locator('div.organization_option:has-text("Concentrix1") input[type="radio"]').check();
+    await page.locator("#continue").click();
+  } else {
+    console.log(`Skipping org selection for ${envProfile.name}`);
+  }
 }
 
 // noinspection JSUnusedGlobalSymbols

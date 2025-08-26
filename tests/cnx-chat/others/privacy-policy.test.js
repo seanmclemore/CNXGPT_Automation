@@ -12,7 +12,7 @@ test.describe("Test Privacy Policy", { tag: ["@feature=other-tests", "@cnxchatRe
   });
 
   test("should display the Privacy Policy pdf", async ({ page, assert }) => {
-    const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Privacy Policy", "PrivacyPolicy");
+    const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Privacy Policy", "privacy-policy");
     await assert.assertTrue(isSuccess);
   });
 });

@@ -50,9 +50,6 @@ test.describe(
       console.log("navigate to admin portal amanage assistant page");
       // @ts-ignore
       await adminCenterLeftPanel.clickOnManageAssistantMenu();
-
-      console.log("Added this line to load org database fully before doing any action on manage assistant page");
-      await adminTab.reload();
     });
 
     test.afterEach(async ({ adminTab, manageAssistantPage }) => {

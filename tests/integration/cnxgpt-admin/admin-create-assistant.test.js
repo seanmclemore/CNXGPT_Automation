@@ -1,20 +1,4 @@
-//@ts-check
-/**
- * @module Manage Assistants page 
- *
- * This module covers integration test cases for manage assistant page
- *
- * The test suite includes:
- *
- ***Test Cases Covered**:
- * Create new private assistant and validate its showing in the cnxgpt app
- *Create new team assistant and validate its showing in the cnxgpt app
-
- * @author Sumit Agrawal
- */
-
-import { test } from "@playwright/test";
-import { PageFactory } from "../../../components/pageFactory";
+import { test } from "../../../fixtures/cnxgpt-admin-integration.fixture";
 import { ManageAssistantHelper } from "../../../utils/manage-assistant-helper";
 import { Assertions } from "../../../utils/assertions";
 
@@ -22,20 +6,6 @@ test.describe(
   "Create assistant using manage assistant page and verify in cnxgpt app",
   { tag: "@cnxchatIntegration" },
   () => {
-    let adminLoginPage;
-    let assert;
-    let factory;
-    let adminCenterLeftMenu;
-    let randomNum;
-    let manageAssistantPage;
-    let page;
-    let assistantName;
-    let manageAssistantHelper;
-    let assistantFieldsObj;
-    let loginPage;
-    let header;
-    let chatWindow;
-
     const assistantTest = [
       {
         sharedWith: "Share only with Team",
@@ -49,18 +19,16 @@ test.describe(
       },
     ];
 
-    test.beforeEach(async ({ page: p }) => {
-      page = p;
-      factory = new PageFactory(page);
-      adminLoginPage = factory.createPage("adminCenterlogin");
+    let assert;
+    let manageAssistantHelper;
+    let assistantFieldsObj;
+    let assistantName;
+    let randomNum;
 
-      adminCenterLeftMenu = factory.createComponent("adminCenterLeftPanel");
-      manageAssistantPage = factory.createPage("manageAssistantPage");
-      chatWindow = factory.createComponent("chatWindow");
-      header = factory.createComponent("header");
-      loginPage = factory.createPage("cnxchatlogin");
-      manageAssistantHelper = new ManageAssistantHelper(page);
+    test.beforeEach(async ({ adminCenterLoginPage, page }) => {
       assert = new Assertions(page);
+      manageAssistantHelper = new ManageAssistantHelper(page);
+
       assistantFieldsObj = {
         name: "",
         category: "CX",
@@ -75,13 +43,14 @@ test.describe(
 
       randomNum = Math.floor(Math.random() * 1000);
       assistantName = "automation" + randomNum;
+
       console.log("Assistant name: " + assistantName);
       console.log("Navigate to admin center login page");
-      // @ts-ignore
-      await adminLoginPage.navigateToAdminLogin();
+
+      await adminCenterLoginPage.navigateToAdminLogin();
     });
 
-    test.afterEach(async () => {
+    test.afterEach(async ({ manageAssistantPage, page }) => {
       await manageAssistantPage.deleteAssistant(assistantName);
       await page.close();
     });
@@ -90,14 +59,15 @@ test.describe(
       test(
         `Create ${assistantData.sharedWith} assistant using manage assistant page and verify it in the cnxgpt app`,
         { tag: ["@feature=integration"] },
-        async () => {
-          console.log("navigate to admin portal manage assistant page");
-          await adminCenterLeftMenu.navigateToManageAssistantsUrl();
+        async ({ adminCenterLeftMenu, loginPage, chatWindow, assistantLibrary, page }) => {
+          console.log("Navigate to admin portal manage assistant page");
+          await adminCenterLeftMenu.clickOnManageAssistantMenu();
+
           assistantFieldsObj.name = assistantName;
-          assistantFieldsObj.model = assistantData.model;
           assistantFieldsObj.sharedWith = assistantData.sharedWith;
           assistantFieldsObj.teams = assistantData.teams;
-          console.log(assistantFieldsObj);
+
+          console.log("Assistant fields:", assistantFieldsObj);
           await manageAssistantHelper.createNewAssistant(assistantFieldsObj);
 
           console.log("Login to the cnxgpt application");
@@ -105,7 +75,8 @@ test.describe(
           await loginPage.tryClickSignInButton();
 
           console.log("Verify assistant in the dropdown");
-          await header.selectAssistant(assistantName);
+          await page.reload();
+          await assistantLibrary.searchAssistant(assistantName);
           const isDisplayed = await chatWindow.verifyAssistantNameIsVisible(assistantName);
           await assert.assertTrue(isDisplayed, "Assistant was not found in cnxChat:" + assistantName);
         }

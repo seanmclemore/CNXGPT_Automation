@@ -41,6 +41,7 @@ export class RightSideMenu {
     this.alertMsg = page.getByRole("alert");
     this.fileManagerBtn = page.locator("#files-manager-button");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
+    this.ssistantConfirmationAcceptBtn = page.getByTestId("shared-with-modal-accept-button");
     return this;
   }
 
@@ -268,6 +269,9 @@ export class RightSideMenu {
       await this.selectTeam(teamName);
     }
     await this.createBtn.click();
+    if (teamName) {
+      await this.ssistantConfirmationAcceptBtn.click();
+    }
     return await validateAlertMessage(this.page, "Successfully created");
   }
 
