@@ -29,6 +29,9 @@ export class ChatWindow {
     this.browserWebsite = page.getByRole("button", {
       name: "Ran browsewebsite",
     });
+    this.goodResponseThumbsUp = page.locator('button[title="Good response"]');
+    this.poorResponseThumbsDown = page.locator('button[title="Poor response"]');
+    this.editThumbsUp = page.locator('button[title="Poor response"]');
     this.chatUploadBtn = page.locator("#cnx-chatview-container .flex input");
     this.alertMsg = page.getByRole("alert");
     this.loadingIcon = page.locator("svg.text-brand-purple");
@@ -365,6 +368,47 @@ export class ChatWindow {
     } catch (error) {
       console.log("Preconfigured assistant was not selected: " + error);
       return false;
+    }
+  }
+
+  /**
+   * Shares feedback on a chat response
+   * @param {boolean} isGoodFeedback - true for good response, false for poor response
+   */
+  /**
+   * Shares feedback on a chat response
+   * @param {boolean} isGoodFeedback - true for good response, false for poor response
+   * @param {string} feedbackMessage - message to enter into the textarea
+   * @returns {boolean} - true if confirmation icon appears, false otherwise
+   */
+  async shareFeedback(isGoodFeedback, feedbackMessage = "Automated feedback") {
+    if (isGoodFeedback) {
+      await this.goodResponseThumbsUp.waitFor({ state: "visible", timeout: 10000 });
+      await this.goodResponseThumbsUp.click();
+    } else {
+      await this.poorResponseThumbsDown.waitFor({ state: "visible", timeout: 10000 });
+      await this.poorResponseThumbsDown.click();
+    }
+
+    // Wait for feedback textarea
+    const feedbackTextarea = this.page.locator('textarea[placeholder="Tell us more about your experience..."]');
+    await feedbackTextarea.waitFor({ state: "visible", timeout: 10000 });
+    await feedbackTextarea.fill(feedbackMessage);
+
+    // Submit feedback
+    const submitBtn = this.page.getByRole("button", { name: "Submit Feedback" });
+    await submitBtn.waitFor({ state: "visible", timeout: 5000 });
+    await submitBtn.click();
+
+    // Confirmation check
+    if (isGoodFeedback) {
+      const greenThumbIcon = this.page.locator("svg.text-green-600");
+      await greenThumbIcon.waitFor({ state: "visible", timeout: 15000 });
+      return await greenThumbIcon.isVisible();
+    } else {
+      const redThumbIcon = this.page.locator("svg.text-red-600");
+      await redThumbIcon.waitFor({ state: "visible", timeout: 15000 });
+      return await redThumbIcon.isVisible();
     }
   }
 }
