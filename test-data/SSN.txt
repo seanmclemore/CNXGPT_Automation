@@ -1,0 +1,19 @@
+{
+  "user_id": "USR12345",
+  "first_name": "Jane",
+  "last_name": "Doe",
+  "email": "jane.doe@example.com",
+  "phone_number": "+15551234567",
+  "address": {
+    "street": "123 Main St",
+    "city": "Anytown",
+    "state": "CA",
+    "zip_code": "90210"
+  },
+  "date_of_birth": "1985-07-15",
+  "social_security_number": "633-11-1234",
+  "medical_information": {
+    "blood_type": "A+",
+    "allergies": ["Penicillin"]
+  }
+}
