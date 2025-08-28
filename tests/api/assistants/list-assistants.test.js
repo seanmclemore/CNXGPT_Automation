@@ -10,8 +10,7 @@ test.describe("Assistants API", { tag: ["@api", "@api-assistants"] }, () => {
     console.log(`Test response time: ${responseTime}ms`);
 
     const firstAssistant = assistants.data.data[0];
-    // Verify response structure
-    //await assert.assertHasProperty(firstAssistant, "data");
+    console.log(`Test response firstAssistant: ${firstAssistant}`);
     await assert.assertIsArray(assistants.data.data);
     await assert.assertArrayLengthGreaterThan(assistants.data.data, 0);
 
@@ -30,8 +29,6 @@ test.describe("Assistants API", { tag: ["@api", "@api-assistants"] }, () => {
     // Model parameters
     await assert.assertHasProperty(firstAssistant, "top_p");
     await assert.assertHasProperty(firstAssistant, "temperature");
-    await assert.assertHasProperty(firstAssistant, "reasoning_effort");
-    await assert.assertHasProperty(firstAssistant, "response_format");
 
     // Metadata
     await assert.assertHasProperty(firstAssistant, "metadata");

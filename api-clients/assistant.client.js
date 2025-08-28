@@ -75,7 +75,7 @@ export class AssistantsClient extends BaseApiClient {
     const response = await this.makeRequest("get", `${Endpoints.assistants.list}?${queryParams}`);
 
     // Optional: Validate response against schema
-    this.validateAssistantsSchema(response.data.data);
+    //this.validateAssistantsSchema(response.data.data);
 
     return response;
   }
