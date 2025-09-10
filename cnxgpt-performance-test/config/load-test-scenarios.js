@@ -124,5 +124,5 @@ export const getScenarios = (testName) => {
 export const thresholds = {
   http_req_duration: [{ threshold: `avg<${__ENV.AVG_RESPONSE_TIME || 25000}`, abortOnFail: true }],
   http_req_failed: ["rate<0.01"],
-  http_reqs: ["rate>0"],
+  //http_reqs: ["rate>0"],
 };

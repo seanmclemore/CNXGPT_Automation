@@ -9,18 +9,21 @@ import { logResponse } from "./utils/log-response.js";
 
 const debugMode = __ENV.DEBUG_MODE === "true";
 const baseUrl = __ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai/";
-const BEARER_TOKEN = __ENV.AUTH_TOKEN || "";
 
 const cookieParams = {
-  aiUser: __ENV.AI_USER,
-  aslbsa: __ENV.ASLBSA,
-  aslbsacors: __ENV.ASLBSACORS,
-  connectSid: __ENV.CONNECT_SID,
-  aiSession: __ENV.AI_SESSION,
+  ai_user: __ENV.AI_USER,
+  ASLBSA: __ENV.ASLBSA,
+  ASLBSACORS: __ENV.ASLBSACORS,
+  "connect.sid": __ENV.CONNECT_SID,
+  ai_session: __ENV.AI_SESSION,
+  access_token: __ENV.ACCESS_TOKEN,
+  refresh_token: __ENV.REFRESH_TOKEN,
 };
+
 if (debugMode) {
   console.log("cookieParams", cookieParams);
 }
+
 /**
  * Makes an HTTP request with the specified method
  * @param {string} method - The HTTP method (GET, POST, etc.)
@@ -40,30 +43,19 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
     const url = `${baseUrl}${endpoint}`;
     let requestConfig = {};
 
-    // Set up authentication
-    if (BEARER_TOKEN) {
-      requestConfig = {
-        headers: { ...getCommonHeader(`Bearer ${BEARER_TOKEN}`), ...(options.headers || {}) },
-      };
-      console.log("bearer", requestConfig);
-    } else if (options.cookies) {
+    // Use cookies for authentication
+    if (options.cookies) {
       requestConfig = {
         headers: { ...getCommonHeader(), ...(options.headers || {}) },
         cookies: options.cookies,
       };
-    } else if (cookieParams.connectSid && cookieParams.aiUser) {
+    } else if (cookieParams.access_token && cookieParams.refresh_token) {
       requestConfig = {
         headers: { ...getCommonHeader(), ...(options.headers || {}) },
-        cookies: {
-          ai_user: cookieParams.aiUser,
-          ASLBSA: cookieParams.aslbsa,
-          ASLBSACORS: cookieParams.aslbsacors,
-          "connect.sid": cookieParams.connectSid,
-          ai_session: cookieParams.aiSession,
-        },
+        cookies: cookieParams,
       };
     } else {
-      console.error("[ERROR] No authentication method available. Provide either Bearer token or valid cookies.");
+      console.error("[ERROR] No authentication method available. Provide valid cookies.");
       return;
     }
 
@@ -71,7 +63,6 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
     if (__ENV.TIMEOUT) {
       try {
         const timeout = parseInt(__ENV.TIMEOUT);
-
         if (!isNaN(timeout)) {
           if (debugMode) {
             console.log(`Setting request timeout to ${timeout}ms`);
@@ -95,6 +86,7 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
     }
 
     try {
+      // Perform the HTTP request
       switch (method.toUpperCase()) {
         case "GET":
           response = http.get(url, requestConfig);
@@ -112,12 +104,12 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
           throw new Error(`Unsupported HTTP method: ${method}`);
       }
 
-      // Process response
+      // Process response metrics
       const responseTime = response.timings.duration;
       metrics.responseTime.add(responseTime);
       metrics.responseSize.add(response.body ? response.body.length : 0);
 
-      // Handle different status codes
+      // Handle different status codes (original logic preserved)
       switch (response.status) {
         case 0:
           metrics.timeoutErrors.add(1);
@@ -169,17 +161,12 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
       let isValidResponse = true;
       if (options.isEventStream && response.status === 200) {
         isValidResponse = response.body.includes("event:");
-        if (isValidResponse) {
-          console.log("Received valid event stream response");
-          if (debugMode) {
-            const events = parseEventStream(response.body);
-            console.log(`Received ${events.length} events`);
-            if (events.length > 0) {
-              console.log("Sample events:", events.slice(0, 3));
-            }
+        if (isValidResponse && debugMode) {
+          const events = parseEventStream(response.body);
+          console.log(`Received ${events.length} events`);
+          if (events.length > 0) {
+            console.log("Sample events:", events.slice(0, 3));
           }
-        } else {
-          console.error("Received 200 status but no valid event stream data");
         }
       } else {
         isValidResponse = isJson(response.body);

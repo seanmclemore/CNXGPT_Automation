@@ -312,6 +312,19 @@ k6 run \
 --env AVG_RESPONSE_TIME=25000 \
 cnxgpt-performance-test/scripts/balance.pt.js
 
+# Stress test
+AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
+ASLBSA='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
+ASLBSACORS='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
+ACCESS_TOKEN='eyJhbGciOiJSUzI1NiIsImtpZCI6IkhqM1JfSjZLdmJGZDEwel9MaUJWdnJjblZmQzctVFBoY0lmM1N3SURTUjAiLCJ0eXAiOiJKV1QifQ....' \
+REFRESH_TOKEN='eyJraWQiOiJRVUFwZW5SN1NuM3lPdHdCZTBnMlBpaXl6c3Z4ZEpBT3phMERVT3ZmYmtVIiwidmVyIjoiMS4wIiwiemlwIjoiRGVmbGF0ZSIsInNlciI6IjEuMCJ9....' \
+k6 run \
+--env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
+--env scenario=stressTest \
+--env DEBUG_MODE=false \
+--env VUS=100 \
+cnxgpt-performance-test/scripts/list-assistants.pt.js
+
 # Command Breakdown
 k6 run: Executes the k6 test script.
 --env environment=qa: Specifies the test environment (e.g., qa, staging, prod).
