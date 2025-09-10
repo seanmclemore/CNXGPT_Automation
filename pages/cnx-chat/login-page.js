@@ -48,7 +48,7 @@ export class CnxLoginPage {
   }
 
   async tryClickSignInButton(clickOnAssistantLibraryIcon = "yes") {
-    const homePageIcon = this.page.getByTestId("home-button");
+    const homePageIcon = this.page.getByTestId("home-button").first();
 
     await this.page.waitForLoadState("load");
 

@@ -28,19 +28,13 @@ export class AssertionsHelper {
    * @throws {Error} Throws an error if there are any soft assertion failures after the uploads are completed.
    *@author Sean Mclemore
    */
-  async uploadAndVerifyFiles(groupFiles, assistantName, uploadBtn) {
-    this.page
-      .locator(
-        `
-  div:has-text("uploading"),
-  span:has-text("uploaded"),
-  div.whitespace-pre-wrap.text-left:has-text("File uploaded and processed successfully")
-`
-      )
-      .first();
-    const uploadingPopup = this.page.locator(
-      'div.whitespace-pre-wrap.text-left:has-text("File uploaded and processed successfully")'
-    );
+  async uploadAndVerifyFiles(
+    groupFiles,
+    assistantName,
+    uploadBtn,
+    expectedMsg = "File uploaded and processed successfully"
+  ) {
+    const uploadingPopup = this.page.locator(`div.whitespace-pre-wrap.text-left:has-text("${expectedMsg}")`);
     await assistantLibrary.editAssistant(assistantName);
     for (const file of groupFiles) {
       const filePath = join(fileList, file); // Get the full file path

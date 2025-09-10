@@ -230,8 +230,10 @@ export class ChatWindow {
     await this.readAloud.nth(1).waitFor({ state: "visible" });
   }
 
-  async uploadFileOnChat(filePath) {
+  async uploadFileOnChat(filePath, expectedMsg = "uploaded") {
     await this.chatUploadBtn.setInputFiles(filePath);
+    const uploadingPopup = this.page.locator(`div.whitespace-pre-wrap.text-left:has-text("${expectedMsg}")`);
+    await uploadingPopup.waitFor({ state: "visible" });
   }
 
   /**
@@ -290,7 +292,6 @@ export class ChatWindow {
   }
 
   async selectAssistantAndUploadFile(assistant, filePath, text) {
-    //await this.header.selectAssistant(assistant);
     await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.uploadFileOnChat(filePath);
     const fileName = path.basename(filePath);

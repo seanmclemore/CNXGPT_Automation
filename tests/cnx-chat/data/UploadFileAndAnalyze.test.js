@@ -171,7 +171,7 @@ const fileTestArray = [
     searchText: /TypeScript|Hello, World|console/i,
   },
 ];
-
+const individualFile = fileTestArray[0];
 test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();
@@ -191,6 +191,25 @@ test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegress
         }
       );
     });
+  });
+
+  assistants.forEach((assistant) => {
+    test(
+      `IXHS-2841: Chat with files ${individualFile.extension}: Upload 2 files and verify already uploaded message shows up ${assistant}`,
+      { tag: ["@productionSmoke"], retries: 1 },
+      async ({ chatWindow, assert }) => {
+        console.log("Running test for:", assistant);
+        await chatWindow.selectAssistantAndUploadFile(assistant, individualFile.filePath, individualFile.code);
+        const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
+        await assert.assertMatchesRegex(
+          actualText,
+          individualFile.searchText,
+          `Search text doesn't match for ${assistant}`
+        );
+        //if the element is not visible test will fail
+        await chatWindow.uploadFileOnChat(individualFile.filePath, "already");
+      }
+    );
   });
 
   test.afterEach(async ({ page }) => {

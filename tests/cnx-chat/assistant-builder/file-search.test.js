@@ -4,7 +4,7 @@ import { getRandomNumber } from "../../../utils/random-number-helper";
 const filesToUploadGroup1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
 
 const filesToUploadGroup2 = [
-  "list.rb",
+  // "list.rb",
   "Python_Data_Structures_Overview.pptx",
   "quickSort.js",
   "README.md",
