@@ -98,9 +98,9 @@ parameters:
     displayName: 'Bearer Authentication Token (exclude "Bearer" prefix)'
     type: string
     default: 'n/a'
-  
+
   - name: 'cookies'
-    displayName: 'Authentication Cookies (paste the complete cookie string from browser, e.g.: ai_user=abc123; ASLBSA=xyz789; connect.sid=def456)'
+    displayName: 'Authentication Cookies (paste the complete cookie string from browser, e.g.: ACCESS_TOKEN=abc123; refresh_token=xyz789)'
     type: string
     default: 'n/a'
 
@@ -149,7 +149,7 @@ pool:
 
 jobs:
   - job: PerformanceTests
-    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min  - ${{ parameters.environment }}'
+    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min - ${{ parameters.environment }}'
     steps:
       - bash: |
           if [ "${{ parameters.authToken }}" = "n/a" ] && [ "${{ parameters.cookies }}" = "n/a" ]; then
@@ -169,7 +169,7 @@ jobs:
       - script: |
           brew install k6
         displayName: 'Install K6'
-        
+
       - bash: |
           case "${{ parameters.scenario }}" in
             "soakTest")
@@ -192,88 +192,59 @@ jobs:
 
       - bash: |
           if [ ! -z "${{ parameters.cookies }}" ] && [ "${{ parameters.cookies }}" != "n/a" ]; then
-            # Parse cookies string
             cookies="${{ parameters.cookies }}"
-            if [ -z "$cookies" ]; then
-              echo "Warning: Empty cookie string provided"
-              echo "##vso[task.setvariable variable=AI_USER]"
-              echo "##vso[task.setvariable variable=ASLBSA]"
-              echo "##vso[task.setvariable variable=ASLBSACORS]"
-              echo "##vso[task.setvariable variable=CONNECT_SID]"
-              echo "##vso[task.setvariable variable=AI_SESSION]"
-            else
-              IFS=';' read -ra COOKIE_ARRAY <<< "$cookies"
-              
-              # Initialize variables with empty values
-              AI_USER=""
-              ASLBSA=""
-              ASLBSACORS=""
-              CONNECT_SID=""
-              AI_SESSION=""
-              
-              # Process each cookie
-              for cookie in "${COOKIE_ARRAY[@]}"; do
-                cookie=$(echo "$cookie" | xargs)
-                cookie_name=$(echo "$cookie" | cut -d'=' -f1 | tr -d ' ')
-                cookie_value=$(echo "$cookie" | cut -d'=' -f2- | sed 's/[[:space:]]*$//')
-                
-                case "$cookie_name" in
-                  "ai_user")
-                    echo "##vso[task.setvariable variable=AI_USER]${cookie_value}"
-                    AI_USER="${cookie_value}"
-                    ;;
-                  "ASLBSA")
-                    echo "##vso[task.setvariable variable=ASLBSA]${cookie_value}"
-                    ASLBSA="${cookie_value}"
-                    ;;
-                  "ASLBSACORS")
-                    echo "##vso[task.setvariable variable=ASLBSACORS]${cookie_value}"
-                    ASLBSACORS="${cookie_value}"
-                    ;;
-                  "connect.sid")
-                    echo "##vso[task.setvariable variable=CONNECT_SID]${cookie_value}"
-                    CONNECT_SID="${cookie_value}"
-                    ;;
-                  "ai_session")
-                    echo "##vso[task.setvariable variable=AI_SESSION]${cookie_value}"
-                    AI_SESSION="${cookie_value}"
-                    ;;
-                esac
-              done
-              
-              # Validate required cookies if no auth token is provided
-              if [ "${{ parameters.authToken }}" = "n/a" ]; then
-                if [ -z "$CONNECT_SID" ] || [ -z "$AI_USER" ]; then
-                  echo "##vso[task.logissue type=error]Required cookies (connect.sid and ai_user) are missing"
-                  exit 1
-                fi
+            IFS=';' read -ra COOKIE_ARRAY <<< "$cookies"
+
+            # Initialize variables
+            AI_USER=""
+            ASLBSA=""
+            ASLBSACORS=""
+            CONNECT_SID=""
+            AI_SESSION=""
+            ACCESS_TOKEN=""
+            REFRESH_TOKEN=""
+
+            for cookie in "${COOKIE_ARRAY[@]}"; do
+              cookie=$(echo "$cookie" | xargs)
+              cookie_name=$(echo "$cookie" | cut -d'=' -f1 | tr -d ' ')
+              cookie_value=$(echo "$cookie" | cut -d'=' -f2- | sed 's/[[:space:]]*$//')
+
+              case "$cookie_name" in
+                "ai_user") AI_USER="$cookie_value" ;;
+                "ASLBSA") ASLBSA="$cookie_value" ;;
+                "ASLBSACORS") ASLBSACORS="$cookie_value" ;;
+                "connect.sid") CONNECT_SID="$cookie_value" ;;
+                "ai_session") AI_SESSION="$cookie_value" ;;
+                "access_token") ACCESS_TOKEN="$cookie_value" ;;
+                "refresh_token") REFRESH_TOKEN="$cookie_value" ;;
+              esac
+
+              echo "##vso[task.setvariable variable=$cookie_name]$cookie_value"
+            done
+
+            if [ "${{ parameters.authToken }}" = "n/a" ]; then
+              if [ -z "$ACCESS_TOKEN" ] && ([ -z "$CONNECT_SID" ] || [ -z "$AI_USER" ]); then
+                echo "##vso[task.logissue type=error]Either ACCESS_TOKEN or (connect.sid and ai_user) must be provided"
+                exit 1
               fi
             fi
           fi
         displayName: 'Validate and Parse Cookies'
 
       - script: |
-          if [ "${{ parameters.authToken }}" = "n/a" ] && [ "${{ parameters.cookies }}" = "n/a" ]; then
-            echo "Error: Either Authentication Token or Cookies are required"
-            exit 1
-          fi
-          
           SCRIPT_PATH="cnxgpt-performance-test/scripts/${{ parameters.scriptName }}"
-          echo "Script path: ${SCRIPT_PATH}"
-          
           if [ ! -f "${SCRIPT_PATH}" ]; then
             echo "Error: Script file not found at ${SCRIPT_PATH}"
             exit 1
           fi
-          
+
           export K6_PROMETHEUS_RW_SERVER_URL="$(K6_PROMETHEUS_RW_SERVER_URL)"
           export K6_PROMETHEUS_RW_USERNAME="$(K6_PROMETHEUS_RW_USERNAME)"
           export K6_PROMETHEUS_RW_PASSWORD="$(K6_PROMETHEUS_RW_PASSWORD)"
 
-          AUTH_TOKEN=$([[ "${{ parameters.authToken }}" == "n/a" ]] && echo "" || echo "${{ parameters.authToken }}")
+          AUTH_TOKEN=$([[ "${{ parameters.authToken }}" == "n/a" ]] && echo "$ACCESS_TOKEN" || echo "${{ parameters.authToken }}")
 
-          # Run Load Test and export JSON summary
-          k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}"\
+          k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}" \
             --tag "testenv=${{ parameters.environment }}" \
             --tag "buildNumber=$(Build.BuildNumber)" \
             --tag "scenario=${{ parameters.scenario }}" \
@@ -285,6 +256,8 @@ jobs:
             --env "ASLBSACORS=$(ASLBSACORS)" \
             --env "CONNECT_SID=$(CONNECT_SID)" \
             --env "AI_SESSION=$(AI_SESSION)" \
+            --env "ACCESS_TOKEN=$(ACCESS_TOKEN)" \
+            --env "REFRESH_TOKEN=$(REFRESH_TOKEN)" \
             --env "scenario=${{ parameters.scenario }}" \
             --env "DURATION=$(TEST_DURATION)m" \
             --env "VUS=$(TEST_VUS)" \
@@ -292,8 +265,7 @@ jobs:
             --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
             --env "debugMode=${{ parameters.debugMode }}" \
             --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
-            --summary-export=summary.json 
-            
+            --summary-export=summary.json
         displayName: 'Run Load Tests and Export JSON Summary'
 
       - task: PublishBuildArtifacts@1
