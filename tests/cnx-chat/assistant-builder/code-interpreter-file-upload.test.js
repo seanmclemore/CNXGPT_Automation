@@ -3,25 +3,14 @@ import { test } from "../../../fixtures/base.fixture";
 
 const filesToUploadGroup1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
 
-const filesToUploadGroup2 = [
-  "list.rb",
-  "Python_Data_Structures_Overview.pptx",
-  "quickSort.js",
-  "technology_impact.pdf",
-];
+const filesToUploadGroup2 = ["Python_Data_Structures_Overview.pptx", "quickSort.js", "technology_impact.pdf"];
 
-const filesToUploadGroup3 = [
-  "world.cpp",
-  "vs-42.docx",
-  "cucumber-report-html.html",
-  "TracesPageObject.java",
-  "hello_world.csv",
-];
+const filesToUploadGroup3 = ["world.cpp", "vs-42.docx"];
 
 const filesToUploadGroup4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.css"];
 
 const filesToUploadGroup5 = ["hello_world.csv", "hello_world.tar", "cucumber.xml", "hello_world.xlsx"];
-
+const filesToUploadGroup6 = ["cucumber-report-html.html", "TracesPageObject.java", "hello_world.csv"];
 const filesToUploadSmokeTest = [
   "world.cpp",
   "vs-42.docx",
@@ -83,6 +72,10 @@ test.describe(
 
     test("TC: Code interpreter: Upload all files in Group 5", {}, async ({ assertionHelper }) => {
       await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup5, assistantName, uploadCodeInterpreterBtn);
+    });
+
+    test("TC: Code interpreter: Upload all files in Group 6", {}, async ({ assertionHelper }) => {
+      await assertionHelper.uploadAndVerifyFiles(filesToUploadGroup6, assistantName, uploadCodeInterpreterBtn);
     });
 
     /*

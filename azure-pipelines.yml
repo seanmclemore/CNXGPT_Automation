@@ -132,7 +132,7 @@ jobs:
       testRunTitle: 'Playwright Tests'
       failTaskOnFailedTests: true
     displayName: 'Publish $(browser) Test Results'
-    condition: succeededOrFailed()
+    condition: always()
     continueOnError: true
 
   - task: PublishPipelineArtifact@1
@@ -141,6 +141,7 @@ jobs:
       publishLocation: 'pipeline'
       targetPath: '$(System.DefaultWorkingDirectory)/html-report' 
     displayName: 'Publish HTML Report'
+    condition: always()
     continueOnError: true
 
   - script: |
