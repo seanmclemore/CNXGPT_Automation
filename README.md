@@ -297,20 +297,18 @@ To execute a performance test locally, use the following command:
 k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
 
 Examples:
-AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
-ASLBSA='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
-ASLBSACORS='000348561d40823b2de84536017602e4c0b355765a502fb3d25c9e0b1cd531ce4f39' \
-CONNECT_SID='s%3ArpsAQNujESsFqDbTsdsf89hyMvMx6SOh.k5H%2FMlLo6Z64KjzkXeAt1JWSDn9hV9QVxhQ%2BRb3cEJE' \
-AI_SESSION='bVT87yBwVSDkXzIBoZTbye|1752779484260|1752779498864' \
+AI_USER='<your-updated-AI_USER>' \
+ASLBSA='<your-updated-ASLBSA>' \
+ASLBSACORS='<your-updated-ASLBSACORS>' \
+ACCESS_TOKEN='<your-updated-ACCESS_TOKEN>' \
+REFRESH_TOKEN='<your-updated-REFRESH_TOKEN>' \
 k6 run \
 --env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
---env scenario=loadTest \
---env DEBUG_MODE=true \
---env VUS=10 \
---env ITERATIONS=10 \
---env DURATION=1m \
---env AVG_RESPONSE_TIME=25000 \
-cnxgpt-performance-test/scripts/balance.pt.js
+--env scenario=stressTest \
+--env DEBUG_MODE=false \
+--env VUS=100 \
+cnxgpt-performance-test/scripts/list-assistants.pt.js
+
 
 # Stress test
 AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \

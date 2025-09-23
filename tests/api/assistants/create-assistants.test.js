@@ -4,7 +4,7 @@ const randomNum = Math.floor(Math.random() * 1000);
 const assistantName = `API-Assistant${randomNum}`;
 let assistantId; // Store the assistant ID for cleanup
 
-test.describe("Assistants API - Create private assistant", { tag: ["@api", "@api-assistants"] }, () => {
+test.describe("Assistants API - Create private assistant", { tag: ["@api-local", "@api-assistants"] }, () => {
   test.beforeEach(async ({ assistantClient }) => {
     console.log("Creating an assistant before each test...");
 
