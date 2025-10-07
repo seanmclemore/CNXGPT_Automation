@@ -355,3 +355,33 @@ VUs	Iterations per VU	Total Iterations	Use Case
 1	 30-50	             30-50	            Quick functional smoke tests
 3	 15-30	             45-90	            Medium load, stability check
 5	 10-20	             50-100	            Higher load, but still safe
+
+# Database Stored Procedure Tests
+
+This project contains **Playwright tests** that validate data returned from **Azure SQL Database stored procedures**.  
+The tests authenticate with **Azure Active Directory** using `DefaultAzureCredential` and an `az login` session.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) (v16 or later)
+- [Playwright](https://playwright.dev/) (`npm install @playwright/test`)
+- [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)
+
+
+## Azure Authentication
+
+Before running tests, authenticate with Azure:
+az login --tenant <your-tenant-id>
+
+## Running SP tests
+npx playwright test tests/admin-app/SP/getTeamOwnerCount.test.js
+
+## Project structure
+.
+├── StoredProcedures/
+│   ├── connectionString.js   # Handles Azure SQL connection with AAD token
+│   └── SpCalls.js            # Functions to call stored procedures
+├── tests/
+    └── admin-app/
+        └── SP/
+            └── getTeamOwnerCount.test.js   # Example test for spGetTeamOwnerCounts
