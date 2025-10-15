@@ -21,7 +21,7 @@ async function getConnection() {
   const tokenResponse = await credential.getToken("https://database.windows.net/.default");
 
   return await sql.connect({
-    server: "sidekick-analytics-qa-01-sql.database.windows.net",
+    server: process.env.SQL_SERVER,
     database: "data-analytics",
     options: { encrypt: true },
     authentication: {

@@ -1,0 +1,54 @@
+trigger:
+  - none
+
+pr:
+  - none
+
+variables:
+  - name: sql_server
+    displayName: 'SQL Server'
+    type: string
+    default: ''  # This can be set from the UI per environment
+
+  - name: scriptName
+    displayName: 'Test Script Name'
+    type: string
+    default: 'getAssistantRoster.test.js'
+    values:
+      - 'getAssistantRoster.test.js'
+      - 'getSuperAdminCount.test.js'
+      - 'getTeamOwnerCount.test.js'
+      - 'getUserRoster.test.js'
+
+jobs:
+  - job: RunSPTests
+    displayName: 'Run Stored Procedure Tests'
+    pool:
+      vmImage: 'ubuntu-latest'
+
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '20.x'
+        displayName: 'Use Node.js 20.x'
+
+      - task: Bash@3
+        displayName: 'Login with Workload Identity Federation'
+        inputs:
+          targetType: 'inline'
+          script: |
+            az login --federated-token "$(cat $AZURE_FEDERATED_TOKEN_FILE)" \
+            --service-principal -u $AZURE_CLIENT_ID \
+            -t $AZURE_TENANT_ID
+
+      - script: |
+          echo "Running Playwright test: $(scriptName) against server $(sql_server)"
+          npx playwright test tests/admin-app/SP/$(scriptName) --project=chrome --workers=1
+        displayName: 'Run Selected Playwright Test'
+
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: 'JUnit'
+          testResultsFiles: '**/test-results/*.xml'
+          failTaskOnFailedTests: true
+        displayName: 'Publish test results'
