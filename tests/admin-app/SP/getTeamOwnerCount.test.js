@@ -21,37 +21,44 @@
 
 const { test, expect } = require("@playwright/test");
 const { callSPGetTeamOwnerCounts } = require("../../../StoredProcedures/SpCalls");
+const { validateRows } = require("../../../StoredProcedures/utils");
 
 const ORG_ID = "095cf8eb-b79d-4542-9ae1-dbd9cce8ed28";
+test.describe("Teams Summary - spGetTeamOwnerCounts", () => {
+  test("callSPGetTeamOwnerCounts Scenario 1: orgId with interval '0'", async () => {
+    const rows = await callSPGetTeamOwnerCounts(ORG_ID, "0");
+    validateRows(rows, "THIS MONTH");
+  });
 
-test("callSPGetTeamOwnerCounts Scenario 1: orgId with interval '0'", async () => {
-  const rows = await callSPGetTeamOwnerCounts(ORG_ID, "0");
-  expect(Array.isArray(rows)).toBeTruthy();
-  expect(rows.length).toBeGreaterThanOrEqual(0);
-  console.log("Scenario 1 rows:", rows);
-});
+  test("callSPGetTeamOwnerCounts Scenario 2: orgId with interval '1M'", async () => {
+    const rows = await callSPGetTeamOwnerCounts(ORG_ID, "1M");
+    console.log("Scenario 2 rows:", rows);
+    validateRows(rows, "LAST MONTH");
+  });
 
-test("callSPGetTeamOwnerCounts Scenario 2: orgId with interval '1M'", async () => {
-  const rows = await callSPGetTeamOwnerCounts(ORG_ID, "1M");
-  expect(Array.isArray(rows)).toBeTruthy();
-  console.log("Scenario 2 rows:", rows);
-});
+  test("callSPGetTeamOwnerCounts Scenario 3: orgId with interval '1M', team 'CNX2', searchValue ''", async () => {
+    const rows = await callSPGetTeamOwnerCounts(ORG_ID, "7", "CNX", "");
+    expect(rows.length).toBeGreaterThan(0);
+    console.log("Scenario 3 rows:", rows);
+    const row = rows[0];
 
-test("callSPGetTeamOwnerCounts Scenario 3: orgId with interval '1M', team 'CNX2', searchValue ''", async () => {
-  const rows = await callSPGetTeamOwnerCounts(ORG_ID, "7", "CNX", "");
-  expect(rows.length).toBeGreaterThan(0);
-  console.log("Scenario 3 rows:", rows);
-  const row = rows[0];
+    expect(row).toHaveProperty("Team");
+    expect(row).toHaveProperty("Team_oid");
+    expect(row).toHaveProperty("insertDate");
+    expect(row).toHaveProperty("numActiveAssistants");
+    expect(row).toHaveProperty("numConversations");
+    expect(row).toHaveProperty("numFilesGenerated");
+    expect(row).toHaveProperty("numMessages");
+    expect(row).toHaveProperty("numTokensSpentByUsers");
+    expect(row).toHaveProperty("numUsers");
+    expect(row).toHaveProperty("totalsSpanning");
+    expect(row).toHaveProperty("ttlNumAssistants");
+    validateRows(rows, "LAST 7 DAYS");
+  });
 
-  expect(row).toHaveProperty("Team");
-  expect(row).toHaveProperty("Team_oid");
-  expect(row).toHaveProperty("insertDate");
-  expect(row).toHaveProperty("numActiveAssistants");
-  expect(row).toHaveProperty("numConversations");
-  expect(row).toHaveProperty("numFilesGenerated");
-  expect(row).toHaveProperty("numMessages");
-  expect(row).toHaveProperty("numTokensSpentByUsers");
-  expect(row).toHaveProperty("numUsers");
-  expect(row).toHaveProperty("totalsSpanning");
-  expect(row).toHaveProperty("ttlNumAssistants");
+  test("callSPGetTeamOwnerCounts Scenario 4: orgId with interval '3M'", async () => {
+    const rows = await callSPGetTeamOwnerCounts(ORG_ID, "3M");
+    console.log("Scenario 2 rows:", rows);
+    validateRows(rows, "LAST 3 MONTHS");
+  });
 });

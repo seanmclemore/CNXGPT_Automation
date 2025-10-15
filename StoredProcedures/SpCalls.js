@@ -71,4 +71,68 @@ async function callSPGetTeamOwnerCounts(orgId, interval = "0", team = null, sear
   return result.recordset;
 }
 
-module.exports = { callSPGetAssistantRoster, callSPGetTeamOwnerCounts };
+/**
+ * Call spGetSuperAdminCounts
+ * @param {string} orgId - Organization identifier (required).
+ * @param {string} [interval="0"] - Interval code (e.g. '0', '7', '30', '1M', '3M').
+ * @returns {Promise<Object[]>} - Super admin totals recordset.
+ * @throws {Error} If DB call fails or orgId is missing.
+ */
+async function callSPGetSuperAdminCounts(orgId, interval = "0") {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  try {
+    const pool = await getConnection();
+    const result = await pool
+      .request()
+      .input("orgId", sql.UniqueIdentifier, orgId)
+      .input("interval", sql.NVarChar, interval)
+      .execute("spGetSuperAdminCounts");
+
+    return result.recordset;
+  } catch (err) {
+    console.error("DB Error in callSPGetSuperAdminCounts:", err);
+    throw err;
+  }
+}
+
+/**
+ * Executes the stored procedure `spGetUserRoster`.
+ *
+ * @async
+ * @function callSPGetUserRoster
+ * @param {string} orgId - Organization identifier (required, UUID).
+ * @param {string} [interval="0"] - Interval code (e.g., '0', '7', '30', '1M', '3M').
+ * @param {number} [byTeam=0] - Optional flag to filter results by team.
+ * @param {string|null} [searchValue=null] - Optional search string to filter user roster.
+ * @returns {Promise<Array<Object>>} Resolves with an array of user roster records.
+ * @throws {Error} If the database call fails or orgId is missing.
+ *
+ * @example
+ * const rows = await callSPGetUserRoster("095cf8eb-b79d-4542-9ae1-dbd9cce8ed28", "7", 1);
+ * console.log(rows);
+ */
+async function callSPGetUserRoster(orgId, interval = "0", userlist = 0, searchValue = "") {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  try {
+    const pool = await getConnection();
+    const request = pool
+      .request()
+      .input("orgId", sql.NVarChar, orgId)
+      .input("interval", sql.NVarChar, interval)
+      .input("userlist", sql.Int, userlist)
+      .input("searchValue", sql.NVarChar, searchValue);
+
+    const result = await request.execute("spGetUserRoster");
+    return result.recordset;
+  } catch (err) {
+    console.error("DB Error in callSPGetUserRoster:", err);
+    throw err;
+  }
+}
+module.exports = { callSPGetAssistantRoster, callSPGetTeamOwnerCounts, callSPGetSuperAdminCounts, callSPGetUserRoster };
