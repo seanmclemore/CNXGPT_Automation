@@ -1,54 +1,59 @@
-trigger:
-  - none
+trigger: none
 
-pr:
-  - none
+pool:
+  vmImage: 'ubuntu-latest'
 
 variables:
-  - name: sql_server
-    displayName: 'SQL Server'
-    type: string
-    default: ''  # This can be set from the UI per environment
-
-  - name: scriptName
-    displayName: 'Test Script Name'
-    type: string
-    default: 'getAssistantRoster.test.js'
-    values:
+  SQL_SERVER: '' # Set the SQL Server name in the UI when queuing the pipeline
+  TEST_SCRIPT:
+    value: 'getAssistantRoster.test.js' # Default test
+    allowedValues:
       - 'getAssistantRoster.test.js'
       - 'getSuperAdminCount.test.js'
       - 'getTeamOwnerCount.test.js'
       - 'getUserRoster.test.js'
+  TEST_RESULTS_PATH: 'test-results'
 
-jobs:
-  - job: RunSPTests
-    displayName: 'Run Stored Procedure Tests'
-    pool:
-      vmImage: 'ubuntu-latest'
+stages:
+  - stage: Run_SP_Tests
+    displayName: "Run Stored Procedure Tests"
+    jobs:
+      - job: RunTests
+        displayName: "Run SP Tests"
+        continueOnError: false
+        steps:
+          # Login using Workload Identity Federation
+          - task: AzureCLI@2
+            displayName: 'Azure Login via Workload Identity Federation'
+            inputs:
+              azureSubscription: 'my_workload_identity' # Service connection
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                echo "Logging into Azure with Workload Identity Federation..."
+                az login --federated-token "$AZURE_FEDERATED_TOKEN_FILE"
+                az account show
 
-    steps:
-      - task: NodeTool@0
-        inputs:
-          versionSpec: '20.x'
-        displayName: 'Use Node.js 20.x'
+          # Install Node.js
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+            displayName: 'Use Node.js 20.x'
 
-      - task: Bash@3
-        displayName: 'Login with Workload Identity Federation'
-        inputs:
-          targetType: 'inline'
-          script: |
-            az login --federated-token "$(cat $AZURE_FEDERATED_TOKEN_FILE)" \
-            --service-principal -u $AZURE_CLIENT_ID \
-            -t $AZURE_TENANT_ID
+          # Install dependencies
+          - script: |
+              npm ci
+            displayName: 'Install NPM dependencies'
 
-      - script: |
-          echo "Running Playwright test: $(scriptName) against server $(sql_server)"
-          npx playwright test tests/admin-app/SP/$(scriptName) --project=chrome --workers=1
-        displayName: 'Run Selected Playwright Test'
+          # Run the selected test
+          - script: |
+              npx playwright test tests/admin-app/SP/$(TEST_SCRIPT) --project=chrome --workers=1 --reporter=junit --output=$(TEST_RESULTS_PATH)
+            displayName: 'Run Selected SP Test'
 
-      - task: PublishTestResults@2
-        inputs:
-          testResultsFormat: 'JUnit'
-          testResultsFiles: '**/test-results/*.xml'
-          failTaskOnFailedTests: true
-        displayName: 'Publish test results'
+          # Publish test results
+          - task: PublishTestResults@2
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(TEST_RESULTS_PATH)/*.xml'
+              failTaskOnFailedTests: true
+            displayName: 'Publish Test Results'
