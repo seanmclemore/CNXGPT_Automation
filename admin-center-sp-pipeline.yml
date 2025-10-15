@@ -3,15 +3,19 @@ trigger: none
 pool:
   vmImage: 'ubuntu-latest'
 
-variables:
-  SQL_SERVER: '' # Set the SQL Server name in the UI when queuing the pipeline
-  TEST_SCRIPT:
-    value: 'getAssistantRoster.test.js' # Default test
-    allowedValues:
+parameters:
+  - name: TEST_SCRIPT
+    displayName: 'Select SP Test to Run'
+    type: string
+    default: 'getAssistantRoster.test.js'
+    values:
       - 'getAssistantRoster.test.js'
       - 'getSuperAdminCount.test.js'
       - 'getTeamOwnerCount.test.js'
       - 'getUserRoster.test.js'
+
+variables:
+  SQL_SERVER: '' # Set in UI when queuing the pipeline
   TEST_RESULTS_PATH: 'test-results'
 
 stages:
@@ -26,7 +30,7 @@ stages:
           - task: AzureCLI@2
             displayName: 'Azure Login via Workload Identity Federation'
             inputs:
-              azureSubscription: 'my_workload_identity' # Service connection
+              azureSubscription: 'my_workload_identity'
               scriptType: bash
               scriptLocation: inlineScript
               inlineScript: |
@@ -47,7 +51,7 @@ stages:
 
           # Run the selected test
           - script: |
-              npx playwright test tests/admin-app/SP/$(TEST_SCRIPT) --project=chrome --workers=1 --reporter=junit --output=$(TEST_RESULTS_PATH)
+              npx playwright test tests/admin-app/SP/${{ parameters.TEST_SCRIPT }} --project=chrome --workers=1 --reporter=junit --output=$(TEST_RESULTS_PATH)
             displayName: 'Run Selected SP Test'
 
           # Publish test results
