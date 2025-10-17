@@ -19,6 +19,7 @@ const { DefaultAzureCredential } = require("@azure/identity");
 async function getConnection() {
   const credential = new DefaultAzureCredential();
   const tokenResponse = await credential.getToken("https://database.windows.net/.default");
+  console.log("SQL_SERVER env variable:", process.env.SQL_SERVER);
 
   return await sql.connect({
     server: process.env.SQL_SERVER,

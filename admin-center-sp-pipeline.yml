@@ -4,19 +4,36 @@ pool:
   vmImage: 'ubuntu-latest'
 
 parameters:
+  - name: ENVIRONMENT
+    displayName: 'Select Environment'
+    type: string
+    default: 'qa'
+    values:
+      - 'qa'
+      - 'prod'
+
   - name: TEST_SCRIPT
     displayName: 'Select SP Test to Run'
     type: string
     default: 'getAssistantRoster.test.js'
     values:
+      - 'All'
       - 'getAssistantRoster.test.js'
       - 'getSuperAdminCount.test.js'
       - 'getTeamOwnerCount.test.js'
       - 'getUserRoster.test.js'
 
 variables:
-  SQL_SERVER: '' # Set in UI when queuing the pipeline
   TEST_RESULTS_PATH: 'test-results'
+
+  # Map environment to Azure Subscription
+  ${{ if eq(parameters.ENVIRONMENT, 'qa') }}:
+    AZURE_SUBSCRIPTION: 'sidekick-nonprod-01'
+    SQL_SERVER: 'sidekick-analytics-qa-01-sql.database.windows.net'
+
+  ${{ if eq(parameters.ENVIRONMENT, 'prod') }}:
+    AZURE_SUBSCRIPTION: 'sidekick-prod-01'
+    SQL_SERVER: 'sidekick-analytics-prod-cnx-sql.database.windows.net'
 
 stages:
   - stage: Run_SP_Tests
@@ -26,18 +43,6 @@ stages:
         displayName: "Run SP Tests"
         continueOnError: false
         steps:
-          # Login using Workload Identity Federation
-          - task: AzureCLI@2
-            displayName: 'Azure Login via Workload Identity Federation'
-            inputs:
-              azureSubscription: 'my_workload_identity'
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                echo "Logging into Azure with Workload Identity Federation..."
-                az login --federated-token "$AZURE_FEDERATED_TOKEN_FILE"
-                az account show
-
           # Install Node.js
           - task: NodeTool@0
             inputs:
@@ -49,15 +54,35 @@ stages:
               npm ci
             displayName: 'Install NPM dependencies'
 
-          # Run the selected test
-          - script: |
-              npx playwright test tests/admin-app/SP/${{ parameters.TEST_SCRIPT }} --project=chrome --workers=1 --reporter=junit --output=$(TEST_RESULTS_PATH)
+          # Run the selected SP test
+          - task: AzureCLI@2
             displayName: 'Run Selected SP Test'
+            inputs:
+              azureSubscription: $(AZURE_SUBSCRIPTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                echo "Using SQL_SERVER: $(SQL_SERVER)"
+                echo "Running test script: ${{ parameters.TEST_SCRIPT }}"
+
+                 # Determine which tests to run
+                if [[ "${{ parameters.TEST_SCRIPT }}" == "All" ]]; then
+                  echo "Running all SP tests..."
+                  TEST_PATH="tests/admin-app/SP"
+                else
+                  echo "Running single test: ${{ parameters.TEST_SCRIPT }}"
+                  TEST_PATH="tests/admin-app/SP/${{ parameters.TEST_SCRIPT }}"
+                fi
+                SKIP_GLOBAL_SETUP=true npx playwright test $TEST_PATH \
+                  --project=chrome --workers=1
+              workingDirectory: '$(Build.SourcesDirectory)'
 
           # Publish test results
           - task: PublishTestResults@2
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(TEST_RESULTS_PATH)/*.xml'
+              testResultsFiles: 'test-results/chrome-results.xml'
+              testRunTitle: 'Stored procedures unit Tests'
               failTaskOnFailedTests: true
-            displayName: 'Publish Test Results'
+            displayName: 'Publish Playwright Test Results'
+            condition: always()

@@ -96,6 +96,11 @@ async function saveAuthState(context, statePath) {
  */
 async function globalSetup() {
   console.log("globalSetup started");
+  // Skip if SP tests or explicit flag
+  if (process.env.SKIP_GLOBAL_SETUP === "true") {
+    console.log("Skipping global setup because SKIP_GLOBAL_SETUP is set.");
+    return;
+  }
   console.log("process.env.email:", process.env.email);
 
   if (!process.env.email || !process.env.email.includes("concentrix")) {

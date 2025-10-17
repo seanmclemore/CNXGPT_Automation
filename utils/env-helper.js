@@ -30,6 +30,10 @@ export function isGpoEnvironment() {
  */
 export function shouldSkipSessionFile() {
   const profile = getCurrentEnvProfile();
+  if (!profile) {
+    console.log("[shouldSkipSessionFile] No profile available → skipping session file.");
+    return true;
+  }
   // If environment explicitly does NOT use session, skip session file
   const result = !profile.usesSession;
   console.log(
@@ -39,6 +43,10 @@ export function shouldSkipSessionFile() {
 }
 
 export function getEnvProfile(urlOrHostname) {
+  if (!urlOrHostname || urlOrHostname.trim() === "") {
+    console.log("[getEnvProfile] No URL/hostname provided → skipping profile resolution.");
+    return undefined;
+  }
   let hostname;
   try {
     hostname = new URL(urlOrHostname).hostname;
