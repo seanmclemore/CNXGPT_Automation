@@ -1,0 +1,86 @@
+trigger: none # Only manual triggers allowed
+
+parameters:
+  - name: environmentUrl
+    displayName: 'Target Environment URL'
+    type: string
+
+  - name: email
+    displayName: 'User Email'
+    type: string
+
+  - name: password
+    displayName: 'User Password'
+    type: string
+
+  - name: vus
+    displayName: 'Virtual Users'
+    type: number
+    default: 1
+    values:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+
+  - name: iterations
+    displayName: 'Total Iterations per VU'
+    type: number
+    default: 1
+
+  - name: scriptName
+    displayName: 'Test Script Name'
+    type: string
+    default: 'teams-navigation-test.js'
+    values:
+      - access-control-navigation-test.js
+      - analytics-navigation-test.js
+      - manage-assistants-navigation-test.js
+      - organizations-navigation-test.js
+      - redis-cache-navigation-test.js
+      - team-configuration-navigation-test.js
+      - teams-assistants-navigation-test.js
+      - teams-navigation-test.js
+      - token-requests-navigation-test.js
+
+pool:
+  vmImage: 'macos-latest'
+
+jobs:
+  - job: RunK6Test
+    displayName: 'Run K6 Browser Test - ${{ parameters.scriptName }}'
+    steps:
+
+      - checkout: self
+        displayName: 'Checkout Repository'
+
+      - task: UseNode@1
+        inputs:
+          version: '20.17.0'
+        displayName: 'Install Node.js'
+
+      - bash: |
+          brew install k6
+        displayName: 'Install K6'
+
+      - bash: |
+          SCRIPT_PATH="admin-center-performance-test/scripts/${{ parameters.scriptName }}"
+          if [ ! -f "$SCRIPT_PATH" ]; then
+            echo "Error: Script not found at $SCRIPT_PATH"
+            exit 1
+          fi
+
+          echo "Running K6 script: $SCRIPT_PATH"
+          echo "ADMIN_URL: ${{ parameters.environmentUrl }}"
+          echo "Email: ${{ parameters.email }}"
+          echo "VUs: ${{ parameters.vus }}"
+          echo "Iterations: ${{ parameters.iterations }}"
+
+          k6 run "$SCRIPT_PATH" \
+            --env ADMIN_URL="${{ parameters.environmentUrl }}" \
+            --env email="${{ parameters.email }}" \
+            --env password="${{ parameters.password }}" \
+            --env vus="${{ parameters.vus }}" \
+            --env iterations="${{ parameters.iterations }}"
+        displayName: 'Run K6 Browser Test'
