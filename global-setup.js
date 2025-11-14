@@ -173,8 +173,9 @@ async function performAuth(page, email) {
   console.log(`GlobalSetup env profile ${envProfile.name}`);
   // Skip organization selection for production environments
   if (!["EMPLOYEE_PROD", "EU_PROD", "CNX_PROD"].includes(envProfile.name)) {
-    // await page.locator('div.organization_option:has-text("Concentrix1") input[type="radio"]').check();
-    // await page.locator("#continue").click();
+    //This step is required if we want to generate session files using QA environments
+    // await page.locator('div.organization_option:has-text("Concentrix") input[type="radio"]').check();
+    //  await page.locator("#continue").click();
   } else {
     console.log(`Skipping org selection for ${envProfile.name}`);
   }

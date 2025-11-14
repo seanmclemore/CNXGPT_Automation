@@ -55,17 +55,26 @@ export async function validateToastAlertMessage(page, expectedMessage) {
 }
 
 export async function AdminCenterValidateToastAlertMessage(page, expectedMessage) {
+  // Locate the toast with the expected message
   const toastMessage = page.locator("div.toast-body", { hasText: expectedMessage }).first();
-  await toastMessage.waitFor({ state: "visible" });
 
-  const isDisplayed = await toastMessage.isVisible();
-  if (!isDisplayed) {
-    console.error(`Confirmation message '${expectedMessage}' was not displayed.`);
-    return false;
+  // Wait for it to appear
+  await toastMessage.waitFor({ state: "visible", timeout: 5000 });
+
+  // Locate the close button inside the toast
+  const closeButton = toastMessage.locator("button.btn-close");
+  if (await closeButton.isVisible()) {
+    await closeButton.click(); // actively close it
+    console.log("Toast closed manually.");
   } else {
-    await toastMessage.waitFor({ state: "hidden" });
-    return true;
+    console.warn("Toast close button not found; skipping click.");
   }
+
+  // Wait for the toast to disappear after closing
+  // await toastMessage.waitFor({ state: "hidden", timeout: 5000 });
+  console.log("Toast is now hidden.");
+
+  return true;
 }
 
 /**

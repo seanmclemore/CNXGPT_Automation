@@ -18,6 +18,8 @@ export async function loginWithout2fa(page, email, password) {
     await page.locator("#continue").click();
     await page.locator("#password").fill(password);
     await page.locator("#next").click();
+    await page.locator('div.organization_option:has-text("Concentrix") input[type="radio"]').check();
+    await page.locator("#continue").click();
     console.log("completed process without 2fa...");
   } catch (error) {
     console.error("Error during login without 2fa:", error);

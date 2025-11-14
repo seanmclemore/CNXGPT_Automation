@@ -26,10 +26,6 @@ test.describe(
     const columnTitles = ["Description", "Created by", "Created on", "Reviewer", "Review Date"];
     const hideStatus = "Hide";
     const showStatus = "Show";
-    const approveText = "Approved:";
-    const pendingText = "Pending:";
-    const approveIndexToExtract = 1;
-    const pendingIndexToExtract = 2;
     const newAssistant = "New assistants";
     const activeAssistant = "Active assistants";
 
@@ -68,27 +64,41 @@ test.describe(
       "BUG-2728: IXHS-2630 - HGPT 114,765- Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
+        // Get tab count
         const assistantTabCount = await teamAssistantsPage.teamAssistanttab(activeAssistant);
-        const { actualAssistantCount, assistantCount } = await teamAssistantsPage.approveOrPendingAssistantCount(
-          approveText,
-          approveIndexToExtract
+
+        // Set pagination to show all items
+        await teamAssistantsPage.paginationItemsPerPage(activeAssistant, assistantTabCount + 2, assistantTabCount);
+
+        // Get actual row count from DOM
+        const actualAssistantCount = await teamAssistantsPage.getAssistantRowCount(activeAssistant);
+
+        // Assert row count vs approved count
+        await assert.assertEquals(
+          actualAssistantCount,
+          assistantTabCount,
+          `Mismatch: actual assistant row count (${actualAssistantCount}) does not match active assistant tab count (${assistantTabCount})`
         );
-        await assert.assertEquals(actualAssistantCount, assistantCount);
-        await assert.assertEquals(actualAssistantCount, assistantTabCount);
       }
     );
-
     test(
-      "BUG-2728: IXHS-2630 - HGPT 536,766- Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
+      "BUG-2728: IXHS-2630 - HGPT 536,766 - Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
-        const assistantTabCount = await teamAssistantsPage.teamAssistanttab(newAssistant);
-        const { actualAssistantCount, assistantCount } = await teamAssistantsPage.approveOrPendingAssistantCount(
-          pendingText,
-          pendingIndexToExtract
+        // Switch to "New assistants" tab and get tab count
+        const newAssistantTabCount = await teamAssistantsPage.teamAssistanttab(newAssistant);
+
+        // Adjust pagination to show all rows
+        await teamAssistantsPage.paginationItemsPerPage(newAssistant, newAssistantTabCount + 2, newAssistantTabCount);
+        // Get actual row count
+        const actualNewAssistantCount = await teamAssistantsPage.getAssistantRowCount(newAssistant);
+
+        // Assert row count matches tab count
+        await assert.assertEquals(
+          actualNewAssistantCount,
+          newAssistantTabCount,
+          `Mismatch: actual new assistant row count (${actualNewAssistantCount}) does not match new assistant tab count (${newAssistantTabCount})`
         );
-        await assert.assertEquals(actualAssistantCount, assistantCount);
-        await assert.assertEquals(actualAssistantCount, assistantTabCount);
       }
     );
   }

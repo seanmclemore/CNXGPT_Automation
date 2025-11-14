@@ -169,6 +169,8 @@ export class AdminCenterLeftPanel {
       const menu = this.page.getByTestId(menuName);
       await menu.waitFor({ state: "visible" });
       await menu.click();
+      await this.page.waitForSelector('div.pageTitle:text("Access Control")', { timeout: 15000 });
+      console.log("On Access Control page, page title is visible");
       console.log(`Successfully navigated to menu: ${menuName}`);
     } catch (error) {
       console.error(`Failed to click on the menu: ${menuName}. Error: ${error.message}`);

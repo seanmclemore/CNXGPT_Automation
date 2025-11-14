@@ -113,17 +113,17 @@ export const environmentProfiles = {
   // GPO DEMO STAGING
   "business.stg.ixhello.com": {
     name: "GPO_DEMO",
-    usesSession: false,
-    hasSignInButton: true,
-    rejectsCorporateEmail: true,
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
   },
 
   // GPO DEMO_STG
   "admincenter.business.stg.ixhello.com": {
     name: "GPO_DEMO_ADMIN",
-    usesSession: false,
-    hasSignInButton: true,
-    rejectsCorporateEmail: true,
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
   },
 
   // CNXGPT GPO QA

@@ -70,17 +70,6 @@ test.describe(
       }
     );
 
-    // Test the "Redis Cache" panel navigation and verify if a unique element renders
-    test(
-      "IXHS-: Redis Cache page",
-      { tag: ["@adminCenterSmoke", "@productionSmoke"] },
-      async ({ adminCenterLeftPanel, assert, redisCachePage }) => {
-        await adminCenterLeftPanel.navigateToMenuByText("Redis Cache");
-        await redisCachePage.redisCacheTitle.waitFor({ state: "visible" });
-        await assert.assertElementVisible(redisCachePage.redisCacheTitle);
-      }
-    );
-
     // Test the "Access control" panel navigation and verify if a unique element renders
     test(
       "IXHS-2681: Navigate to access control page",

@@ -118,27 +118,30 @@ export class TeamAssistantsPage {
   * @throws {Error} - If any error in approve Or Pending Assistant Count 
   * @author Lalitha
   */
-  async approveOrPendingAssistantCount(statusText, indexToExtract) {
+  async approveOrPendingAssistantCount(statusText, indexToExtract, assistantTabName) {
     try {
-      await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
-      const assistantTableBody = await this.page.locator("div.divTableBody");
-      const assistantTableRows = await assistantTableBody.locator("div.divTableRow");
-      if ((await assistantTableRows.count()) === 0) {
-        throw new Error("No assistant table rows found");
-      }
-      await assistantTableRows.nth(0).waitFor({ state: "visible" });
-      const assistantRowCount = await assistantTableRows.count();
-      const actualAssistantCount = parseInt(assistantRowCount);
-      console.log("Assistant Row count:", actualAssistantCount);
-      const assistantSpan = await this.page.locator("span").filter({ hasText: statusText });
+      // Find the tab button and click it
+      const tabContainer = this.page.locator(".tabs-container");
+      const tabBtn = tabContainer.getByRole("tab").filter({ hasText: assistantTabName });
+      await tabBtn.first().click();
 
-      if (!assistantSpan || !(await assistantSpan.innerText())) {
-        throw new Error(`Span with text "${statusText}" not found or empty`);
-      }
+      // Locate the corresponding tab panel (div that holds the rows)
+      // Usually the tab button has aria-controls pointing to the panel id
+      const tabPanelId = await tabBtn.first().getAttribute("aria-controls");
+      const tabPanel = this.page.locator(`#${tabPanelId}`);
+      await tabPanel.waitFor({ state: "visible" });
+
+      // Count all the rows inside this panel
+      const assistantRows = tabPanel.locator("div.divTableRow");
+      const actualAssistantCount = await assistantRows.count();
+      console.log("Assistant Row count:", actualAssistantCount);
+
+      // Get the approved/pending count from the span
+      const assistantSpan = await this.page.locator("span").filter({ hasText: statusText });
       const assistantText = await assistantSpan.innerText();
       const parts = assistantText.split(":");
-      const countPart = parts[indexToExtract].trim();
-      const assistantCount = parseInt(countPart);
+      const assistantCount = parseInt(parts[indexToExtract].trim());
+
       console.log("Assistant count for Approved/Pending:", assistantCount);
       return {
         actualAssistantCount,
@@ -146,7 +149,6 @@ export class TeamAssistantsPage {
       };
     } catch (error) {
       console.error("Error in approveOrPendingAssistantCount:", error.message);
-
       return {
         actualAssistantCount: null,
         assistantCount: null,
@@ -163,25 +165,101 @@ export class TeamAssistantsPage {
    * @author Lalitha
    */
   async teamAssistanttab(assistantTabName) {
-    if (assistantTabName === "New assistants") {
-      const assistantsTabSelector = await this.page.locator(
-        "//div[@class='cnx-tabs' and contains(text(), '" + assistantTabName + "')]"
-      );
-      await assistantsTabSelector.waitFor({ state: "visible" });
-      await assistantsTabSelector.click();
+    try {
+      // Scope search to the tab buttons
+      const tabButtons = this.page.locator("button.icon-btn");
+      const tabBtn = tabButtons.filter({ hasText: assistantTabName }).first();
+
+      // Wait and click
+      await tabBtn.waitFor({ state: "visible" });
+      await tabBtn.click();
+
+      // Get the text content and extract the number
+      let tabText = await tabBtn.textContent();
+      if (!tabText) {
+        tabText = "";
+      }
+
+      const numberRegex = /\d+/;
+      const match = numberRegex.exec(tabText);
+
+      if (match) {
+        const assistantTabCount = parseInt(match[0]);
+        console.log(`${assistantTabName} Tab Count:`, assistantTabCount);
+        return assistantTabCount;
+      } else {
+        console.log("Number not found in the tab text.");
+        return 0;
+      }
+    } catch (error) {
+      console.error(`Error in teamAssistanttab for '${assistantTabName}':`, error);
+      return 0;
     }
-    const newAssistantActiveTab = await this.page.locator(`div.cnx-tabs-active:has-text("${assistantTabName}")`);
-    await newAssistantActiveTab.waitFor({ state: "visible" });
-    const newAssistantText = await newAssistantActiveTab.textContent();
-    const numberRegex = /\d+/;
-    const match = numberRegex.exec(newAssistantText);
-    if (match) {
-      const newAssistantTabCount = match[0];
-      console.log("Assistant Tab Count:", newAssistantTabCount);
-      const assistantTabCount = parseInt(newAssistantTabCount);
-      return assistantTabCount;
-    } else {
-      console.log("Number not found in the text.");
+  }
+
+  async paginationItemsPerPage(tabName, itemsPerPage, expectedRowCount) {
+    let inputTestId, submitBtnTestId;
+
+    switch (tabName) {
+      case "Active assistants":
+        inputTestId = "change-page-size-selection-team-assistants-manage-active-pagination";
+        submitBtnTestId = "update-page-size-button-team-assistants-manage-active-pagination";
+        break;
+      case "New assistants":
+        inputTestId = "change-page-size-selection-team-assistants-manage-pending-pagination";
+        submitBtnTestId = "update-page-size-button-team-assistants-manage-pending-pagination";
+        break;
+      default:
+        throw new Error(`Unknown tab: ${tabName}`);
+    }
+
+    const input = this.page.locator(`input[data-testid="${inputTestId}"]`);
+    await input.fill(itemsPerPage.toString());
+
+    const submitBtn = this.page.locator(`button[data-testid="${submitBtnTestId}"]`);
+    await submitBtn.click();
+
+    console.log(`Pagination set to ${itemsPerPage} items per page for ${tabName} tab.`);
+
+    // Wait until the table has the expected number of rows
+    const rowsLocator = this.page.locator("div.divTableBody");
+    await rowsLocator.first().waitFor({ state: "attached" });
+    await this.page.waitForFunction(
+      ([bodySelector, rowSelector, expectedCount]) => {
+        const bodies = Array.from(document.querySelectorAll(bodySelector));
+        let totalRows = 0;
+        for (const body of bodies) {
+          totalRows += body.querySelectorAll(rowSelector).length;
+        }
+        return totalRows >= expectedCount;
+      },
+      ["div.divTableBody", ".divTableRow", expectedRowCount]
+    );
+  }
+
+  async getAssistantRowCount(tabName) {
+    try {
+      // Get the table body based on tab name
+      let tableBody;
+      if (tabName === "Active assistants") {
+        tableBody = this.page.locator("div.divTableBody").first();
+      } else if (tabName === "New assistants") {
+        tableBody = this.page.locator("div.divTableBody").nth(1);
+      } else {
+        throw new Error(`Unknown tab: ${tabName}`);
+      }
+
+      // Wait for the table to be visible
+      await tableBody.waitFor({ state: "visible" });
+
+      // Count the number of rows in the table
+      const rows = tableBody.locator("div.divTableRow");
+      const rowCount = await rows.count();
+
+      console.log(`${tabName} Row Count:`, rowCount);
+      return rowCount;
+    } catch (error) {
+      console.error(`Error counting rows for ${tabName}:`, error);
       return 0;
     }
   }

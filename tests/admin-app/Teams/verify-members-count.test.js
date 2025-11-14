@@ -12,8 +12,22 @@
  *
  * @author Lalitha
  */
+// JavaScript
 import { test } from "../../../fixtures/admin-center.fixture";
-const memberName = "Sathyaraj Vadivel";
+const memberName = "Praveen Sambu";
+
+/**
+ * Ensures the member is absent from the team.
+ */
+async function ensureMemberAbsent(adminTab, adminCenterTeamPage, memberName) {
+  const memberCell = adminTab.getByText(memberName, { exact: true });
+  const memberVisible = await memberCell.isVisible();
+  if (memberVisible) {
+    await adminCenterTeamPage.searchAndDeleteSingleTeamMember(memberName);
+  }
+  return memberVisible;
+}
+
 test.describe(
   "Admin center - Teams -Add new members to a team an verify members count",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
@@ -22,41 +36,30 @@ test.describe(
       await adminCenterLoginPage.navigateToAdminLogin();
     });
 
-    test.afterEach(async ({ adminCenterTeamPage, teamAssistantsPage, adminTab }) => {
+    test.afterEach(async ({ adminCenterTeamPage, adminTab }) => {
       await adminTab.reload();
-      await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
+      await adminCenterTeamPage.selectNewTeamName("IXHE-QA-Test1");
       await adminCenterTeamPage.searchAndDeleteSingleTeamMember(memberName);
       await adminTab.close();
     });
 
     test(
       "HGPT 829,110 - Verify the count of member in Add Team Member",
-      { tag: ["@adminCenterSmoke", "@productionSmoke"] },
+      { tag: ["@productionSmoke"] },
       async ({ adminTab, adminCenterTeamPage, teamAssistantsPage, assert }) => {
         await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
-        const memberCell = adminTab.getByText(memberName, { exact: true });
+        const memberWasPresent = await ensureMemberAbsent(adminTab, adminCenterTeamPage, memberName);
 
-        const memberVisible = await memberCell.isVisible();
-        if (memberVisible) {
-          console.log("Member already exists, removing...");
-          await adminCenterTeamPage.searchAndDeleteSingleTeamMember(memberName);
-        } else {
-          console.log("Member not visible, proceeding to add...");
-        }
-
-        // At this point, the member should be gone — proceed with count validation and re-add
         await adminCenterTeamPage.addTeamMemberButton();
         const previousMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
         console.log("PreviousMemberCount:", previousMemberCount);
-
         await adminCenterTeamPage.addTeamMember([memberName]);
         await adminCenterTeamPage.addTeamMemberButton();
 
         const updatedMemberCount = Number(await adminCenterTeamPage.captureTeamMemberCount());
         console.log("UpdatedMemberCount:", updatedMemberCount);
 
-        // Optional: if assertion is conditional only when precondition is met
-        if (!memberVisible) {
+        if (!memberWasPresent) {
           await assert.assertEquals(updatedMemberCount, previousMemberCount - 1);
         }
       }

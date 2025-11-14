@@ -1,133 +1,176 @@
-//@ts-check
-import { PageFactory } from "../../components/pageFactory";
-let adminCenterLeftPanel;
-let addAssistantPage;
-
-/**
- * @module ManageAssistants
- * Represents the manage assistant of the admin center web application.
- * Provides methods to interact with elements in the manage assistant page.
- * @author Sean Mclemore
- */
 export class ManageAssistantsPage {
+  /**
+   * @param {import('@playwright/test').Page} page
+   */
   constructor(page) {
-    this.setPage(page);
+    this.page = page;
+
+    // --- Common UI Elements ---
+    this.searchBox = page.locator('input[type="text"]').first();
+    this.addAssistantBtn = page.getByRole("button", { name: "Add Assistant" });
+    this.removeAssistantconfirmationBtn = page.getByRole("button", { name: "Remove" });
+
+    // --- Assistant Form Fields (Modal) ---
+    this.assistantName = page.locator("#assistantName");
+    this.category = page.locator("#category");
+    this.description = page.locator("#description");
+    this.instructions = page.locator("#instructions");
+    this.model = page.locator("#model");
+    this.sharedWith = page.locator("#shareWith");
+    this.addBtn = page.getByRole("button", { name: "Add", exact: true });
+    this.updateBtn = page.getByRole("button", { name: "Update", exact: true });
   }
 
-  setPage(page) {
-    this.page = page;
-    const factory = new PageFactory(page);
-    adminCenterLeftPanel = factory.createComponent("adminCenterLeftPanel");
-    this.searchBox = page.locator('input[type="text"]').first();
-    this.searchAssistantBtn = page.getByTestId("search-button-assistant-search");
-    this.removeAssistantconfirmationBtn = page.locator("button", { hasText: "Remove" });
-    this.addAssistantBtn = page.getByRole("button", { name: "Add Assistant" });
-    this.searchBtn = page.getByRole("button", { name: /search/i });
-    addAssistantPage = factory.createPage("addAssistantPage");
-    this.showHideBtn = page.getByRole("button", { name: "Show/Hide" });
-    this.selectAllBtn = page.getByRole("button", { name: "Select All" });
-    this.clearAllBtn = page.getByRole("button", { name: "Clear All" });
-    this.bulkModelUpdateBtn = page.getByRole("button", { name: "Bulk Model Update" });
-    this.itemsPerPage = page.locator("form input[type='text']").nth(3);
-    this.gotoPageTxtBox = page.locator("form input[type='text']").nth(2);
-    this.paginationArrowBtn = page.locator("button.btn.rounded-circle").nth(1);
+  // -------------------
+  // Assistant List Actions
+  // -------------------
+
+  async searchAssistant(assistantName) {
+    await this.searchBox.waitFor({ state: "visible" });
+    await this.searchBox.fill(assistantName);
+    await this.searchBox.press("Enter");
+    await this.page.waitForTimeout(2000);
+  }
+
+  async getFirstAssistantName() {
+    const name = await this.page.locator(".divTableRow:nth-of-type(1) div.divTableCell:nth-of-type(2)").textContent();
+    return name?.trim() || "";
+  }
+
+  async getAssistantRow(assistantName) {
+    return this.page.locator("div.divTableRow", { hasText: assistantName }).first();
+  }
+
+  async verifyAssistantFields(name, description, instruction) {
+    console.log(`Searching and opening edit modal for assistant: ${name}`);
+    await this.searchAssistant(name);
+
+    const row = await this.getAssistantRow(name);
+    await row.locator("i.fa-pen-to-square").click();
+
+    await this.assistantName.waitFor({ state: "visible" });
+
+    const rowName = (await this.assistantName.inputValue()).trim();
+    const rowDescription = (await this.description.inputValue()).trim();
+    const rowInstruction = (await this.instructions.inputValue()).trim();
+
+    if (rowName !== name.trim()) {
+      throw new Error(`Expected name "${name}", got "${rowName}"`);
+    }
+    if (rowDescription !== description.trim()) {
+      throw new Error(`Expected description "${description}", got "${rowDescription}"`);
+    }
+    if (rowInstruction !== instruction.trim()) {
+      throw new Error(`Expected instruction "${instruction}", got "${rowInstruction}"`);
+    }
+
+    await this.page.locator(".modal-content button.btn-close").click();
   }
 
   /**
-   * Deletes an assistant by navigating to the "Manage Assistants" page and searching for the assistant.
-   *
-   * @param {string} assistantName - The name of the assistant to delete.
-   * @returns {Promise<void>} A promise that resolves once the navigation and search are completed.
-   * @author Sean Mclemore
+   * Verifies that all fields in the edit modal for a given assistant are not null/empty
+   * @param {string} name - Assistant name to search and open
    */
-  async deleteAssistant(assistantName) {
-    console.log("Navigating to manage assistant page...");
-    await adminCenterLeftPanel.navigateToManageAssistantsUrl();
-    await this.searchAssistant(assistantName);
-    const teamCell = this.page
-      .locator(`div.divTableCell`, {
-        hasText: assistantName,
-      })
-      .first();
-    const row = teamCell.locator("..");
+  async verifyAssistantFieldsNotEmpty(name) {
+    console.log(`Verifying that fields for assistant "${name}" are not empty`);
+
+    // Open the edit modal
+    await this.searchAssistant(name);
+    const row = await this.getAssistantRow(name);
+    await row.locator("i.fa-pen-to-square").click();
+
+    await this.assistantName.waitFor({ state: "visible" });
+
+    // Get values
+    const assistantNameValue = (await this.assistantName.inputValue()).trim();
+    const categoryValue = (await this.category.inputValue()).trim();
+    const descriptionValue = (await this.description.inputValue()).trim();
+    const instructionsValue = (await this.instructions.inputValue()).trim();
+
+    // Assert not empty
+    if (!assistantNameValue) {
+      throw new Error("Assistant Name is empty");
+    }
+    if (!categoryValue) {
+      throw new Error("Category is empty");
+    }
+    if (!descriptionValue) {
+      throw new Error("Description is empty");
+    }
+    if (!instructionsValue) {
+      throw new Error("Instructions are empty");
+    }
+
+    console.log("All fields are populated for assistant:", name);
+
+    // Close modal
+    await this.page.locator(".modal-content button.btn-close").click();
+  }
+
+  async addAssistant(name, category, description, instruction, model, sharedWith, teams = []) {
+    console.log(`➕ Adding assistant: ${name}`);
+    await this.addAssistantBtn.click();
+
+    await this.assistantName.fill(name);
+    if (category) {
+      await this.category.selectOption(category);
+    }
+    if (description) {
+      await this.description.fill(description);
+    }
+    if (instruction) {
+      await this.instructions.fill(instruction);
+    }
+    if (model) {
+      await this.model.selectOption(model);
+    }
+    if (sharedWith) {
+      await this.sharedWith.selectOption(sharedWith);
+    }
+
+    for (const teamName of teams) {
+      const teamCheckbox = this.page.locator(`input#${teamName}`);
+      await teamCheckbox.waitFor({ state: "visible" });
+      await teamCheckbox.check();
+    }
+
+    await this.addBtn.click();
+    await this.addBtn.waitFor({ state: "hidden" });
+  }
+
+  async updateAssistant(name, newDescription, newInstruction, newModel) {
+    console.log(`Updating assistant: ${name}`);
+    await this.searchAssistant(name);
+
+    const row = await this.getAssistantRow(name);
+    await row.locator("i.fa-pen-to-square").click();
+
+    if (newDescription) {
+      await this.description.fill(newDescription);
+    }
+    if (newInstruction) {
+      await this.instructions.fill(newInstruction);
+    }
+    if (newModel) {
+      await this.model.selectOption(newModel);
+    }
+
+    await this.updateBtn.waitFor({ state: "visible" });
+    await this.updateBtn.click();
+    await this.updateBtn.waitFor({ state: "hidden" });
+  }
+
+  async deleteAssistant(name) {
+    console.log(`Deleting assistant: ${name}`);
+    await this.searchAssistant(name);
+    const row = await this.getAssistantRow(name);
     const deleteBtn = row.getByTestId("delete-assistant-icon");
     await deleteBtn.waitFor({ state: "visible" });
     await deleteBtn.click();
-    await this.removeAssistantconfirmationBtn.waitFor({ state: "visible" });
-    await this.removeAssistantconfirmationBtn.click();
-  }
 
-  async updateAssistant(assistantName, updatedDescription) {
-    console.log("Navigating to manage assistant page...");
-    await adminCenterLeftPanel.navigateToManageAssistantsUrl();
-    await this.searchAssistant(assistantName);
-    const teamCell = this.page.locator(`div.divTableCell`, {
-      hasText: assistantName,
-    });
-    const row = teamCell.locator("..");
-    const editBtn = row.locator("div.divTableCell i.fa-regular.fa-pen-to-square.icon-small");
-    await editBtn.waitFor({ state: "visible" });
-    await editBtn.click();
-
-    await addAssistantPage.description.waitFor({ state: "visible" });
-    await addAssistantPage.description.fill(updatedDescription);
-
-    await addAssistantPage.UpdateBtn.waitFor({ state: "visible" });
-    await addAssistantPage.UpdateBtn.click();
-    console.log("deleted: " + assistantName);
-  }
-
-  /**
-   * This method searches for an assistant by entering the assistant's name into a search box and pressing the Enter key.
-   * It performs the following actions:
-   * 1. Waits for the search box to become visible.
-   * 2. Fills the search box with the provided assistant name.
-   * 3. Simulates pressing the Enter key to initiate the search.
-   *
-   * @param {string} assistantName - The name of the assistant to search for.
-   * @returns {Promise<void>} A promise that resolves once the search is performed.
-   *
-   * @author Sean McLemore
-   */
-  async searchAssistant(assistantName) {
-    console.log("Search assistant: " + assistantName);
-    await this.page.waitForSelector('input[type="text"]', { state: "visible" });
-    await this.searchBox.waitFor({ state: "visible" });
-    await this.searchBox.fill("");
-    await this.searchBox.fill(assistantName);
-    await this.page.waitForTimeout(2000);
-    await this.searchBox.press("Enter");
-    await this.page.waitForTimeout(3000);
-  }
-
-  async addAssistant(assistantFieldsObj) {
-    console.log("Manage page: " + assistantFieldsObj.name);
-    await addAssistantPage.assistantName.fill(assistantFieldsObj.name);
-    await addAssistantPage.assistantName.press("Tab");
-
-    await addAssistantPage.category.selectOption(assistantFieldsObj.category);
-
-    await addAssistantPage.description.fill(assistantFieldsObj.description);
-    await addAssistantPage.instructions.fill(assistantFieldsObj.instruction);
-
-    if (assistantFieldsObj.model !== "") {
-      await addAssistantPage.model.selectOption(assistantFieldsObj.model);
-    }
-    addAssistantPage.sharedWith.waitFor({ state: "visible" });
-    addAssistantPage.sharedWith.selectOption(assistantFieldsObj.sharedWith);
-    console.log(assistantFieldsObj.teams);
-    if (assistantFieldsObj.teams.length !== 0) {
-      for (const teamName of assistantFieldsObj.teams) {
-        const teams = this.page.locator(`input#${teamName}`);
-        await teams.waitFor({ state: "visible", timeout: 5000 });
-        await teams.check({ trial: true });
-        await teams.check();
-      }
-    }
-
-    await addAssistantPage.addBtn.click();
-    await addAssistantPage.addBtn.waitFor({ state: "hidden" });
-    await this.searchBox.fill(assistantFieldsObj.name);
-    await this.searchBox.press("Enter");
+    // Confirm delete modal
+    const removeBtn = this.page.getByRole("button", { name: "Remove" });
+    await removeBtn.waitFor({ state: "visible" });
+    await removeBtn.click();
   }
 }

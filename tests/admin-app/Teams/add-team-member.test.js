@@ -1,77 +1,55 @@
 /**
- * @module Admin Center - Team - Add Team Member
+ * @module Admin Center - Teams - Add Team Member
  *
- * This module includes test cases of Add , Rename and Delete team member
+ * Refactored to use reusable methods for:
+ *  - Creating a new team
+ *  - Adding team members
+ *  - Validating members
+ *  - Deleting members (single and multiple)
+ *  - Cleaning up created teams
  *
- * The test suite includes:
- *
- * 1. **Setup**: Initializes a session, pages and components before each test.
- *
- * 2. **Test Cases Covered**:
- *    - **Team**: checks whether user is able to add , rename and delete team members functionalities
- *
- * @author Lalitha
+ * @author Sean McLemore
  */
 
 import { test } from "../../../fixtures/admin-center.fixture";
 
 test.describe(
-  "Admin center - Teams - Add Team Member module",
+  "Admin Center - Teams - Add Team Member",
   { tag: ["@feature=adminCenter-add-teams-members", "@adminCenterRegression"] },
-  async () => {
+  () => {
     const randomNum = Math.floor(Math.random() * 1000);
     const teamName = `QA-NewTeam${randomNum}`;
     const teamMembers = ["Bharathsimha Koneti", "Sean McLemore", "S. Lalitha ."];
 
-    test.beforeEach(async ({ adminTab, adminCenterLoginPage, adminCenterTeamPage, assert }) => {
+    // Reusable setup: login + create team + add members
+    test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, assert, adminTab }) => {
+      console.log("➡ Setting up test preconditions...");
+
       await adminCenterLoginPage.navigateToAdminLogin();
-
-      //Precondition - Add Team
-      await adminCenterTeamPage.addTeam(teamName);
-      const teamVerify = adminTab.locator("text=Team " + teamName + " created.");
-      await assert.assertElementVisible(teamVerify);
+      await adminCenterTeamPage.createTeamAndVerify(teamName, assert);
       await adminTab.reload();
-      const teamIsVisible = adminTab.getByText(teamName, { exact: true });
-      await assert.assertElementVisible(teamIsVisible);
-      console.log("Added team Test passed");
-
-      //HGPT - 401,115- Precondition - Add Team Member
       await adminCenterTeamPage.selectNewTeamName(teamName);
-      await adminCenterTeamPage.addTeamMemberButton();
-      await adminCenterTeamPage.addTeamMember(teamMembers);
-      const actualMembers = await adminCenterTeamPage.captureTeamNameFromTable();
-      console.log(actualMembers);
-      await assert.assertArrayContainsAllElements(actualMembers, teamMembers);
-      console.log("Added team members Test passed");
+      await adminCenterTeamPage.addMembersToTeam(teamName, teamMembers, assert);
+
+      console.log("Setup complete: team and members ready");
     });
 
-    test.afterEach(async ({ adminCenterTeamPage, adminTab, assert }) => {
-      //Precondition -HGPT -113- Delete Team
-      await adminCenterTeamPage.goBack();
-      await adminCenterTeamPage.selectNewTeamName(teamName);
-      await adminCenterTeamPage.deleteTeam(teamName);
-      const deleteVerify = adminTab.getByText(teamName + " was deleted.");
-      await assert.assertElementVisible(deleteVerify);
-      const teamNotVisible = adminTab.getByText(teamName, { exact: true });
-      await assert.assertElementNotVisible(teamNotVisible);
-      await adminTab.close();
+    // Cleanup after each test
+    test.afterEach(async ({ adminCenterTeamPage, assert }) => {
+      console.log("➡ Cleaning up created team...");
+      await adminCenterTeamPage.deleteTeamAndVerify(teamName, assert);
+      console.log("Cleanup complete");
     });
 
-    test("HGPT 117,111 - Delete Single and Multiple Team Members", async ({
-      adminCenterTeamPage,
-      adminTab,
-      assert,
-    }) => {
-      await adminCenterTeamPage.deleteMultipleTeamMember();
-      //Todo - need to handle alert
-      const deleteMembers = adminTab.getByText("(2) Members Deleted");
-      await assert.assertElementVisible(deleteMembers);
+    // Main test
+    test("HGPT 117,111 - Delete Single and Multiple Team Members", async ({ adminCenterTeamPage, assert }) => {
+      console.log("➡ Verifying multiple member deletion...");
+      await adminCenterTeamPage.deleteMultipleMembersAndVerify(assert);
 
-      //Delete Single Team Member"
-      const deletedMember = await adminCenterTeamPage.deleteSingleTeamMember();
-      //Todo - need to handle alert
-      const deleteMemberVerify = adminTab.getByText(`${deletedMember} was deleted.`);
-      await assert.assertElementVisible(deleteMemberVerify);
+      console.log("➡ Verifying single member deletion...");
+      await adminCenterTeamPage.deleteSingleMemberAndVerify(assert);
+
+      console.log("All member deletions verified successfully");
     });
   }
 );
