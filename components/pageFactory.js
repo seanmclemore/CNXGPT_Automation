@@ -23,6 +23,7 @@ import { VoiceworxCustomAppsPage } from "../pages/voiceworx/voiceworx-custom-app
 import { AdminCenterLeftPanel } from "./admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 import { AssistantLibrary } from "./assistant-library";
+import { PaginationComponent } from "./admin-center/pagination-component";
 
 const { ChatWindow } = require("./chat-window");
 
@@ -34,8 +35,8 @@ export class PageFactory {
   createComponent(type) {
     switch (type) {
       //TODO: Removing case "login"- will be refactored in separate pr
-      case "login":
-        return new CnxLoginPage(this.page);
+      //case "login":
+      //  return new CnxLoginPage(this.page);
       //cnxchat components:
       case "header":
         return new Header(this.page);
@@ -47,8 +48,11 @@ export class PageFactory {
         return new Prompt(this.page);
       case "chatWindow":
         return new ChatWindow(this.page);
+      //admin center components:
       case "adminCenterLeftPanel":
         return new AdminCenterLeftPanel(this.page);
+      case "adminCenterPagination":
+        return new PaginationComponent(this.page);
       //voiceworks components:
       case "voiceworxHeader":
         return new VoiceworxHeader(this.page);

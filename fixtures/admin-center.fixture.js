@@ -10,6 +10,7 @@ import { RedisCachePage } from "../pages/admin-center/redis-cache-page";
 import { AdminCenterLeftPanel } from "../components/admin-center/admin-center-left-panel";
 import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 import { AccessControlPage } from "../pages/admin-center/access-control-page";
+import { PaginationComponent } from "../components/admin-center/pagination-component";
 
 export const test = base.extend({
   adminTab: async ({ page }, use) => {
@@ -55,5 +56,9 @@ export const test = base.extend({
   accessControlPage: async ({ adminTab }, use) => {
     const accessControlPage = new AccessControlPage(adminTab);
     await use(accessControlPage);
+  },
+  paginationComponent: async ({ adminTab }, use) => {
+    const paginationComponent = new PaginationComponent(adminTab);
+    await use(paginationComponent);
   },
 });

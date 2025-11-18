@@ -49,6 +49,27 @@ test.describe(
       });
     });
 
+    test("IXHS-3400: Owners field should not remove middle characters on fast typing", async ({
+      manageAssistantPage,
+      assert,
+    }) => {
+      const result = await manageAssistantPage.testFastTyping(assistantName, "#owners", "abcdefghijklmnop");
+
+      await assert.assertEquals(
+        result.actual,
+        result.expected,
+        "Owners input should keep all characters while typing fast"
+      );
+    });
+
+    test("IXHS-3401: Instructions field jumps to bottom when typing fast", async ({ manageAssistantPage, assert }) => {
+      const result = await manageAssistantPage.testFastTyping(assistantName, "#instructions", "abcdefghijklmnop");
+      await assert.assertEquals(
+        result.actual,
+        result.expected,
+        "Instructions field should retain all typed characters without jumping"
+      );
+    });
     test("IXHS-3377: Verify all fields populated in edit modal for first assistant", async ({
       manageAssistantPage,
     }) => {

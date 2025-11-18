@@ -1,4 +1,5 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
+import { PaginationComponent } from "../../components/admin-center/pagination-component";
 
 /**
  * @module TeamAssistants
@@ -20,6 +21,22 @@ export class TeamAssistantsPage {
     this.modalClose = page.locator('div.modal-footer button:has-text("Close")');
     this.btnGoBack = page.locator('button:has-text("Go Back")');
     this.teamAssistantsTitle = page.locator("div.pageTitle", { hasText: "Team Assistants" });
+
+    // Pagination selectors (functions returning locators) — mirrors Teams page pattern
+    this.paginationSelectors = {
+      nextButton: (page) => page.getByTestId("next-button-team-assistants-selection-pagination"),
+      prevButton: (page) => page.getByTestId("go-previous-page-button-team-assistants-selection-pagination"),
+      firstButton: (page) => page.getByTestId("go-first-page-button-team-assistants-selection-pagination"),
+      lastButton: (page) => page.getByTestId("last-page-button-team-assistants-selection-pagination"),
+      currentPageNumber: (page) => () => page.locator("li.page-item.active > button.page-link"),
+      goToPageInput: (page) => page.getByTestId("go-to-page-button-team-assistants-selection-pagination"),
+      itemsPerPageInput: (page) => page.getByTestId("change-page-size-selection-team-assistants-selection-pagination"),
+      updateItemsPerPageBtn: (page) => page.getByTestId("update-page-size-button-team-assistants-selection-pagination"),
+      pageButtons: (page) => page.getByTestId(/^go-to-page-button-team-assistants-selection-pagination-/),
+    };
+
+    // lazy init for PaginationComponent (same pattern as Teams page)
+    this.pagination = null;
   }
 
   /**
@@ -262,5 +279,103 @@ export class TeamAssistantsPage {
       console.error(`Error counting rows for ${tabName}:`, error);
       return 0;
     }
+  }
+  /* -------------------------
+   * Pagination wrapper methods (mirror Teams page exactly)
+   * ------------------------- */
+
+  /**
+   * Use pagination to go to a specific page
+   * @param {number} pageNumber
+   */
+  async goToPage(pageNumber) {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToPage(pageNumber);
+  }
+
+  /**
+   * Go to next page using pagination
+   */
+  async nextPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToNextPage();
+  }
+
+  /**
+   * Returns the currently active page number (reads page button text)
+   * @returns {number|null}
+   */
+  async getCurrentPageNumber() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getCurrentPageNumber();
+  }
+
+  /**
+   * Go to previous page using pagination
+   */
+  async prevPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToPreviousPage();
+  }
+
+  /**
+   * Go to first page using pagination
+   */
+  async goToFirstPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToFirstPage();
+  }
+
+  /**
+   * Go to last page using pagination
+   */
+  async goToLastPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToLastPage();
+  }
+
+  /**
+   * Return number of pagination buttons (total pages)
+   * @returns {number}
+   */
+  async getTotalPages() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getTotalPages();
+  }
+
+  /**
+   * Return the items-per-page value in the input box
+   * @returns {number}
+   */
+  async getItemsPerPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getItemsPerPage();
+  }
+
+  /**
+   * Change items per page using pagination component
+   * @param {number} count
+   */
+  async changeItemsPerPage(count) {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.changeItemsPerPage(count);
   }
 }

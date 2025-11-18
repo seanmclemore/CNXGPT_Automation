@@ -1,5 +1,6 @@
 import { waitForLoader } from "../../utils/admin-center-helper";
 import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
+import { PaginationComponent } from "../../components/admin-center/pagination-component";
 
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
@@ -39,6 +40,22 @@ export class AdminCenterTeamPage {
     this.addTeamMemberssearchIcon = page.getByTestId("member-search-button");
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
+
+    // Pagination selectors for this page
+    this.paginationSelectors = {
+      nextButton: (page) => page.getByTestId("next-button-team-selection-pagination"),
+      prevButton: (page) => page.getByTestId("go-previous-page-button-team-selection-pagination"),
+      firstButton: (page) => page.getByTestId("go-first-page-button-team-selection-pagination"),
+      lastButton: (page) => page.getByTestId("last-page-button-team-selection-pagination"),
+      currentPageNumber: (page) => () => page.locator("li.page-item.active > button.page-link"),
+      goToPageInput: (page) => page.getByTestId("go-to-page-button-team-selection-pagination"),
+      itemsPerPageInput: (page) => page.getByTestId("change-page-size-selection-team-selection-pagination"),
+      updateItemsPerPageBtn: (page) => page.getByTestId("update-page-size-button-team-selection-pagination"),
+      pageButtons: (page) => page.getByTestId(/^go-to-page-button-team-selection-pagination-/),
+    };
+
+    // Lazy initialization
+    this.pagination = null;
   }
 
   // ========= Private helpers =========
@@ -55,7 +72,11 @@ export class AdminCenterTeamPage {
   }
 
   // ========= Core methods =========
-
+  /**
+   * Creates a new team and verifies its creation.
+   * @param {string} teamName
+   * @param {any} assert
+   */
   async createTeamAndVerify(teamName, assert) {
     console.log(`➡ Creating new team: ${teamName}`);
     await this.addTeam(teamName);
@@ -66,10 +87,14 @@ export class AdminCenterTeamPage {
     await assert.assertElementVisible(teamVisible);
     console.log("Team created successfully");
   }
-
+  /**
+   * Adds members to a team and verifies they were added.
+   * @param {string} teamName
+   * @param {string[]} members
+   * @param {any} assert
+   */
   async addMembersToTeam(teamName, members, assert) {
     console.log(`➡ Adding members to ${teamName}`);
-    // await this.selectNewTeamName(teamName);
     await this.addTeamMemberButton();
     await this.addTeamMember(members);
 
@@ -78,6 +103,11 @@ export class AdminCenterTeamPage {
     console.log("Team members added successfully");
   }
 
+  /**
+   * Deletes a team and verifies deletion.
+   * @param {string} teamName
+   * @param {any} assert
+   */
   async deleteTeamAndVerify(teamName, assert) {
     await this.goBack();
     await this.selectNewTeamName(teamName);
@@ -88,6 +118,10 @@ export class AdminCenterTeamPage {
     console.log(`Team '${teamName}' deleted successfully`);
   }
 
+  /**
+   * Deletes multiple members and verifies deletion.
+   * @param {any} assert
+   */
   async deleteMultipleMembersAndVerify(assert) {
     await this.deleteMultipleTeamMember();
     const toast = this.page.getByText("(2) Members Deleted");
@@ -95,6 +129,10 @@ export class AdminCenterTeamPage {
     console.log("Multiple members deleted");
   }
 
+  /**
+   * Deletes a single member and verifies deletion.
+   * @param {any} assert
+   */
   async deleteSingleMemberAndVerify(assert) {
     const deletedMember = await this.deleteSingleTeamMember();
     const toast = this.page.getByText(`${deletedMember} was deleted.`);
@@ -102,6 +140,10 @@ export class AdminCenterTeamPage {
     console.log(`Member '${deletedMember}' deleted successfully`);
   }
 
+  /**
+   * Adds a team using the UI.
+   * @param {string} teamName
+   */
   async addTeam(teamName) {
     console.log("entered add team method");
     await this.addteamBtn.click();
@@ -110,6 +152,9 @@ export class AdminCenterTeamPage {
     await this.createTeamBtn.click();
   }
 
+  /**
+   * Navigates back in Teams page.
+   */
   async goBack() {
     await this.goBackBtn.click();
   }
@@ -200,6 +245,10 @@ export class AdminCenterTeamPage {
     }
   }
 
+  /**
+   * Selects a team by name from the table.
+   * @param {string} teamName
+   */
   async selectNewTeamName(teamName) {
     try {
       // Step 1: Use search bar to locate the team first
@@ -250,6 +299,10 @@ export class AdminCenterTeamPage {
     }
   }
 
+  /**
+   * Renames a team
+   * @param {string} renameTeam
+   */
   async editTeam(renameTeam) {
     try {
       await this.renameBtn.click();
@@ -261,6 +314,10 @@ export class AdminCenterTeamPage {
     }
   }
 
+  /**
+   * Deletes a team by clicking Delete button and Confirm.
+   * @param {string} teamName
+   */
   async deleteTeam(teamName) {
     try {
       await this.deleteBtn.click();
@@ -295,14 +352,14 @@ export class AdminCenterTeamPage {
     const toastLocator = this.page.locator('div.toast-body:has-text("added")');
     try {
       await toastLocator.first().waitFor({ state: "visible", timeout: 5000 });
-      console.log("✅ Toast appeared after adding members");
+      console.log("Toast appeared after adding members");
     } catch {
-      console.warn("⚠️ No toast appeared after clicking Add");
+      console.warn("No toast appeared after clicking Add");
     }
 
     await closeAllToasts(this.page);
 
-    console.log("✅ Added all members and closed all popups:", memberList);
+    console.log("Added all members and closed all popups:", memberList);
   }
 
   async captureTeamNameFromTable() {
@@ -328,6 +385,12 @@ export class AdminCenterTeamPage {
 
   // ========= Pagination & Table methods =========
 
+  /**
+   * Checks pagination behavior and returns the row count after clicking a button.
+   * @param {import('@playwright/test').Page} page - The Playwright page object.
+   * @param {string} buttonSelector - Selector for the pagination button to click.
+   * @returns {Promise<{finalCount: number}>} Object containing final row count.
+   */
   async checkPaginationAndGetRowCount(page, buttonSelector) {
     try {
       const buttonToClick = page.locator(buttonSelector);
@@ -521,8 +584,113 @@ export class AdminCenterTeamPage {
     });
     return await button.isVisible();
   }
+
+  //-------- Pagination Component Getter ---------
+
+  /**
+   * Use pagination to go to a specific page
+   * @param {number} pageNumber
+   */
+  async goToPage(pageNumber) {
+    // Lazy initialization check
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToPage(pageNumber);
+  }
+
+  /**
+   * Go to next page using pagination
+   */
+  async nextPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToNextPage();
+  }
+
+  /**
+   * Get the current active page number from pagination.
+   * @returns {Promise<number>} Current page number.
+   */
+  async getCurrentPageNumber() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getCurrentPageNumber();
+  }
+
+  /**
+   * Go to previous page using pagination
+   */
+  async prevPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToPreviousPage();
+  }
+
+  /**
+   * Navigate to the first page using pagination.
+   */
+  async goToFirstPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToFirstPage();
+  }
+
+  /**
+   * Navigate to the last page using pagination.
+   */
+  async goToLastPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.goToLastPage();
+  }
+  /**
+   * Get the total number of pages available in the table.
+   * @returns {Promise<number>} Total number of pages.
+   */
+  async getTotalPages() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getTotalPages();
+  }
+
+  /**
+   * Get the current items per page setting from pagination.
+   * @returns {Promise<number>} Number of items displayed per page.
+   */
+  async getItemsPerPage() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getItemsPerPage();
+  }
+
+  /**
+   * Change items per page using pagination
+   * @param {number} count
+   */
+  async changeItemsPerPage(count) {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    await this.pagination.changeItemsPerPage(count);
+  }
 }
 
+/**
+ * Closes all visible toast notifications on the page.
+ * Loops through all active toasts and clicks their close buttons if visible,
+ * waiting for each toast to disappear before moving to the next.
+ *
+ * @param {import('@playwright/test').Page} page - The Playwright page object where toasts appear.
+ * @returns {Promise<void>}
+ */
 export async function closeAllToasts(page) {
   let toasts = page.locator("div.toast.show");
   let count = await toasts.count();

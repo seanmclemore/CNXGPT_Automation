@@ -1,3 +1,5 @@
+import { PaginationComponent } from "../../components/admin-center/pagination-component";
+
 export class ManageAssistantsPage {
   /**
    * @param {import('@playwright/test').Page} page
@@ -19,6 +21,22 @@ export class ManageAssistantsPage {
     this.sharedWith = page.locator("#shareWith");
     this.addBtn = page.getByRole("button", { name: "Add", exact: true });
     this.updateBtn = page.getByRole("button", { name: "Update", exact: true });
+
+    // --- Pagination Selectors
+    this.paginationSelectors = {
+      nextButton: (page) => page.getByTestId("next-button-manage-assistants-pagination"),
+      prevButton: (page) => page.getByTestId("go-previous-page-button-manage-assistants-pagination"),
+      firstButton: (page) => page.getByTestId("go-first-page-button-manage-assistants-pagination"),
+      lastButton: (page) => page.getByTestId("last-page-button-manage-assistants-pagination"),
+      currentPageNumber: (page) => () => page.locator("li.page-item.active > button.page-link"),
+      goToPageInput: (page) => page.getByTestId("go-to-page-button-manage-assistants-pagination"),
+      itemsPerPageInput: (page) => page.getByTestId("change-page-size-selection-manage-assistants-pagination"),
+      updateItemsPerPageBtn: (page) => page.getByTestId("update-page-size-button-manage-assistants-pagination"),
+      pageButtons: (page) => page.getByTestId(/^go-to-page-button-manage-assistants-pagination-/),
+    };
+
+    // lazy init for PaginationComponent
+    this.pagination = null;
   }
 
   // -------------------
@@ -160,6 +178,35 @@ export class ManageAssistantsPage {
     await this.updateBtn.waitFor({ state: "hidden" });
   }
 
+  /**
+   * Test fast typing for any input field in the Edit Assistant modal
+   * @param {string} assistantName - Name of the assistant to edit
+   * @param {string} fieldSelector - CSS selector of the input field
+   * @param {string} text - Text to type fast
+   * @returns {object} - { expected, actual }
+   */
+  async testFastTyping(assistantName, fieldSelector, text) {
+    // Open the edit modal
+    await this.searchAssistant(assistantName);
+
+    const row = await this.getAssistantRow(assistantName);
+    await row.locator("i.fa-pen-to-square").click();
+
+    // Create the locator for the specific field
+    const inputField = this.page.locator(fieldSelector);
+    await inputField.waitFor({ state: "visible" });
+    await inputField.fill("");
+    // Type fast
+    for (const char of text) {
+      await inputField.type(char, { delay: 10 });
+    }
+
+    // Get the final value typed
+    const finalValue = await inputField.inputValue();
+
+    return { expected: text, actual: finalValue };
+  }
+
   async deleteAssistant(name) {
     console.log(`Deleting assistant: ${name}`);
     await this.searchAssistant(name);
@@ -172,5 +219,58 @@ export class ManageAssistantsPage {
     const removeBtn = this.page.getByRole("button", { name: "Remove" });
     await removeBtn.waitFor({ state: "visible" });
     await removeBtn.click();
+  }
+
+  // ===========================
+  // Pagination Methods
+  // ===========================
+  getPagination() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return this.pagination;
+  }
+
+  async goToPage(pageNumber) {
+    await this.getPagination().goToPage(pageNumber);
+  }
+
+  async nextPage() {
+    await this.getPagination().goToNextPage();
+  }
+
+  async prevPage() {
+    await this.getPagination().goToPreviousPage();
+  }
+
+  async goToFirstPage() {
+    await this.getPagination().goToFirstPage();
+  }
+
+  async goToLastPage() {
+    await this.getPagination().goToLastPage();
+  }
+
+  async getCurrentPageNumber() {
+    if (!this.pagination) {
+      this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
+    }
+    return await this.pagination.getCurrentPageNumber();
+  }
+
+  async getTotalPages() {
+    return await this.getPagination().getTotalPages();
+  }
+
+  async getItemsPerPage() {
+    return await this.getPagination().getItemsPerPage();
+  }
+
+  async changeItemsPerPage(count) {
+    await this.getPagination().changeItemsPerPage(count);
+  }
+
+  async getCurrentRowCount() {
+    return await this.page.locator("div.divTableBody > div.divTableRow").count();
   }
 }
