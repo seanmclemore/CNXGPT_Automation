@@ -25,6 +25,7 @@ export class AssertionsHelper {
    * @param {Array<string>} groupFiles - An array of filenames to be uploaded.
    * @param {string} assistantName - The name of the assistant or the entity managing the file upload.
    * @param uploadBtn
+   * @param expectedMsg
    * @throws {Error} Throws an error if there are any soft assertion failures after the uploads are completed.
    *@author Sean Mclemore
    */
@@ -32,7 +33,7 @@ export class AssertionsHelper {
     groupFiles,
     assistantName,
     uploadBtn,
-    expectedMsg = "File uploaded and processed successfully"
+    expectedMsg = "uploaded and processed successfully"
   ) {
     const uploadingPopup = this.page.locator(`div.whitespace-pre-wrap.text-left:has-text("${expectedMsg}")`);
     await assistantLibrary.editAssistant(assistantName);

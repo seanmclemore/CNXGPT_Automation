@@ -12,7 +12,8 @@ export class Header {
   setPage(page) {
     this.page = page;
     this.comboboxButton = page.getByRole("combobox", { name: "assistant" });
-    this.presetBtn = page.locator("#shadcn-button");
+    this.presetBtn = page.getByTestId("options-button");
+    this.preseClearAlltBtn = page.getByTestId("presets-clear-all");
     this.savePresetBtn = page.locator("button", { hasText: "Save As Preset" });
     this.presetName = page.locator("#chatGpt");
     this.saveBtn = page.getByRole("button", { name: "Save", exact: true });
@@ -83,12 +84,37 @@ export class Header {
    * @author Sean McLemore
    */
   async deletePreset() {
+    const locator = this.page.getByTestId("new-conversation-button");
+    await this.waitAndClick(locator);
     await this.waitAndClick(this.presetListBtn);
     await this.waitAndClick(this.presetClearBtn);
     await this.waitAndClick(this.presetClearConfirmBtn);
     await this.presetDeleteMsg.waitFor({ state: "visible" });
   }
 
+  async clearAllPreset() {
+    console.log("Opening preset menu...");
+    const newChatBtn = this.page.getByTestId("new-conversation-button");
+    await newChatBtn.waitFor({ state: "visible" });
+    await newChatBtn.click();
+
+    console.log("Opening preset list...");
+    await this.presetListBtn.waitFor({ state: "visible" });
+    await this.presetListBtn.click();
+
+    console.log("Clicking Clear All...");
+    await this.preseClearAlltBtn.waitFor({ state: "visible" });
+    await this.preseClearAlltBtn.click();
+
+    console.log("Confirming deletion...");
+    await this.presetClearConfirmBtn.waitFor({ state: "visible" });
+    await this.presetClearConfirmBtn.click();
+
+    console.log("Preset confirmation successful, closing modal...");
+    await this.page.keyboard.press("Escape");
+    await this.page.waitForTimeout(500);
+    console.log("All presets cleared");
+  }
   /**
    * Edits the name of an existing preset and waits for the success message to appear.
    * @param presetName - The current name of the preset to edit.
@@ -163,5 +189,63 @@ export class Header {
   async verifyStarIconIsVisible() {
     const locator = this.page.getByTestId("new-conversation-button");
     return await verifyElementPresence(locator);
+  }
+
+  async setTonePreset(presetName, assistantName, instructions) {
+    // Delete existing preset if any
+    try {
+      await this.clearAllPreset();
+      console.log("Existing preset cleared.");
+    } catch {
+      console.log("No existing preset to delete.");
+    }
+
+    // Open the Save Preset modal
+    await this.presetBtn.waitFor({ state: "visible" });
+    await this.presetBtn.waitFor({ state: "attached" });
+    await this.presetBtn.click();
+
+    // Select assistant
+    await this.selectAssistantInPreset(assistantName);
+
+    // Set instructions if provided
+    if (instructions) {
+      await this.setPresetInstructions(instructions);
+    }
+
+    // Save preset
+    await this.waitAndClick(this.savePresetBtn);
+    await this.typeInField(this.presetName, presetName);
+    await this.waitAndClick(this.saveBtn);
+
+    await validateAlertMessage(this.page, "Saved!");
+    console.log(`Preset '${presetName}' saved with assistant '${assistantName}', instructions: '${instructions}'`);
+  }
+
+  /** Helper method to select assistant in preset modal */
+  async selectAssistantInPreset(assistantName) {
+    const dropdown = this.page.locator('[data-testid="select-dropdown-button"]');
+    await dropdown.waitFor({ state: "visible" });
+    await dropdown.click();
+
+    const input = this.page.locator('input[placeholder="Search model by name"]');
+    await input.waitFor({ state: "visible" });
+    await input.fill(assistantName);
+
+    const result = this.page.locator(`li:has-text("${assistantName}")`).first();
+    await result.waitFor({ state: "visible" });
+    await result.click();
+
+    console.log(`Selected assistant: ${assistantName}`);
+    // Press Escape to close dropdown and focus on instructions
+    await this.page.keyboard.press("Escape");
+  }
+
+  /** Helper method to set instructions */
+  async setPresetInstructions(instructions) {
+    const field = this.page.locator("#promptPrefix");
+    await field.waitFor({ state: "visible" });
+    await field.fill(instructions);
+    console.log(`Instructions set: ${instructions}`);
   }
 }

@@ -172,6 +172,7 @@ const fileTestArray = [
   },
 ];
 const individualFile = fileTestArray[0];
+//TODO: Create new assistants before running the tests and delete them after all tests are done.
 test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.navigateToLogin();

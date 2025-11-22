@@ -175,6 +175,16 @@ export class Assertions {
     }
   }
 
+  async assertFalse(condition, message = "Assertion failed.") {
+    try {
+      expect(condition).toBe(false); // Use expect to check if the condition is true
+      console.log("Assertion passed: The condition is false.");
+    } catch (error) {
+      console.error(message);
+      console.error(error);
+      throw new Error(message); // Re-throw the error with a custom message
+    }
+  }
   /**
    * Assert that the actual text content contains the expected substring
    * @param {boolean} expectedValue - The expectedValue to be checked.

@@ -18,6 +18,9 @@ export class AssistantLibrary {
    */
   async selectAssistantFromLibrary(assistantName) {
     await this.page.waitForLoadState("domcontentloaded");
+    const assistantLibraryBtn = this.page.getByTestId("home-button");
+    await assistantLibraryBtn.waitFor({ state: "visible" });
+    await assistantLibraryBtn.click();
     await this.page
       .locator("div.flex.w-full.justify-between.self-start section h3", {
         hasText: assistantName,
