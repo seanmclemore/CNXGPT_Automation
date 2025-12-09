@@ -64,9 +64,87 @@ function transformRows(excelData) {
   });
 }
 
+/**
+ * Extracts ALL rows from a table using a cell map.
+ * @param {object} pageObj - Page Object (accessControlPage, analyticsPage, etc)
+ * @param {number} tableIndex - Which table to read (0 or 1)
+ * @param cellMap
+ * @returns {Promise<Array<object>>}
+ */
+// excel-helper-utils.js
+async function getAllRowsFromUI(pageObj, tableIndex = 0, cellMap) {
+  const page = pageObj.page;
+  await page.waitForSelector("div.divTable", { state: "attached", timeout: 15000 });
+
+  const table = page.locator("div.divTable").nth(tableIndex);
+  const rows = table.locator("div.divTableBody > div.divTableRow");
+  const rowCount = await rows.count();
+
+  const results = [];
+
+  for (let r = 0; r < rowCount; r++) {
+    const row = rows.nth(r);
+    const cells = await row.locator(":scope > div.divTableCell").all();
+    const rowData = {};
+
+    for (const key in cellMap) {
+      const index = cellMap[key];
+      rowData[key] = cells[index] ? (await cells[index].textContent())?.trim() || "" : "";
+    }
+    results.push(rowData);
+  }
+
+  return results;
+}
+
+async function compareTableWithExcel({ pageObj, exportBtnLocator, page, assert, cellMap, tableIndex = 0 }) {
+  const utils = require("./excel-helper-utils");
+
+  const uiRows = await utils.getAllRowsFromUI(pageObj, tableIndex, cellMap);
+
+  const [download] = await Promise.all([page.waitForEvent("download"), exportBtnLocator.click()]);
+
+  const filePath = await utils.DownloadUtils.save(download);
+  await assert.assertIsTruthy(fs.existsSync(filePath), "Export file exists");
+
+  const excelDataRaw = utils.ExcelUtils.read(filePath);
+  const excelData = utils.ExcelUtils.transformRows(excelDataRaw);
+
+  for (let i = 0; i < uiRows.length; i++) {
+    const uiRow = uiRows[i];
+    const excelRow = excelData[i];
+
+    for (const key in cellMap) {
+      const uiValue = normalize(uiRow[key]);
+      const excelValue = normalize(excelRow[key]);
+
+      if (uiValue !== excelValue) {
+        console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        console.log(`❌ MISMATCH at Row ${i}, Column "${key}"`);
+        console.log("UI value:     ", uiValue);
+        console.log("Excel value:  ", excelValue);
+        console.log("Full UI row:  ", JSON.stringify(uiRow, null, 2));
+        console.log("Full XL row:  ", JSON.stringify(excelRow, null, 2));
+        console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+        await assert.assertIsTruthy(false, `Row ${i} column ${key} mismatch`);
+      }
+    }
+  }
+}
+
+function normalize(value) {
+  if (!value) {
+    return "";
+  }
+  return value.toString().replace(/,/g, "").trim();
+}
+
 module.exports = {
+  getAllRowsFromUI,
+  compareTableWithExcel,
   DownloadUtils: { save: saveDownload, ensureDir, clearDir },
-  ExcelUtils: { read: readExcel, serialToDate, transformRows },
+  ExcelUtils: { read: readExcel, transformRows },
   SUPER_ADMIN_CELL_MAP,
   ORG_ADMIN_CELL_MAP,
 };

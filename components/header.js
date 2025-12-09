@@ -28,6 +28,7 @@ export class Header {
     this.exportShareBtn = page.locator("#export-share");
     this.exportBtn = page.getByRole("button", { name: "Export" });
     this.createAssistantBtn = page.getByRole("button", { name: "Create Assistant", exact: true });
+    this.tokenIndicator = page.getByTestId("token-indicator");
   }
 
   /**
@@ -247,5 +248,10 @@ export class Header {
     await field.waitFor({ state: "visible" });
     await field.fill(instructions);
     console.log(`Instructions set: ${instructions}`);
+  }
+
+  async getTokenValue() {
+    const valueText = await this.tokenIndicator.innerText();
+    return parseInt(valueText.replace("%", "").trim(), 10);
   }
 }

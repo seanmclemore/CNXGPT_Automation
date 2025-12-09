@@ -420,4 +420,8 @@ export class Assertions {
       throw new Error(message || defaultMessage);
     }
   }
+
+  async assertFail(message) {
+    throw new Error(message || "Assertion failed");
+  }
 }

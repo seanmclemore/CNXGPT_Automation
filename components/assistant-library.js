@@ -18,7 +18,7 @@ export class AssistantLibrary {
    */
   async selectAssistantFromLibrary(assistantName) {
     await this.page.waitForLoadState("domcontentloaded");
-    const assistantLibraryBtn = this.page.getByTestId("home-button");
+    const assistantLibraryBtn = this.page.getByTestId("home-button").first();
     await assistantLibraryBtn.waitFor({ state: "visible" });
     await assistantLibraryBtn.click();
     await this.page
