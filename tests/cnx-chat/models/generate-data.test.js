@@ -49,7 +49,7 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"],
 
     // Test Case HGPT-344
     test(
-      `Generate JSON Data ${assistant}`,
+      `IXHS-344: Generate JSON Data ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async ({ chatWindow, assert }, testInfo) => {
         console.log(`Retry attempt #${testInfo.retry} for ${assistant}`);

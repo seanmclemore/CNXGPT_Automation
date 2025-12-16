@@ -57,7 +57,7 @@ test.describe(
     });
 
     test(
-      "Create new private assistant using manage assistant page",
+      "IXHS-2015: Create new private assistant using manage assistant page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ manageAssistantPage }) => {
         assistantFieldsObj = {

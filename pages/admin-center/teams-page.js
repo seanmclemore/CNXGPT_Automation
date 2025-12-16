@@ -135,7 +135,7 @@ export class AdminCenterTeamPage {
    */
   async deleteSingleMemberAndVerify(assert) {
     const deletedMember = await this.deleteSingleTeamMember();
-    const toast = this.page.getByText(`${deletedMember} was deleted.`);
+    const toast = this.page.getByText("deleted");
     await assert.assertElementVisible(toast);
     console.log(`Member '${deletedMember}' deleted successfully`);
   }

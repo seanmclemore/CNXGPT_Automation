@@ -7,7 +7,7 @@ test.describe("Preconfigured assistant Tests", { tag: ["@feature=other-tests", "
   });
 
   test(
-    "Select preconfigured assistant  @testCoverage",
+    "IXHS-370: Select preconfigured assistant  @testCoverage",
     { tag: ["@cnxchatSmoke", "@productionSmoke"] },
     async ({ chatWindow, assert }) => {
       console.log(`Running test: ${test.info().title}`);

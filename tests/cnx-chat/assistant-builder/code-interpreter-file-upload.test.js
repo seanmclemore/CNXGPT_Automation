@@ -33,7 +33,7 @@ addFiles(group5);
 addFiles(group6);
 
 // Merge single smoke file tags
-addFiles([singleSmoke], ["@cnxchatSmoke", "@cnxchatRegression"]);
+addFiles([singleSmoke], ["@cnxchatSmoke", "@fileUpload", "@cnxchatRegression"]);
 
 // Convert to array of definitions
 const fileTests = Array.from(fileTagMap.entries()).map(([file, tagSet]) => ({

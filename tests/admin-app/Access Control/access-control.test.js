@@ -32,7 +32,7 @@ test.describe(
 
     test.beforeEach(async ({ adminCenterLeftPanel, adminCenterLoginPage }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
-      await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link");
+      await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link", "Access Control");
     });
 
     test.afterEach(async ({ adminTab }) => {

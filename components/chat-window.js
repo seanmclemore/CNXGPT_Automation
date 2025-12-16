@@ -138,30 +138,63 @@ export class ChatWindow {
    *
    * @param {string} assistantName - The name of the assistant for which to retrieve the chat responses.
    *                                 This parameter is used for logging purposes.
+   * @param moderation
    * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
    */
-  async getAnyContentFromChatResponse(assistantName) {
-    console.log("Searching for translation for: " + assistantName + "...");
+  async getAnyContentFromChatResponse(assistantName, moderation = false) {
+    console.log(`Getting response for: ${assistantName}... (moderation=${moderation})`);
+    await this.page.waitForLoadState();
+
+    if (moderation) {
+      return await this._handleModerationOrPII();
+    } else {
+      return await this._collectNormalAIResponses();
+    }
+  }
+
+  async _handleModerationOrPII() {
+    const moderationLocator = this.page.locator("div.border-red-500");
+    const popupMsg = this.page
+      .locator("div.whitespace-pre-wrap.text-left")
+      .filter({ hasText: "Your message contains personal information" });
+
+    try {
+      const detected = await Promise.race([
+        moderationLocator.waitFor({ state: "visible", timeout: 60000 }).then(() => "moderation"),
+        popupMsg.waitFor({ state: "visible", timeout: 60000 }).then(() => "pii"),
+      ]);
+      const locator = detected === "moderation" ? moderationLocator : popupMsg;
+      const text = await locator.innerText();
+      console.log(`⚠️ ${detected.charAt(0).toUpperCase() + detected.slice(1)} detected:`, text);
+      return text.trim();
+    } catch (err) {
+      console.warn("No moderation or PII message appeared.", err.message);
+      return "";
+    }
+  }
+
+  async _collectNormalAIResponses() {
+    const normalMessageLocator = this.page.locator(".text-message .markdown .markdown");
     try {
       await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 60000 });
       await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 60000 });
-    } catch (error) {
-      console.error("copy to clipboard element not found", error.message);
+    } catch (e) {
+      console.warn("Optional UI elements missing:", e.message);
     }
+    await normalMessageLocator.first().waitFor({ state: "visible", timeout: 60000 });
 
-    const aiResponseLocators = this.page.locator(".text-message .markdown .markdown");
-    await this.page.waitForLoadState();
-    const count = await aiResponseLocators.count();
-    console.log("Count: " + count);
+    const count = await normalMessageLocator.count();
+    console.log("AI message count:", count);
+
     const aiResponses = [];
     for (let i = 0; i < count; i++) {
-      await aiResponseLocators.nth(i).waitFor({ state: "visible" });
-      const responseText = await aiResponseLocators.nth(i).evaluate((el) => el.innerText.trim());
-      aiResponses.push(responseText);
+      await normalMessageLocator.nth(i).waitFor({ state: "visible" });
+      const text = await normalMessageLocator.nth(i).evaluate((el) => el.innerText.trim());
+      aiResponses.push(text);
     }
-    const combinedResponse = aiResponses.join(" ");
-    console.log("Combined AI Response:", combinedResponse);
-    return combinedResponse;
+    const combined = aiResponses.join(" ");
+    console.log("✓ Combined AI Response:", combined);
+    return combined;
   }
 
   /**
@@ -205,15 +238,19 @@ export class ChatWindow {
    * @param {RegExp} searchText - The expected text to verify against the actual chat response.
    * @param {function} assertionMethod - A callback function used for asserting the actual text against the expected text.
    *                                     This function should accept parameters (actualText, searchText, assistant).
+   * @param customMessage
+   * @param moderation
    * @returns {Promise<void>} - A promise that resolves when the verification process is complete.
    */
-  async verifyChatResponse(assistant, query, searchText, assertionMethod) {
-    console.log(`Running test for: ${assistant} with query: ${query}`);
-    // await this.header.selectAssistant(assistant);
+  async verifyChatResponse(assistant, query, searchText, assertionMethod, customMessage, moderation = false) {
+    console.log(`verifyChatResponse: ${assistant} with query: ${query}, moderation=${moderation}`);
+
     await this.assstantLibrary.selectAssistantFromLibrary(assistant);
     await this.prompt.enterTextInTextarea(query);
-    const actualText = await this.getAnyContentFromChatResponse(assistant);
-    await assertionMethod(actualText, searchText);
+
+    const actualText = await this.getAnyContentFromChatResponse(assistant, moderation);
+
+    await assertionMethod(actualText, searchText, customMessage);
   }
 
   /**

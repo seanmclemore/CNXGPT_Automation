@@ -36,14 +36,14 @@ test.describe("Generate image", { tag: ["@feature=models", "@cnxchatRegression"]
   assistants.forEach((assistant) => {
     // Test Case: Generate Customized Portraits
     test(
-      `Customized Portraits ${assistant}`,
+      `IXHS-331: Customized Portraits ${assistant}`,
       { tag: ["@cnxchatSmoke", "@productionSmoke"] },
       async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
         const query = "Generate a portrait of a person with short brown hair, wearing glasses, and smiling.";
         await chatWindow.sendMessageToAssistant(assistant, query);
         const isImageVisible = await chatWindow.validateGeneratedImage();
-        assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
+        await assert.assertTrue(isImageVisible, `Expected image to be visible, but it is not.`);
       }
     );
   });

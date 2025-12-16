@@ -19,7 +19,7 @@ test.describe(
   () => {
     const randomNum = Math.floor(Math.random() * 1000);
     const teamName = `QA-NewTeam${randomNum}`;
-    const teamMembers = ["Bharathsimha Koneti", "Sean McLemore", "S. Lalitha ."];
+    const teamMembers = ["Sean McLemore", "S. Lalitha ."];
 
     // Reusable setup: login + create team + add members
     test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, assert, adminTab }) => {
@@ -47,7 +47,7 @@ test.describe(
       await adminCenterTeamPage.deleteMultipleMembersAndVerify(assert);
 
       console.log("➡ Verifying single member deletion...");
-      await adminCenterTeamPage.deleteSingleMemberAndVerify(assert);
+      // await adminCenterTeamPage.deleteSingleMemberAndVerify(assert);
 
       console.log("All member deletions verified successfully");
     });

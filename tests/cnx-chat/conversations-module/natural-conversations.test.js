@@ -134,39 +134,43 @@ async function assertConversationalTone(response, assert, toneName) {
 }
 
 // Main test suite
-test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
-  test.beforeEach(async ({ loginPage }) => {
-    await loginPage.navigateToLogin();
-    await loginPage.tryClickSignInButton();
-  });
-
-  tones.forEach((tone) => {
-    assistants.forEach((assistant) => {
-      test(
-        `IXHS-3238,3239,3243,3264: Tone Engine (${tone.toneName}): No boilerplate headings in default assistant response - ${assistant}`,
-        { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-        async ({ chatWindow, assert, assistantLibrary, prompt, header }) => {
-          await setupAssistantWithTone(header, assistantLibrary, assistant, tone);
-          await prompt.enterTextInTextarea("Explain the meaning of life.");
-          const response = await chatWindow.getAnyContentFromChatResponse(assistant);
-          await assertNoBoilerplateHeadings(response, assert);
-        }
-      );
-
-      test(
-        `IXHS-3237, 3240, 3244, 3245:Tone Engine (${tone.toneName}): Tone should be human & conversational - ${assistant}`,
-        { tag: ["@cnxchatSmoke", "@productionSmoke"] },
-        async ({ chatWindow, assert, assistantLibrary, prompt, header }) => {
-          await setupAssistantWithTone(header, assistantLibrary, assistant, tone);
-          await prompt.enterTextInTextarea("Explain quantum physics to me.");
-          const response = await chatWindow.getAnyContentFromChatResponse(assistant);
-          await assertConversationalTone(response, assert, tone.toneName);
-        }
-      );
+test.describe(
+  "Page Interaction Tests",
+  { tag: ["@feature=conversations", "@cnxchatRegression", "@cnxchatSmoke"] },
+  () => {
+    test.beforeEach(async ({ loginPage }) => {
+      await loginPage.navigateToLogin();
+      await loginPage.tryClickSignInButton();
     });
-  });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-});
+    tones.forEach((tone) => {
+      assistants.forEach((assistant) => {
+        test(
+          `IXHS-3238,3239,3243,3264: Tone Engine (${tone.toneName}): No boilerplate headings in default assistant response - ${assistant}`,
+          { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+          async ({ chatWindow, assert, assistantLibrary, prompt, header }) => {
+            await setupAssistantWithTone(header, assistantLibrary, assistant, tone);
+            await prompt.enterTextInTextarea("Explain the meaning of life.");
+            const response = await chatWindow.getAnyContentFromChatResponse(assistant);
+            await assertNoBoilerplateHeadings(response, assert);
+          }
+        );
+
+        test(
+          `IXHS-3237, 3240, 3244, 3245:Tone Engine (${tone.toneName}): Tone should be human & conversational - ${assistant}`,
+          { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+          async ({ chatWindow, assert, assistantLibrary, prompt, header }) => {
+            await setupAssistantWithTone(header, assistantLibrary, assistant, tone);
+            await prompt.enterTextInTextarea("Explain quantum physics to me.");
+            const response = await chatWindow.getAnyContentFromChatResponse(assistant);
+            await assertConversationalTone(response, assert, tone.toneName);
+          }
+        );
+      });
+    });
+
+    test.afterEach(async ({ page }) => {
+      await page.close();
+    });
+  }
+);

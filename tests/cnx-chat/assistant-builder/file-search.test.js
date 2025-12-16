@@ -9,10 +9,10 @@ const group4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.
 const singleSmoke = ["world.cpp"];
 
 const fileTests = [
-  ...group1.map((f) => ({ file: f, tags: ["@productionSmoke"] })),
-  ...group2.map((f) => ({ file: f, tags: [] })),
-  ...group3.map((f) => ({ file: f, tags: [] })),
-  ...group4.map((f) => ({ file: f, tags: [] })),
+  ...group1.map((f) => ({ file: f, tags: ["@productionSmoke", "@fileUpload"] })),
+  ...group2.map((f) => ({ file: f, tags: ["@fileUpload"] })),
+  ...group3.map((f) => ({ file: f, tags: ["@fileUpload"] })),
+  ...group4.map((f) => ({ file: f, tags: ["@fileUpload"] })),
   ...singleSmoke.map((f) => ({ file: f, tags: ["@cnxchatSmoke"] })),
 ];
 

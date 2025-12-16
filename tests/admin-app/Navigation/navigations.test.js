@@ -75,7 +75,7 @@ test.describe(
       "IXHS-2681: Navigate to access control page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, accessControlPage }) => {
-        await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link");
+        await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link", "Access Control");
         await accessControlPage.pageTitle.waitFor({ state: "visible" });
         await assert.assertElementVisible(accessControlPage.pageTitle);
       }
