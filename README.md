@@ -144,10 +144,12 @@ This framework simplifies the process of managing browser state and performing c
 For more details, refer to the documentation provided within this repository.
 
 # Generate code coverage
-This script processes test files in a specified directory and extracts feature tags (@feature) and test names. It counts the number of tests associated with each feature and generates an HTML report displaying the results. 
+
+This script processes test files in a specified directory and extracts feature tags (@feature) and test names. It counts the number of tests associated with each feature and generates an HTML report displaying the results.
 The script supports recursive processing of subdirectories and handles files with the .test.js extension.
 
 The report includes:
+
 1. Feature name
 2. Number of associated tests
 3. List of test names
@@ -160,6 +162,7 @@ node test-coverage.js @productionSmoke
 The Grouped Report will be saved in saved as ./feature-grouped-report.html
 
 # Test tags
+
 1. @cnxchatRegression
 2. @adminCenterRegression
 3. @adminCenterSmoke
@@ -168,9 +171,9 @@ The Grouped Report will be saved in saved as ./feature-grouped-report.html
 6. @API
 
 # Run smoke tests:
+
 npx playwright test --grep @cnxchatSmoke --headed --config=playwright.config.js --project=chrome --workers=1
 npx playwright test --grep @adminCenterSmoke --headed --config=playwright.config.js --project=chrome --workers=1
-
 
 # API Testing Framework
 
@@ -188,29 +191,33 @@ The framework includes a robust API testing infrastructure built on top of Playw
 ## Architecture Components:
 
 ### 1. Request Interceptors
+
 - Middleware system for modifying and logging HTTP requests
 - Chain multiple interceptors for complex request processing
 - Built-in logging interceptor for debugging
 - Usage example:
+
 ```javascript
 const client = new BaseApiClient();
 client.requestInterceptor.use(async (config) => {
   // Add custom headers
-  config.headers['custom-header'] = 'value';
+  config.headers["custom-header"] = "value";
   return config;
 });
 ```
 
 ### 2. Response Transformers
+
 - Pipeline for processing API responses
 - Transform response data before returning to the caller
 - Built-in JSON transformer for automatic parsing
 - Usage example:
+
 ```javascript
 const client = new BaseApiClient();
 client.responseTransformer.use(async (response) => {
   // Custom response transformation
-  if (response.headers()['content-type']?.includes('application/json')) {
+  if (response.headers()["content-type"]?.includes("application/json")) {
     response.transformedData = await response.json();
   }
   return response;
@@ -218,10 +225,12 @@ client.responseTransformer.use(async (response) => {
 ```
 
 ### 3. Schema Validation
+
 - JSON Schema validation using Ajv
 - Pre-defined schemas for API responses
 - Automatic validation in API clients
 - Usage example:
+
 ```javascript
 const client = new BaseApiClient();
 const response = await client.getAssistant(id);
@@ -231,6 +240,7 @@ client.validateSchema(response.data, assistantSchema);
 ## API Client Structure:
 
 1. **Base Client**
+
    - Handles common HTTP operations
    - Manages authentication headers
    - Implements retry mechanism
@@ -245,11 +255,13 @@ client.validateSchema(response.data, assistantSchema);
 ## Running API Tests:
 
 1. Run all API tests:
+
 ```bash
 npx playwright test tests/api/ --config=playwright.config.js
 ```
 
 2. Run specific API test suite:
+
 ```bash
 npx playwright test --grep tests/api/assistants/chat-assistant.test.js --config=playwright.config.js
 ```
@@ -257,27 +269,36 @@ npx playwright test --grep tests/api/assistants/chat-assistant.test.js --config=
 node --trace-deprecation tests/api/assistants/chat-assistant.test.js
 
 3. Run with tags:
+
 ```bash
 npx playwright test --grep @API --config=sessions.config.js
 ```
 
 ## Code References:
-- Base API Client: 
+
+- Base API Client:
+
 ```javascript:api-clients/base.client.js
 startLine: 1
 endLine: 122
 ```
-- Request Interceptor: 
+
+- Request Interceptor:
+
 ```javascript:utils/request-interceptor.js
 startLine: 1
 endLine: 25
 ```
-- Response Transformer: 
+
+- Response Transformer:
+
 ```javascript:utils/response-transformer.js
 startLine: 1
 endLine: 26
 ```
-- Schema Validation: 
+
+- Schema Validation:
+
 ```javascript:schemas/assistant.schema.js
 startLine: 1
 endLine: 24
@@ -286,13 +307,16 @@ endLine: 24
 The API framework is designed to work seamlessly with the existing UI testing infrastructure while providing specialized tools and patterns for API testing, request/response handling, and data validation.
 
 # Performance Testing with k6
+
 This repository contains performance tests for the application using k6.
 
 # Configuring the performance framework
+
 1. Verify the K6 version executing: which k6
-2. Install K6:  brew install k6
+2. Install K6: brew install k6
 
 # Running the Performance Test Locally
+
 To execute a performance test locally, use the following command:
 k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
 
@@ -309,8 +333,8 @@ k6 run \
 --env VUS=100 \
 cnxgpt-performance-test/scripts/list-assistants.pt.js
 
-
 # Stress test
+
 AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
 ASLBSA='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
 ASLBSACORS='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
@@ -324,6 +348,7 @@ k6 run \
 cnxgpt-performance-test/scripts/list-assistants.pt.js
 
 # Command Breakdown
+
 k6 run: Executes the k6 test script.
 --env environment=qa: Specifies the test environment (e.g., qa, staging, prod).
 --env scenario=loadTest: Defines the test scenario (e.g., loadTest, stressTest).
@@ -334,27 +359,31 @@ performance-test/scripts/balance.pt.js: The test script being executed.
 
 environment:Specifies the target environment for the test (qa, staging, prod).
 scenario:Defines the type of performance test to run (loadTest, stressTest, etc.).
-DEBUG_MODE:	If set to true, enables debug logging for detailed request/response logs.
+DEBUG_MODE: If set to true, enables debug logging for detailed request/response logs.
 
 # Test Scenarios
+
 The available test scenarios are defined in load-test-scenarios.js. Modify the scenario variable to run different performance tests.
 
 # Logging
+
 If DEBUG_MODE=true, additional logs, including response times, status codes, and response bodies, will be printed.
 Errors (e.g., 400, 401, 403, 404, 500) will be logged using console.error(), while successful 200 OK responses will be logged using console.log().
 
 # Running the Browser-based Performance Test Locally
- k6 run admin-center-performance-test/scripts/teams-assistants-navigation-test.js \
+
+k6 run admin-center-performance-test/scripts/teams-assistants-navigation-test.js \
 --env ADMIN_URL=https://admincenter.qa-01-employee.ixplatform.ai/ \
 --env email=user23@example.com \
 --env password=Password123 --env vus=1 --env iterations=1
 
 # K6 Browser recomended configuration
+
 recommended setups might be:
-VUs	Iterations per VU	Total Iterations	Use Case
-1	 30-50	             30-50	            Quick functional smoke tests
-3	 15-30	             45-90	            Medium load, stability check
-5	 10-20	             50-100	            Higher load, but still safe
+VUs Iterations per VU Total Iterations Use Case
+1 30-50 30-50 Quick functional smoke tests
+3 15-30 45-90 Medium load, stability check
+5 10-20 50-100 Higher load, but still safe
 
 # Database Stored Procedure Tests
 
@@ -367,21 +396,22 @@ The tests authenticate with **Azure Active Directory** using `DefaultAzureCreden
 - [Playwright](https://playwright.dev/) (`npm install @playwright/test`)
 - [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)
 
-
 ## Azure Authentication
 
 Before running tests, authenticate with Azure:
 az login --tenant <your-tenant-id>
 
 ## Running SP tests
+
 npx playwright test tests/admin-app/SP/getTeamOwnerCount.test.js
 
 ## Project structure
+
 .
 ├── StoredProcedures/
-│   ├── connectionString.js   # Handles Azure SQL connection with AAD token
-│   └── SpCalls.js            # Functions to call stored procedures
+│ ├── connectionString.js # Handles Azure SQL connection with AAD token
+│ └── SpCalls.js # Functions to call stored procedures
 ├── tests/
-    └── admin-app/
-        └── SP/
-            └── getTeamOwnerCount.test.js   # Example test for spGetTeamOwnerCounts
+└── admin-app/
+└── SP/
+└── getTeamOwnerCount.test.js # Example test for spGetTeamOwnerCounts

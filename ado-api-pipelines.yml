@@ -3,22 +3,21 @@ trigger: none
 
 schedules:
   - cron: "0 2 * * *"  # Runs every day at 2 AM
-    displayName: 'Daily API Test Run'
+    displayName: 'Daily CNXGPT API Test Run'
     branches:
       include:
         - main
     always: true
 
 variables:
-  - group: automationPipeline       # contains cnxChatUrl, CHAT_EMAIL, CHAT_PASSWORD, etc.
   - name: sourceDirectory
     value: '$(Build.SourcesDirectory)'
   - name: searchFolder
     value: '$(System.DefaultWorkingDirectory)'
 
 jobs:
-  - job: APITests
-    displayName: 'Run Playwright API Tests'
+  - job: ApiTests
+    displayName: 'Run CNXGPT Playwright API Tests'
     timeoutInMinutes: 30
     pool:
       vmImage: 'ubuntu-latest'
@@ -38,33 +37,36 @@ jobs:
       - script: |
           set -e
           export CI=true
-          echo "Environment URL: $cnxChatUrl"
+          echo "Environment URL: $baseUrl"
           echo "Email: $email"
+          echo "Debug mode: $API_DEBUG"
           echo "Running API tests with tag: $TEST_TAG"
 
           # Run Playwright tests
           npx playwright test --grep "$TEST_TAG" --config=playwright.config.js --project=chrome --workers=$NUMBER_OF_WORKERS
-        displayName: 'Run Playwright API Tests'
+        displayName: 'Run API Tests for $(testTag)'
         workingDirectory: '$(sourceDirectory)'
         env:
-          cnxChatUrl: $(cnxChatUrl)        # lowercase for framework
-          email: $(CHAT_EMAIL)             # lowercase
-          password: $(CHAT_PASSWORD)       # lowercase
+          baseUrl: $(API_BASE_URL)       # URL variable from pipeline UI
+          email: $(CHAT_EMAIL)            # Email variable from pipeline UI
+          password: $(CHAT_PASSWORD)      # Password variable from pipeline UI
           TEST_TAG: $(testTag)
           NUMBER_OF_WORKERS: $(numberOfWorkers)
+          API_DEBUG: $(API_DEBUG)
+          ADMIN_API_TOKEN: $(ADMIN_API_TOKEN)
 
       - task: PublishTestResults@2
         inputs:
           testResultsFormat: 'JUnit'
           testResultsFiles: 'test-results/chrome-results.xml'
-          testRunTitle: 'Playwright API Tests'
+          testRunTitle: 'CNXGPT API Tests'
           failTaskOnFailedTests: true
         displayName: 'Publish Test Results'
         condition: succeededOrFailed()
 
       - task: PublishPipelineArtifact@1
         inputs:
-          artifactName: 'htmlReport_$(Build.BuildId)_API'
+          artifactName: 'htmlReport_$(Build.BuildId)_CNXGPT_API'
           publishLocation: 'pipeline'
           targetPath: '$(System.DefaultWorkingDirectory)/html-report'
         displayName: 'Publish HTML Report'
@@ -97,14 +99,14 @@ jobs:
 
       - script: |
           curl -H "Content-Type: application/json" -d '{
-            "text": "# API Test Results Summary\n\n
+            "text": "# CNXGPT API Test Results Summary\n\n
             ## Test Details\n
-            - **App Name:** API Tests\n
+            - **App Name:** $(testTag) API Tests\n
             - **Trigger Type:** $(Build.Reason)\n
             - **Test Tag:** $(testTag)\n
             - **Build Number:** $(Build.BuildNumber)\n
             - **Status:** $(Agent.JobStatus)\n
-            - **URL:** '"$cnxChatUrl"'\n
+            - **URL:** '"$baseUrl"'\n
             - **Duration:** $(TEST_DURATION)\n\n
             ## Test Results\n
             - ✅ Passed: $(PASSED_TESTS)\n

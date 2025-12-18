@@ -1,10 +1,10 @@
 trigger: none # Only manual triggers allowed
 
 parameters:
-  - name: 'scenario'
-    displayName: 'Load Test Scenario (smokeTest: defaults to 1vu and 1 iteration), loadTest: normal load, rampTest: gradual increase, enduranceTest: long duration, stressTest: system limits, throughputTest: constant rate, soakTest: fixed 2 hours duration, spikeTest: traffic surge)'
+  - name: "scenario"
+    displayName: "Load Test Scenario (smokeTest: defaults to 1vu and 1 iteration), loadTest: normal load, rampTest: gradual increase, enduranceTest: long duration, stressTest: system limits, throughputTest: constant rate, soakTest: fixed 2 hours duration, spikeTest: traffic surge)"
     type: string
-    default: 'smokeTest'
+    default: "smokeTest"
     values:
       - smokeTest
       - loadTest
@@ -16,7 +16,7 @@ parameters:
       - spikeTest
 
   - name: duration
-    displayName: 'Test Duration (minutes)'
+    displayName: "Test Duration (minutes)"
     type: number
     default: 1
     values:
@@ -32,7 +32,7 @@ parameters:
       - 120
 
   - name: vus
-    displayName: 'Virtual Users'
+    displayName: "Virtual Users"
     type: number
     default: 1
     values:
@@ -56,7 +56,7 @@ parameters:
       - 2000
 
   - name: iterations
-    displayName: 'Total Number of Iterations (per VUs)'
+    displayName: "Total Number of Iterations (per VUs)"
     type: number
     default: 1
     values:
@@ -75,40 +75,40 @@ parameters:
       - 10000
 
   - name: scriptName
-    displayName: 'Test Script Name'
+    displayName: "Test Script Name"
     type: string
-    default: 'list-assistants.pt.js'
+    default: "list-assistants.pt.js"
     values:
-      - 'list-assistants.pt.js'
-      - 'balance.pt.js'
-      - 'access-level.pt.js'
-      - 'chat-with-assistant.pt.js'
-      - 'user.pt.js'
-      - 'conversations.pt.js'
-      - 'actions.pt.js'
-      - 'plugins.pt.js'
-      - 'tools.pt.js'
-      - 'trial.pt.js'
-      - 'get-message.pt.js'
-      - 'models.pt.js'
+      - "list-assistants.pt.js"
+      - "balance.pt.js"
+      - "access-level.pt.js"
+      - "chat-with-assistant.pt.js"
+      - "user.pt.js"
+      - "conversations.pt.js"
+      - "actions.pt.js"
+      - "plugins.pt.js"
+      - "tools.pt.js"
+      - "trial.pt.js"
+      - "get-message.pt.js"
+      - "models.pt.js"
 
   - name: environment
-    displayName: 'Target Environment URL'
+    displayName: "Target Environment URL"
     type: string
-    default: 'https://qa-01-employee.ixplatform.ai/'
+    default: "https://qa-01-employee.ixplatform.ai/"
 
   - name: authToken
     displayName: 'Bearer Authentication Token (exclude "Bearer" prefix)'
     type: string
-    default: 'n/a'
+    default: "n/a"
 
-  - name: 'cookies'
-    displayName: 'Authentication Cookies (paste the complete cookie string from browser, e.g.: ACCESS_TOKEN=abc123; refresh_token=xyz789)'
+  - name: "cookies"
+    displayName: "Authentication Cookies (paste the complete cookie string from browser, e.g.: ACCESS_TOKEN=abc123; refresh_token=xyz789)"
     type: string
-    default: 'n/a'
+    default: "n/a"
 
   - name: timeoutSeconds
-    displayName: 'HTTP Request Timeout (seconds)'
+    displayName: "HTTP Request Timeout (seconds)"
     type: number
     default: 60
     values:
@@ -120,17 +120,17 @@ parameters:
       - 300
 
   - name: sleepDuration
-    displayName: 'Sleep Duration Between Requests (seconds)'
+    displayName: "Sleep Duration Between Requests (seconds)"
     type: number
     default: 1
 
   - name: debugMode
-    displayName: 'Enable Debug Logging'
+    displayName: "Enable Debug Logging"
     type: boolean
     default: false
 
   - name: avgResponseTime
-    displayName: 'Expected Average Response Time (seconds)'
+    displayName: "Expected Average Response Time (seconds)"
     type: number
     default: 25
     values:
@@ -148,30 +148,30 @@ parameters:
       - 60
 
 pool:
-  vmImage: 'macos-latest'
+  vmImage: "macos-latest"
 
 jobs:
   - job: PerformanceTests
-    displayName: 'Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min - ${{ parameters.environment }}'
+    displayName: "Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min - ${{ parameters.environment }}"
     steps:
       - bash: |
           if [ "${{ parameters.authToken }}" = "n/a" ] && [ "${{ parameters.cookies }}" = "n/a" ]; then
             echo "##vso[task.logissue type=error]Either Authentication Token or Cookies must be provided"
             exit 1
           fi
-        displayName: 'Validate Auth Token'
+        displayName: "Validate Auth Token"
 
       - checkout: self
-        displayName: 'Checkout Repository'
+        displayName: "Checkout Repository"
 
       - task: UseNode@1
         inputs:
-          version: '20.17.0'
-        displayName: 'Install Node.js'
+          version: "20.17.0"
+        displayName: "Install Node.js"
 
       - script: |
           brew install k6
-        displayName: 'Install K6'
+        displayName: "Install K6"
 
       - bash: |
           case "${{ parameters.scenario }}" in
@@ -188,10 +188,10 @@ jobs:
               VUS=${{ parameters.vus }}
               ;;
           esac
-          
+
           echo "##vso[task.setvariable variable=TEST_DURATION]$DURATION"
           echo "##vso[task.setvariable variable=TEST_VUS]$VUS"
-        displayName: 'Configure Test Parameters'
+        displayName: "Configure Test Parameters"
 
       - bash: |
           if [ ! -z "${{ parameters.cookies }}" ] && [ "${{ parameters.cookies }}" != "n/a" ]; then
@@ -232,7 +232,7 @@ jobs:
               fi
             fi
           fi
-        displayName: 'Validate and Parse Cookies'
+        displayName: "Validate and Parse Cookies"
 
       - script: |
           SCRIPT_PATH="cnxgpt-performance-test/scripts/${{ parameters.scriptName }}"
@@ -269,11 +269,11 @@ jobs:
             --env "debugMode=${{ parameters.debugMode }}" \
             --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
             --summary-export=summary.json
-        displayName: 'Run Load Tests and Export JSON Summary'
+        displayName: "Run Load Tests and Export JSON Summary"
 
       - task: PublishBuildArtifacts@1
         inputs:
-          PathtoPublish: '$(System.DefaultWorkingDirectory)/summary.json'
-          ArtifactName: 'LoadTestSummary'
-          publishLocation: 'Container'
-        displayName: 'Publish Load Test Summary as Artifact'
+          PathtoPublish: "$(System.DefaultWorkingDirectory)/summary.json"
+          ArtifactName: "LoadTestSummary"
+          publishLocation: "Container"
+        displayName: "Publish Load Test Summary as Artifact"

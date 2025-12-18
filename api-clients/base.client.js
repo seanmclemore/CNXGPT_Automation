@@ -1,5 +1,6 @@
 import { request } from "@playwright/test";
 import { RequestInterceptor, createLoggingInterceptor } from "../utils/request-interceptor";
+import addFormats from "ajv-formats";
 import {
   ResponseTransformer,
   jsonTransformer,
@@ -15,6 +16,11 @@ export class BaseApiClient {
     this.requestInterceptor = new RequestInterceptor();
     this.responseTransformer = new ResponseTransformer();
     this.ajv = new Ajv({ allErrors: true });
+    addFormats(this.ajv);
+
+    this.ajv.addFormat("date-time", {
+      validate: (date) => !date || !isNaN(Date.parse(date)),
+    });
 
     this.requestInterceptor.use(createLoggingInterceptor());
     this.responseTransformer.use(jsonTransformer);
@@ -42,8 +48,12 @@ export class BaseApiClient {
 
       if (isTransformable) {
         const transformed = await this.responseTransformer.transform(response);
-
         const parsedData = transformed.jsonData ?? transformed.eventData ?? (await transformed.text?.()) ?? null;
+
+        // Print debug logs if API_DEBUG=true
+        if (process.env.API_DEBUG === "true") {
+          console.log(`[API DEBUG] ${method.toUpperCase()} ${url} response:\n`, JSON.stringify(parsedData, null, 2));
+        }
 
         return {
           status: transformed.status(),
@@ -52,6 +62,11 @@ export class BaseApiClient {
       } else {
         const status = typeof response.status === "function" ? response.status() : response.status;
         const json = typeof response.json === "function" ? await response.json() : response.data;
+
+        if (process.env.API_DEBUG === "true") {
+          console.log(`[API DEBUG] ${method.toUpperCase()} ${url} response:\n`, JSON.stringify(json, null, 2));
+        }
+
         return { status, data: json };
       }
     } catch (error) {
@@ -128,6 +143,47 @@ export class BaseApiClient {
         const config = await this.requestInterceptor.handleRequest(options);
 
         // Pass the request to retryRequest with config (including payload)
+        return this.retryRequest(() => originalMethod(config.url, config), options);
+      };
+    });
+
+    return context;
+  }
+
+  /**
+   * Creates an APIRequestContext using a Bearer token.
+   * Intended for Admin Center and other token-authenticated APIs.
+   */
+  async createTokenContext({ token, baseURL, extraHeaders = {} }) {
+    if (!token) {
+      throw new Error("❌ API token is required to create a token-based API context");
+    }
+
+    if (!baseURL) {
+      throw new Error("❌ baseURL is required for token-based API context");
+    }
+
+    const context = await request.newContext({
+      baseURL,
+      extraHTTPHeaders: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...extraHeaders,
+      },
+      timeout: parseInt(process.env.API_TIMEOUT || "30000"),
+    });
+
+    const methods = ["get", "post", "put", "patch", "delete"];
+
+    methods.forEach((method) => {
+      const originalMethod = context[method].bind(context);
+
+      context[method] = async (url, options = {}) => {
+        options.method = method.toUpperCase();
+        options.url = url;
+
+        const config = await this.requestInterceptor.handleRequest(options);
+
         return this.retryRequest(() => originalMethod(config.url, config), options);
       };
     });

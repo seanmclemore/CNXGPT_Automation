@@ -1,39 +1,39 @@
 trigger: none
 
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: "ubuntu-latest"
 
 parameters:
   - name: ENVIRONMENT
-    displayName: 'Select Environment'
+    displayName: "Select Environment"
     type: string
-    default: 'qa'
+    default: "qa"
     values:
-      - 'qa'
-      - 'prod'
+      - "qa"
+      - "prod"
 
   - name: TEST_SCRIPT
-    displayName: 'Select SP Test to Run'
+    displayName: "Select SP Test to Run"
     type: string
-    default: 'getAssistantRoster.test.js'
+    default: "getAssistantRoster.test.js"
     values:
-      - 'All'
-      - 'getAssistantRoster.test.js'
-      - 'getSuperAdminCount.test.js'
-      - 'getTeamOwnerCount.test.js'
-      - 'getUserRoster.test.js'
+      - "All"
+      - "getAssistantRoster.test.js"
+      - "getSuperAdminCount.test.js"
+      - "getTeamOwnerCount.test.js"
+      - "getUserRoster.test.js"
 
 variables:
-  TEST_RESULTS_PATH: 'test-results'
+  TEST_RESULTS_PATH: "test-results"
 
   # Map environment to Azure Subscription
   ${{ if eq(parameters.ENVIRONMENT, 'qa') }}:
-    AZURE_SUBSCRIPTION: 'sidekick-nonprod-01'
-    SQL_SERVER: 'sidekick-analytics-qa-01-sql.database.windows.net'
+    AZURE_SUBSCRIPTION: "sidekick-nonprod-01"
+    SQL_SERVER: "sidekick-analytics-qa-01-sql.database.windows.net"
 
   ${{ if eq(parameters.ENVIRONMENT, 'prod') }}:
-    AZURE_SUBSCRIPTION: 'sidekick-prod-01'
-    SQL_SERVER: 'sidekick-analytics-prod-cnx-sql.database.windows.net'
+    AZURE_SUBSCRIPTION: "sidekick-prod-01"
+    SQL_SERVER: "sidekick-analytics-prod-cnx-sql.database.windows.net"
 
 stages:
   - stage: Run_SP_Tests
@@ -46,17 +46,17 @@ stages:
           # Install Node.js
           - task: NodeTool@0
             inputs:
-              versionSpec: '20.x'
-            displayName: 'Use Node.js 20.x'
+              versionSpec: "20.x"
+            displayName: "Use Node.js 20.x"
 
           # Install dependencies
           - script: |
               npm ci
-            displayName: 'Install NPM dependencies'
+            displayName: "Install NPM dependencies"
 
           # Run the selected SP test
           - task: AzureCLI@2
-            displayName: 'Run Selected SP Test'
+            displayName: "Run Selected SP Test"
             inputs:
               azureSubscription: $(AZURE_SUBSCRIPTION)
               scriptType: bash
@@ -75,14 +75,14 @@ stages:
                 fi
                 SKIP_GLOBAL_SETUP=true npx playwright test $TEST_PATH \
                   --project=chrome --workers=1
-              workingDirectory: '$(Build.SourcesDirectory)'
+              workingDirectory: "$(Build.SourcesDirectory)"
 
           # Publish test results
           - task: PublishTestResults@2
             inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: 'test-results/chrome-results.xml'
-              testRunTitle: 'Stored procedures unit Tests'
+              testResultsFormat: "JUnit"
+              testResultsFiles: "test-results/chrome-results.xml"
+              testRunTitle: "Stored procedures unit Tests"
               failTaskOnFailedTests: true
-            displayName: 'Publish Playwright Test Results'
+            displayName: "Publish Playwright Test Results"
             condition: always()

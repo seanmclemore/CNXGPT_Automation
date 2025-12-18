@@ -1,189 +1,188 @@
 parameters:
   - name: environment
     type: string
-    default: 'gpo-qa'
+    default: "gpo-qa"
     values:
-      - 'gpo-qa'
-      - 'qa'
+      - "gpo-qa"
+      - "qa"
 
 trigger:
   branches:
     include:
       - main
-      
+
 schedules:
-- cron: "0 0 * * *"  # Runs every day at 12 AM
-  displayName: 'Daily test run'
-  branches:
-    include:
-      - main  
+  - cron: "0 0 * * *" # Runs every day at 12 AM
+    displayName: "Daily test run"
+    branches:
+      include:
+        - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: "ubuntu-latest"
 
 variables:
-  - group: 'automationPipeline-${{ parameters.environment }}'
+  - group: "automationPipeline-${{ parameters.environment }}"
   - name: sourceDirectory
-    value: '$(Build.SourcesDirectory)' 
+    value: "$(Build.SourcesDirectory)"
   - name: searchFolder
-    value: '$(System.DefaultWorkingDirectory)'
+    value: "$(System.DefaultWorkingDirectory)"
   - name: browsers
-    value: 'chrome,firefox'
+    value: "chrome,firefox"
   - name: reportLink
-    value: 'https://dev.azure.com/CNX-GENAI/CNXChatGPT/_build/results?buildId=$(Build.BuildId)&view=artifacts&pathAsName=false&type=publishedArtifacts'
-
+    value: "https://dev.azure.com/CNX-GENAI/CNXChatGPT/_build/results?buildId=$(Build.BuildId)&view=artifacts&pathAsName=false&type=publishedArtifacts"
 
 jobs:
-- job: RunTests
-  displayName: 'Run Playwright Tests'
-  timeoutInMinutes: 120
-  strategy:
-    matrix:
-      Chrome:
-        browser: 'chrome'
-      # Firefox:
-      #   browser: 'firefox'
+  - job: RunTests
+    displayName: "Run Playwright Tests"
+    timeoutInMinutes: 120
+    strategy:
+      matrix:
+        Chrome:
+          browser: "chrome"
+        # Firefox:
+        #   browser: 'firefox'
 
-  steps:
-  - task: NodeTool@0
-    inputs:
-      versionSpec: '20.x'
-    displayName: 'Install Node.js'
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: "20.x"
+        displayName: "Install Node.js"
 
-  - script: |
-      echo "Test Run Logic for specific Buil Reason($(Build.Reason))."
-      # check trigger event
-      if [ "$(Build.Reason)" == "Schedule" ]; then
-        echo "##vso[task.setvariable variable=testTag;]$(regressionTag)"
-      elif [ "$(Build.Reason)" == "Manual" ]; then
-        if [ "$(testType)" == "build" ]; then
-          appNameLower=$(echo "$(appName)" | tr '[:upper:]' '[:lower:]')
-          echo "The appName is: $appNameLower";
-          if [[ "$appNameLower" == *"cnxgpt"* ]]; then
-            echo "Tagging for cnxgpt..."
-            echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
-          elif [[ "$appNameLower" == *"ix-hello"* ]]; then
-            echo "Tagging for ixHello..."
-            echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
-          elif [[ "$appNameLower" == *"admincenter"* ]]; then
-            echo "Tagging for Admin Center..."
-            echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
-          elif [[ "$appNameLower" == *"admin-app"* ]]; then
-            echo "Tagging for Admin Center..."
-            echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
-          elif [[ "$appNameLower" == *"sidekick"* ]]; then
-            echo "Tagging for Browse Website..."
-            echo "##vso[task.setvariable variable=testTag;]$(urlValidationTag)"
+      - script: |
+          echo "Test Run Logic for specific Buil Reason($(Build.Reason))."
+          # check trigger event
+          if [ "$(Build.Reason)" == "Schedule" ]; then
+            echo "##vso[task.setvariable variable=testTag;]$(regressionTag)"
+          elif [ "$(Build.Reason)" == "Manual" ]; then
+            if [ "$(testType)" == "build" ]; then
+              appNameLower=$(echo "$(appName)" | tr '[:upper:]' '[:lower:]')
+              echo "The appName is: $appNameLower";
+              if [[ "$appNameLower" == *"cnxgpt"* ]]; then
+                echo "Tagging for cnxgpt..."
+                echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
+              elif [[ "$appNameLower" == *"ix-hello"* ]]; then
+                echo "Tagging for ixHello..."
+                echo "##vso[task.setvariable variable=testTag;]$(chatSmokeTag)"
+              elif [[ "$appNameLower" == *"admincenter"* ]]; then
+                echo "Tagging for Admin Center..."
+                echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
+              elif [[ "$appNameLower" == *"admin-app"* ]]; then
+                echo "Tagging for Admin Center..."
+                echo "##vso[task.setvariable variable=testTag;]$(adminCenterSmokeTag)"
+              elif [[ "$appNameLower" == *"sidekick"* ]]; then
+                echo "Tagging for Browse Website..."
+                echo "##vso[task.setvariable variable=testTag;]$(urlValidationTag)"
+              else
+                echo "Unknown app name defaults to smoke tag..."
+                echo "##vso[task.setvariable variable=testTag;]$(smokeTag)"
+              fi
+            else
+              echo "##vso[task.setvariable variable=testTag;]$(testType)"
+            fi
           else
-            echo "Unknown app name defaults to smoke tag..."
             echo "##vso[task.setvariable variable=testTag;]$(smokeTag)"
           fi
-        else
-          echo "##vso[task.setvariable variable=testTag;]$(testType)"
-        fi
-      else
-        echo "##vso[task.setvariable variable=testTag;]$(smokeTag)"
-      fi
-    displayName: 'Process Build Reason logic'
+        displayName: "Process Build Reason logic"
 
-  - script: |
-      sudo apt-get update
-      sudo npx playwright install-deps  # Install Playwright dependencies
-      sudo apt-get install -y libxml2-utils
-    displayName: 'Install required libraries for Playwright'
+      - script: |
+          sudo apt-get update
+          sudo npx playwright install-deps  # Install Playwright dependencies
+          sudo apt-get install -y libxml2-utils
+        displayName: "Install required libraries for Playwright"
 
-  - script: |
-      npm ci
-      npx playwright install
-      npm run lint
-    displayName: 'Install dependencies, install browsers, and lint'
-    workingDirectory: '$(sourceDirectory)'
+      - script: |
+          npm ci
+          npx playwright install
+          npm run lint
+        displayName: "Install dependencies, install browsers, and lint"
+        workingDirectory: "$(sourceDirectory)"
 
-  # Run tests based on browser
-  - script: |
-      export CI=true
-      echo "Environment: $(CNXCHAT_URL)"
-      echo "Email: $(CHAT_EMAIL)"
-      echo "Number of workers: $(workers)"
-      echo "Number of retries: $(retries)"
-      echo "Running test suite @$(testTag)"
-      npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries)
-      exitCode=$?
+      # Run tests based on browser
+      - script: |
+          export CI=true
+          echo "Environment: $(CNXCHAT_URL)"
+          echo "Email: $(CHAT_EMAIL)"
+          echo "Number of workers: $(workers)"
+          echo "Number of retries: $(retries)"
+          echo "Running test suite @$(testTag)"
+          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries)
+          exitCode=$?
 
-      if [ $exitCode -ne 0 ]; then
-          echo "$(browser) tests failed."
-          exit 1
-      fi
-    displayName: 'Run Playwright tests - $(Build.Reason)'
-    workingDirectory: '$(sourceDirectory)'
-    continueOnError: true
-    env:
-      email: $(CHAT_EMAIL)
-      password: $(CHAT_PASSWORD)
-      CNXCHAT_URL: $(CNXCHAT_URL)
-      ADMIN_URL: $(ADMIN_URL)
-      VOICE_URL: $(VOICE_URL)
+          if [ $exitCode -ne 0 ]; then
+              echo "$(browser) tests failed."
+              exit 1
+          fi
+        displayName: "Run Playwright tests - $(Build.Reason)"
+        workingDirectory: "$(sourceDirectory)"
+        continueOnError: true
+        env:
+          email: $(CHAT_EMAIL)
+          password: $(CHAT_PASSWORD)
+          CNXCHAT_URL: $(CNXCHAT_URL)
+          ADMIN_URL: $(ADMIN_URL)
+          VOICE_URL: $(VOICE_URL)
 
-  # Publish test results and generate artifacts
-  - task: PublishTestResults@2
-    inputs:
-      testResultsFormat: 'JUnit'
-      testResultsFiles: 'test-results/$(browser)-results.xml'
-      testRunTitle: 'Playwright Tests'
-      failTaskOnFailedTests: true
-    displayName: 'Publish $(browser) Test Results'
-    condition: always()
-    continueOnError: true
+      # Publish test results and generate artifacts
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: "JUnit"
+          testResultsFiles: "test-results/$(browser)-results.xml"
+          testRunTitle: "Playwright Tests"
+          failTaskOnFailedTests: true
+        displayName: "Publish $(browser) Test Results"
+        condition: always()
+        continueOnError: true
 
-  - task: PublishPipelineArtifact@1
-    inputs:
-      artifactName: 'htmlReport_$(Build.SourceBranchName)_$(Build.BuildId)_$(browser)'
-      publishLocation: 'pipeline'
-      targetPath: '$(System.DefaultWorkingDirectory)/html-report' 
-    displayName: 'Publish HTML Report'
-    condition: always()
-    continueOnError: true
+      - task: PublishPipelineArtifact@1
+        inputs:
+          artifactName: "htmlReport_$(Build.SourceBranchName)_$(Build.BuildId)_$(browser)"
+          publishLocation: "pipeline"
+          targetPath: "$(System.DefaultWorkingDirectory)/html-report"
+        displayName: "Publish HTML Report"
+        condition: always()
+        continueOnError: true
 
-  - script: |
-      RESULTS_FILE="test-results/$(browser)-results.xml"
+      - script: |
+          RESULTS_FILE="test-results/$(browser)-results.xml"
 
-      if [ ! -f "$RESULTS_FILE" ]; then
-          echo "Test results file not found: $RESULTS_FILE"
-          exit 1
-      fi
+          if [ ! -f "$RESULTS_FILE" ]; then
+              echo "Test results file not found: $RESULTS_FILE"
+              exit 1
+          fi
 
-      echo "Using results file: $RESULTS_FILE"
-      
-      totalTests=$(xmllint --xpath 'count(//testcase)' "$RESULTS_FILE" 2>&1)
-      if [ $? -ne 0 ]; then
-          echo "Error extracting total tests: $totalTests"
-          exit 1
-      fi
-      
-      # Count passed tests (no errors)
-      passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error) and not(skipped)])' "$RESULTS_FILE")
-      # Count failed tests (where failures or errors exist)
-      failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' "$RESULTS_FILE")
-      # Count skipped tests
-      skippedTests=$(xmllint --xpath 'count(//testcase[skipped])' "$RESULTS_FILE")
-      # Execution time
-      totalExecutionTime=$(xmllint --xpath 'sum(//testcase/@time)' "$RESULTS_FILE")
-      
-      echo "##vso[task.setvariable variable=totalTests]$totalTests"
-      echo "##vso[task.setvariable variable=passedTests]$passedTests"
-      echo "##vso[task.setvariable variable=failedTests]$failedTests"
-      echo "##vso[task.setvariable variable=skippedTests]$skippedTests"
-      echo "##vso[task.setvariable variable=totalExecutionTime]$totalExecutionTime"
+          echo "Using results file: $RESULTS_FILE"
 
-    displayName: 'Extract Test Results'
+          totalTests=$(xmllint --xpath 'count(//testcase)' "$RESULTS_FILE" 2>&1)
+          if [ $? -ne 0 ]; then
+              echo "Error extracting total tests: $totalTests"
+              exit 1
+          fi
 
-  - script: |
-      echo "Total Tests: $(totalTests)"
-      echo "Passed: $(passedTests)"
-      echo "Failed: $(failedTests)"
-      
-      # Prepare the message for Teams
-      curl -H "Content-Type: application/json" -d '{
-        "text": "Pipeline Test Results Summary ($(browser)):\n- **App Name:** $(appName)\n- **Trigger Type:** $(Build.Reason)\n- **Test Tag:** $(testTag)\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(CNXCHAT_URL)\n\nView full report here: [HTML Report]($(reportLink))"
-      }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
-    displayName: 'Post Test Results to Teams'
+          # Count passed tests (no errors)
+          passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error) and not(skipped)])' "$RESULTS_FILE")
+          # Count failed tests (where failures or errors exist)
+          failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' "$RESULTS_FILE")
+          # Count skipped tests
+          skippedTests=$(xmllint --xpath 'count(//testcase[skipped])' "$RESULTS_FILE")
+          # Execution time
+          totalExecutionTime=$(xmllint --xpath 'sum(//testcase/@time)' "$RESULTS_FILE")
+
+          echo "##vso[task.setvariable variable=totalTests]$totalTests"
+          echo "##vso[task.setvariable variable=passedTests]$passedTests"
+          echo "##vso[task.setvariable variable=failedTests]$failedTests"
+          echo "##vso[task.setvariable variable=skippedTests]$skippedTests"
+          echo "##vso[task.setvariable variable=totalExecutionTime]$totalExecutionTime"
+
+        displayName: "Extract Test Results"
+
+      - script: |
+          echo "Total Tests: $(totalTests)"
+          echo "Passed: $(passedTests)"
+          echo "Failed: $(failedTests)"
+
+          # Prepare the message for Teams
+          curl -H "Content-Type: application/json" -d '{
+            "text": "Pipeline Test Results Summary ($(browser)):\n- **App Name:** $(appName)\n- **Trigger Type:** $(Build.Reason)\n- **Test Tag:** $(testTag)\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(CNXCHAT_URL)\n\nView full report here: [HTML Report]($(reportLink))"
+          }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
+        displayName: "Post Test Results to Teams"

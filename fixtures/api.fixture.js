@@ -1,17 +1,17 @@
 import { test as base } from "@playwright/test";
 import { BaseApiClient } from "../api-clients/base.client";
-import { AssistantsClient } from "../api-clients/assistant.client";
-import { ConversationsClient } from "../api-clients/conversations.client";
-import { MessagesClient } from "../api-clients/messages.client";
+import { AssistantsClient } from "../api-clients/cnxgpt/assistant.client";
+import { ConversationsClient } from "../api-clients/cnxgpt/conversations.client";
+import { MessagesClient } from "../api-clients/cnxgpt/messages.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
-import { EndpointsClient } from "../api-clients/endpoints.client";
-import { AccessLevelClient } from "../api-clients/accessLevel.client";
+import { EndpointsClient } from "../api-clients/cnxgpt/endpoints.client";
+import { AccessLevelClient } from "../api-clients/cnxgpt/accessLevel.client";
 import * as dotenv from "dotenv";
-import { FilesClient } from "../api-clients/files.client";
+import { FilesClient } from "../api-clients/cnxgpt/files.client";
 import { Assertions } from "../utils/assertions";
-import { UserClient } from "../api-clients/user.client";
-import { AssistantLibraryClient } from "../api-clients/assistantLibrary.client";
-import { ModelsClient } from "../api-clients/models.client.js";
+import { UserClient } from "../api-clients/cnxgpt/user.client";
+import { AssistantLibraryClient } from "../api-clients/cnxgpt/assistantLibrary.client";
+import { ModelsClient } from "../api-clients/cnxgpt/models.client.js";
 dotenv.config();
 export const test = base.extend({
   ENV: { ...process.env },

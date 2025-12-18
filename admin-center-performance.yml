@@ -2,19 +2,19 @@ trigger: none # Only manual triggers allowed
 
 parameters:
   - name: environmentUrl
-    displayName: 'Target Environment URL'
+    displayName: "Target Environment URL"
     type: string
 
   - name: email
-    displayName: 'User Email'
+    displayName: "User Email"
     type: string
 
   - name: password
-    displayName: 'User Password'
+    displayName: "User Password"
     type: string
 
   - name: vus
-    displayName: 'Virtual Users'
+    displayName: "Virtual Users"
     type: number
     default: 1
     values:
@@ -25,14 +25,14 @@ parameters:
       - 5
 
   - name: iterations
-    displayName: 'Total Iterations per VU'
+    displayName: "Total Iterations per VU"
     type: number
     default: 1
 
   - name: scriptName
-    displayName: 'Test Script Name'
+    displayName: "Test Script Name"
     type: string
-    default: 'teams-navigation-test.js'
+    default: "teams-navigation-test.js"
     values:
       - access-control-navigation-test.js
       - analytics-navigation-test.js
@@ -45,24 +45,23 @@ parameters:
       - token-requests-navigation-test.js
 
 pool:
-  vmImage: 'macos-latest'
+  vmImage: "macos-latest"
 
 jobs:
   - job: RunK6Test
-    displayName: 'Run K6 Browser Test - ${{ parameters.scriptName }}'
+    displayName: "Run K6 Browser Test - ${{ parameters.scriptName }}"
     steps:
-
       - checkout: self
-        displayName: 'Checkout Repository'
+        displayName: "Checkout Repository"
 
       - task: UseNode@1
         inputs:
-          version: '20.17.0'
-        displayName: 'Install Node.js'
+          version: "20.17.0"
+        displayName: "Install Node.js"
 
       - bash: |
           brew install k6
-        displayName: 'Install K6'
+        displayName: "Install K6"
 
       - bash: |
           SCRIPT_PATH="admin-center-performance-test/scripts/${{ parameters.scriptName }}"
@@ -83,4 +82,4 @@ jobs:
             --env password="${{ parameters.password }}" \
             --env vus="${{ parameters.vus }}" \
             --env iterations="${{ parameters.iterations }}"
-        displayName: 'Run K6 Browser Test'
+        displayName: "Run K6 Browser Test"

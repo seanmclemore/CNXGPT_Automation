@@ -1,101 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calculator</title>
     <style>
-        /* Basic styling for the calculator */
-        .calculator {
-            width: 200px;
-            margin: 100px auto;
-            padding: 20px;
-            border: 1px solid #000;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-        .display {
-            width: 100%;
-            height: 40px;
-            margin-bottom: 10px;
-            text-align: right;
-            border: 1px solid #000;
-            padding: 10px;
-            font-size: 18px;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-        .buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-gap: 10px;
-        }
-        .buttons button {
-            width: 100%;
-            padding: 10px;
-            font-size: 18px;
-            border: none;
-            border-radius: 5px;
-            background-color: #f0f0f0;
-            cursor: pointer;
-        }
-        .buttons button:active {
-            background-color: #ccc;
-        }
+      /* Basic styling for the calculator */
+      .calculator {
+        width: 200px;
+        margin: 100px auto;
+        padding: 20px;
+        border: 1px solid #000;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+      .display {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 10px;
+        text-align: right;
+        border: 1px solid #000;
+        padding: 10px;
+        font-size: 18px;
+        border-radius: 5px;
+        box-sizing: border-box;
+      }
+      .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-gap: 10px;
+      }
+      .buttons button {
+        width: 100%;
+        padding: 10px;
+        font-size: 18px;
+        border: none;
+        border-radius: 5px;
+        background-color: #f0f0f0;
+        cursor: pointer;
+      }
+      .buttons button:active {
+        background-color: #ccc;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="calculator">
-        <div class="display" id="display">0</div>
-        <div class="buttons">
-            <button onclick="clearDisplay()">C</button>
-            <button onclick="appendCharacter('/')">/</button>
-            <button onclick="appendCharacter('*')">*</button>
-            <button onclick="appendCharacter('-')">-</button>
-            <button onclick="appendCharacter('7')">7</button>
-            <button onclick="appendCharacter('8')">8</button>
-            <button onclick="appendCharacter('9')">9</button>
-            <button onclick="appendCharacter('+')">+</button>
-            <button onclick="appendCharacter('4')">4</button>
-            <button onclick="appendCharacter('5')">5</button>
-            <button onclick="appendCharacter('6')">6</button>
-            <button onclick="calculate()">=</button>
-            <button onclick="appendCharacter('1')">1</button>
-            <button onclick="appendCharacter('2')">2</button>
-            <button onclick="appendCharacter('3')">3</button>
-            <button onclick="appendCharacter('0')">0</button>
-        </div>
+      <div class="display" id="display">0</div>
+      <div class="buttons">
+        <button onclick="clearDisplay()">C</button>
+        <button onclick="appendCharacter('/')">/</button>
+        <button onclick="appendCharacter('*')">*</button>
+        <button onclick="appendCharacter('-')">-</button>
+        <button onclick="appendCharacter('7')">7</button>
+        <button onclick="appendCharacter('8')">8</button>
+        <button onclick="appendCharacter('9')">9</button>
+        <button onclick="appendCharacter('+')">+</button>
+        <button onclick="appendCharacter('4')">4</button>
+        <button onclick="appendCharacter('5')">5</button>
+        <button onclick="appendCharacter('6')">6</button>
+        <button onclick="calculate()">=</button>
+        <button onclick="appendCharacter('1')">1</button>
+        <button onclick="appendCharacter('2')">2</button>
+        <button onclick="appendCharacter('3')">3</button>
+        <button onclick="appendCharacter('0')">0</button>
+      </div>
     </div>
 
     <script>
-        // Variables to hold the current input and display element
-        let currentInput = '';
-        const displayElement = document.getElementById('display');
+      // Variables to hold the current input and display element
+      let currentInput = "";
+      const displayElement = document.getElementById("display");
 
-        // Function to clear the display
-        function clearDisplay() {
-            currentInput = '';
-            displayElement.innerText = '0';
-        }
+      // Function to clear the display
+      function clearDisplay() {
+        currentInput = "";
+        displayElement.innerText = "0";
+      }
 
-        // Function to append a character to the current input
-        function appendCharacter(char) {
-            currentInput += char;
-            displayElement.innerText = currentInput;
-        }
+      // Function to append a character to the current input
+      function appendCharacter(char) {
+        currentInput += char;
+        displayElement.innerText = currentInput;
+      }
 
-        // Function to perform the calculation
-        function calculate() {
-            try {
-                // Evaluate the expression and update the display
-                const result = eval(currentInput);
-                displayElement.innerText = result;
-                currentInput = result; // Use result for further calculations
-            } catch (error) {
-                displayElement.innerText = 'Error';
-                currentInput = '';
-            }
+      // Function to perform the calculation
+      function calculate() {
+        try {
+          // Evaluate the expression and update the display
+          const result = eval(currentInput);
+          displayElement.innerText = result;
+          currentInput = result; // Use result for further calculations
+        } catch (error) {
+          displayElement.innerText = "Error";
+          currentInput = "";
         }
+      }
     </script>
-</body>
+  </body>
 </html>

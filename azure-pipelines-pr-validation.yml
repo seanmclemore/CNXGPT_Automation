@@ -1,4 +1,4 @@
-trigger: none  # TODO: to enable once test is done
+trigger: none # TODO: to enable once test is done
 
 pr:
   branches:
@@ -6,80 +6,79 @@ pr:
       - main
 
 variables:
-  - group: automationPipeline-gpo-qa 
+  - group: automationPipeline-gpo-qa
 
 jobs:
-- job: PRValidation
-  displayName: 'PR Validation'
-  pool:
-    vmImage: 'ubuntu-latest'  # Use an appropriate VM image
+  - job: PRValidation
+    displayName: "PR Validation"
+    pool:
+      vmImage: "ubuntu-latest" # Use an appropriate VM image
 
-  steps:
-  - checkout: self 
-    persistCredentials: true
+    steps:
+      - checkout: self
+        persistCredentials: true
 
-  - script: |
-      npm ci 
-    displayName: 'Install Dependencies'
+      - script: |
+          npm ci
+        displayName: "Install Dependencies"
 
-  - script: |
-      echo "Running linter..."
-      npm run lint
-    displayName: 'Run Linter'
+      - script: |
+          echo "Running linter..."
+          npm run lint
+        displayName: "Run Linter"
 
-  - script: |
-      echo "Installing Playwright Chrome browsers..."
-      npx playwright install chromium 
-    displayName: 'Install Playwright Chrome Browsers'
+      - script: |
+          echo "Installing Playwright Chrome browsers..."
+          npx playwright install chromium
+        displayName: "Install Playwright Chrome Browsers"
 
-  - script: |
-      echo "Running Playwright tests for changed files...CNXCHAT_URL: $CNXCHAT_URL"
-      echo "Source:: $(System.PullRequest.SourceBranch)"
-      
-      # Fetch both branches explicitly
-      git fetch origin $(System.PullRequest.SourceBranch):source_branch
-      git fetch origin $(System.PullRequest.TargetBranch):target_branch
+      - script: |
+          echo "Running Playwright tests for changed files...CNXCHAT_URL: $CNXCHAT_URL"
+          echo "Source:: $(System.PullRequest.SourceBranch)"
 
-      # Checkout the branches
-      git checkout target_branch
-      echo "Checked out target branch: $(System.PullRequest.TargetBranch)"
+          # Fetch both branches explicitly
+          git fetch origin $(System.PullRequest.SourceBranch):source_branch
+          git fetch origin $(System.PullRequest.TargetBranch):target_branch
 
-      git checkout source_branch
-      echo "Checked out source branch: $(System.PullRequest.SourceBranch)"
+          # Checkout the branches
+          git checkout target_branch
+          echo "Checked out target branch: $(System.PullRequest.TargetBranch)"
 
-      # Find changed files between the branches
-      CHANGED_FILES=$(git diff --name-only target_branch source_branch -- tests/)
-      echo "Changed files: $CHANGED_FILES"
+          git checkout source_branch
+          echo "Checked out source branch: $(System.PullRequest.SourceBranch)"
 
-      TEST_FILES=()
-      for file in $CHANGED_FILES; do
-        if [[ $file == *".test.js" ]]; then
-          echo "Found changed test file: $file"
-          TEST_FILES+=("$file")  
-        fi
-      done
+          # Find changed files between the branches
+          CHANGED_FILES=$(git diff --name-only target_branch source_branch -- tests/)
+          echo "Changed files: $CHANGED_FILES"
 
-      # Output test files
-      echo "Test files to run: ${TEST_FILES[@]}"
-      if [ ${#TEST_FILES[@]} -gt 0 ]; then
-        export CI=true
-        export CNXCHAT_URL=$(GPO_BASE_URL)
-        export email=$(CHAT_EMAIL)
-        export password=$(CHAT_PASSWORD)
-        npx playwright test "${TEST_FILES[@]}" --project="chrome"
-      else
-        echo "No changed test files found."
-      fi
-    displayName: 'Run Playwright Tests for Changed Files on Chrome'
-    env:
-      TEAM_ORG: "CNX-GENAI"
-      System.AccessToken: $(System.AccessToken)
+          TEST_FILES=()
+          for file in $CHANGED_FILES; do
+            if [[ $file == *".test.js" ]]; then
+              echo "Found changed test file: $file"
+              TEST_FILES+=("$file")  
+            fi
+          done
 
-  - task: PublishTestResults@2
-    inputs:
-      testResultsFormat: 'JUnit'
-      testResultsFiles: '**/chrome-results.xml'
-      testRunTitle: 'Playwright Pull Request Tests'
-      failTaskOnFailedTests: true
-    condition: succeededOrFailed()
+          # Output test files
+          echo "Test files to run: ${TEST_FILES[@]}"
+          if [ ${#TEST_FILES[@]} -gt 0 ]; then
+            export CI=true
+            export CNXCHAT_URL=$(GPO_BASE_URL)
+            export email=$(CHAT_EMAIL)
+            export password=$(CHAT_PASSWORD)
+            npx playwright test "${TEST_FILES[@]}" --project="chrome"
+          else
+            echo "No changed test files found."
+          fi
+        displayName: "Run Playwright Tests for Changed Files on Chrome"
+        env:
+          TEAM_ORG: "CNX-GENAI"
+          System.AccessToken: $(System.AccessToken)
 
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: "JUnit"
+          testResultsFiles: "**/chrome-results.xml"
+          testRunTitle: "Playwright Pull Request Tests"
+          failTaskOnFailedTests: true
+        condition: succeededOrFailed()
