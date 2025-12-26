@@ -11,42 +11,34 @@ import { AssistantLibrary } from "../components/assistant-library";
 import { Prompt } from "../components/prompt";
 import { LeftSideMenu } from "../components/left-side-menu";
 
-import fs from "fs";
-import path from "path";
-const user2SessionFile = path.resolve("./sessions/user2-session.json");
-
 // Extend the test with custom fixtures
 export const test = base.extend({
   adminURL: [process.env.ADMIN_URL, { option: true }],
   baseURL: [process.env.CNXCHAT_URL, { option: true }],
   voiceworxURL: ["", { option: true }],
-  page: async ({ page }, use) => {
-    await use(page);
-    if (!page.isClosed()) {
-      await page.close();
-    }
-  },
-  user2: async ({ browser }, use) => {
-    let userTwoContext;
-    try {
-      if (!fs.existsSync(user2SessionFile)) {
-        throw new Error(`The storage state file does not exist: ${user2SessionFile}`);
-      }
-      userTwoContext = await browser.newContext({
-        storageState: user2SessionFile,
-      });
-      const page = await userTwoContext.newPage();
+  page: async ({ page }, use, testInfo) => {
+    // BEFORE TEST
+    console.log(
+      `\n▶️ START TEST: ${testInfo.title}\n` + `   File: ${testInfo.file}\n` + `   Project: ${testInfo.project.name}\n`
+    );
 
-      await use({ context: userTwoContext, page });
-      await userTwoContext.close();
-    } catch (error) {
-      console.error(`Error while creating a new browser context: ${error.message}`);
-      if (userTwoContext) {
-        await userTwoContext.close();
-      }
-      throw error;
+    const startTime = Date.now();
+
+    await use(page);
+    //AFTER TEST
+    const duration = Date.now() - startTime;
+    const status = testInfo.status.toUpperCase();
+
+    if (testInfo.status === "passed") {
+      console.log(`✅ TEST PASSED: ${testInfo.title}`);
+    } else if (testInfo.status === "failed") {
+      console.log(`❌ TEST FAILED: ${testInfo.title}`);
+    } else if (testInfo.status === "skipped") {
+      console.log(`⏭ TEST SKIPPED: ${testInfo.title}`);
     }
+    console.log(`\n END TEST: ${testInfo.title}\n` + `   Status: ${status}\n` + `   Duration: ${duration} ms\n`);
   },
+
   assert: async ({ page }, use) => {
     const assert = new Assertions(page);
     await use(assert);
@@ -63,10 +55,6 @@ export const test = base.extend({
 
   chatWindow: async ({ page }, use) => {
     const chatWindow = new ChatWindow(page);
-    await use(chatWindow);
-  },
-  chatWindow2: async ({ user2 }, use) => {
-    const chatWindow = new ChatWindow(user2);
     await use(chatWindow);
   },
   rightMenu: async ({ page }, use) => {

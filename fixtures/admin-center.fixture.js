@@ -12,6 +12,10 @@ import { AddAssistantPage } from "../pages/admin-center/add-assistant-page";
 import { AccessControlPage } from "../pages/admin-center/access-control-page";
 import { PaginationComponent } from "../components/admin-center/pagination-component";
 import { AnalyticsPage } from "../pages/admin-center/analytics-page";
+import { UsersMappingComponent } from "../components/admin-center/teams/user-mapping-component";
+import { TeamSelectionComponent } from "../components/admin-center/teams/team-selection.component";
+import { AddTeamMemberComponent } from "../components/admin-center/teams/add-team-member.component";
+import { TeamMembersPage } from "../pages/admin-center/team-members.page";
 
 export const test = base.extend({
   adminTab: async ({ page }, use) => {
@@ -54,6 +58,10 @@ export const test = base.extend({
     const redisCachePage = new RedisCachePage(adminTab);
     await use(redisCachePage);
   },
+  teamMembersPage: async ({ adminTab }, use) => {
+    const redisCachePage = new TeamMembersPage(adminTab);
+    await use(redisCachePage);
+  },
   accessControlPage: async ({ adminTab }, use) => {
     const accessControlPage = new AccessControlPage(adminTab);
     await use(accessControlPage);
@@ -65,5 +73,17 @@ export const test = base.extend({
   paginationComponent: async ({ adminTab }, use) => {
     const paginationComponent = new PaginationComponent(adminTab);
     await use(paginationComponent);
+  },
+  usersMapping: async ({ adminTab }, use) => {
+    const client = new UsersMappingComponent(adminTab);
+    await use(client);
+  },
+  teamSelection: async ({ adminTab }, use) => {
+    const client = new TeamSelectionComponent(adminTab);
+    await use(client);
+  },
+  addTeamMembers: async ({ adminTab }, use) => {
+    const client = new AddTeamMemberComponent(adminTab);
+    await use(client);
   },
 });

@@ -12,7 +12,6 @@
  *
  * @author Lalitha
  */
-// JavaScript
 import { test } from "../../../fixtures/admin-center.fixture";
 const memberName = "Praveen Sambu";
 

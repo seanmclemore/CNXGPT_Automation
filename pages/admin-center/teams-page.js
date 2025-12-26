@@ -1,4 +1,3 @@
-import { waitForLoader } from "../../utils/admin-center-helper";
 import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 import { PaginationComponent } from "../../components/admin-center/pagination-component";
 
@@ -15,28 +14,17 @@ export class AdminCenterTeamPage {
   setPage(page) {
     this.page = page;
     this.addteamBtn = page.getByText("Add Team").first();
-    this.enterteamname = page.locator('input[name="model.TeamName"]');
-    this.createTeamBtn = page.getByRole("button", { name: "Create" });
-    this.goBackBtn = page.getByText("Go Back");
-    this.deleteBtn = page.getByText("Delete Team");
     this.confirmBtn = page.getByRole("button", { name: "Confirm" });
-    this.renameBtn = page.getByText("Rename Team");
     this.addTeamMemberBtn = page.getByRole("button", { name: "Add Team Member" });
     this.memberSearch = page.locator(".form-control");
     this.addmemberSearch = page.getByRole("button", { name: "Add", exact: true });
     this.itemsPerPage = page.getByRole("Textbox").nth(2);
-    this.editIcon = page.locator("i.fa-pen-to-square").first();
     this.roleComboBox = page.getByRole("combobox");
     this.roleUpdateBtn = page.getByRole("button", { name: "Update" });
-    this.firstMemberChk = page.getByRole("checkbox").nth(1);
-    this.secondMemberChk = page.getByRole("checkbox").nth(2);
     this.editSeletedBtn = page.getByRole("button", { name: "Edit Selected" });
-    this.deleteSeletedBtn = page.getByRole("button", { name: "Delete Selected" });
     this.okBtn = page.getByRole("button", { name: "Ok", exact: true });
     this.showOrHideBtn = page.locator('button:has-text("Show/Hide")');
-    this.tokenRequestIcon = page.locator(".fa-regular").first();
     this.requestBtn = page.getByRole("button", { name: "Request", exact: true });
-    this.updateBtn = page.getByText("Update");
     this.addTeamMemberssearchIcon = page.getByTestId("member-search-button");
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
@@ -69,94 +57,6 @@ export class AdminCenterTeamPage {
       .getByRole("article")
       .locator("div", { hasText: "Select All | Clear All (Current page) Show/Hide" })
       .getByRole("textbox");
-  }
-
-  // ========= Core methods =========
-  /**
-   * Creates a new team and verifies its creation.
-   * @param {string} teamName
-   * @param {any} assert
-   */
-  async createTeamAndVerify(teamName, assert) {
-    console.log(`➡ Creating new team: ${teamName}`);
-    await this.addTeam(teamName);
-    const toast = this.page.getByText(`Team ${teamName} created.`);
-    await assert.assertElementVisible(toast);
-
-    const teamVisible = this.page.getByText(teamName, { exact: true });
-    await assert.assertElementVisible(teamVisible);
-    console.log("Team created successfully");
-  }
-  /**
-   * Adds members to a team and verifies they were added.
-   * @param {string} teamName
-   * @param {string[]} members
-   * @param {any} assert
-   */
-  async addMembersToTeam(teamName, members, assert) {
-    console.log(`➡ Adding members to ${teamName}`);
-    await this.addTeamMemberButton();
-    await this.addTeamMember(members);
-
-    const actualMembers = await this.captureTeamNameFromTable();
-    await assert.assertArrayContainsAllElements(actualMembers, members);
-    console.log("Team members added successfully");
-  }
-
-  /**
-   * Deletes a team and verifies deletion.
-   * @param {string} teamName
-   * @param {any} assert
-   */
-  async deleteTeamAndVerify(teamName, assert) {
-    await this.goBack();
-    await this.selectNewTeamName(teamName);
-    await this.deleteTeam(teamName);
-
-    const deleteToast = this.page.getByText(`${teamName} was deleted.`);
-    await assert.assertElementVisible(deleteToast);
-    console.log(`Team '${teamName}' deleted successfully`);
-  }
-
-  /**
-   * Deletes multiple members and verifies deletion.
-   * @param {any} assert
-   */
-  async deleteMultipleMembersAndVerify(assert) {
-    await this.deleteMultipleTeamMember();
-    const toast = this.page.getByText("(2) Members Deleted");
-    await assert.assertElementVisible(toast);
-    console.log("Multiple members deleted");
-  }
-
-  /**
-   * Deletes a single member and verifies deletion.
-   * @param {any} assert
-   */
-  async deleteSingleMemberAndVerify(assert) {
-    const deletedMember = await this.deleteSingleTeamMember();
-    const toast = this.page.getByText("deleted");
-    await assert.assertElementVisible(toast);
-    console.log(`Member '${deletedMember}' deleted successfully`);
-  }
-
-  /**
-   * Adds a team using the UI.
-   * @param {string} teamName
-   */
-  async addTeam(teamName) {
-    console.log("entered add team method");
-    await this.addteamBtn.click();
-    await this.enterteamname.click();
-    await this.enterteamname.fill(teamName);
-    await this.createTeamBtn.click();
-  }
-
-  /**
-   * Navigates back in Teams page.
-   */
-  async goBack() {
-    await this.goBackBtn.click();
   }
 
   /**
@@ -222,28 +122,6 @@ export class AdminCenterTeamPage {
       throw new Error(`Invalid showStatus: ${showStatus}`);
     }
   }
-  /**
-   * Searches for a team by name using the team search bar.
-   * Waits for the team to appear after searching.
-   * @param {string} teamName - The name of the team to search for.
-   */
-  async searchTeam(teamName) {
-    console.log(`Searching for team: ${teamName}`);
-    const searchBox = this.page.getByTestId("search-input-team-search");
-    await searchBox.fill("");
-    await searchBox.fill(teamName);
-    await searchBox.press("Enter");
-    const teamCell = this.page.locator(".divTableCell", { hasText: teamName });
-
-    try {
-      await teamCell.waitFor({ state: "visible", timeout: 5000 });
-      console.log(`Team "${teamName}" found.`);
-      return true;
-    } catch {
-      console.warn(`Team "${teamName}" not found.`);
-      return false;
-    }
-  }
 
   /**
    * Selects a team by name from the table.
@@ -267,64 +145,6 @@ export class AdminCenterTeamPage {
       }
     } catch (error) {
       console.error("Error selecting team:", error);
-    }
-  }
-
-  /**
-   * Searches for a team member by name.
-   * Returns true if the member is visible in the table, false otherwise.
-   */
-  async searchSingleTeamMember(memberName) {
-    console.log(`Searching for member in teams list: ${memberName}`);
-
-    const searchBox = this._getTeamMemberSearchBox();
-    await searchBox.waitFor({ state: "visible" });
-    await searchBox.fill("");
-    await searchBox.fill(memberName);
-
-    console.log("Triggering search via Enter key");
-    await searchBox.press("Enter");
-
-    await this.page.waitForTimeout(500);
-
-    const memberCell = this.page.getByText(memberName, { exact: true });
-
-    try {
-      await memberCell.waitFor({ state: "visible", timeout: 5000 });
-      console.log(`Member "${memberName}" found`);
-      return true;
-    } catch {
-      console.log(`Member "${memberName}" not found`);
-      return false;
-    }
-  }
-
-  /**
-   * Renames a team
-   * @param {string} renameTeam
-   */
-  async editTeam(renameTeam) {
-    try {
-      await this.renameBtn.click();
-      await this.enterteamname.fill(renameTeam);
-      await this.updateBtn.click();
-      console.log(`Team renamed to "${renameTeam}" successfully.`);
-    } catch (error) {
-      console.error(`Error renaming team: ${error.message}`);
-    }
-  }
-
-  /**
-   * Deletes a team by clicking Delete button and Confirm.
-   * @param {string} teamName
-   */
-  async deleteTeam(teamName) {
-    try {
-      await this.deleteBtn.click();
-      await this.confirmBtn.click();
-      console.log(`Team "${teamName}" successfully deleted.`);
-    } catch (error) {
-      console.error(`Error deleting team: ${error.message}`);
     }
   }
 
@@ -362,19 +182,6 @@ export class AdminCenterTeamPage {
     console.log("Added all members and closed all popups:", memberList);
   }
 
-  async captureTeamNameFromTable() {
-    const actualMembers = [];
-    await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
-    const tableRows = await this.page.locator("div.divTableBody div.divTableRow").elementHandles();
-    for (const row of tableRows) {
-      const cells = await row.$$("div.divTableCell");
-      const firstCellValue = (await cells[1].textContent()).trim();
-      actualMembers.push(firstCellValue);
-    }
-    console.log("Extracted members:", actualMembers);
-    return actualMembers;
-  }
-
   async captureTeamMemberCount() {
     await this.page.getByText("users available").waitFor({ state: "visible" });
     const countText = await this.page.getByText("users available").textContent();
@@ -408,18 +215,6 @@ export class AdminCenterTeamPage {
     }
   }
 
-  // ========= Team Member Edit / Delete =========
-
-  async editSingleTeamMember() {
-    await this.editIcon.click();
-    await this.roleComboBox.waitFor({ state: "visible" });
-    await this.roleComboBox.click();
-    const selectElement = this.page.locator("select.form-control");
-    await selectElement.selectOption({ value: "3" });
-    await this.roleUpdateBtn.click();
-    console.log("Updated member role to Admin");
-  }
-
   async editMultipleTeamMember() {
     await this.selectBtn.waitFor({ state: "visible" });
     await this.selectBtn.click();
@@ -428,23 +223,6 @@ export class AdminCenterTeamPage {
     await this.roleComboBox.click();
     await this.page.locator("select.form-control").selectOption({ value: "3" });
     await this.roleUpdateBtn.click();
-  }
-
-  async deleteSingleTeamMember() {
-    await this.firstMemberChk.check();
-    const firstRow = this.page.locator(".divTableBody div.divTableRow").first();
-    const deletedMember = (await firstRow.locator(".divTableCell").nth(1).textContent()).trim();
-    await firstRow.locator(".fa-trash").click();
-    await this.confirmBtn.click();
-    await closeAllToasts(this.page);
-    return deletedMember;
-  }
-
-  async deleteMultipleTeamMember() {
-    await this.firstMemberChk.check();
-    await this.secondMemberChk.check();
-    await this.deleteSeletedBtn.click();
-    await this.confirmBtn.click();
   }
 
   // ========= Token Request Methods =========
@@ -479,15 +257,6 @@ export class AdminCenterTeamPage {
       console.error("Failed to request more tokens:", error);
       throw error;
     }
-  }
-
-  async tokenRequestBtnSingleMember() {
-    await waitForLoader(this.page);
-    await this.tokenRequestIcon.click();
-    await this.requestBtn.click();
-    const toastBodyText = await this.page.locator(".toast-body").textContent();
-    console.log("Request Message:", toastBodyText);
-    return toastBodyText;
   }
 
   /**
@@ -575,17 +344,6 @@ export class AdminCenterTeamPage {
     const memberStatusCell = targetRow.locator(".divTableCell").nth(3);
     return memberStatusCell.textContent();
   }
-
-  // ========= Utility / Helpers =========
-
-  async findUserEmail(userName) {
-    const button = this.page.locator("button.btn.user-select:has(span)").filter({
-      hasText: new RegExp(`${userName}.*@`),
-    });
-    return await button.isVisible();
-  }
-
-  //-------- Pagination Component Getter ---------
 
   /**
    * Use pagination to go to a specific page
@@ -680,6 +438,32 @@ export class AdminCenterTeamPage {
       this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
     }
     await this.pagination.changeItemsPerPage(count);
+  }
+
+  /**
+   * Navigates to the User Mapping tab on the Teams page.
+   * This method is responsible only for tab navigation and state change.
+   * Verification of User Mapping content is handled by the component.
+   *
+   * @author Sean McLemore
+   */
+  async openUserMappingTab() {
+    try {
+      console.log("Navigating to User Mapping tab");
+
+      const userMappingTab = this.page.getByRole("tab", { name: "User Mapping" });
+      await userMappingTab.waitFor({ state: "visible" });
+      await userMappingTab.click();
+
+      // Wait for a unique element inside the tab content to ensure it's active
+      const firstColumnHeader = this.page.locator("span.me-2", { hasText: "User Name" });
+      await firstColumnHeader.waitFor({ state: "visible" });
+
+      console.log("User Mapping tab is active");
+    } catch (error) {
+      console.error("Failed to navigate to User Mapping tab:", error);
+      throw error;
+    }
   }
 }
 

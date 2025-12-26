@@ -69,11 +69,11 @@ export class AssertionsHelper {
     // If there are any errors, perform a soft assertion
     if (errorMessage.length > 0) {
       console.log(`Soft assertion for file: `);
-      await this.assert.softAssert(errorMessage); // Add errors to soft assert
+      this.assert.softAssert(errorMessage); // Add errors to soft assert
     } else {
       console.log(`File uploaded successfully.`);
     }
-    await this.assert.checkErrors(); // If there were any soft assertion failures, it will throw and fail the test
+    this.assert.checkErrors(); // If there were any soft assertion failures, it will throw and fail the test
     console.log("File validations completed:::");
   }
 }

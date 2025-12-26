@@ -1,8 +1,5 @@
 const { expect } = require("@playwright/test");
 
-/**
- * @param {Playwright.Page | null} page
- */
 export class Assertions {
   constructor(page = null) {
     this.page = page;
@@ -12,7 +9,7 @@ export class Assertions {
   /**
    * Asserts that an element is visible on the page.
    *
-   * @param {Locator} locator - The Playwright Locator object for the element.
+   * @param locator
    * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
    * @throws {Error} Throws an error if the element is not visible within the specified timeout.
    * @author Sean Mclemore
@@ -32,7 +29,7 @@ export class Assertions {
   /**
    * Asserts that an element is not visible on the page.
    *
-   * @param {Locator} locator - The Playwright Locator object for the element.
+   * @param locator
    * @param {number} [timeout=30000] - The maximum time to wait for the visibility assertion (in milliseconds).
    * @throws {Error} Throws an error if the element is visible within the specified timeout.
    * @author Sean Mclemore
@@ -50,7 +47,7 @@ export class Assertions {
   /**
    * Asserts that an element contains the specified text.
    *
-   * @param {Locator} locator - The Playwright Locator object for the element.
+   * @param locator
    * @param {string} text - The text or regex pattern that should be contained within the element's text.
    * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
    * @throws {Error} Throws an error if the element's text does not contain the specified text or pattern.
@@ -72,7 +69,7 @@ export class Assertions {
   /**
    * Assert that an element's text matches a regular expression
    *
-   * @param {Locator} locator - The Playwright Locator object for the element.
+   * @param locator
    * @param {string} text - The expected text pattern that the element's text should match.
    * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
    * @throws {Error} Throws an error if the element's text does not match the expected value or pattern.
@@ -93,7 +90,7 @@ export class Assertions {
   /**
    * Asserts that an element has a specific attribute with a given value.
    *
-   * @param {Locator} locator - The Playwright Locator object for the element.
+   * @param locator
    * @param {string} attribute - The name of the attribute to check.
    * @param {string} value - The expected value of the attribute.
    * @param {number} [timeout=30000] - The maximum time to wait for the assertion (in milliseconds).
@@ -120,7 +117,6 @@ export class Assertions {
    * Asserts that the page title matches the expected value.
    *
    * @param {string} expectedTitle - The expected title of the page.
-   * @param {number} [timeout=30000] - The maximum time to wait for the title assertion (in milliseconds).
    * @throws {Error} Throws an error if the page title does not match the expected title.
    * @author Sean Mclemore
    */
@@ -137,9 +133,8 @@ export class Assertions {
   /**
    * Asserts that an input field contains the specified value.
    *
-   * @param {string} selector - The selector of the input field to check.
+   * @param locator
    * @param {string} expectedValue - The expected value of the input field.
-   * @param {number} [timeout=30000] - The maximum time to wait for the input value assertion (in milliseconds).
    * @throws {Error} Throws an error if the input field's value does not match the expected value.
    * @author Sean Mclemore
    */
@@ -187,8 +182,9 @@ export class Assertions {
   }
   /**
    * Assert that the actual text content contains the expected substring
-   * @param {boolean} expectedValue - The expectedValue to be checked.
    * * @param {boolean} actualValue - The actualValue to be checked.
+   * @param actualTextContent
+   * @param expectedSubstring
    * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
    * @throws {Error} - Throws an error if the condition is false.
    */
@@ -207,6 +203,7 @@ export class Assertions {
    * Asserts that a value is equals using expect.
    * @param {boolean} expectedValue - The expectedValue to be checked.
    * * @param {boolean} actualValue - The actualValue to be checked.
+   * @param actualValue
    * @param {string} [message='Assertion failed.'] - The message to display if the assertion fails.
    * @throws {Error} - Throws an error if the condition is false.
    * @author Sean Mclemore
@@ -328,14 +325,15 @@ export class Assertions {
   /**
    * Assert that an element's actual array of text's matches expected array of text's
    *
-   * @param {string} text - The expected text should match the actual text captured from UI.
+   * @param expectedArray
+   * @param actualArray
    * @param {number} [timeout=30000] - The maximum time to wait for the text assertion (in milliseconds).
    * @throws {Error} Throws an error if the captured element's text does not match the expected value.
    * @author Lalitha
    */
   async assertArrayContainsAllElements(expectedArray, actualArray, timeout = 30000) {
     try {
-      await expect(actualArray).toEqual(expect.arrayContaining(expectedArray), { timeout });
+      expect(actualArray).toEqual(expect.arrayContaining(expectedArray), { timeout });
       console.log(`Array contains all expected elements: ${expectedArray}`);
     } catch (error) {
       console.error(

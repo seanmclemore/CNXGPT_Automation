@@ -54,6 +54,31 @@ export async function validateToastAlertMessage(page, expectedMessage) {
   }
 }
 
+export async function waitForSuccessToastAndClose(page, expectedText = "Members") {
+  // Bind the toast dynamically
+  const toast = page.locator(".toast-body");
+  const toastCloseButton = page.locator('button[data-bs-dismiss="toast"]');
+
+  // 1. Wait for the toast to appear
+  await toast.waitFor({ state: "visible", timeout: 5000 });
+
+  // 2. Optional: verify text
+  const toastText = await toast.textContent();
+  if (!toastText.includes(expectedText)) {
+    throw new Error(`Unexpected toast message: ${toastText}`);
+  }
+
+  console.log(`✅ Toast displayed: "${toastText.trim()}"`);
+
+  // 3. Close it
+  await toastCloseButton.waitFor({ state: "visible" });
+  await toastCloseButton.click();
+
+  // 4. Ensure it's gone
+  await toast.waitFor({ state: "hidden", timeout: 5000 });
+  console.log("Toast closed successfully");
+}
+
 export async function AdminCenterValidateToastAlertMessage(page, expectedMessage) {
   // Locate the toast with the expected message
   const toastMessage = page.locator("div.toast-body", { hasText: expectedMessage }).first();

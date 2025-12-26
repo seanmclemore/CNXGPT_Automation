@@ -11,10 +11,6 @@ export class TeamConfigurationsPage {
     this.page = page;
     this.selectTeamDropdown = page.locator("#selectTeam");
     this.autoApprovalToggleBtn = page.locator("#toggle.toggle-checkbox");
-
-    // Labels
-    this.selectTeamLabel = page.locator("label[for='selectTeam']"); // "Please select a team to configure:"
-    this.autoApprovalLabel = page.locator("label[for='autoApprovalToggle']"); // "Auto-Approval of New Assistants"
   }
 
   async selectTeamFromDropdown(teamName) {
