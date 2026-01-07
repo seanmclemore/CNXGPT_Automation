@@ -11,7 +11,6 @@ export class ManageAssistantsPage {
     this.searchBox = page.locator('input[type="text"]').first();
     this.addAssistantBtn = page.getByRole("button", { name: "Add Assistant" });
     this.removeAssistantconfirmationBtn = page.getByRole("button", { name: "Remove" });
-
     // --- Assistant Form Fields (Modal) ---
     this.assistantName = page.locator("#assistantName");
     this.category = page.locator("#category");
@@ -43,16 +42,16 @@ export class ManageAssistantsPage {
   // Assistant List Actions
   // -------------------
 
+  async openAddAssistant() {
+    await this.addAssistantBtn.waitFor({ state: "visible" });
+    await this.addAssistantBtn.click();
+  }
+
   async searchAssistant(assistantName) {
     await this.searchBox.waitFor({ state: "visible" });
     await this.searchBox.fill(assistantName);
     await this.searchBox.press("Enter");
     await this.page.waitForTimeout(2000);
-  }
-
-  async getFirstAssistantName() {
-    const name = await this.page.locator(".divTableRow:nth-of-type(1) div.divTableCell:nth-of-type(2)").textContent();
-    return name?.trim() || "";
   }
 
   async getAssistantRow(assistantName) {
@@ -91,11 +90,6 @@ export class ManageAssistantsPage {
    */
   async verifyAssistantFieldsNotEmpty(name) {
     console.log(`Verifying that fields for assistant "${name}" are not empty`);
-
-    // Open the edit modal
-    await this.searchAssistant(name);
-    const row = await this.getAssistantRow(name);
-    await row.locator("i.fa-pen-to-square").click();
 
     await this.assistantName.waitFor({ state: "visible" });
 
@@ -156,26 +150,18 @@ export class ManageAssistantsPage {
     await this.addBtn.waitFor({ state: "hidden" });
   }
 
-  async updateAssistant(name, newDescription, newInstruction, newModel) {
-    console.log(`Updating assistant: ${name}`);
+  async openEditForFirstAssistant(name = "editAssistant1") {
+    console.log(`openEditForFirstAssistant(): clicking on edit assistant: ${name}`);
     await this.searchAssistant(name);
-
     const row = await this.getAssistantRow(name);
-    await row.locator("i.fa-pen-to-square").click();
+    const editBtn = row.getByTestId("edit-assistant-icon");
+    await editBtn.waitFor({ state: "visible" });
+    await editBtn.click();
 
-    if (newDescription) {
-      await this.description.fill(newDescription);
-    }
-    if (newInstruction) {
-      await this.instructions.fill(newInstruction);
-    }
-    if (newModel) {
-      await this.model.selectOption(newModel);
-    }
-
-    await this.updateBtn.waitFor({ state: "visible" });
-    await this.updateBtn.click();
-    await this.updateBtn.waitFor({ state: "hidden" });
+    const editTitle = this.page.getByRole("heading", { name: /edit assistant/i });
+    await editTitle.waitFor({ state: "visible" });
+    console.log(`openEditForFirstAssistant(): opened edit window and returned assistant: ${name}`);
+    return name;
   }
 
   /**
@@ -186,13 +172,6 @@ export class ManageAssistantsPage {
    * @returns {object} - { expected, actual }
    */
   async testFastTyping(assistantName, fieldSelector, text) {
-    // Open the edit modal
-    await this.searchAssistant(assistantName);
-
-    const row = await this.getAssistantRow(assistantName);
-    await row.locator("i.fa-pen-to-square").click();
-
-    // Create the locator for the specific field
     const inputField = this.page.locator(fieldSelector);
     await inputField.waitFor({ state: "visible" });
     await inputField.fill("");

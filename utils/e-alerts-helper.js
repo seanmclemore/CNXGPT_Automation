@@ -56,6 +56,7 @@ export async function validateToastAlertMessage(page, expectedMessage) {
 
 export async function waitForSuccessToastAndClose(page, expectedText = "Members") {
   // Bind the toast dynamically
+  console.log("Waiting for success message");
   const toast = page.locator(".toast-body");
   const toastCloseButton = page.locator('button[data-bs-dismiss="toast"]');
 

@@ -16,7 +16,7 @@ test.describe(
   () => {
     let assistantName;
 
-    test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel, manageAssistantPage, assert }) => {
+    test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel, manageAssistantPage }) => {
       await test.step("Login", async () => {
         await adminCenterLoginPage.navigateToAdminLogin();
       });
@@ -26,22 +26,22 @@ test.describe(
       });
 
       await test.step("Search and capture first assistant", async () => {
-        await manageAssistantPage.searchAssistant("test");
-        assistantName = await manageAssistantPage.getFirstAssistantName();
-        await assert.assertTrue(!!assistantName, "Assistant name should exist");
+        assistantName = await manageAssistantPage.openEditForFirstAssistant();
       });
     });
 
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
-    });
-
-    test("IXHS-451-456: Update existing assistant using manage assistant page", async ({ manageAssistantPage }) => {
+    test("IXHS-451-456: Update existing assistant using manage assistant page", async ({
+      manageAssistantPage,
+      addAssistants,
+    }) => {
       const updatedDescription = "desc_" + generateRandomString(6);
       const updatedInstruction = "instr_" + generateRandomString(8);
 
       await test.step("Update assistant", async () => {
-        await manageAssistantPage.updateAssistant(assistantName, updatedDescription, updatedInstruction);
+        await addAssistants.editAssistant({
+          description: updatedDescription,
+          instruction: updatedInstruction,
+        });
       });
 
       await test.step("Verify updated fields", async () => {

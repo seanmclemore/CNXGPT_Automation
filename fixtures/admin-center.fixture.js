@@ -16,6 +16,7 @@ import { UsersMappingComponent } from "../components/admin-center/teams/user-map
 import { TeamSelectionComponent } from "../components/admin-center/teams/team-selection.component";
 import { AddTeamMemberComponent } from "../components/admin-center/teams/add-team-member.component";
 import { TeamMembersPage } from "../pages/admin-center/team-members.page";
+import { AddAssistantComponent } from "../components/admin-center/manage assistants/add-assistants.component";
 
 export const test = base.extend({
   adminTab: async ({ page }, use) => {
@@ -84,6 +85,10 @@ export const test = base.extend({
   },
   addTeamMembers: async ({ adminTab }, use) => {
     const client = new AddTeamMemberComponent(adminTab);
+    await use(client);
+  },
+  addAssistants: async ({ adminTab }, use) => {
+    const client = new AddAssistantComponent(adminTab);
     await use(client);
   },
 });
