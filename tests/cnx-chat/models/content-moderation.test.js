@@ -33,10 +33,6 @@ test.describe("Content Moderation", { tag: ["@feature=models", "@cnxchatRegressi
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     test(
       `HGPT-287: content moderation - spyware code ${assistant}`,

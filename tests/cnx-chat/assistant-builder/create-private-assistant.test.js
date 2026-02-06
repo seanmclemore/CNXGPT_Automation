@@ -17,7 +17,10 @@ test.describe("Create new assistant", { tag: ["@feature=private-assistants", "@c
   });
 
   test("Create a new private assistant", { tag: ["@productionSmoke"] }, async ({ assert, rightMenu }) => {
-    const isDisplayed = await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
+    const isDisplayed = await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private", "", {
+      piiRedactionEnabled: false,
+      piiRedactionOffReason: "Automation: validating behavior with redaction disabled",
+    });
     await assert.assertTrue(isDisplayed, "Confirmation message was not displayed after creating assistant");
   });
 });

@@ -173,7 +173,7 @@ The Grouped Report will be saved in saved as ./feature-grouped-report.html
 # Run smoke tests:
 
 npx playwright test --grep @cnxchatSmoke --headed --config=playwright.config.js --project=chrome --workers=1
-npx playwright test --grep @adminCenterSmoke --headed --config=playwright.config.js --project=chrome --workers=1
+npx playwright test --grep @cnxchatRegression --headed --config=playwright.config.js --project=chrome --workers=1
 
 # API Testing Framework
 

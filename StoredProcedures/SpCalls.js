@@ -135,4 +135,65 @@ async function callSPGetUserRoster(orgId, interval = "0", userlist = 0, searchVa
     throw err;
   }
 }
-module.exports = { callSPGetAssistantRoster, callSPGetTeamOwnerCounts, callSPGetSuperAdminCounts, callSPGetUserRoster };
+/**
+ * Executes the stored procedure `spGetUserAssistantMetricsCounts`. Assistant's page top and bottom grid.
+ *
+ * @async
+ * @function callSPGetUserAssistantMetricsCounts
+ * @param {string} orgId - Organization identifier (UUID).
+ * @param {string} [interval="0"] - Interval code ('0','7','30','1M','3M').
+ * @param {string} [assistantId=""] - Assistant OID.
+ * @param {number} [usersByAssistant=0] - Flag to retrieve users by assistant.
+ * @returns {Promise<Array<Object>>}
+ */
+async function callSPGetUserAssistantMetricsCounts(orgId, interval = "0", assistantId = "", usersByAssistant = 0) {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  const pool = await getConnection();
+  const result = await pool
+    .request()
+    .input("orgId", sql.UniqueIdentifier, orgId)
+    .input("interval", sql.NVarChar, interval)
+    .input("assistant_id", sql.NVarChar, assistantId)
+    .input("usersbyassistant", sql.Int, usersByAssistant)
+    .execute("spGetUserAssistantMetricsCounts");
+
+  return result.recordset;
+}
+
+async function callSPGetUserUsageSummaryMetricsCounts(orgId, interval = "0", user = "") {
+  const pool = await getConnection();
+  const result = await pool
+    .request()
+    .input("orgId", sql.NVarChar, orgId)
+    .input("interval", sql.NVarChar, interval)
+    .input("user", sql.NVarChar, user)
+    .execute("spGetUserUsageSummaryMetricsCounts");
+  return result.recordset;
+}
+async function callSPGetUserUsageMetricsCounts(orgId, interval = "0", user = "") {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  const pool = await getConnection();
+  const result = await pool
+    .request()
+    .input("orgId", sql.UniqueIdentifier, orgId)
+    .input("interval", sql.NVarChar, interval)
+    .input("user", sql.NVarChar, user)
+    .execute("spGetUserUsageMetricsCounts");
+
+  return result.recordset;
+}
+module.exports = {
+  callSPGetAssistantRoster,
+  callSPGetTeamOwnerCounts,
+  callSPGetSuperAdminCounts,
+  callSPGetUserRoster,
+  callSPGetUserAssistantMetricsCounts,
+  callSPGetUserUsageSummaryMetricsCounts,
+  callSPGetUserUsageMetricsCounts,
+};

@@ -4,7 +4,7 @@ import { test } from "../../../fixtures/base.fixture";
 // Original groups
 const group1 = ["code.php", "fileName.json", "hello_world.ts", "helloWorld.c", "linked_list.py"];
 const group2 = ["Python_Data_Structures_Overview.pptx", "quickSort.js", "technology_impact.pdf"];
-const group3 = ["world.cpp", "vs-42.docx"];
+const group3 = ["world.cpp", "vs-42.docx", "list.rb"];
 const group4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.css"];
 const group5 = ["hello_world.csv", "hello_world.tar", "cucumber.xml", "hello_world.xlsx"];
 const group6 = ["cucumber-report-html.html", "TracesPageObject.java", "hello_world.csv"];

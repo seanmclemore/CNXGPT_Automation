@@ -1,10 +1,7 @@
 import { test } from "../../../fixtures/base.fixture";
-import { join } from "path";
-import { readFileSync } from "fs";
 
-const assistantsFilePath = join(__dirname, "../../../test-data/assistants.json");
-const assistantsData = JSON.parse(readFileSync(assistantsFilePath));
-const assistants = assistantsData.assistants;
+//const assistants = ["SmartDev", "SmartHelp"];
+const assistants = ["SmartPlan", "SmartContent", "SmartData", "SmartNotes"];
 
 const tones = [
   { presetLabel: "Friendly preset", toneName: "Friendly" },

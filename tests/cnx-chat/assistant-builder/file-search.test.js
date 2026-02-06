@@ -2,7 +2,7 @@ import { test } from "../../../fixtures/base.fixture";
 import { getRandomNumber } from "../../../utils/random-number-helper";
 
 // File groups
-const group1 = ["hello_world.php", "small_object.json"];
+const group1 = ["hello_world.php", "small_object.json", "list.rb"];
 const group2 = ["Python_Data_Structures_Overview.pptx", "quickSort.js", "README.md", "technology_impact.pdf"];
 const group3 = ["vs-42.docx", "cucumber-report-html.html", "TracesPageObject.java"];
 const group4 = ["scenario16.txt", "technology_overview.tex", "technology_styles.css"];

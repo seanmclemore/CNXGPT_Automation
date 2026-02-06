@@ -57,6 +57,10 @@ export class AssistantLibrary {
    */
   async deleteAssistant(assistantName) {
     this.page.reload();
+    await this.page.waitForLoadState("domcontentloaded");
+    const homeBtn = this.page.getByTestId("home-button");
+    await homeBtn.click();
+
     await this.searchAssistant(assistantName);
     await this.page.waitForTimeout(2000);
     console.log("clicking on the 3 dots card");

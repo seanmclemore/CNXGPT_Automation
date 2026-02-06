@@ -259,8 +259,14 @@ export class RightSideMenu {
    *
    * @author Sean McLemore
    */
-  async createNewAssistant(name, description, instructions, category, sharedWith, teamName = "") {
+  async createNewAssistant(name, description, instructions, category, sharedWith, teamName = "", options = {}) {
     await this.page.waitForLoadState("domcontentloaded");
+
+    const {
+      piiRedactionEnabled = true,
+      piiRedactionOffReason = "Automation test - PII redaction disabled for validation",
+    } = options;
+
     await this.fillNewAssistantForm(name, description, instructions);
     await this.selectCategory(category);
     await this.selectSharedWith(sharedWith);
@@ -268,13 +274,66 @@ export class RightSideMenu {
     if (teamName) {
       await this.selectTeam(teamName);
     }
+
+    // Must happen before clicking Create
+    await this._configurePiiRedaction(piiRedactionEnabled, piiRedactionOffReason);
+
     await this.createBtn.click();
+
     if (teamName) {
       await this.ssistantConfirmationAcceptBtn.click();
     }
+
     return await validateAlertMessage(this.page, "Successfully created");
   }
 
+  async _configurePiiRedaction(enabled, offReason) {
+    const toggle = this.page.getByTestId("pii-redaction-toggle");
+    await toggle.waitFor({ state: "visible" });
+
+    const ariaChecked = await toggle.getAttribute("aria-checked");
+    const isOn = ariaChecked === "true";
+
+    // Switch to desired state
+    if (isOn !== enabled) {
+      await toggle.click();
+    }
+
+    // If disabled, the reason textbox appears and must be filled
+    if (!enabled) {
+      if (!offReason || !offReason.trim()) {
+        throw new Error("piiRedactionOffReason is required when piiRedactionEnabled is false");
+      }
+
+      const reasonInput = this.page.locator("#piiRedactionOffReason");
+      await reasonInput.waitFor({ state: "visible" });
+      await reasonInput.fill(offReason);
+    }
+  }
+
+  async verifyPiiRedactionIsOffAndReasonIsPresent(expectedReason = "") {
+    const toggle = this.page.getByTestId("pii-redaction-toggle");
+    await toggle.waitFor({ state: "visible" });
+
+    const ariaChecked = await toggle.getAttribute("aria-checked");
+    if (ariaChecked !== "false") {
+      throw new Error(`Expected PII redaction toggle OFF (aria-checked="false"), but got "${ariaChecked}"`);
+    }
+
+    const reasonInput = this.page.locator("#piiRedactionOffReason");
+    await reasonInput.waitFor({ state: "visible" });
+
+    const reasonVal = (await reasonInput.inputValue()).trim();
+    if (!reasonVal) {
+      throw new Error("Expected PII redaction OFF reason to be filled, but it was empty");
+    }
+
+    if (expectedReason && reasonVal !== expectedReason) {
+      throw new Error(`Expected PII redaction OFF reason "${expectedReason}", but got "${reasonVal}"`);
+    }
+
+    return true;
+  }
   /**
    * Checks if the confirmation banner is displayed for the creation of a new assistant.
    *
