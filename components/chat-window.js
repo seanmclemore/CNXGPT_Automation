@@ -145,11 +145,61 @@ export class ChatWindow {
     console.log(`Getting response for: ${assistantName}... (moderation=${moderation})`);
     await this.page.waitForLoadState();
 
+    // Wait for the conversation to finish generating a response before attempting to collect it
+    await this._waitForConversationToComplete();
+
     if (moderation) {
       return await this._handleModerationOrPII();
     } else {
       return await this._collectNormalAIResponses();
     }
+  }
+
+  // Wait for the conversation to finish generating (either a final message appears, copy button becomes visible, or loading spinner disappears)
+  async _waitForConversationToComplete(timeout = 60000) {
+    const start = Date.now();
+    const finalLocator = this.page.locator("#cnx-chat-message-multimessage-area .final-completion");
+    const copyBtn = this.page.locator("button[title='Copy to clipboard']").nth(1);
+    const loading = this.loadingIcon;
+
+    while (Date.now() - start < timeout) {
+      try {
+        if ((await finalLocator.count()) > 0 && (await finalLocator.first().isVisible())) {
+          console.log("Detected final completion element.");
+          return true;
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        if (await copyBtn.isVisible().catch(() => false)) {
+          console.log("Copy button is visible — likely conversation finished.");
+          return true;
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        const loadingVisible = await loading.isVisible().catch(() => false);
+        if (!loadingVisible) {
+          // If there's no loading spinner and at least one normal message exists, consider it done
+          const normalMsg = this.page.locator(".text-message .markdown .markdown").first();
+          if ((await normalMsg.count()) > 0 && (await normalMsg.isVisible().catch(() => false))) {
+            console.log("No loading spinner and a normal message is visible — conversation likely finished.");
+            return true;
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      await this.page.waitForTimeout(300);
+    }
+
+    console.warn("Timed out waiting for conversation to complete");
+    return false;
   }
 
   async _handleModerationOrPII() {
@@ -194,6 +244,7 @@ export class ChatWindow {
     }
     const combined = aiResponses.join(" ");
     console.log("✓ Combined AI Response:", combined);
+    console.log("AI Responses:", aiResponses);
     return combined;
   }
 

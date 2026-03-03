@@ -200,4 +200,43 @@ export class LeftSideMenu {
     await conversationHistory.click();
     await this.page.waitForLoadState("domcontentloaded");
   }
+
+  /**
+   * Selects (clicks) the first conversation in the left-side conversation list and waits
+   * for the conversation content to appear. Returns the conversation title that was clicked.
+   */
+  async selectFirstConversation() {
+    // Use the stable data-testid for conversation items
+    const firstConvo = this.page.locator("a[data-testid='convo-item']").first();
+    await firstConvo.waitFor({ state: "visible", timeout: 10000 });
+
+    let title = "(unknown)";
+    try {
+      const titleEl = firstConvo.locator("[data-testid='conversation-title']");
+      await titleEl.waitFor({ state: "visible", timeout: 2000 }).catch(() => {});
+      title = (await titleEl.innerText()).trim();
+    } catch (err) {
+      console.warn("Could not read conversation title for logging:", err && err.message);
+    }
+
+    console.log("About to click conversation:", title);
+    await firstConvo.click({ timeout: 10000 });
+
+    // Wait for the conversation message area and at least one message to be visible
+    try {
+      await this.page.waitForSelector("#cnx-chat-message-multimessage-area", { state: "visible", timeout: 10000 });
+      await this.page.waitForSelector(
+        '#cnx-chat-message-multimessage-area [data-testid="assistant-message-content"], #cnx-chat-message-multimessage-area [data-testid="user-message-content"]',
+        { state: "visible", timeout: 8000 }
+      );
+      console.log("Conversation messages loaded after click");
+    } catch (err) {
+      console.warn("Conversation messages did not appear quickly; proceeding anyway", err && err.message);
+    }
+
+    // short grace period
+    await this.page.waitForTimeout(300);
+    console.log("Clicked conversation:", title);
+    return title;
+  }
 }

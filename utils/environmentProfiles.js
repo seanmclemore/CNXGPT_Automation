@@ -159,8 +159,8 @@ export const environmentProfiles = {
   },
 
   // VOICEWORX
-  "portaltest.voiceworx.ai": {
-    name: "VOICEWORX",
+  "us-west-2.sbx.customer.homunculicious.com": {
+    name: "VOICEWORX_QA",
     usesSession: true,
     hasSignInButton: false,
     rejectsCorporateEmail: false,

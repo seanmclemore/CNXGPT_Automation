@@ -15,9 +15,9 @@ export class VoiceworxLoginPage {
   setPage(page) {
     this.page = page;
     this.banner = page.locator('[data-tid="banner-accept"]');
-    this.email = page.locator("#Email");
+    this.email = page.locator("#signInName");
     this.password = page.locator("#Password");
-    this.signInButton = page.locator('input[type="button"]');
+    this.signInButton = page.locator("#loginLink");
   }
 
   /**
@@ -38,8 +38,9 @@ export class VoiceworxLoginPage {
     }
     await this.navigateToVoiceworxUrl();
     await this.signInButton.waitFor({ state: "visible" });
-    await this.banner.waitFor({ state: "visible" });
-    await this.banner.click();
+    await this.signInButton.click();
+    //await this.banner.waitFor({ state: "visible" });
+    //await this.banner.click();
     await this.email.fill(userName);
     console.log("Filled email");
     await this.password.fill(password);
