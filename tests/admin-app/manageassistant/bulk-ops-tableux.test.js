@@ -22,6 +22,8 @@ test.describe.skip(
   "Check manage assistant functionality",
   { tag: ["@feature=adminCenter-manage-assistants", "@adminCenterRegression"] },
   () => {
+    test.describe.configure({ mode: "serial" });
+
     let randomNum;
     let assistantName;
     let manageAssistantHelper;
@@ -41,7 +43,7 @@ test.describe.skip(
         teams: ["IXHE-QA-Test1"],
       };
 
-      randomNum = Math.floor(Math.random() * 1000);
+      randomNum = Math.floor(Math.random() * 1000000);
       assistantName = "automation" + randomNum;
       console.log("Assistant name: " + assistantName);
       console.log("Navigate to admin center login page");
@@ -54,10 +56,6 @@ test.describe.skip(
 
       console.log("Added this line to load org database fully before doing any action on manage assistant page");
       await adminTab.reload();
-    });
-
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
     });
 
     test("Verify bulk operation functionality on manage assistant page", async ({

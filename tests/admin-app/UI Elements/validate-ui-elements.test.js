@@ -5,7 +5,7 @@
  *
  * The test suite includes:
  *
- * Covers: TC 1167, 1166, 1160, 1159 & user story 1149
+ * Covers: IXHS-1167, IXHS-1166, IXHS-1160, IXHS-1159 & user story IXHS-1149
  *
  * @author Sean Mclemore
  */
@@ -16,6 +16,8 @@ test.describe(
   "Admin center - Teams - Add Team Member module",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     //const randomNum = Math.floor(Math.random() * 1000);
     //const teamName = `QA-NewTeam${randomNum}`;
     //const teamMembers = ["Denise Sosa"];
@@ -60,14 +62,13 @@ test.describe(
       // await assert.assertTrue(isUserEmailVisible);
     });
 
-    test.afterEach(async ({ adminTab }) => {
+    test.afterEach(async () => {
       //await adminCenterTeamPage.deleteTeam(teamName);
-      await adminTab.close();
     });
     //}
 
     test(
-      "IXHS 1149  TC 1167- teams page icons validation",
+      "IXHS-1149  IXHS-1167- teams page icons validation",
       { tag: ["@adminCenterSmoke"] },
       async ({ teamAssistantsPage, adminTab, assert }) => {
         await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");

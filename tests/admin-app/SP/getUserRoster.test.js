@@ -54,13 +54,13 @@ test.describe("GetUserRoster", () => {
   });
 
   test("Scenario 3: orgId with interval '0', userlist = 0, searchValue filter", async () => {
-    const rows = await callSPGetUserRoster(ORG_ID, "7", 0, "Anmol");
+    const rows = await callSPGetUserRoster(ORG_ID, "7", 0, "Sean");
     expect(Array.isArray(rows)).toBeTruthy();
     expect(rows.length).toBeGreaterThan(0);
 
     rows.forEach((row) => {
       expect(row).toHaveProperty("user_name");
-      expect(row.user_name).toContain("Anmol");
+      expect(row.user_name).toContain("Sean");
       // ensure it contains email format
       expect(row.user_name).toMatch(/\(.+@.+\..+\)$/);
     });

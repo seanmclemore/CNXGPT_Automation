@@ -1,5 +1,8 @@
 trigger: none # Only manual triggers allowed
 
+variables:
+  - group: grafana-performance-secrets
+    
 parameters:
   - name: "scenario"
     displayName: "Load Test Scenario (smokeTest: defaults to 1vu and 1 iteration), loadTest: normal load, rampTest: gradual increase, enduranceTest: long duration, stressTest: system limits, throughputTest: constant rate, soakTest: fixed 2 hours duration, spikeTest: traffic surge)"

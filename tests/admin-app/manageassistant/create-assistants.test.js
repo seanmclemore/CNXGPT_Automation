@@ -8,7 +8,7 @@ test.describe(
     let assistantName;
 
     test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel }) => {
-      randomNum = Math.floor(Math.random() * 1000);
+      randomNum = Math.floor(Math.random() * 1000000);
       assistantName = "automation" + randomNum;
       console.log("Assistant name: " + assistantName);
 

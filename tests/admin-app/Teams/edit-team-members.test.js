@@ -27,7 +27,7 @@ test.describe(
       await teamMembersPage.editMemberRoleByEmail(firstMemberEmail, originalRole);
     });
 
-    test("Verify first member role updated", async ({ teamMembersPage, assert }) => {
+    test("IXHS-112: Verify first member role updated", async ({ teamMembersPage, assert }) => {
       const member = await teamMembersPage.getFirstMemberNameAndRole();
       console.log("Member after edit:", member);
       await assert.assertEquals(member.email, firstMemberEmail, "First member name should match");

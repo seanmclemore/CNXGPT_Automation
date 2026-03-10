@@ -21,6 +21,8 @@ test.describe(
   "Admin center - Team Assistant - Show/Hide, Approve/Pending Assistant Count",
   { tag: ["@feature=adminCenter-add-teams-assistants", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     const teamName = "IXHE-QA-Test1";
     const columnNames = ["AssistantDescription", "CreatedBy", "CreatedAt", "TeamReviewer", "TeamReviewedDate"];
     const columnTitles = ["Description", "Created by", "Created on", "Reviewer", "Review Date"];
@@ -35,12 +37,8 @@ test.describe(
       await teamAssistantsPage.clickOnTeamFromList(teamName);
     });
 
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
-    });
-
     test(
-      "HGPT 653-657 - Show/Hide all column names in Team Assistant page",
+      "IXHS-653,654,655,656,657 - Show/Hide all column names in Team Assistant page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterTeamPage, assert }) => {
         //Hide all the column names
@@ -61,7 +59,7 @@ test.describe(
     );
 
     test(
-      "BUG-2728: IXHS-2630 - HGPT 114,765- Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
+      "BUG-2728: IXHS-2630 - IXHS-114,765 - Verify Approved Count, Active Assistant Row Count and Active Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
         // Get tab count
@@ -82,7 +80,7 @@ test.describe(
       }
     );
     test(
-      "BUG-2728: IXHS-2630 - HGPT 536,766 - Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
+      "BUG-2728: IXHS-2630 - IXHS-536,766 - Verify Pending Count, New Assistant Row Count and New Assistant Tab Count",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ teamAssistantsPage, assert }) => {
         // Switch to "New assistants" tab and get tab count

@@ -15,10 +15,13 @@
  */
 import { test } from "../../../fixtures/admin-center.fixture";
 
-test.describe(
+//High risk test case,performing bulk edit
+test.skip(
   "Admin center - Teams -Add Team module",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     const expectedRoleChange = "Admin";
     const columnNames = ["Email", "Role", "TokenBalance", "IsTokenRequestPending"];
     const columnTitles = ["Email", "Role", "Token Balance", "Token Request Pending"];
@@ -27,11 +30,7 @@ test.describe(
       await adminCenterLoginPage.navigateToAdminLogin();
     });
 
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
-    });
-
-    test("HGPT 677 - Edit multiple Team Members", async ({
+    test("IXHS-677 - Edit multiple Team Members", async ({
       teamAssistantsPage,
       adminCenterTeamPage,
       adminTab,
@@ -49,7 +48,7 @@ test.describe(
       await assert.assertEquals(expectedRoleChange, actualRoleChangeSecondRow);
     });
 
-    test("HGPT 649,652 - Show/Hide all column names in Teams page", async ({
+    test("IXHS-649,652 - Show/Hide all column names in Teams page", async ({
       teamAssistantsPage,
       adminCenterTeamPage,
       assert,
@@ -69,7 +68,7 @@ test.describe(
       await validateColumnsVisibility(adminCenterTeamPage, columnNames, columnTitles, "Show", assert);
     });
 
-    test("HGPT 538,539- Pagination", async ({ teamAssistantsPage, adminTab, adminCenterTeamPage, assert }) => {
+    test("IXHS-538,539 - Pagination", async ({ teamAssistantsPage, adminTab, adminCenterTeamPage, assert }) => {
       await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");
       const expectedPageItemsOne = 2;
       const expectedPageItemsTwo = 2;

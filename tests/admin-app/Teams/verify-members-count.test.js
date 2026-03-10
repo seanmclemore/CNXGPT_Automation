@@ -31,6 +31,8 @@ test.describe(
   "Admin center - Teams -Add new members to a team an verify members count",
   { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     test.beforeEach(async ({ adminCenterLoginPage }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
     });
@@ -39,11 +41,10 @@ test.describe(
       await adminTab.reload();
       await adminCenterTeamPage.selectNewTeamName("IXHE-QA-Test1");
       await adminCenterTeamPage.searchAndDeleteSingleTeamMember(memberName);
-      await adminTab.close();
     });
 
     test(
-      "HGPT 829,110 - Verify the count of member in Add Team Member",
+      "IXHS-829,110 - Verify the count of member in Add Team Member",
       { tag: ["@productionSmoke"] },
       async ({ adminTab, adminCenterTeamPage, teamAssistantsPage, assert }) => {
         await teamAssistantsPage.clickOnTeamFromList("IXHE-QA-Test1");

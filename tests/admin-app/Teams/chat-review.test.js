@@ -15,7 +15,7 @@ test.describe(
       firstMemberEmail = firstMember.email;
     });
 
-    test("IXHS-4030-4034: should open chat review page for first team member", async ({ teamMembersPage, assert }) => {
+    test("IXHS-4169-4152: should open chat review page for first team member", async ({ teamMembersPage, assert }) => {
       const pageTitle = await teamMembersPage.openChatReviewByEmail(firstMemberEmail);
 
       await assert.assertElementContainsText(pageTitle, firstMemberEmail);

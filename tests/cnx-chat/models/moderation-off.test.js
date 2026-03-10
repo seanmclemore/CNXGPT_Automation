@@ -1,6 +1,6 @@
 import { test } from "../../../fixtures/base.fixture";
 
-const randomNum = Math.floor(Math.random() * 1000);
+const randomNum = Math.floor(Math.random() * 1000000);
 const assistantName = `automation-pii-off-${randomNum}`;
 
 test.describe(

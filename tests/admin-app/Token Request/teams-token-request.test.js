@@ -7,10 +7,10 @@
  * The test suite includes:
  *
  ***Test Cases Covered**:
- * HGPT -107 Reject token request for single team member using Request Token for Selected Button
- * HGPT -860 Reject token request for single team member using Request Token Icon
- * HGPT -859 Validate token request for user with max tokens using Request Token for Selected Button
- * HGPT -856 Select multiple team members using Request Token for Selected Button and reject the token request
+ * IXHS-107 Reject token request for single team member using Request Token for Selected Button
+ * IXHS-860 Reject token request for single team member using Request Token Icon
+ * IXHS-859 Validate token request for user with max tokens using Request Token for Selected Button
+ * IXHS-856 Select multiple team members using Request Token for Selected Button and reject the token request
  * @author Lalitha
  * @deprecated the mayority of the scenarios are not good candidate for automation, no data available to test it, and too many steps.
  */
@@ -21,6 +21,8 @@ test.describe.skip(
   "Generate a token balance request and reject the token request",
   { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     const teamName = "IXHE-QA-Test1";
     const requestName = "admincenter_qatestuser";
     const userOneEmail = "test@abc.com";
@@ -60,11 +62,7 @@ test.describe.skip(
       }
     );
 
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
-    });
-
-    test("HGPT - 107 Reject token request for single team member using Request Token for Selected Button", async ({
+    test("IXHS-107 Reject token request for single team member using Request Token for Selected Button", async ({
       adminCenterTeamPage,
       tokenRequestsPage,
       assert,
@@ -111,7 +109,7 @@ test.describe.skip(
       await assert.assertEquals("False", newTokenStatusString);
     });
 
-    test("HGPT -860 Reject token request for single team member using Request Token Icon", async ({
+    test("IXHS-860 Reject token request for single team member using Request Token Icon", async ({
       adminCenterTeamPage,
       tokenRequestsPage,
       adminCenterLeftPanel,
@@ -158,7 +156,7 @@ test.describe.skip(
       await assert.assertEquals("False", newTokenStatusString);
     });
 
-    test("HGPT - 859 Validate token request for user with max tokens using Request Token for Selected Button", async ({
+    test("IXHS-859 Validate token request for user with max tokens using Request Token for Selected Button", async ({
       adminCenterTeamPage,
       tokenRequestsPage,
       assert,
@@ -170,7 +168,7 @@ test.describe.skip(
       await assert.assertEquals("1 Member(s) Requested. 0 valid Member(s) processed.", confirmmessage);
     });
 
-    test("HGPT - 856 Select multiple team members using Request Token for Selected Button and reject the token request", async ({
+    test("IXHS-856 Select multiple team members using Request Token for Selected Button and reject the token request", async ({
       adminCenterTeamPage,
       adminCenterLeftPanel,
       tokenRequestsPage,

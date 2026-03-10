@@ -4,6 +4,8 @@ test.describe(
   "Access Control create/delete admins",
   { tag: ["@feature=adminCenter-Access-control", "@adminCenterRegression"] },
   () => {
+    test.describe.configure({ mode: "serial" });
+
     let createdEmail = null;
     let adminType = null;
 
@@ -14,14 +16,13 @@ test.describe(
       await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link", "Access Control");
     });
 
-    test.afterEach(async ({ accessControlPage, adminTab }) => {
+    test.afterEach(async ({ accessControlPage }) => {
       if (createdEmail) {
         console.log("IXHS-2787-Deleting created admin:", createdEmail);
         await accessControlPage.deleteAdminByEmail(createdEmail, adminType);
       }
       createdEmail = null;
       adminType = null;
-      await adminTab.close();
     });
 
     test("IXHS-2786: Create new Super Admin", { tag: ["@adminCenterSmoke"] }, async ({ assert, accessControlPage }) => {

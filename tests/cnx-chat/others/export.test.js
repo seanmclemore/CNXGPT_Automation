@@ -19,7 +19,7 @@ test.describe("Export Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
     await prompt.enterTextInTextarea("Hello!");
     await chatWindow.getAnyContentFromChatResponse("");
 
-    randomNum = Math.floor(Math.random() * 1000);
+    randomNum = Math.floor(Math.random() * 1000000);
   });
 
   fileTypes.forEach((fileTypeName) => {

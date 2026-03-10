@@ -11,12 +11,10 @@ test.describe(
   "Test Admin Center Navigations",
   { tag: ["@feature=adminCenter-Navigation", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     test.beforeEach(async ({ adminCenterLoginPage }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
-    });
-
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
     });
 
     // Test the "Teams" panel navigation and verify if a element button renders
@@ -52,7 +50,7 @@ test.describe(
 
     // Test the "Manage Assistants" panel navigation and verify if a unique element renders
     test(
-      "Should be able to navigate into the Manage Assistants page",
+      "IXHS-7289: Should be able to navigate into the Manage Assistants page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, manageAssistantPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Manage Assistants");
@@ -62,7 +60,7 @@ test.describe(
 
     // Test the "Token Requests" panel navigation and verify if a unique element renders
     test(
-      "Should be able to navigate into the Token Requests page",
+      "IXHS-7290: Should be able to navigate into the Token Requests page",
       { tag: ["@adminCenterSmoke", "@productionSmoke"] },
       async ({ adminCenterLeftPanel, assert, tokenRequestsPage }) => {
         await adminCenterLeftPanel.navigateToMenuByText("Token Requests");

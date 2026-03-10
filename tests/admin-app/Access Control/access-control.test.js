@@ -11,6 +11,8 @@ test.describe(
   "Access Control duplicate emails",
   { tag: ["@feature=adminCenter-Access-control", "@adminCenterRegression"] },
   () => {
+    test.describe.configure({ mode: "serial" });
+
     async function setupAndAssertPageTitle(accessControlPage, assert) {
       await accessControlPage.pageTitle.waitFor({ state: "visible" });
       await assert.assertElementVisible(accessControlPage.pageTitle);
@@ -33,10 +35,6 @@ test.describe(
     test.beforeEach(async ({ adminCenterLeftPanel, adminCenterLoginPage }) => {
       await adminCenterLoginPage.navigateToAdminLogin();
       await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link", "Access Control");
-    });
-
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
     });
 
     test(

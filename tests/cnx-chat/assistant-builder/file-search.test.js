@@ -24,7 +24,7 @@ test.describe(
     let assistantName;
 
     test.beforeEach(async ({ loginPage, rightMenu, header, assistantLibrary }) => {
-      const randomNum = getRandomNumber(100, 1000);
+      const randomNum = getRandomNumber(100000, 999999);
       assistantName = `automation-CodeInterpreter${randomNum}`;
       uploadFileSearchBtn = rightMenu.fileSearchuploadBtn;
       await loginPage.navigateToLogin();

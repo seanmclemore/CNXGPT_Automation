@@ -13,7 +13,7 @@ import { test } from "@playwright/test";
 import { Assertions } from "../../utils/assertions";
 import { PageFactory } from "../../components/pageFactory";
 
-const randomNum = Math.floor(Math.random() * 1000);
+const randomNum = Math.floor(Math.random() * 1000000);
 const assistantName = "QA-Voiceworx" + randomNum;
 
 test.describe("Create assistants @voiceworxRegression", () => {

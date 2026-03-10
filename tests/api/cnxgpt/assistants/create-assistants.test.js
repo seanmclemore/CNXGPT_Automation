@@ -1,6 +1,6 @@
 import { test, expect } from "../../../../fixtures/api.fixture";
 
-const randomNum = Math.floor(Math.random() * 1000);
+const randomNum = Math.floor(Math.random() * 1000000);
 const assistantName = `API-Assistant${randomNum}`;
 let assistantId; // Store the assistant ID for cleanup
 

@@ -6,8 +6,8 @@
  * The test suite includes:
  *
  ***Test Cases Covered**:
- * HGPT -107 Reject token request for single team member using Request Token for Selected Button
- * HGPT -860 Reject token request for single team member using Request Token Icon
+ * IXHS-107 Reject token request for single team member using Request Token for Selected Button
+ * IXHS-860 Reject token request for single team member using Request Token Icon
  * @author Sean mclemore
  */
 
@@ -18,6 +18,8 @@ test.describe(
   "Reject token request",
   { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
   async () => {
+    test.describe.configure({ mode: "serial" });
+
     const teamName = "IXHE-QA-Test1";
 
     test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, teamAssistantsPage }) => {
@@ -29,11 +31,7 @@ test.describe(
       console.log("Token was requested for:", userNameForTokenRequest);
     });
 
-    test.afterEach(async ({ adminTab }) => {
-      await adminTab.close();
-    });
-
-    test("HGPT - 860 Reject token request for single team member using Request Token for Selected Button", async ({
+    test("IXHS-860 Reject token request for single team member using Request Token for Selected Button", async ({
       tokenRequestsPage,
       assert,
       adminCenterLeftPanel,
@@ -44,7 +42,7 @@ test.describe(
       await assert.assertTrue(rejectConfirmation);
     });
 
-    test("HGPT 855 Accept token request for single team member using Request Token for Selected Button", async ({
+    test("IXHS-855 Accept token request for single team member using Request Token for Selected Button", async ({
       tokenRequestsPage,
       assert,
       adminCenterLeftPanel,

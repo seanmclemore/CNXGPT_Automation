@@ -69,5 +69,6 @@ export default defineConfig({
         },
       },
     ],
+    ...(process.env.XRAY_CLIENT_ID ? [["./utils/xray-reporter.js"]] : []),
   ],
 });
