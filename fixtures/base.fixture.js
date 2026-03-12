@@ -10,6 +10,7 @@ import { Header } from "../components/header";
 import { AssistantLibrary } from "../components/assistant-library";
 import { Prompt } from "../components/prompt";
 import { LeftSideMenu } from "../components/left-side-menu";
+import { LanguageTestHelper } from "../utils/language-test-helper";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -76,5 +77,9 @@ export const test = base.extend({
   leftSideMenu: async ({ page }, use) => {
     const leftSideMenu = new LeftSideMenu(page);
     await use(leftSideMenu);
+  },
+  langHelper: async ({ page }, use) => {
+    const langHelper = new LanguageTestHelper(page);
+    await use(langHelper);
   },
 });

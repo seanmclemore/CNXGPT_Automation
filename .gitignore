@@ -10,6 +10,21 @@
 *.userosscache
 *.sln.docstates
 .env
+.DS_Store
+
+# IDE
+.idea/
+
+# Generated plans
+docs/plans/
+
+# Browser session files (generated at runtime)
+sessions/
+
+# Generated/local files
+automation_coverage_report.txt
+capture-session.mjs
+not_automated_tickets.json
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -367,4 +382,7 @@ FodyWeavers.xsd
 /playwright/.cache/
 /playwright-report/
 /html-report/
+
+# Fetched translation files (downloaded from CNXChatGPT repo at test time)
+tests/cnx-chat/others/test-data/translations/
 

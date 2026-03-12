@@ -1,4 +1,12 @@
 export const environmentProfiles = {
+  // LOCAL DOCKER
+  localhost: {
+    name: "LOCAL_DOCKER",
+    usesSession: false,
+    hasSignInButton: true,
+    rejectsCorporateEmail: false,
+  },
+
   // EMPLOYEE PROD
   "employee.ixhello.com": {
     name: "EMPLOYEE_PROD", // Friendly environment name for logging/debugging

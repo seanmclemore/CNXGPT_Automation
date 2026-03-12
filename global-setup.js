@@ -1,5 +1,6 @@
 import config from "./playwright.config.js";
 import { getEnvProfile, shouldSkipSessionFile } from "./utils/env-helper.js";
+import { loginWithout2fa } from "./utils/login-b2c-helper.js";
 import { chromium } from "@playwright/test";
 import fs from "fs";
 import path from "path";
@@ -57,8 +58,13 @@ async function performLogin(page) {
       throw new Error(`No environment profile found for ${baseURL}`);
     }
 
-    // Always use Duo-style auth (performAuth)
-    await performAuth(page, email, password);
+    if (email.includes("concentrix")) {
+      // Corporate SSO / Duo-style auth (no password needed)
+      await performAuth(page, email);
+    } else {
+      // B2C login with email + password
+      await loginWithout2fa(page, email, password);
+    }
   } else {
     console.log("Sign-in button not visible.");
     return false;
@@ -96,6 +102,7 @@ async function saveAuthState(context, statePath) {
  */
 async function globalSetup() {
   console.log("globalSetup started");
+
   // Skip if SP tests or explicit flag
   if (process.env.SKIP_GLOBAL_SETUP === "true") {
     console.log("Skipping global setup because SKIP_GLOBAL_SETUP is set.");
@@ -103,8 +110,8 @@ async function globalSetup() {
   }
   console.log("process.env.email:", process.env.email);
 
-  if (!process.env.email || !process.env.email.includes("concentrix")) {
-    console.log("Skipping global setup: tests must run with a 'concentrix' email.");
+  if (!process.env.email) {
+    console.log("Skipping global setup: no email configured in environment variables.");
     return;
   }
 

@@ -18,11 +18,22 @@ export async function loginWithout2fa(page, email, password) {
     await page.locator("#continue").click();
     await page.locator("#password").fill(password);
     await page.locator("#next").click();
-    await page.locator('div.organization_option:has-text("Concentrix") input[type="radio"]').check();
-    await page.locator("#continue").click();
+
+    // Select organization — wait for the "testOrg" option to appear after B2C redirect
+    const testOrgOption = page.getByText("testOrg", { exact: true });
+    try {
+      await testOrgOption.waitFor({ state: "visible", timeout: 30000 });
+      console.log("Organization selection page detected, selecting testOrg...");
+      await testOrgOption.click();
+      await page.getByRole("button", { name: "Next" }).click();
+      console.log("Organization selected and confirmed.");
+    } catch {
+      console.log("No organization selection page detected, skipping.");
+    }
     console.log("completed process without 2fa...");
   } catch (error) {
     console.error("Error during login without 2fa:", error);
+    throw error;
   }
   console.log("Completed b2c login steps ");
 }

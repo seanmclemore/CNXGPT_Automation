@@ -109,7 +109,9 @@ export class RightSideMenu {
   async fillNewAssistantForm(name, description, instructions) {
     await this.assistantName.waitFor({ state: "visible" }); // Wait for it to show up
     await expect(this.assistantName).toBeEnabled();
+    await this.assistantName.click();
     await this.assistantName.fill(name);
+    await expect(this.assistantName).toHaveValue(name);
     console.log("Entered name");
 
     await this.assistantDescription.fill(description);
@@ -589,6 +591,70 @@ export class RightSideMenu {
    * const isVisible = await verifyCreateAssistantDefaultOption();
    * console.log(isVisible); // Logs `true` if the option is visible, `false` otherwise.
    */
+  /**
+   * Opens the Create Assistant builder form from the assistant library.
+   */
+  async openCreateAssistantForm() {
+    const createBtn = this.page.getByTestId("create-assistant-button");
+    await createBtn.waitFor({ state: "visible", timeout: 5000 });
+    await createBtn.click();
+    await this.page.getByTestId("assistant-panel-form").waitFor({ state: "visible", timeout: 5000 });
+  }
+
+  /**
+   * Closes the assistant builder form by clicking the cancel button.
+   */
+  async closeCreateAssistantForm() {
+    await this.page.getByTestId("create-cancel-button").click();
+  }
+
+  /**
+   * Fills and submits the Create Assistant form with the given details.
+   * @param {object} params
+   * @param {string} params.name - Assistant name
+   * @param {string} params.description - Assistant description
+   * @param {string} params.instructions - Assistant instructions
+   */
+  async fillAndSubmitAssistantForm({ name, description, instructions }) {
+    const nameInput = this.page.getByTestId("assistant-name-input");
+    await nameInput.scrollIntoViewIfNeeded();
+    await nameInput.click();
+    await nameInput.fill(name);
+
+    const descInput = this.page.getByTestId("assistant-description-input");
+    await descInput.scrollIntoViewIfNeeded();
+    await descInput.click();
+    await descInput.fill(description);
+
+    const instructionsInput = this.page.getByTestId("assistant-instructions-textarea");
+    await instructionsInput.scrollIntoViewIfNeeded();
+    await instructionsInput.click();
+    await instructionsInput.fill(instructions);
+
+    // Select first available category
+    const categoryDropdown = this.page.getByTestId("assistant-category-select");
+    await categoryDropdown.scrollIntoViewIfNeeded();
+    await categoryDropdown.click();
+    const anyOption = this.page.locator("li[role='option']").first();
+    await anyOption.waitFor({ state: "visible", timeout: 3000 });
+    await anyOption.click();
+
+    // Select "Private" from the Shared With dropdown
+    const sharedWithDropdown = this.page.getByTestId("assistant-shared-with-select");
+    await sharedWithDropdown.scrollIntoViewIfNeeded();
+    await sharedWithDropdown.click();
+    await this.page.getByText("Private", { exact: true }).click();
+
+    const saveBtn = this.page.getByTestId("create-save-button");
+    await saveBtn.scrollIntoViewIfNeeded();
+    await saveBtn.click();
+
+    // Wait for success toast
+    const toast = this.page.locator("[role='alert']");
+    await toast.waitFor({ state: "visible", timeout: 30000 });
+    return await toast.textContent();
+  }
+
   async verifyCreateAssistantDefaultOption() {
     await this.openRightSideNav();
     await this.assistantBuilderBtn.waitFor({ state: "visible" });

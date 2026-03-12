@@ -4,6 +4,7 @@ import { AssistantsClient } from "../api-clients/cnxgpt/assistant.client";
 import { ConversationsClient } from "../api-clients/cnxgpt/conversations.client";
 import { MessagesClient } from "../api-clients/cnxgpt/messages.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper";
+import { getEnvProfile } from "../utils/env-helper.js";
 import { EndpointsClient } from "../api-clients/cnxgpt/endpoints.client";
 import { AccessLevelClient } from "../api-clients/cnxgpt/accessLevel.client";
 import * as dotenv from "dotenv";
@@ -25,8 +26,13 @@ export const test = base.extend({
       try {
         const baseClient = new BaseApiClient();
         await page.goto(baseClient.baseURL);
-        await page.getByTestId("openid").click();
-        await loginWithout2fa(page, process.env.email, process.env.password);
+
+        const profile = getEnvProfile(baseClient.baseURL);
+        if (profile && profile.hasSignInButton) {
+          await page.getByTestId("openid").click();
+          await loginWithout2fa(page, process.env.email, process.env.password);
+        }
+
         await page.waitForLoadState("networkidle");
         await page.getByTestId("new-conversation-button").waitFor({ state: "visible" });
 

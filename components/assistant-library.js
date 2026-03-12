@@ -71,6 +71,15 @@ export class AssistantLibrary {
     console.log("deleted assistant: " + assistantName);
   }
 
+  /**
+   * Navigates to the assistant library by clicking the home button.
+   */
+  async navigateToLibrary() {
+    const homeBtn = this.page.getByTestId("home-button").first();
+    await homeBtn.click();
+    await this.page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: 10000 });
+  }
+
   async expandAssistantBuilderIfCollapsed() {
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();

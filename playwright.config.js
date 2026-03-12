@@ -6,6 +6,15 @@ dotenv.config();
 const retries = process.env.RETRIES ? parseInt(process.env.RETRIES) : 0;
 const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 2;
 
+// Build Chromium launch args from env vars
+const chromiumArgs = [];
+if (process.env.HOST_RESOLVER_RULES) {
+  chromiumArgs.push(`--host-resolver-rules=${process.env.HOST_RESOLVER_RULES}`);
+}
+if (process.env.IGNORE_CERT_ERRORS === "true") {
+  chromiumArgs.push("--ignore-certificate-errors");
+}
+
 export default defineConfig({
   // Global setup should be skipped for GPO or Smart Reply environments
   globalSetup: shouldSkipSessionFile() ? undefined : path.resolve(__dirname, "./global-setup.js"),
@@ -16,6 +25,7 @@ export default defineConfig({
     baseURL: process.env.CNXCHAT_URL || "https://qa-01-employee.ixplatform.ai",
     adminURL: process.env.ADMIN_URL || "https://admincenter.qa-01-employee.ixplatform.ai",
     voiceworxURL: process.env.VOICE_URL || "https://portaltest.voiceworx.ai",
+    ignoreHTTPSErrors: process.env.IGNORE_CERT_ERRORS === "true",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
@@ -33,6 +43,9 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         permissions: ["clipboard-read"],
         viewport: { width: 1360, height: 633 },
+        ...(chromiumArgs.length > 0 && {
+          launchOptions: { args: chromiumArgs },
+        }),
       },
     },
     {
