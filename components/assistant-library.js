@@ -21,12 +21,61 @@ export class AssistantLibrary {
     const assistantLibraryBtn = this.page.getByTestId("home-button").first();
     await assistantLibraryBtn.waitFor({ state: "visible" });
     await assistantLibraryBtn.click();
-    await this.page
+
+    const searchInput = this.page.getByTestId("search-bar-input");
+    await searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await searchInput.clear();
+    await searchInput.pressSequentially(assistantName, { delay: 30 });
+
+    const assistantCard = this.page
       .locator("div.flex.w-full.justify-between.self-start section h3", {
         hasText: assistantName,
       })
-      .nth(0)
-      .click();
+      .nth(0);
+    await assistantCard.waitFor({ state: "visible", timeout: 15000 });
+    await assistantCard.click();
+  }
+
+  /**
+   * Reloads the page and searches for the assistant in the library, retrying up to maxRetries times
+   * if the assistant card is not found. Useful after creating a new assistant where backend
+   * propagation may delay the assistant appearing in the list.
+   * @param {string} assistantName - The name of the assistant to find and select
+   * @param {number} maxRetries - Maximum number of reload attempts (default: 5)
+   */
+  async reloadAndSelectAssistant(assistantName, maxRetries = 5) {
+    const assistantCard = this.page
+      .locator("div.flex.w-full.justify-between.self-start section h3", {
+        hasText: assistantName,
+      })
+      .nth(0);
+
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      console.log(`[reloadAndSelectAssistant] Attempt ${attempt}/${maxRetries} — reloading page...`);
+      await this.page.reload({ waitUntil: "networkidle" });
+      await this.page.waitForLoadState("domcontentloaded");
+
+      const homeBtn = this.page.getByTestId("home-button").first();
+      await homeBtn.waitFor({ state: "visible", timeout: 15000 });
+      await homeBtn.click();
+
+      const searchInput = this.page.getByTestId("search-bar-input");
+      await searchInput.waitFor({ state: "visible", timeout: 15000 });
+      await searchInput.clear();
+      await searchInput.pressSequentially(assistantName, { delay: 30 });
+
+      try {
+        await assistantCard.waitFor({ state: "visible", timeout: 10000 });
+        console.log(`[reloadAndSelectAssistant] Assistant "${assistantName}" found on attempt ${attempt}`);
+        await assistantCard.click();
+        return;
+      } catch {
+        console.log(`[reloadAndSelectAssistant] Assistant not found yet, retrying...`);
+        await searchInput.clear();
+      }
+    }
+
+    throw new Error(`Assistant "${assistantName}" was not found in the library after ${maxRetries} reload attempts`);
   }
 
   async editAssistant(assistantName) {
@@ -47,7 +96,8 @@ export class AssistantLibrary {
 
     const searchInput = this.page.getByTestId("search-bar-input");
     await searchInput.waitFor({ state: "visible" });
-    await searchInput.fill(assistantName);
+    await searchInput.clear();
+    await searchInput.pressSequentially(assistantName, { delay: 30 });
 
     console.log("Found assistant");
   }
@@ -58,15 +108,15 @@ export class AssistantLibrary {
   async deleteAssistant(assistantName) {
     this.page.reload();
     await this.page.waitForLoadState("domcontentloaded");
-    const homeBtn = this.page.getByTestId("home-button");
+    const homeBtn = this.page.getByTestId("home-button").first();
     await homeBtn.click();
 
     await this.searchAssistant(assistantName);
     await this.page.waitForTimeout(2000);
     console.log("clicking on the 3 dots card");
-    await this.page.getByTestId("assistant-card-menu-button").click();
+    await this.page.getByTestId("assistant-card-menu-button").first().click();
     console.log("clicked on the 3 dots card");
-    await this.page.getByTestId("delete-assistant-button").click();
+    await this.page.getByTestId("delete-assistant-button").first().click();
     await this.page.getByTestId("selection-dialog-close").click();
     console.log("deleted assistant: " + assistantName);
   }

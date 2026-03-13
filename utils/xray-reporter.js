@@ -7,6 +7,7 @@
  * Extracts Jira test keys (e.g., IXHS-2786, HGPT-677) from test titles automatically.
  *
  * Environment variables required:
+ *   XRAY_ENABLED             - Set to 'true' to enable Xray reporting (default: off)
  *   XRAY_CLIENT_ID           - Xray Cloud API client ID
  *   XRAY_CLIENT_SECRET       - Xray Cloud API client secret
  *   XRAY_PROJECT_KEY         - Jira project key (e.g., IXHS) — used when auto-creating a new Test Execution
@@ -135,12 +136,13 @@ class XrayReporter {
     this.testResults = [];
     this.allEvidenceFiles = [];
     this.startTime = null;
-    this.enabled = !!(process.env.XRAY_CLIENT_ID && process.env.XRAY_CLIENT_SECRET);
+    this.enabled =
+      process.env.XRAY_ENABLED === "true" && !!(process.env.XRAY_CLIENT_ID && process.env.XRAY_CLIENT_SECRET);
   }
 
   onBegin(config, suite) {
     if (!this.enabled) {
-      console.log("[Xray Reporter] Disabled — XRAY_CLIENT_ID/XRAY_CLIENT_SECRET not set.");
+      console.log("[Xray Reporter] Disabled — set XRAY_ENABLED=true in .env to enable.");
       return;
     }
 

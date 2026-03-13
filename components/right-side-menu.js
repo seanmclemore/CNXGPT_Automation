@@ -42,6 +42,12 @@ export class RightSideMenu {
     this.fileManagerBtn = page.locator("#files-manager-button");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
     this.ssistantConfirmationAcceptBtn = page.getByTestId("shared-with-modal-accept-button");
+    // Settings & Privacy / PII Redaction form elements
+    this.settingsAndPrivacyLabel = page.getByTestId("settings_and_privacy-label");
+    this.piiRedactionTitle = page.locator("span.font-bold", { hasText: "PII Redaction" });
+    this.piiRedactionToggle = page.getByTestId("pii-redaction-toggle");
+    this.piiRedactionReasonInput = page.locator("#piiRedactionOffReason");
+    this.piiRedactionReasonError = page.locator("#textarea-error-message");
     return this;
   }
 
@@ -426,7 +432,7 @@ export class RightSideMenu {
     await this.searchAssistantInput.fill(assistantName);
     await this.page.getByTestId("assistant-card-menu-button").first().click();
     await this.page.getByTestId("delete-assistant-button").first().click();
-    await this.page.getByTestId("home-button").click();
+    await this.page.getByTestId("home-button").first().click();
 
     console.log("Deleted assistant:" + assistantName);
   }

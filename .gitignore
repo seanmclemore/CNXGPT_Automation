@@ -18,6 +18,9 @@
 # Generated plans
 docs/plans/
 
+# Agent analysis reports (generated at runtime)
+agents/reports/
+
 # Browser session files (generated at runtime)
 sessions/
 

@@ -1,0 +1,11 @@
+Name: Maya Johnson
+Role: Product Analyst (ML Platform)
+Location: Austin, TX (fictional)
+Phone: (212) 555-0134
+Alt Phone: 646-555-0178
+Email: maya.johnson@example.com
+Alt Email: mj-ops@example.org
+US SSN (masked placeholder): XXX-XX-XXXX
+US SSN (partially masked): 123-45-XXXX
+Payment Card (masked placeholder): #### #### #### ####
+Payment Card (partially masked): 5454 54XX XXXX 1234

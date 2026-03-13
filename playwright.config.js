@@ -67,6 +67,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["html", { outputFolder: "html-report", open: "never" }],
+    ["json", { outputFile: "test-results/results.json" }],
     [
       "junit",
       {

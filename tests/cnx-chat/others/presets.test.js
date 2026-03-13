@@ -1,6 +1,6 @@
 import { test } from "../../../fixtures/base.fixture";
 
-test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegression"] }, () => {
+test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegression", "@presets"] }, () => {
   test.beforeEach(async ({ loginPage, chatWindow, prompt }) => {
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton("");
@@ -8,11 +8,15 @@ test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
     await chatWindow.getAnyContentFromChatResponse("");
   });
 
-  test("Create new preset", { tag: ["@cnxchatSmoke", "@productionSmoke"] }, async ({ header, assert }) => {
-    console.log("Running test for creating new presets...");
-    const isSpanVisible = await header.savePreset("presetName");
-    await assert.assertTrue(isSpanVisible, "Preset was not created");
-  });
+  test(
+    "IXHS-350 IXHS-351 IXHS-353: Create new preset",
+    { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+    async ({ header, assert }) => {
+      console.log("Running test for creating new presets...");
+      const isSpanVisible = await header.savePreset("presetName");
+      await assert.assertTrue(isSpanVisible, "Preset was not created");
+    }
+  );
 
   test("Edit preset @testCoverage", async ({ header }) => {
     console.log("Running test for editing presets");

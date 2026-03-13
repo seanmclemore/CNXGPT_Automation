@@ -121,9 +121,9 @@ export const environmentProfiles = {
   // GPO DEMO STAGING
   "business.stg.ixhello.com": {
     name: "GPO_DEMO",
-    usesSession: true,
-    hasSignInButton: false,
-    rejectsCorporateEmail: false,
+    usesSession: false,
+    hasSignInButton: true,
+    rejectsCorporateEmail: true,
   },
 
   // GPO DEMO_STG

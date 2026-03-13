@@ -169,8 +169,8 @@ async function performAuth(page, email) {
   await page.locator("#continue").click();
   await page.fill('input[type="email"]', email);
   await page.click('input[type="submit"]');
-  await page.locator("#username").fill(email);
-  await page.locator('button[type="submit"]').click();
+  //await page.locator("#username").fill(email);
+  //await page.locator('button[type="submit"]').click();
   await page.getByRole("button", { name: "Yes" }).click();
   console.log("Duo authentication completed.");
   console.log("Selecting org...");
