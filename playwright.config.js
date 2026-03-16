@@ -2,9 +2,15 @@ import { defineConfig, devices } from "@playwright/test";
 import path from "path";
 import * as dotenv from "dotenv";
 import { shouldSkipSessionFile } from "./utils/env-helper.js";
+import { seedDb } from "./utils/seed-db.js";
 dotenv.config();
 const retries = process.env.RETRIES ? parseInt(process.env.RETRIES) : 0;
 const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 2;
+
+// Seed DB before any tests (runs for all environments when MONGO_URI is set)
+if (process.env.MONGO_URI) {
+  seedDb().catch((err) => console.error("[seed-db] Failed:", err));
+}
 
 // Build Chromium launch args from env vars
 const chromiumArgs = [];
@@ -16,7 +22,7 @@ if (process.env.IGNORE_CERT_ERRORS === "true") {
 }
 
 export default defineConfig({
-  // Global setup should be skipped for GPO or Smart Reply environments
+  // Global setup skipped for GPO/QA/ephemeral environments (login handled per-test)
   globalSetup: shouldSkipSessionFile() ? undefined : path.resolve(__dirname, "./global-setup.js"),
   use: {
     storageState: shouldSkipSessionFile()

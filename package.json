@@ -43,6 +43,7 @@
     "formdata-node": "^6.0.3",
     "jsdom": "^25.0.1",
     "k6": "^0.0.0",
+    "mongodb": "^7.1.0",
     "mssql": "^11.0.1",
     "openai": "^6.27.0",
     "randomstring": "^1.3.0",

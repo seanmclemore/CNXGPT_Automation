@@ -74,17 +74,22 @@ export class CnxLoginPage {
         throw error;
       }
 
-      if (profile.hasSignInButton) {
+      // If using a saved session, check if already logged in before attempting sign-in
+      if (profile.usesSession) {
+        const alreadyLoggedIn = await homePageIcon.isVisible().catch(() => false);
+        if (alreadyLoggedIn) {
+          console.log("Session restored — already logged in, skipping sign-in flow.");
+        } else if (profile.hasSignInButton) {
+          console.log("Session expired or not loaded — performing sign-in.");
+          await this.signInButton.waitFor({ state: "visible" });
+          await this.signInButton.click();
+        }
+      } else if (profile.hasSignInButton) {
         console.log("Sign-in button will be clicked according to profile.");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();
-
-        if (!profile.usesSession) {
-          console.log("Logging in without 2FA for non-session environment.");
-          await loginWithout2fa(this.page, email, process.env.password);
-        } else {
-          console.log("Environment uses session. Skipping loginWithout2fa.");
-        }
+        console.log("Logging in without 2FA for non-session environment.");
+        await loginWithout2fa(this.page, email, process.env.password);
       } else {
         console.log("Sign-in button not needed for this environment.");
       }

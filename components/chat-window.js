@@ -35,6 +35,8 @@ export class ChatWindow {
     this.chatUploadBtn = page.locator("#cnx-chatview-container .flex input");
     this.alertMsg = page.getByRole("alert");
     this.loadingIcon = page.locator("svg.text-brand-purple");
+    this.thinkingIndicator = page.locator(".thinking-pulse-dot, .thinking-dots");
+    this.spinner = page.locator(".animate-spin");
     this.readAloud = page.getByRole("button", { name: "Read aloud" });
     this.readAloudBtn = this.readAloud.first();
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
@@ -153,6 +155,35 @@ export class ChatWindow {
     } else {
       return await this._collectNormalAIResponses();
     }
+  }
+
+  /**
+   * Waits for any loading indicator (thinking dots, progress circle, or spinner) to appear.
+   * @param {number} timeout - Maximum wait time in ms.
+   * @returns {Promise<string|null>} The type of indicator detected, or null if none appeared.
+   */
+  async waitForLoadingIndicator(timeout = 30000) {
+    const detected = await Promise.race([
+      this.thinkingIndicator
+        .first()
+        .waitFor({ state: "visible", timeout })
+        .then(() => "thinking"),
+      this.loadingIcon
+        .first()
+        .waitFor({ state: "visible", timeout })
+        .then(() => "progress"),
+      this.spinner
+        .first()
+        .waitFor({ state: "visible", timeout })
+        .then(() => "spinner"),
+    ]).catch(() => null);
+
+    if (detected) {
+      console.log(`Loading indicator detected: ${detected}`);
+    } else {
+      console.log("Loading indicator may have appeared and disappeared quickly");
+    }
+    return detected;
   }
 
   // Wait for the conversation to finish generating (either a final message appears, copy button becomes visible, or loading spinner disappears)

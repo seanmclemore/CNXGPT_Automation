@@ -21,6 +21,8 @@ export class TeamAssistantsPage {
     this.modalClose = page.locator('div.modal-footer button:has-text("Close")');
     this.btnGoBack = page.locator('button:has-text("Go Back")');
     this.teamAssistantsTitle = page.locator("div.pageTitle", { hasText: "Team Assistants" });
+    this.syncBtn = page.locator('button:has-text("Sync")');
+    this.assistantCountLabel = page.locator("span", { hasText: /Approved:\s*\d+/ });
 
     // Pagination selectors (functions returning locators) — mirrors Teams page pattern
     this.paginationSelectors = {
@@ -56,6 +58,16 @@ export class TeamAssistantsPage {
    * @returns {Promise<void>} Resolves once the team is clicked and the section title is visible.
    * @throws {Error} Throws an error if the team item is not found or cannot be clicked.
    */
+  /**
+   * Clicks the Sync button to refresh team assistant counts and waits for the page to update.
+   */
+  async syncTeamAssistantCount() {
+    await this.syncBtn.waitFor({ state: "visible" });
+    await this.syncBtn.click();
+    console.log("Clicked Sync button to refresh team assistant count");
+    await waitForLoader(this.page);
+  }
+
   async clickOnTeamFromList(teamname) {
     await waitForLoader(this.page);
     console.log("Select team from the list...");

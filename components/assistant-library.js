@@ -130,6 +130,73 @@ export class AssistantLibrary {
     await this.page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: 10000 });
   }
 
+  /**
+   * Returns the count of visible assistant cards in the library view.
+   * @returns {Promise<number>}
+   */
+  async getAssistantCardCount() {
+    const cards = this.page.locator("div[data-testid='assistant-card']");
+    await cards.first().waitFor({ state: "visible" });
+    return await cards.count();
+  }
+
+  /**
+   * Returns a locator for assistant cards, optionally filtered by text.
+   * @param {string} [filterText] - Optional text to filter cards by
+   * @returns {import('@playwright/test').Locator}
+   */
+  getAssistantCards(filterText) {
+    const cards = this.page.locator("div[data-testid='assistant-card']");
+    return filterText ? cards.filter({ hasText: filterText }) : cards;
+  }
+
+  /**
+   * Returns the names of category/team tabs visible in the library.
+   * @returns {Promise<string[]>}
+   */
+  async getLibraryTabNames() {
+    const tabs = this.page.locator("button, a").filter({ hasText: /^(Featured|General|CX|Sales)$/ });
+    await tabs.first().waitFor({ state: "visible" });
+    const count = await tabs.count();
+    const names = [];
+    for (let i = 0; i < count; i++) {
+      names.push((await tabs.nth(i).textContent()).trim());
+    }
+    return names;
+  }
+
+  /**
+   * Clicks a library tab by name (e.g., "Featured", "CX", "General").
+   * @param {string} tabName
+   */
+  async clickLibraryTab(tabName) {
+    const tab = this.page.locator("button, a").filter({ hasText: new RegExp(`^${tabName}$`) });
+    await tab.first().waitFor({ state: "visible" });
+    await tab.first().click();
+    console.log(`Clicked library tab: ${tabName}`);
+  }
+
+  /**
+   * Searches for an assistant in the library and opens its edit form via the 3-dot card menu.
+   * Only works for assistants owned by the current user (3-dot menu only appears for authors).
+   * @param {string} assistantName - The name of the assistant to edit.
+   */
+  async editAssistantFromLibrary(assistantName) {
+    await this.navigateToLibrary();
+    await this.searchAssistant(assistantName);
+
+    const cardMenuBtn = this.page.getByTestId("assistant-card-menu-button").first();
+    await cardMenuBtn.waitFor({ state: "visible" });
+    await cardMenuBtn.click();
+
+    const editMenuItem = this.page.getByTestId("assistant-card-edit-menu-item").first();
+    await editMenuItem.waitFor({ state: "visible" });
+    await editMenuItem.click();
+
+    await this.expandAssistantBuilderIfCollapsed();
+    console.log(`Opened edit form for assistant: ${assistantName}`);
+  }
+
   async expandAssistantBuilderIfCollapsed() {
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();

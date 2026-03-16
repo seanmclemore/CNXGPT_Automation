@@ -2,7 +2,7 @@ export const environmentProfiles = {
   // LOCAL DOCKER
   localhost: {
     name: "LOCAL_DOCKER",
-    usesSession: false,
+    usesSession: true,
     hasSignInButton: true,
     rejectsCorporateEmail: false,
   },

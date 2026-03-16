@@ -41,7 +41,22 @@ export class RightSideMenu {
     this.alertMsg = page.getByRole("alert");
     this.fileManagerBtn = page.locator("#files-manager-button");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
+    this.threeDotMenuBtn = page.locator(
+      "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
+    );
     this.ssistantConfirmationAcceptBtn = page.getByTestId("shared-with-modal-accept-button");
+    // Avatar upload elements
+    this.avatarBtn = page.getByTestId("assistant-avatar-button");
+    this.avatarMenuItem = page.getByTestId("avatar-menuitem");
+    this.avatarFileInput = page.getByTestId("avatar-menu-input");
+    this.avatarImage = page.getByTestId("assistant-avatar-image");
+    // Tool / capabilities elements
+    this.capabilitiesForm = page.getByTestId("capabilities-form");
+    this.codeInterpreterLabel = page.getByTestId("code-interpreter-label");
+    this.fileSearchLabel = page.getByTestId("file-search-label");
+    // Assistant panel form and accordion
+    this.assistantPanelForm = page.getByTestId("assistant-panel-form");
+    this.accordionTrigger = page.locator('[data-testid="assistant-panel-form"] button[data-state]');
     // Settings & Privacy / PII Redaction form elements
     this.settingsAndPrivacyLabel = page.getByTestId("settings_and_privacy-label");
     this.piiRedactionTitle = page.locator("span.font-bold", { hasText: "PII Redaction" });
@@ -430,11 +445,57 @@ export class RightSideMenu {
     await this.page.getByTestId("home-button").first().click();
     await this.searchAssistantInput.waitFor({ state: "visible" });
     await this.searchAssistantInput.fill(assistantName);
-    await this.page.getByTestId("assistant-card-menu-button").first().click();
-    await this.page.getByTestId("delete-assistant-button").first().click();
+
+    const cardMenuBtn = this.page.getByTestId("assistant-card-menu-button").first();
+    await cardMenuBtn.waitFor({ state: "visible" });
+    await cardMenuBtn.click();
+
+    const deleteBtn = this.page.getByTestId("delete-assistant-button").first();
+    await deleteBtn.waitFor({ state: "visible" });
+    await deleteBtn.click();
+
+    // Dismiss the confirmation dialog that appears after clicking delete
+    const dialogClose = this.page.getByTestId("selection-dialog-close");
+    await dialogClose.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+    if (await dialogClose.isVisible().catch(() => false)) {
+      await dialogClose.click();
+    }
+
     await this.page.getByTestId("home-button").first().click();
 
     console.log("Deleted assistant:" + assistantName);
+  }
+
+  /**
+   * Uploads an avatar image via the avatar button menu.
+   * @param {string} filePath - Absolute path to the image file.
+   */
+  async uploadAvatarImage(filePath) {
+    await this.avatarBtn.waitFor({ state: "visible" });
+    await this.avatarBtn.click();
+    await this.avatarMenuItem.first().waitFor({ state: "visible" });
+    await this.avatarMenuItem.first().click();
+    await this.avatarFileInput.setInputFiles(filePath);
+    console.log(`Uploaded avatar image: ${filePath}`);
+  }
+
+  /**
+   * Returns the accordion trigger state ("open" or "closed").
+   * @returns {Promise<string>}
+   */
+  async getAccordionState() {
+    const trigger = this.accordionTrigger.first();
+    await trigger.waitFor({ state: "visible" });
+    return await trigger.getAttribute("data-state");
+  }
+
+  /**
+   * Clicks the accordion trigger to toggle its open/closed state.
+   */
+  async toggleAccordion() {
+    const trigger = this.accordionTrigger.first();
+    await trigger.waitFor({ state: "visible" });
+    await trigger.click();
   }
 
   async uploadFileUnderCodeInterpreter(filePath) {
