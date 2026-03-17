@@ -1,9 +1,11 @@
 export function logResponse(statusCode, url, response, debugMode) {
-  if (!debugMode) {
+  // Always log errors, only suppress success (200) logs behind debug mode
+  if (statusCode === 200 && !debugMode) {
     return;
-  } // Only log if debug mode is enabled
+  }
 
   const statusMessages = {
+    0: "TIMEOUT - No response from server",
     200: "SUCCESS - 200 OK",
     400: "CLIENT ERROR 400",
     401: "UNAUTHORIZED ERROR 401",
@@ -16,16 +18,10 @@ export function logResponse(statusCode, url, response, debugMode) {
   };
 
   const statusMessage = statusMessages[statusCode] || `OTHER ERROR - ${statusCode}`;
-  const logFunction = statusCode === 200 ? console.log : console.error;
+  const logFunction = statusCode === 200 ? console.log : console.warn;
+  const body = response && response.body ? response.body.slice(0, 500) : "(no response body)";
+  const duration = response && response.timings ? `${response.timings.duration}ms` : "N/A";
+  const errorMsg = response && response.error ? response.error : "";
 
-  logFunction(`
-    [${statusMessage}]
-    - VU: ${__VU}
-    - Iteration: ${__ITER}
-    - Time: ${new Date().toISOString()}
-    - Response Time: ${response.timings.duration}ms
-    - URL: ${url}
-    - Response Body: ${response.body.slice(0, 500)}...
-    ----------------------------------------
-  `);
+  logFunction(`[${statusMessage}] ${url} | ${duration}${errorMsg ? " | " + errorMsg : ""} | Body: ${body}`);
 }

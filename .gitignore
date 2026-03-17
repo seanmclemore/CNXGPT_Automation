@@ -21,6 +21,12 @@ docs/plans/
 # Agent analysis reports (generated at runtime)
 agents/reports/
 
+# K6 performance test reports (generated at runtime)
+cnxgpt-performance-test/reports/*.json
+cnxgpt-performance-test/reports/*.jsonl
+cnxgpt-performance-test/reports/*.html
+cnxgpt-performance-test/reports/.run-id
+
 # Browser session files (generated at runtime)
 sessions/
 

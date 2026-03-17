@@ -7,6 +7,12 @@
     "test:analyze": "node agents/analyze-results.js",
     "test:analyze:no-ai": "node agents/analyze-results.js --no-ai",
     "test:run-and-analyze": "npx playwright test --project=chrome; node agents/analyze-results.js",
+    "k6": "node cnxgpt-performance-test/config/utils/run-k6.js",
+    "k6:report": "node cnxgpt-performance-test/config/utils/generate-report.js",
+    "k6:all": "npm run k6 -- list-assistants.pt.js && npm run k6 -- user.pt.js && npm run k6 -- balance.pt.js && npm run k6 -- conversations.pt.js && npm run k6 -- endpoints.pt.js && npm run k6 -- models.pt.js && npm run k6 -- tools.pt.js && npm run k6 -- access-level.pt.js && npm run k6 -- get-message.pt.js",
+    "k6:stress": "node cnxgpt-performance-test/config/utils/run-stress.js",
+    "k6:breakpoint": "node cnxgpt-performance-test/config/utils/run-breakpoint.js",
+    "k6:newrun": "rm -f cnxgpt-performance-test/reports/.run-id",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "prepare": "husky"

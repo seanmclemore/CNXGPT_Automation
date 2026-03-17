@@ -22,27 +22,20 @@ This framework is designed for end-to-end testing using Playwright with JavaScri
 
 # Run tests
 
-Using global-setup.js:
-Execute your tests using Playwright's test runner to run tests with global-setup
+1. To run all tests using chrome, firefox and webkit: npx playwright test
+2. To run all tests using chrome: npx playwright test --project=chrome
+3. To run all tests using webKit: npx playwright test --project=webKit
+4. To run all tests using firefox: npx playwright test --project=firefox
 
-1. To run all tests using chrome, firefox and webkit: npx playwright test --config=sessions.config.js
-2. To run all tests using chrome: npx playwright test --config=sessions.config.js --project=chrome
-3. To run all tests using webKit: npx playwright test --config=sessions.config.js --project=webkit
-4. To run all tests using firefox: npx playwright test --config=sessions.config.js --project=firefox
+5. To run a specific test file: npx playwright test tests/cnx-chat/basic-interaction-assistant.test.js --project=chrome
 
-5. To run by class name: npx playwright test tests/cnx-chat/basic-interaction-assistant.test.js --config=sessions.config.js --project=Chrome
-
-6. To run by class name: npx playwright test tests/cnx-chat/yourtest.test.js --config=sessions.config.js --project=Chrome
+6. To run by class name: npx playwright test tests/cnx-chat/yourtest.test.js --project=chrome
 
 Running test with UI mode:
-Use the following command to run group with sessions, and group without sessions:
-npx playwright test --config=sessions.config.js --ui
+npx playwright test --ui
 
-Run all tests including the ones without any global setup:
-npm run test:all
-
-Running all tests using workers and generate html report:
-CNXGPT_Automation % npx playwright test tests/cnx-chat/ --config=playwright.config.js --project=chrome --reporter=html --workers=2
+Run all tests using workers and generate html report:
+npx playwright test tests/cnx-chat/ --project=chrome --reporter=html --workers=2
 
 # Running test passing envitonment var
 
@@ -77,7 +70,7 @@ Uncomment the urls you want to use.
 ├── helper.js
 ├── Assertions.js
 └── ... // other utility files
-├── sessions.config.js
+├── playwright.config.js
 ├── global-setup.js
 
 # Compile project
@@ -263,7 +256,7 @@ npx playwright test tests/api/ --config=playwright.config.js
 2. Run specific API test suite:
 
 ```bash
-npx playwright test --grep tests/api/assistants/chat-assistant.test.js --config=playwright.config.js
+npx playwright test --grep tests/api/assistants/chat-assistant.test.js
 ```
 
 node --trace-deprecation tests/api/assistants/chat-assistant.test.js
@@ -271,7 +264,7 @@ node --trace-deprecation tests/api/assistants/chat-assistant.test.js
 3. Run with tags:
 
 ```bash
-npx playwright test --grep @API --config=sessions.config.js
+npx playwright test --grep @API
 ```
 
 ## Code References:
@@ -306,95 +299,6 @@ endLine: 24
 
 The API framework is designed to work seamlessly with the existing UI testing infrastructure while providing specialized tools and patterns for API testing, request/response handling, and data validation.
 
-# Performance Testing with k6
-
-This repository contains performance tests for the application using k6.
-
-# Configuring the performance framework
-
-1. Verify the K6 version executing: which k6
-2. Install K6: brew install k6
-
-# Running the Performance Test Locally
-
-To execute a performance test locally, use the following command:
-k6 run --env environment=qa --env scenario=loadTest --env DEBUG_MODE=true performance-test/scripts/balance.pt.js
-
-Examples:
-AI_USER='<your-updated-AI_USER>' \
-ASLBSA='<your-updated-ASLBSA>' \
-ASLBSACORS='<your-updated-ASLBSACORS>' \
-ACCESS_TOKEN='<your-updated-ACCESS_TOKEN>' \
-REFRESH_TOKEN='<your-updated-REFRESH_TOKEN>' \
-k6 run \
---env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
---env scenario=stressTest \
---env DEBUG_MODE=false \
---env VUS=100 \
-cnxgpt-performance-test/scripts/list-assistants.pt.js
-
-# Stress test
-
-AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
-ASLBSA='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
-ASLBSACORS='000360a3e7b1c1a856c23fe082a5194d46e3ca1f3d3e7f9908257f2cb47355cda882' \
-ACCESS_TOKEN='eyJhbGciOiJSUzI1NiIsImtpZCI6IkhqM1JfSjZLdmJGZDEwel9MaUJWdnJjblZmQzctVFBoY0lmM1N3SURTUjAiLCJ0eXAiOiJKV1QifQ....' \
-REFRESH_TOKEN='eyJraWQiOiJRVUFwZW5SN1NuM3lPdHdCZTBnMlBpaXl6c3Z4ZEpBT3phMERVT3ZmYmtVIiwidmVyIjoiMS4wIiwiemlwIjoiRGVmbGF0ZSIsInNlciI6IjEuMCJ9....' \
-k6 run \
---env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
---env scenario=stressTest \
---env DEBUG_MODE=false \
---env VUS=100 \
-cnxgpt-performance-test/scripts/list-assistants.pt.js
-
-AI_USER='x+TzCciB+BRbiV6N9IiRw+|2025-05-12T15:25:39.820Z' \
-ASLBSA='0003e1b38ef832185093e51463de214535ddb63080e6cb5949dd2b698952a3ec3d7b' \
-ASLBSACORS='0003e1b38ef832185093e51463de214535ddb63080e6cb5949dd2b698952a3ec3d7b' \
-ACCESS_TOKEN='eyJhbGciOiJSUzI1NiIsImtpZCI6ImREbFVLNUM2M1Zod0NLeUotVVhWVUdyZXRPYlVGV3Z3RnlXei1uMmswRFkiLCJ0eXAiOiJKV1QifQ.eyJleHAiOjE3NzIyMjA1MzMsIm5iZiI6MTc3MjIxODczMywidmVyIjoiMS4wIiwiaXNzIjoiaHR0cHM6Ly9jdGUtc3NvLml4cGxhdGZvcm0uYWkvdGZwL2MxMTQ3YjQ3LWM3ZjYtNDJiZC1iN2JlLTUxOWZjMmE4MTg4Yy9iMmNfMWFfc2lnbnVwX3NpZ25pbi92Mi4wLyIsInN1YiI6IjcyZWQwMzk4LWIxMDEtNDMwNy04MzQwLWEwOGRiMGJhNDUxZiIsImF1ZCI6ImFmM2JiZjNjLWFmNmQtNDM0Zi04NWUzLTkzNGE3MWUzYTU5OCIsImFjciI6ImIyY18xYV9zaWdudXBfc2lnbmluIiwibm9uY2UiOiJNdTZwQlVkMVZFaXNGVlJZSk1MdWRCWjdybV9welg4WDBoN2NQeW5aOVpVIiwiaWF0IjoxNzcyMjE4NzMzLCJhdXRoX3RpbWUiOjE3NzIyMTA2MTUsImVtYWlsIjoidGVzdF91c2VyX2l4aGVsbG9fMUBleGFtcGxlLmNvbSIsIm9yZ0lkIjoiMDk1Y2Y4ZWItYjc5ZC00NTQyLTlhZTEtZGJkOWNjZThlZDI4Iiwib3JnTmFtZSI6IkNvbmNlbnRyaXgiLCJ6b25laW5mbyI6IiIsImxvY2FsZSI6IiIsImNpdGl6ZW5PZiI6IiIsIm5hbWUiOiJUZXN0IFVzZXIiLCJnaXZlbl9uYW1lIjoiVGVzdCIsImZhbWlseV9uYW1lIjoiVXNlciIsInRpZCI6ImMxMTQ3YjQ3LWM3ZjYtNDJiZC1iN2JlLTUxOWZjMmE4MTg4YyIsImF0X2hhc2giOiJseENQNklaQXItY2cyU09ZaGxyTmlnIn0.CwWdbT2iI0bd-WuhGrv2koM3TvwhXtB6u7Nk214RHct1B65GY5ERtZR2sD-cJkjkQu4bSoH5HMIQhtzA5yUlEc7RrngK1psNaShcKk8356rkiTlUi-h-A_lgndpLlysjzDkdXd0HbmbGusjYey7jKsJ_StPUHOltQeWvVG48jTHQpBQKriZNmYlNS1G3PsNRvMn0y88KCjxv0TgGEctOqOVqNMkL5hL3dgZiV_R3M31vrNfoVr5VbveO3UYDgWoyq6gz9hSzjaQ39G6uiNP7vcVGmnL0ctjIJJ_IwPUGbiMVcD4pOzSBukZBPqRChSgjLWETU5wKIVfNMnGXSLVRoA' \
-REFRESH_TOKEN='eyJraWQiOiI2dkJHNzFyaEg1eEFKS2JIZ2pUY1JHMFZsS0VMMVJZYXNVRXVMRy1aYWRVIiwidmVyIjoiMS4wIiwiemlwIjoiRGVmbGF0ZSIsInNlciI6IjEuMCJ9.nHL6BM1XHApPhCAIcpZVZ4ztckl83NjE7CI4p8iR-eXrZMTaQTR-QTkTS1b2UmAr3pceRu3U_1ZK7ZQA9u7F-3iUz5YIC80Il0ckOIYDw47IelkX_-u34s53dA06UbUhlbW3vZxCVVYJZM2-JNN4roUAqGu14MboF1gClPBXYDthBcoqV4RhPT5y5wKg1u7rE1KY1pBaT4FzXa-Y-l2sAEE0cnLfxSgWVdsLKw8hmgUsrzWHVjGDFZQxgd-16M_jKQwK8RTp1v4YaDhaDMiHUHJePBtW24eTgZlUET2dWd9ZTmdUpja0BD5cOJbSbDd_Ue9WFrb6tUcV7BUBTW872g.LBXSk04wUyxe3r5t.y0UQ45Gwuiz5-BEOS7Od-d_nl76Mra7eFGiEQtddyS9Fnr__qll91T0YVXtdUez1hRqMgvulpKTaG-QP3XqTnJLqjFk5OiV7Uv40a2CvyimD4CgPNDfUd2CQXp29c-EcoOS5Jejfj1bZfpVO6lo7uy1AIBLUvX2rZ6yDiCuurjiNk6JUm8NfPWF0vmkDqn9521hSNwLehK4M5wVdtgYZ8AzUhC_BVirFSw0jQCjSSRy9xP9uia1wFrEiJNjrMHa7DnUVAg5mB0ozfxxekZxJo0bD1WqdGqICk1Q8rmJakd9cGKpU4p_I9aY4hU5O-w_W24RIEQFZMN3bgSMx9WOH-PrGm6p0H75MQbttRN0uEGMFpVWCe33Qzh2mv4DaPkdk2SK5ynyuvtZfhriXmVcO3KRV-AL4a3V2a617XuuaihtU_Nxwilui4ntfA9xfWS6LK9unk_jb4SOBN0JMCF9t0-vjc3FeOc82nTxdJk6m7EoEBBGP77Y4xpQTvpmrjgyP40dVnTSjR4X8exq36Wj74llN_4B260R0cTZVpuL6qtP6yTwGW19bQ-vKy-ML-a-9abZ9gksrgBYSCNrn0L41wCMHF4_JVLQYjqPDU0ex8NYUDTQ5t9rb3a0zJNEN2NH_3W7vTkUzmEDvzyYwf5j3qbcC0yWVpGySfRXC6qRlFemvxZBGKU1PfYmFjKtwpAVchkFj6EfZqocewRd-XKliB7Os6M9jR56AqphonU2i8oJAAnI3qvO1AAnZIryH3Zz0sJHLQqQxLdCpjzutGQS2yuyvUlH8RBcwTWjJyXnGwBflhd1if6CYuBYvx7op7crgccnKy-qbAXmGg4e1aSBSiu8QmUpJ2We6QTQmCAu63ZMRBKWiHusrMFlhk3Rk.HBbg0ETBCqTZbxp8VTOitA' \
-k6 run \
---env ENVIRONMENT=https://qa-01-employee.ixplatform.ai/ \
---env scenario=stressTest \
---env DEBUG_MODE=false \
---env VUS=100 \
-cnxgpt-performance-test/scripts/list-assistants.pt.js
-# Command Breakdown
-
-k6 run: Executes the k6 test script.
---env environment=qa: Specifies the test environment (e.g., qa, staging, prod).
---env scenario=loadTest: Defines the test scenario (e.g., loadTest, stressTest).
---env DEBUG_MODE=true: Enables debug logging for detailed test execution logs.
-performance-test/scripts/balance.pt.js: The test script being executed.
-
-# Environment Variables
-
-environment:Specifies the target environment for the test (qa, staging, prod).
-scenario:Defines the type of performance test to run (loadTest, stressTest, etc.).
-DEBUG_MODE: If set to true, enables debug logging for detailed request/response logs.
-
-# Test Scenarios
-
-The available test scenarios are defined in load-test-scenarios.js. Modify the scenario variable to run different performance tests.
-
-# Logging
-
-If DEBUG_MODE=true, additional logs, including response times, status codes, and response bodies, will be printed.
-Errors (e.g., 400, 401, 403, 404, 500) will be logged using console.error(), while successful 200 OK responses will be logged using console.log().
-
-# Running the Browser-based Performance Test Locally
-
-k6 run admin-center-performance-test/scripts/teams-assistants-navigation-test.js \
---env ADMIN_URL=https://admincenter.qa-01-employee.ixplatform.ai/ \
---env email=user23@example.com \
---env password=Password123 --env vus=1 --env iterations=1
-
-# K6 Browser recomended configuration
-
-recommended setups might be:
-VUs Iterations per VU Total Iterations Use Case
-1 30-50 30-50 Quick functional smoke tests
-3 15-30 45-90 Medium load, stability check
-5 10-20 50-100 Higher load, but still safe
 
 # Database Stored Procedure Tests
 

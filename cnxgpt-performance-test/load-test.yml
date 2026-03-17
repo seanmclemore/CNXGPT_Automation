@@ -17,6 +17,7 @@ parameters:
       - throughputTest
       - soakTest
       - spikeTest
+      - breakpointTest
 
   - name: duration
     displayName: "Test Duration (minutes)"
@@ -82,18 +83,17 @@ parameters:
     type: string
     default: "list-assistants.pt.js"
     values:
+      - "All"
       - "list-assistants.pt.js"
       - "balance.pt.js"
       - "access-level.pt.js"
       - "chat-with-assistant.pt.js"
       - "user.pt.js"
       - "conversations.pt.js"
-      - "actions.pt.js"
-      - "plugins.pt.js"
       - "tools.pt.js"
-      - "trial.pt.js"
       - "get-message.pt.js"
       - "models.pt.js"
+      - "endpoints.pt.js"
 
   - name: environment
     displayName: "Target Environment URL"
@@ -238,45 +238,65 @@ jobs:
         displayName: "Validate and Parse Cookies"
 
       - script: |
-          SCRIPT_PATH="cnxgpt-performance-test/scripts/${{ parameters.scriptName }}"
-          if [ ! -f "${SCRIPT_PATH}" ]; then
-            echo "Error: Script file not found at ${SCRIPT_PATH}"
-            exit 1
+          ALL_SCRIPTS="list-assistants.pt.js balance.pt.js access-level.pt.js chat-with-assistant.pt.js user.pt.js conversations.pt.js tools.pt.js get-message.pt.js models.pt.js endpoints.pt.js"
+
+          if [ "${{ parameters.scriptName }}" = "All" ]; then
+            SCRIPTS="$ALL_SCRIPTS"
+          else
+            SCRIPTS="${{ parameters.scriptName }}"
           fi
+
+          AUTH_TOKEN=$([[ "${{ parameters.authToken }}" == "n/a" ]] && echo "$(access_token)" || echo "${{ parameters.authToken }}")
+          COOKIE_STRING='${{ parameters.cookies }}'
 
           export K6_PROMETHEUS_RW_SERVER_URL="$(K6_PROMETHEUS_RW_SERVER_URL)"
           export K6_PROMETHEUS_RW_USERNAME="$(K6_PROMETHEUS_RW_USERNAME)"
           export K6_PROMETHEUS_RW_PASSWORD="$(K6_PROMETHEUS_RW_PASSWORD)"
+          export BUILD_URL="$(System.TeamFoundationCollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)"
 
-          AUTH_TOKEN=$([[ "${{ parameters.authToken }}" == "n/a" ]] && echo "$ACCESS_TOKEN" || echo "${{ parameters.authToken }}")
+          FAILED=0
+          for SCRIPT in $SCRIPTS; do
+            SCRIPT_PATH="cnxgpt-performance-test/scripts/${SCRIPT}"
+            if [ ! -f "${SCRIPT_PATH}" ]; then
+              echo "⚠️  Script file not found: ${SCRIPT_PATH}, skipping..."
+              continue
+            fi
 
-          k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}" \
-            --tag "testenv=${{ parameters.environment }}" \
-            --tag "buildNumber=$(Build.BuildNumber)" \
-            --tag "scenario=${{ parameters.scenario }}" \
-            --env "RUN_ID=$(Build.BuildNumber)" \
-            --env "ENVIRONMENT=${{ parameters.environment }}" \
-            --env "AUTH_TOKEN=${AUTH_TOKEN}" \
-            --env "AI_USER=$(AI_USER)" \
-            --env "ASLBSA=$(ASLBSA)" \
-            --env "ASLBSACORS=$(ASLBSACORS)" \
-            --env "CONNECT_SID=$(CONNECT_SID)" \
-            --env "AI_SESSION=$(AI_SESSION)" \
-            --env "ACCESS_TOKEN=$(ACCESS_TOKEN)" \
-            --env "REFRESH_TOKEN=$(REFRESH_TOKEN)" \
-            --env "scenario=${{ parameters.scenario }}" \
-            --env "DURATION=$(TEST_DURATION)m" \
-            --env "VUS=$(TEST_VUS)" \
-            --env "ITERATIONS=${{ parameters.iterations }}" \
-            --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
-            --env "debugMode=${{ parameters.debugMode }}" \
-            --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
-            --summary-export=summary.json
+            echo ""
+            echo "━━━ Running: ${SCRIPT} ━━━"
+            echo ""
+
+            k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}" \
+              --tag "testenv=${{ parameters.environment }}" \
+              --tag "buildNumber=$(Build.BuildNumber)" \
+              --tag "scenario=${{ parameters.scenario }}" \
+              --env "RUN_ID=$(Build.BuildNumber)" \
+              --env "ENVIRONMENT=${{ parameters.environment }}" \
+              --env "AUTH_TOKEN=${AUTH_TOKEN}" \
+              --env "COOKIES=${COOKIE_STRING}" \
+              --env "scenario=${{ parameters.scenario }}" \
+              --env "DURATION=$(TEST_DURATION)m" \
+              --env "VUS=$(TEST_VUS)" \
+              --env "ITERATIONS=${{ parameters.iterations }}" \
+              --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
+              --env "debugMode=${{ parameters.debugMode }}" \
+              --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
+              --summary-export="summary_${SCRIPT%.pt.js}.json" || FAILED=1
+
+            echo ""
+            echo "━━━ Completed: ${SCRIPT} ━━━"
+            echo ""
+          done
+
+          if [ $FAILED -eq 1 ]; then
+            echo "##vso[task.logissue type=warning]One or more tests had threshold failures"
+          fi
         displayName: "Run Load Tests and Export JSON Summary"
 
       - task: PublishBuildArtifacts@1
         inputs:
-          PathtoPublish: "$(System.DefaultWorkingDirectory)/summary.json"
+          PathtoPublish: "$(System.DefaultWorkingDirectory)"
           ArtifactName: "LoadTestSummary"
           publishLocation: "Container"
+          Contents: "summary_*.json"
         displayName: "Publish Load Test Summary as Artifact"

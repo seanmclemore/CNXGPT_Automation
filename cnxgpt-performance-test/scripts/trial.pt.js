@@ -1,11 +1,11 @@
-import { makeGetRequest } from "../config/basetest.js";
+/**
+ * @deprecated This test is no longer required. The /api/licenses/trial endpoint has been removed.
+ * Skipped since 2026-03-13.
+ */
 import { getTestOptions } from "../config/load-test-scenarios.js";
-import { setup as commonSetup } from "../config/setup.js";
-
-export { commonSetup as setup };
 
 export const options = getTestOptions();
 
 export default function () {
-  makeGetRequest("/api/licenses/trial");
+  // Skipped — endpoint no longer available
 }
