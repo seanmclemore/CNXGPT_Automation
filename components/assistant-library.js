@@ -197,6 +197,32 @@ export class AssistantLibrary {
     console.log(`Opened edit form for assistant: ${assistantName}`);
   }
 
+  /**
+   * Clicks the Pin icon on an assistant card in the library to pin it.
+   * @param {string} assistantName - Name of the assistant to pin
+   */
+  async pinAssistantFromCard(assistantName) {
+    const card = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
+    await card.waitFor({ state: "visible" });
+    const pinIcon = card.locator("[title='Pin'] svg").first();
+    await pinIcon.waitFor({ state: "visible" });
+    await pinIcon.click();
+    console.log(`Pinned assistant from card: ${assistantName}`);
+  }
+
+  /**
+   * Clicks the Unpin icon on an assistant card in the library to unpin it.
+   * @param {string} assistantName - Name of the assistant to unpin
+   */
+  async unpinAssistantFromCard(assistantName) {
+    const card = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
+    await card.waitFor({ state: "visible" });
+    const unpinIcon = card.locator("[title='Unpin'] svg").first();
+    await unpinIcon.waitFor({ state: "visible" });
+    await unpinIcon.click();
+    console.log(`Unpinned assistant from card: ${assistantName}`);
+  }
+
   async expandAssistantBuilderIfCollapsed() {
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();

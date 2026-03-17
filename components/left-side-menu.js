@@ -34,6 +34,61 @@ export class LeftSideMenu {
     this.linkResponseContent = page.getByText("Can you tell me a fun fact?");
     this.headerShareBtn = page.locator("//button[@id='presets-button']");
     this.closeBtn = page.getByRole("button", { name: "Close" });
+    // Pinned assistants section
+    this.pinnedSection = page.getByTestId("pinned-assistants");
+    this.noPinnedMsg = page.getByText("No pinned assistants");
+    this.newConversationBtn = page.getByTestId("new-conversation-button");
+  }
+
+  /**
+   * Returns a locator for a pinned assistant by name in the left sidebar.
+   * @param {string} assistantName
+   * @returns {import('@playwright/test').Locator}
+   */
+  getPinnedAssistant(assistantName) {
+    return this.page.getByTestId("pinned-assistant").filter({ hasText: assistantName });
+  }
+
+  /**
+   * Clicks the pin/unpin button on a pinned assistant in the left sidebar to unpin it.
+   * @param {string} assistantName
+   */
+  async unpinAssistantFromSidebar(assistantName) {
+    const pinned = this.getPinnedAssistant(assistantName);
+    const pinBtn = pinned.getByTestId("pinned-assistant-pin");
+    await pinBtn.waitFor({ state: "visible" });
+    await pinBtn.click();
+    console.log(`Unpinned assistant from sidebar: ${assistantName}`);
+  }
+
+  /**
+   * Returns the text content of all pinned assistants in order.
+   * @returns {Promise<string[]>}
+   */
+  async getPinnedAssistantNames() {
+    const items = this.page.getByTestId("pinned-assistant");
+    const count = await items.count();
+    const names = [];
+    for (let i = 0; i < count; i++) {
+      const text = await items.nth(i).locator("span.truncate").textContent();
+      names.push(text.trim());
+    }
+    return names;
+  }
+
+  /**
+   * Unpins all currently pinned assistants in the left sidebar.
+   */
+  async unpinAllAssistants() {
+    const unpinButtons = this.page.getByTestId("pinned-assistant-pin");
+    const count = await unpinButtons.count();
+    for (let i = count - 1; i >= 0; i--) {
+      await unpinButtons.nth(i).click();
+      await this.page.waitForLoadState("networkidle");
+    }
+    if (count > 0) {
+      console.log(`Unpinned ${count} assistant(s)`);
+    }
   }
 
   /**
