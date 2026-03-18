@@ -69,8 +69,32 @@ export async function seedDb() {
 }
 
 /**
+ * Resolves date placeholders like $TODAY, $YESTERDAY, $LAST_MONTH to ISO strings.
+ */
+function resolveDatePlaceholder(value) {
+  const now = new Date();
+  switch (value) {
+    case "$TODAY":
+      return new Date(now.setHours(now.getHours() - 1)).toISOString();
+    case "$YESTERDAY": {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return d.toISOString();
+    }
+    case "$LAST_MONTH": {
+      const d = new Date();
+      d.setMonth(d.getMonth() - 1);
+      return d.toISOString();
+    }
+    default:
+      return null;
+  }
+}
+
+/**
  * Converts a plain JSON document to a MongoDB driver-compatible document,
  * wrapping 24-char hex strings in known ID fields with ObjectId.
+ * Also resolves date placeholders ($TODAY, $YESTERDAY, $LAST_MONTH).
  */
 function toDriverDoc(doc) {
   return JSON.parse(JSON.stringify(doc), (key, value) => {
@@ -79,6 +103,12 @@ function toDriverDoc(doc) {
     }
     if (key === "owners" && Array.isArray(value)) {
       return value.map((v) => (typeof v === "string" && /^[a-f0-9]{24}$/.test(v) ? new ObjectId(v) : v));
+    }
+    if (typeof value === "string" && value.startsWith("$")) {
+      const resolved = resolveDatePlaceholder(value);
+      if (resolved) {
+        return new Date(resolved);
+      }
     }
     return value;
   });

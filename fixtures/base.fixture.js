@@ -11,6 +11,7 @@ import { AssistantLibrary } from "../components/assistant-library";
 import { Prompt } from "../components/prompt";
 import { LeftSideMenu } from "../components/left-side-menu";
 import { LanguageTestHelper } from "../utils/language-test-helper";
+import { ChatHistory } from "../components/chat-history";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -81,5 +82,9 @@ export const test = base.extend({
   langHelper: async ({ page }, use) => {
     const langHelper = new LanguageTestHelper(page);
     await use(langHelper);
+  },
+  chatHistory: async ({ page }, use) => {
+    const chatHistory = new ChatHistory(page);
+    await use(chatHistory);
   },
 });

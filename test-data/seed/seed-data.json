@@ -1435,5 +1435,34 @@
       "disabledDefaultTools": [],
       "disabledCustomerTools": []
     }
+  ],
+  "conversations": [
+    {
+      "conversationId": "seed-convo-today-001",
+      "title": "Seed Conversation Today",
+      "user": "692ef13aa049b0afd0fba098",
+      "orgId": "d9658a83-74b6-451a-b8d8-78a2840d72a5",
+      "endpoint": "assistants",
+      "createdAt": "$TODAY",
+      "updatedAt": "$TODAY"
+    },
+    {
+      "conversationId": "seed-convo-yesterday-001",
+      "title": "Seed Conversation Yesterday",
+      "user": "692ef13aa049b0afd0fba098",
+      "orgId": "d9658a83-74b6-451a-b8d8-78a2840d72a5",
+      "endpoint": "assistants",
+      "createdAt": "$YESTERDAY",
+      "updatedAt": "$YESTERDAY"
+    },
+    {
+      "conversationId": "seed-convo-old-001",
+      "title": "Seed Conversation Last Month",
+      "user": "692ef13aa049b0afd0fba098",
+      "orgId": "d9658a83-74b6-451a-b8d8-78a2840d72a5",
+      "endpoint": "assistants",
+      "createdAt": "$LAST_MONTH",
+      "updatedAt": "$LAST_MONTH"
+    }
   ]
 }
