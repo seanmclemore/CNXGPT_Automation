@@ -223,6 +223,28 @@ export class AssistantLibrary {
     console.log(`Unpinned assistant from card: ${assistantName}`);
   }
 
+  /**
+   * Finds the first system-created assistant card (one without a 3-dot menu).
+   * @returns {Promise<string|null>} The card name, or null if none found.
+   */
+  async findSystemAssistantCard() {
+    const allCards = this.getAssistantCards();
+    await allCards.first().waitFor({ state: "visible" });
+    const cardCount = await allCards.count();
+
+    for (let i = 0; i < cardCount; i++) {
+      const card = allCards.nth(i);
+      const menuBtn = card.getByTestId("assistant-card-menu-button");
+      const hasMenu = await menuBtn.isVisible().catch(() => false);
+      if (!hasMenu) {
+        const cardName = await card.locator("h3").first().textContent();
+        console.log(`Found system-created assistant: "${cardName}" (no 3-dot menu)`);
+        return cardName;
+      }
+    }
+    return null;
+  }
+
   async expandAssistantBuilderIfCollapsed() {
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();

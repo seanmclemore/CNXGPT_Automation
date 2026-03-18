@@ -661,6 +661,51 @@ export class RightSideMenu {
   /**
    * Opens the Create Assistant builder form from the assistant library.
    */
+  /**
+   * Fills the create assistant form fields (name, description, instructions) using data-testid locators.
+   */
+  async fillCreateFormFields(name, description, instructions) {
+    const nameInput = this.page.getByTestId("assistant-name-input");
+    await nameInput.scrollIntoViewIfNeeded();
+    await nameInput.fill(name);
+
+    const descInput = this.page.getByTestId("assistant-description-input");
+    await descInput.scrollIntoViewIfNeeded();
+    await descInput.fill(description);
+
+    const instructionsInput = this.page.getByTestId("assistant-instructions-textarea");
+    await instructionsInput.scrollIntoViewIfNeeded();
+    await instructionsInput.fill(instructions);
+    console.log(`Filled create form fields: name="${name}"`);
+  }
+
+  /**
+   * Selects the first available option from the category dropdown on the create form.
+   */
+  async selectFirstCategory() {
+    const categoryDropdown = this.page.getByTestId("assistant-category-select");
+    await categoryDropdown.scrollIntoViewIfNeeded();
+    await categoryDropdown.click();
+    const categoryOption = this.page.locator("li[role='option']").first();
+    await categoryOption.waitFor({ state: "visible", timeout: 3000 });
+    await categoryOption.click();
+    console.log("Selected first available category");
+  }
+
+  /**
+   * Selects a shared-with option by text from the create form dropdown.
+   * @param {string|RegExp} text - The option text to match (e.g., /team/i)
+   */
+  async selectSharedWithByText(text) {
+    const sharedWithDropdown = this.page.getByTestId("assistant-shared-with-select");
+    await sharedWithDropdown.scrollIntoViewIfNeeded();
+    await sharedWithDropdown.click();
+    const option = this.page.locator("li[role='option']").filter({ hasText: text });
+    await option.first().waitFor({ state: "visible", timeout: 3000 });
+    await option.first().click();
+    console.log(`Selected shared-with option: ${text}`);
+  }
+
   async openCreateAssistantForm() {
     const createBtn = this.page.getByTestId("create-assistant-button");
     await createBtn.waitFor({ state: "visible", timeout: 5000 });
