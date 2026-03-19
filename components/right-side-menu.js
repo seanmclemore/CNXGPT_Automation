@@ -40,6 +40,7 @@ export class RightSideMenu {
     this.sideNavState = page.locator('div.sidenav [data-collapsed="true"]');
     this.alertMsg = page.getByRole("alert");
     this.fileManagerBtn = page.locator("#files-manager-button");
+    this.uploadToastMsg = page.locator("div.whitespace-pre-wrap.text-left");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
     this.threeDotMenuBtn = page.locator(
       "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
