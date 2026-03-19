@@ -565,6 +565,40 @@ export class RightSideMenu {
   }
 
   /**
+   * Opens the File Manager panel in the right sidebar.
+   * Ensures the sidebar is expanded before clicking the File Manager accordion button.
+   * Uses force click since the button may be hidden behind a collapsed accordion.
+   */
+  async openFileManagerPanel() {
+    const sideNavCollapsed = await this.sideNavState.isVisible({ timeout: 5000 }).catch(() => false);
+    if (!sideNavCollapsed) {
+      await this.openSidebarBtn.click();
+    }
+    await this.fileManagerBtn.click({ force: true, timeout: 10000 });
+  }
+
+  /**
+   * Returns the current accordion state of the File Manager button.
+   * @returns {Promise<string>} The data-state attribute value ("open" or "closed")
+   */
+  async getFileManagerAccordionState() {
+    return await this.fileManagerBtn.getAttribute("data-state");
+  }
+
+  /**
+   * Checks whether a file with the given name is visible in the File Manager panel.
+   * @param {string} fileName - The name of the file to look for
+   * @returns {Promise<boolean>} True if the file is visible within 10 seconds, false otherwise
+   */
+  async isFileVisibleInFileManager(fileName) {
+    const fileEntry = this.page.locator(`text=${fileName}`).first();
+    return await fileEntry
+      .waitFor({ state: "visible", timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
    * Uploads a list of files for a specified assistant and verifies each upload.
    *
    * This method iterates through a list of file paths, uploads each file using
