@@ -7,8 +7,8 @@ import { defaults } from "./load-test-scenarios.js";
 import { getCommonHeader } from "./headers.js";
 import { logResponse } from "./utils/log-response.js";
 
-const debugMode = __ENV.DEBUG_MODE === "true";
-const baseUrl = (__ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai").replace(/\/+$/, "");
+export const debugMode = __ENV.DEBUG_MODE === "true";
+export const baseUrl = (__ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai").replace(/\/+$/, "");
 
 /**
  * Parses a full cookie string (e.g. "ai_user=abc; access_token=xyz; ...") into an object.
@@ -16,7 +16,7 @@ const baseUrl = (__ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai").re
  * @param {string} cookieString - The raw cookie string from the browser
  * @returns {object} Parsed cookie key-value pairs
  */
-function parseCookieString(cookieString) {
+export function parseCookieString(cookieString) {
   const parsed = {};
   if (!cookieString) {
     return parsed;
@@ -41,9 +41,9 @@ function parseCookieString(cookieString) {
 // Support passing a single COOKIES env var (full cookie string) for local runs.
 // When COOKIES is provided, it is parsed and individual cookie values are extracted.
 // Individual env vars (AI_USER, ACCESS_TOKEN, etc.) still take precedence if set.
-const parsedCookies = parseCookieString(__ENV.COOKIES);
+export const parsedCookies = parseCookieString(__ENV.COOKIES);
 
-const cookieParams = {
+export const cookieParams = {
   ai_user: __ENV.AI_USER || parsedCookies["ai_user"],
   ASLBSA: __ENV.ASLBSA || parsedCookies["ASLBSA"],
   ASLBSACORS: __ENV.ASLBSACORS || parsedCookies["ASLBSACORS"],

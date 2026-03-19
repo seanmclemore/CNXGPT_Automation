@@ -1,0 +1,6 @@
+# Environment files with real credentials
+scripts/vnext/.env.qa-*
+!scripts/vnext/.env.qa-*.example
+
+# K6 result JSON files (large, regeneratable)
+results/*.json

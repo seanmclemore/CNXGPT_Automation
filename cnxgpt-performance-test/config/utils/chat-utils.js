@@ -1,18 +1,10 @@
 /**
- * Creates a standardized chat request payload object
+ * Creates a standardized chat request payload object.
+ *
+ * @param {object} [overrides] - Optional field overrides merged onto the defaults
  * @returns {Object} Chat payload with default values
- * @returns {string} payload.text - The message text
- * @returns {string} payload.sender - The sender identifier
- * @returns {boolean} payload.isCreatedByUser - Flag indicating if message was created by user
- * @returns {string} payload.parentMessageId - UUID of parent message
- * @returns {string} payload.messageId - Randomly generated UUID
- * @returns {boolean} payload.error - Error status flag
- * @returns {string} payload.model - AI model identifier
- * @returns {string} payload.assistant_id - OpenAI assistant ID
- * @returns {string} payload.endpoint - API endpoint identifier
- * @returns {boolean} payload.isContinued - Continuation flag
  */
-export function createChatPayload() {
+export function createChatPayload(overrides = {}) {
   return {
     text: "1+1",
     sender: "User",
@@ -21,9 +13,10 @@ export function createChatPayload() {
     messageId: generateRandomId(),
     error: false,
     model: "gpt-4o",
-    assistant_id: "asst_xQQAXZtPzvoRixOc5nKB9DTr",
+    assistant_id: __ENV.ASSISTANT_ID || "asst_xQQAXZtPzvoRixOc5nKB9DTr",
     endpoint: "assistants",
     isContinued: false,
+    ...overrides,
   };
 }
 
