@@ -12,6 +12,7 @@ export class Prompt {
   setPage(page) {
     this.page = page;
     this.promptTextarea = page.locator("#prompt-textarea");
+    this.sendBtn = page.getByTestId("send-button");
     this.responseLocator = page.locator(".mb-2.whitespace-pre-wrap");
   }
 
@@ -31,6 +32,27 @@ export class Prompt {
     await this.promptTextarea.fill(text);
     await this.promptTextarea.press("Enter");
     console.log("Entered text into the textarea and pressed Enter.");
+  }
+
+  /**
+   * Fills the textarea and clicks the send button (more reliable than Enter for long/multi-round messages).
+   * Waits for the send button to become enabled after filling before clicking.
+   * @param {string} text - The text to send.
+   */
+  async fillAndClickSend(text) {
+    await this.promptTextarea.waitFor({ state: "visible", timeout: 30000 });
+    await this.promptTextarea.fill(text);
+
+    // Poll until send button is enabled (text filled + not submitting)
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const isDisabled = await this.sendBtn.isDisabled().catch(() => true);
+      if (!isDisabled) {
+        break;
+      }
+      await this.page.waitForTimeout(500);
+    }
+    await this.sendBtn.click();
+    console.log("Filled textarea and clicked send button.");
   }
 
   /**

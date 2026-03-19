@@ -37,6 +37,9 @@ export class ChatWindow {
     this.loadingIcon = page.locator("svg.text-brand-purple");
     this.thinkingIndicator = page.locator(".thinking-pulse-dot, .thinking-dots");
     this.spinner = page.locator(".animate-spin");
+    this.userMessages = page.locator("[data-testid='user-message-container']");
+    this.aiMessages = page.locator("[data-testid='assistant-message-container']");
+    this.aiMessageContent = page.locator("[data-testid='assistant-message-content']");
     this.readAloud = page.getByRole("button", { name: "Read aloud" });
     this.readAloudBtn = this.readAloud.first();
     this.readStopBtn = page.getByRole("button", { name: "Stop" }).first();
