@@ -55,6 +55,17 @@ export class RightSideMenu {
     this.capabilitiesForm = page.getByTestId("capabilities-form");
     this.codeInterpreterLabel = page.getByTestId("code-interpreter-label");
     this.fileSearchLabel = page.getByTestId("file-search-label");
+    // Create form field locators (testid-based)
+    this.nameInput = page.getByTestId("assistant-name-input");
+    this.descriptionInput = page.getByTestId("assistant-description-input");
+    this.instructionsTextarea = page.getByTestId("assistant-instructions-textarea");
+    this.categorySelect = page.getByTestId("assistant-category-select");
+    this.sharedWithSelect = page.getByTestId("assistant-shared-with-select");
+    this.teamsSelect = page.getByTestId("assistant-shared-with-team-select");
+    // Label locators (for tooltip verification)
+    this.categoryLabel = page.getByTestId("assistant-category-label");
+    this.sharedWithLabel = page.getByTestId("assistant-shared-with-label");
+    this.teamsLabel = page.getByTestId("assistant-shared-with-team-label");
     // Assistant panel form and accordion
     this.assistantPanelForm = page.getByTestId("assistant-panel-form");
     this.accordionTrigger = page.locator('[data-testid="assistant-panel-form"] button[data-state]');
@@ -531,6 +542,19 @@ export class RightSideMenu {
     await this.page
       .locator('//div[@class="group relative inline-block text-sm text-black/70 dark:text-white/90"][1]/button[1]')
       .click();
+  }
+
+  /**
+   * Checks if the Teams label and tooltip info icon are visible in the assistant builder.
+   * The teams section is only visible when a team-based sharing option is selected
+   * and the user belongs to at least one team.
+   * @returns {Promise<boolean>} True if the teams label is visible within 5 seconds
+   */
+  async isTeamsLabelVisible() {
+    return await this.teamsLabel
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
   }
 
   async checkFileCount() {
