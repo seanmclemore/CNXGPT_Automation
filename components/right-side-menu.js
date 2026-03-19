@@ -39,6 +39,7 @@ export class RightSideMenu {
     this.openSidebarBtn = page.locator('div.transition-transform button[data-state="closed"]').nth(1);
     this.sideNavState = page.locator('div.sidenav [data-collapsed="true"]');
     this.alertMsg = page.getByRole("alert");
+    this.uploadToastMsg = page.locator("div.whitespace-pre-wrap.text-left");
     this.fileManagerBtn = page.locator("#files-manager-button");
     this.uploadToastMsg = page.locator("div.whitespace-pre-wrap.text-left");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
