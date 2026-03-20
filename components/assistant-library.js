@@ -12,6 +12,7 @@ export class AssistantLibrary {
     this.page = page;
     this.homeBtn = page.getByTestId("home-button").first();
     this.searchInput = page.getByTestId("search-bar-input");
+    this.searchClearBtn = page.getByTestId("search-bar-clear-button");
     this.libraryGroups = page.getByTestId("assistant-library-groups");
     this.groupByDropdown = page.getByTestId("assistant-library-group-by");
     this.createBtn = page.getByTestId("create-assistant-button");
@@ -151,6 +152,56 @@ export class AssistantLibrary {
     const homeBtn = this.page.getByTestId("home-button").first();
     await homeBtn.click();
     await this.page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: 10000 });
+  }
+
+  /**
+   * Searches for assistants in the library search bar and waits for results to update.
+   * @param {string} term - The search term to enter
+   * @returns {Promise<number>} The count of visible assistant cards after search
+   */
+  async searchLibrary(term) {
+    await this.searchInput.waitFor({ state: "visible", timeout: 10000 });
+    const countBefore = await this.assistantCards.count();
+    await this.searchInput.clear();
+    await this.searchInput.pressSequentially(term, { delay: 30 });
+    // Wait for card list to update — debounce then re-render
+    await this._waitForCardCountToChange(countBefore);
+    return await this.assistantCards.count();
+  }
+
+  /**
+   * Clears the search bar and waits for the full card list to restore.
+   */
+  async clearSearch() {
+    const countBefore = await this.assistantCards.count();
+    const clearBtn = this.searchClearBtn;
+    const isVisible = await clearBtn.isVisible().catch(() => false);
+    if (isVisible) {
+      await clearBtn.click();
+    } else {
+      await this.searchInput.clear();
+    }
+    await this._waitForCardCountToChange(countBefore);
+  }
+
+  /**
+   * Waits for the assistant card count to change from a known value, then stabilize.
+   * Handles debounced search filters that re-render the card list after a delay.
+   * @param {number} previousCount - The card count before the action that triggers change
+   * @param {number} [timeout=5000] - Maximum time to wait in ms
+   */
+  async _waitForCardCountToChange(previousCount, timeout = 5000) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      await this.page.waitForTimeout(150);
+      const count = await this.assistantCards.count();
+      if (count !== previousCount) {
+        // Count changed — wait a bit more for it to settle
+        await this.page.waitForTimeout(200);
+        return;
+      }
+    }
+    // Timeout reached — count may legitimately be the same (e.g., search matches all)
   }
 
   /**
