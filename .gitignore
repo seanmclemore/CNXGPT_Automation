@@ -395,3 +395,4 @@ FodyWeavers.xsd
 # Fetched translation files (downloaded from CNXChatGPT repo at test time)
 tests/cnx-chat/others/test-data/translations/
 
+.mcp.json

@@ -41,7 +41,8 @@ export class RightSideMenu {
     this.alertMsg = page.getByRole("alert");
     this.uploadToastMsg = page.locator("div.whitespace-pre-wrap.text-left");
     this.fileManagerBtn = page.locator("#files-manager-button");
-    this.uploadToastMsg = page.locator("div.whitespace-pre-wrap.text-left");
+    // File manager panel content area — scopes lookups to avoid matching elsewhere on page
+    this.fileManagerPanel = page.locator("#files-manager-button ~ div, [data-testid='files-manager-content']");
     this.searchAssistantInput = page.getByTestId("search-bar-input");
     this.threeDotMenuBtn = page.locator(
       "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
@@ -511,6 +512,55 @@ export class RightSideMenu {
     await trigger.click();
   }
 
+  /**
+   * Opens the file manager panel by expanding the right sidebar and clicking the file manager button.
+   */
+  async openFileManagerPanel() {
+    const sideNavCollapsed = await this.sideNavState.isVisible({ timeout: 5000 }).catch(() => false);
+    if (!sideNavCollapsed) {
+      await this.openSidebarBtn.click();
+      console.log("Opened right sidebar");
+    }
+    await this.fileManagerBtn.click({ force: true, timeout: 10000 });
+    console.log("File manager panel opened");
+  }
+
+  /**
+   * Returns the data-state of the file manager button (accordion trigger).
+   * @returns {Promise<string>} "open" or "closed"
+   */
+  async getFileManagerAccordionState() {
+    return await this.fileManagerBtn.getAttribute("data-state");
+  }
+
+  /**
+   * Checks if a file with the given name is visible in the file manager panel.
+   * Scoped to the file manager panel content to avoid false matches elsewhere on the page.
+   * @param {string} fileName - The file name to search for
+   * @returns {Promise<boolean>} True if the file is visible
+   */
+  async isFileVisibleInFileManager(fileName) {
+    const fileEntry = this.fileManagerPanel.locator(`text=${fileName}`).first();
+    return await fileEntry
+      .waitFor({ state: "visible", timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Checks if a date string is visible in the file manager panel.
+   * Scoped to the file manager panel content to avoid false matches elsewhere on the page.
+   * @param {string} datePattern - Date text to search for (e.g., "18 Mar 2026")
+   * @returns {Promise<boolean>}
+   */
+  async isDateVisibleInFileManager(datePattern) {
+    const dateEntry = this.fileManagerPanel.locator(`text=${datePattern}`).first();
+    return await dateEntry
+      .waitFor({ state: "visible", timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
   async uploadFileUnderCodeInterpreter(filePath) {
     await this.fileUploadCodeInterpreterBtn.setInputFiles(filePath);
   }
@@ -563,40 +613,6 @@ export class RightSideMenu {
       .locator('//div[@class = "group relative inline-block text-sm text-black/70 dark:text-white/90"]')
       .count();
     return fileCount;
-  }
-
-  /**
-   * Opens the File Manager panel in the right sidebar.
-   * Ensures the sidebar is expanded before clicking the File Manager accordion button.
-   * Uses force click since the button may be hidden behind a collapsed accordion.
-   */
-  async openFileManagerPanel() {
-    const sideNavCollapsed = await this.sideNavState.isVisible({ timeout: 5000 }).catch(() => false);
-    if (!sideNavCollapsed) {
-      await this.openSidebarBtn.click();
-    }
-    await this.fileManagerBtn.click({ force: true, timeout: 10000 });
-  }
-
-  /**
-   * Returns the current accordion state of the File Manager button.
-   * @returns {Promise<string>} The data-state attribute value ("open" or "closed")
-   */
-  async getFileManagerAccordionState() {
-    return await this.fileManagerBtn.getAttribute("data-state");
-  }
-
-  /**
-   * Checks whether a file with the given name is visible in the File Manager panel.
-   * @param {string} fileName - The name of the file to look for
-   * @returns {Promise<boolean>} True if the file is visible within 10 seconds, false otherwise
-   */
-  async isFileVisibleInFileManager(fileName) {
-    const fileEntry = this.page.locator(`text=${fileName}`).first();
-    return await fileEntry
-      .waitFor({ state: "visible", timeout: 10000 })
-      .then(() => true)
-      .catch(() => false);
   }
 
   /**
