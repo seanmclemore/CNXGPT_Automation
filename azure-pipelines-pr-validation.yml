@@ -63,6 +63,7 @@ jobs:
           echo "Test files to run: ${TEST_FILES[@]}"
           if [ ${#TEST_FILES[@]} -gt 0 ]; then
             export CI=true
+            export MONGO_URI=""
             export CNXCHAT_URL=$(GPO_BASE_URL)
             export email=$(CHAT_EMAIL)
             export password=$(CHAT_PASSWORD)

@@ -270,9 +270,24 @@ export class AssistantLibrary {
    */
   async editAssistantFromLibrary(assistantName) {
     await this.navigateToLibrary();
+
+    // Dismiss unsaved changes confirmation dialog if it appears
+    const editConfirmBtn = this.page.getByRole("dialog").getByRole("button", { name: "Edit", exact: true });
+    const dialogVisible = await editConfirmBtn
+      .waitFor({ state: "visible", timeout: 3000 })
+      .then(() => true)
+      .catch(() => false);
+    if (dialogVisible) {
+      await editConfirmBtn.click();
+      console.log("Dismissed unsaved changes confirmation dialog");
+    }
+
     await this.searchAssistant(assistantName);
 
-    const cardMenuBtn = this.page.getByTestId("assistant-card-menu-button").first();
+    const targetCard = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
+    await targetCard.waitFor({ state: "visible" });
+
+    const cardMenuBtn = targetCard.getByTestId("assistant-card-menu-button");
     await cardMenuBtn.waitFor({ state: "visible" });
     await cardMenuBtn.click();
 
@@ -281,6 +296,18 @@ export class AssistantLibrary {
     await editMenuItem.click();
 
     await this.expandAssistantBuilderIfCollapsed();
+
+    // Wait for the edit form to load the correct assistant
+    const nameInput = this.page.getByTestId("assistant-name-input");
+    await nameInput.waitFor({ state: "visible", timeout: 10000 });
+    await this.page.waitForFunction(
+      (expected) => {
+        const input = document.querySelector("[data-testid='assistant-name-input']");
+        return input && input.value === expected;
+      },
+      assistantName,
+      { timeout: 10000 }
+    );
     console.log(`Opened edit form for assistant: ${assistantName}`);
   }
 

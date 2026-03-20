@@ -47,7 +47,7 @@ export class RightSideMenu {
     this.threeDotMenuBtn = page.locator(
       "//div[@class='flex items-center justify-end gap-2']//button[@aria-haspopup='dialog']"
     );
-    this.ssistantConfirmationAcceptBtn = page.getByTestId("shared-with-modal-accept-button");
+    this.assistantConfirmationAcceptBtn = page.getByTestId("shared-with-modal-accept-button");
     // Avatar upload elements
     this.avatarBtn = page.getByTestId("assistant-avatar-button");
     this.avatarMenuItem = page.getByTestId("avatar-menuitem");
@@ -214,6 +214,18 @@ export class RightSideMenu {
   }
 
   /**
+   * Checks if the teams section is visible in the assistant form.
+   * @param {number} [timeout=5000] - Timeout in milliseconds
+   * @returns {Promise<boolean>} True if teams section is visible
+   */
+  async isTeamsSectionVisible(timeout = 5000) {
+    return await this.teamsLabel
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
    * This method validates the selected team from the teams dropdown by interacting with the
    * page's UI elements. It waits for the dropdown items to be loaded and then returns the
    * selected team's name.
@@ -318,7 +330,7 @@ export class RightSideMenu {
     await this.createBtn.click();
 
     if (teamName) {
-      await this.ssistantConfirmationAcceptBtn.click();
+      await this.assistantConfirmationAcceptBtn.click();
     }
 
     return await validateAlertMessage(this.page, "Successfully created");
