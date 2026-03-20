@@ -815,7 +815,9 @@ export class RightSideMenu {
     const sharedWithDropdown = this.page.getByTestId("assistant-shared-with-select");
     await sharedWithDropdown.scrollIntoViewIfNeeded();
     await sharedWithDropdown.click();
-    await this.page.getByText("Private", { exact: true }).click();
+    const privateOption = this.page.locator("li[role='option']").filter({ hasText: "Private" });
+    await privateOption.waitFor({ state: "visible", timeout: 3000 });
+    await privateOption.click();
 
     const saveBtn = this.page.getByTestId("create-save-button");
     await saveBtn.scrollIntoViewIfNeeded();

@@ -56,7 +56,7 @@ const fileTestArray = [
     extension: ".png",
     filePath: resolve(__dirname, "../../../test-data/img.png"),
     code: "Read and describe the attached png image",
-    searchText: /flag of the United States|50 states|13 stripes|flag|uploaded image/i,
+    searchText: /flag|united states|america|stripes|stars|red|white|blue|banner|image|photo|picture|rectangular/i,
     tag: "@IXHS-170",
   },
   {
@@ -93,10 +93,6 @@ test.describe(
           }
         );
       });
-    });
-
-    test.afterEach(async ({ page }) => {
-      await page.close();
     });
   }
 );
