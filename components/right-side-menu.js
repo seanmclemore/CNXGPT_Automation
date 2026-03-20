@@ -522,6 +522,12 @@ export class RightSideMenu {
       console.log("Opened right sidebar");
     }
     await this.fileManagerBtn.click({ force: true, timeout: 10000 });
+    await this.fileManagerBtn.waitFor({ state: "attached", timeout: 5000 });
+    await this.page.waitForFunction(
+      (btn) => btn?.getAttribute("data-state") === "open",
+      await this.fileManagerBtn.elementHandle(),
+      { timeout: 5000 }
+    );
     console.log("File manager panel opened");
   }
 
@@ -531,6 +537,17 @@ export class RightSideMenu {
    */
   async getFileManagerAccordionState() {
     return await this.fileManagerBtn.getAttribute("data-state");
+  }
+
+  /**
+   * Searches for a file by name in the file manager panel.
+   * @param {string} fileName - The file name to search for
+   */
+  async searchFileInFileManager(fileName) {
+    const searchInput = this.fileManagerPanel.getByPlaceholder(/search/i);
+    await searchInput.waitFor({ state: "visible", timeout: 5000 });
+    await searchInput.fill(fileName);
+    console.log(`Searched for file: ${fileName}`);
   }
 
   /**
