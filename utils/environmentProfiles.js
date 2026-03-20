@@ -54,6 +54,14 @@ export const environmentProfiles = {
     rejectsCorporateEmail: false,
   },
 
+  // PROD STAGING
+  "prod-01-staging-employee.ixplatform.ai": {
+    name: "PROD_STAGING",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
   // CNXGPT GPO QA
   "qa-01-employee.ixplatform.ai": {
     name: "GPO_QA",
