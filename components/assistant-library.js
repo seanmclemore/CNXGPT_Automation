@@ -10,6 +10,12 @@ export class AssistantLibrary {
 
   setPage(page) {
     this.page = page;
+    this.homeBtn = page.getByTestId("home-button").first();
+    this.searchInput = page.getByTestId("search-bar-input");
+    this.libraryGroups = page.getByTestId("assistant-library-groups");
+    this.groupByDropdown = page.getByTestId("assistant-library-group-by");
+    this.createBtn = page.getByTestId("create-assistant-button");
+    this.assistantCards = page.getByTestId("assistant-card");
   }
 
   /**
@@ -122,6 +128,23 @@ export class AssistantLibrary {
   }
 
   /**
+   * Returns the first group header element in the library (e.g., "Featured").
+   */
+  getFirstGroupHeader() {
+    return this.page.locator("[data-testid^='groupNameHeader-']").first();
+  }
+
+  /**
+   * Returns the data-testid attribute of the first group header.
+   * @returns {Promise<string>}
+   */
+  async getFirstGroupName() {
+    const header = this.getFirstGroupHeader();
+    await header.waitFor({ state: "visible", timeout: 10000 });
+    return await header.getAttribute("data-testid");
+  }
+
+  /**
    * Navigates to the assistant library by clicking the home button.
    */
   async navigateToLibrary() {
@@ -155,12 +178,13 @@ export class AssistantLibrary {
    * @returns {Promise<string[]>}
    */
   async getLibraryTabNames() {
-    const tabs = this.page.locator("button, a").filter({ hasText: /^(Featured|General|CX|Sales)$/ });
-    await tabs.first().waitFor({ state: "visible" });
-    const count = await tabs.count();
+    const headers = this.page.locator("[data-testid^='groupNameHeader-']");
+    await headers.first().waitFor({ state: "visible" });
+    const count = await headers.count();
     const names = [];
     for (let i = 0; i < count; i++) {
-      names.push((await tabs.nth(i).textContent()).trim());
+      const testId = await headers.nth(i).getAttribute("data-testid");
+      names.push(testId.replace("groupNameHeader-", ""));
     }
     return names;
   }
