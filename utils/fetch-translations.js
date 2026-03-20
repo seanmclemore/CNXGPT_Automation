@@ -6,7 +6,7 @@ import { Buffer } from "buffer";
 const REPO_ORG = "cnx-genai.visualstudio.com";
 const REPO_PROJECT = "CNXChatGPT";
 const REPO_NAME = "CNXChatGPT";
-const DEFAULT_BRANCH = "sprints/20260325";
+const DEFAULT_BRANCH = "sprint/20260325";
 
 const LANGUAGES_JSON_PATH = "config/translations/languages.json";
 const TRANSLATIONS_DIR_PATH = "client/src/localization/languages";
