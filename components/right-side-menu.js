@@ -616,6 +616,49 @@ export class RightSideMenu {
   }
 
   /**
+   * Waits for an alert message to appear and checks if its text contains any of the given keywords.
+   * @param {string[]} keywords - Array of lowercase keywords to match against the alert text
+   * @param {number} [timeout=15000] - Timeout for the alert to appear
+   * @returns {Promise<{text: string, matched: boolean}>} The alert text and whether any keyword matched
+   */
+  async checkAlertForKeywords(keywords, timeout = 15000) {
+    await this.alertMsg.waitFor({ state: "visible", timeout });
+    const text = await this.alertMsg.innerText();
+    const lowerText = text.toLowerCase();
+    const matched = keywords.some((kw) => lowerText.includes(kw));
+    return { text, matched };
+  }
+
+  /**
+   * Waits for an alert or upload toast to appear and returns its text content.
+   * Checks the toast first, then falls back to the alert locator.
+   * @param {number} [toastTimeout=30000] - Timeout for toast visibility
+   * @param {number} [alertTimeout=5000] - Timeout for alert visibility
+   * @returns {Promise<{source: string, text: string} | null>} The source ("toast" or "alert") and text, or null if neither appeared
+   */
+  async waitForUploadFeedback(toastTimeout = 30000, alertTimeout = 5000) {
+    const toastVisible = await this.uploadToastMsg
+      .waitFor({ state: "visible", timeout: toastTimeout })
+      .then(() => true)
+      .catch(() => false);
+
+    if (toastVisible) {
+      return { source: "toast", text: await this.uploadToastMsg.innerText() };
+    }
+
+    const alertVisible = await this.alertMsg
+      .waitFor({ state: "visible", timeout: alertTimeout })
+      .then(() => true)
+      .catch(() => false);
+
+    if (alertVisible) {
+      return { source: "alert", text: await this.alertMsg.innerText() };
+    }
+
+    return null;
+  }
+
+  /**
    * Uploads a list of files for a specified assistant and verifies each upload.
    *
    * This method iterates through a list of file paths, uploads each file using
