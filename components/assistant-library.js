@@ -229,13 +229,15 @@ export class AssistantLibrary {
    * @returns {Promise<string[]>}
    */
   async getLibraryTabNames() {
-    const headers = this.page.locator("[data-testid^='groupNameHeader-']");
-    await headers.first().waitFor({ state: "visible" });
-    const count = await headers.count();
+    await this.assistantCards.first().waitFor({ state: "visible", timeout: 10000 });
+    const headings = this.page.locator("h2");
+    const count = await headings.count();
     const names = [];
     for (let i = 0; i < count; i++) {
-      const testId = await headers.nth(i).getAttribute("data-testid");
-      names.push(testId.replace("groupNameHeader-", ""));
+      const text = await headings.nth(i).textContent();
+      if (text?.trim()) {
+        names.push(text.trim());
+      }
     }
     return names;
   }
@@ -245,10 +247,20 @@ export class AssistantLibrary {
    * @param {string} tabName
    */
   async clickLibraryTab(tabName) {
-    const tab = this.page.locator("button, a").filter({ hasText: new RegExp(`^${tabName}$`) });
-    await tab.first().waitFor({ state: "visible" });
-    await tab.first().click();
-    console.log(`Clicked library tab: ${tabName}`);
+    const navLink = this.page.locator("navigation a, nav a").filter({ hasText: new RegExp(`^${tabName}$`) });
+    const heading = this.page.locator(`h2`).filter({ hasText: new RegExp(`^${tabName}$`) });
+    const linkVisible = await navLink
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (linkVisible) {
+      await navLink.first().click();
+      console.log(`Clicked library nav link: ${tabName}`);
+    } else {
+      await heading.first().waitFor({ state: "visible", timeout: 10000 });
+      await heading.first().scrollIntoViewIfNeeded();
+      console.log(`Scrolled to library group heading: ${tabName}`);
+    }
   }
 
   /**
@@ -273,32 +285,6 @@ export class AssistantLibrary {
   }
 
   /**
-   * Clicks the Pin icon on an assistant card in the library to pin it.
-   * @param {string} assistantName - Name of the assistant to pin
-   */
-  async pinAssistantFromCard(assistantName) {
-    const card = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
-    await card.waitFor({ state: "visible" });
-    const pinIcon = card.locator("[title='Pin'] svg").first();
-    await pinIcon.waitFor({ state: "visible" });
-    await pinIcon.click();
-    console.log(`Pinned assistant from card: ${assistantName}`);
-  }
-
-  /**
-   * Clicks the Unpin icon on an assistant card in the library to unpin it.
-   * @param {string} assistantName - Name of the assistant to unpin
-   */
-  async unpinAssistantFromCard(assistantName) {
-    const card = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
-    await card.waitFor({ state: "visible" });
-    const unpinIcon = card.locator("[title='Unpin'] svg").first();
-    await unpinIcon.waitFor({ state: "visible" });
-    await unpinIcon.click();
-    console.log(`Unpinned assistant from card: ${assistantName}`);
-  }
-
-  /**
    * Finds the first system-created assistant card (one without a 3-dot menu).
    * @returns {Promise<string|null>} The card name, or null if none found.
    */
@@ -318,6 +304,18 @@ export class AssistantLibrary {
       }
     }
     return null;
+  }
+
+  /**
+   * Checks if the 3-dot menu button is visible on a specific assistant card.
+   * @param {string} assistantName - The name of the assistant card to check
+   * @returns {Promise<boolean>} True if the menu button is visible
+   */
+  async isCardMenuVisible(assistantName) {
+    const card = this.getAssistantCards(assistantName).first();
+    await card.waitFor({ state: "visible" });
+    const menuBtn = card.getByTestId("assistant-card-menu-button");
+    return await menuBtn.isVisible().catch(() => false);
   }
 
   async expandAssistantBuilderIfCollapsed() {
