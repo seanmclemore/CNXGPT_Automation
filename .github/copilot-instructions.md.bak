@@ -1,0 +1,487 @@
+# CLAUDE.md — iX Hello Employee (CNXChatGPT)
+
+## Product Overview
+
+iX Hello Employee (internally "CNXGPT" or "Sidekick") is an enterprise AI chat application. It consists of multiple repos, deployed as Docker containers to Azure, using MongoDB for persistence and vNext as the AI orchestration runtime.
+
+---
+
+## Repository Map
+
+All repos live under `~/DEV_HOME/`. Each has a ticket prefix convention for branch and commit naming.
+
+### Core Application Repos
+
+| Repo | Local Path | Remote | Default Branch | Ticket Prefix |
+|------|-----------|--------|----------------|---------------|
+| **CNXChatGPT** | `~/DEV_HOME/CNXChatGPT` | Azure DevOps `cnx-genai/CNXChatGPT/_git/CNXChatGPT` | `main` | `GPT:` |
+| **hello-vnext-orchestration** | `~/DEV_HOME/hello-vnext-orchestration 2` | GitHub `cnx-gpo/hello-vnext-orchestration` | `develop` | `vNext:` |
+| **ixHelloCustomerFileProcessor** | `~/DEV_HOME/ixHelloCustomerFileProcessor` | Azure DevOps `cnx-genai/IXHC/_git/ixHelloCustomerFileProcessor` | — | `Rag:` |
+| **CNXGPT_AdminApp** | `~/DEV_HOME/CNXGPT_AdminApp` | Azure DevOps `cnx-genai/CNXChatGPT/_git/CNXGPT_AdminApp` | — | — |
+
+### Infrastructure & Data Repos
+
+| Repo | Local Path | Remote | Default Branch |
+|------|-----------|--------|----------------|
+| **terraform-ixhello-sidekick** | `~/DEV_HOME/terraform-ixhello-sidekick` | Azure DevOps `cnx-genai/CNXChatGPT/_git/terraform-ixhello-sidekick` | — |
+| **iXHello_DataExport** | `~/DEV_HOME/iXHello_DataExport` | Azure DevOps `cnx-genai/CNXChatGPT/_git/iXHello_DataExport` | — |
+| **iXHello_GPO_ADF** | `~/DEV_HOME/iXHello_GPO_ADF` | Azure DevOps `cnx-genai/CNXChatGPT/_git/iXHello_GPO_ADF` | — |
+| **ixHello_Analytics_SQL** | `~/DEV_HOME/ixHello_Analytics_SQL` | Azure DevOps `cnx-genai/CNXChatGPT/_git/ixHello_Analytics_SQL` | — |
+
+### Testing & Misc
+
+| Repo | Local Path | Remote |
+|------|-----------|--------|
+| **CNXGPT_Automation** | `~/DEV_HOME/CNXGPT_Automation` | Azure DevOps `cnx-genai/CNXChatGPT/_git/CNXGPT_Automation` |
+| **CNXChatGPT2** | `~/DEV_HOME/CNXChatGPT2` | Same as CNXChatGPT (secondary working copy) |
+| **artifacts** | `~/DEV_HOME/artifacts` | Local only — demo videos, misc assets |
+
+### What Each Repo Does
+
+- **CNXChatGPT** — The main iX Hello Employee application. Node.js/Express API backend with MongoDB (Mongoose), React/TypeScript/Tailwind frontend, Vite build. This is the user-facing chat app where employees interact with AI assistants.
+
+- **hello-vnext-orchestration** — The vNext Runtime Engine. A NestJS/TypeScript service that orchestrates LLM interactions. Manages sessions, streams LLM responses over WebSocket, handles tool calls, and emits usage events. Currently supports OpenAI REST and Realtime API providers.
+
+- **ixHelloCustomerFileProcessor** — The Generic RAG Service. A Python AWS Lambda (Docker-based) that handles document ingestion, embedding, and retrieval. Uses Pinecone as the vector database. Supports OpenAI, Bedrock, and Azure OpenAI as embedding providers. Tenant config lives in DynamoDB; credentials encrypted with KMS.
+
+- **CNXGPT_AdminApp** — The Admin Center portal. A .NET 8 (ASP.NET Core) web application with Entity Framework. Used by administrators to manage tenants, assistants, and system configuration.
+
+- **terraform-ixhello-sidekick** — Terraform IaC for all Sidekick infrastructure across Azure environments. Organized as: `00-devops/` (pipelines/agents), `01-shared-at-subscription-level/` (shared resources), `02-core-app/` (per-environment app infra), `03-analytics/` (analytics resources).
+
+- **iXHello_DataExport** — An Azure Function (Python) that exports data from Azure Blob Storage to AWS S3. Uses managed identity for Azure auth and Key Vault for AWS credentials.
+
+- **iXHello_GPO_ADF** — Azure Data Factory pipelines for analytics ETL. Contains pipeline definitions, linked services, datasets, and triggers for copying data from operational stores into analytics tables.
+
+- **ixHello_Analytics_SQL** — SQL Server Database Project (.sqlproj). Contains the schema definitions (tables, stored procedures, views, functions) for the iX Hello analytics database. Pre/post deployment scripts included.
+
+- **CNXGPT_Automation** — End-to-end test automation and performance testing. Contains API clients for both the main app and admin center, Playwright-based UI tests, performance test configs, and Azure DevOps pipeline definitions.
+
+- **CNXChatGPT2** — Secondary working copy of the main CNXChatGPT repo (used for parallel development or testing).
+
+- **artifacts** — Local-only folder for demo videos and miscellaneous assets (not a git repo).
+
+### Branch Naming Conventions
+
+- **CNXChatGPT**: `story/IXHS-NNNN-description`, `feature/IXHS-NNNN-description`, `bug/IXHS-NNNN-description`, `sprint/NNNN`
+- **vNext**: `feature/IXHV-NNNN-description`, `bug/ixhv-NNNN-description` (note: default branch is `develop`, not `main`)
+- **ixHelloCustomerFileProcessor**: similar Jira-key-based patterns
+
+---
+
+## Jira
+
+- **Project**: IXHS (iX Hello Employee)
+- **Atlassian Cloud ID**: `e933e8a6-bf7a-401c-b945-d634f752f0e8`
+- **Board URL**: `https://concentrixgpo.atlassian.net/jira/software/projects/IXHS/boards/...`
+
+### Issue Type Hierarchy
+
+| Level | Type | Use When |
+|-------|------|----------|
+| 1 | **Feature** | Epic-level parent for a body of work |
+| 0 | **Story** | Any ticket requiring code changes |
+| 0 | **Task** | Config, testing, documentation, or non-code work |
+| 0 | **Bug** | Defect fix |
+
+**Rule**: If a ticket involves writing or modifying code, it is a **Story**. Config-only and testing-only work is a **Task**.
+
+### Story Points
+
+Story points field: `customfield_10033`
+
+| SP | Meaning | Examples |
+|----|---------|----------|
+| 1 | Trivial — enum addition, config change, schema field | Add value to enum, add field to schema |
+| 2 | Small — single module, well-scoped logic | New utility module, error handling layer |
+| 3 | Medium — multi-file, integration required | Wire service into controller + tests |
+| 5 | Large — cross-cutting, multiple components | New service adapter with streaming, DI, factory |
+
+After creating tickets, add a comment explaining SP rationale (e.g., "2 SP: single module, well-defined interface, follows existing patterns").
+
+### Dependency Links
+
+Use **"Blocks"** link type to establish development order between tickets. The `outwardIssue` blocks the `inwardIssue` (i.e., the blocker is the outward issue).
+
+### Ticket Description Format
+
+Use this structure for Story/Task descriptions:
+
+```
+## Context
+[Brief context from spec or conversation]
+
+## Requirements
+- [Requirement 1]
+- [Requirement 2]
+
+## Technical Details
+- Technologies: [...]
+- Components: [...]
+- Dependencies: [e.g., requires IXHS-NNNN]
+
+## Acceptance Criteria
+- [ ] [Testable criterion 1]
+- [ ] [Testable criterion 2]
+```
+
+---
+
+## CI/CD & Azure Infrastructure
+
+### CNXChatGPT Pipelines (GitHub Actions)
+
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `pr-check.yml` | Pull request | Build, test (Jest), lint, prettier, diff coverage, Black Duck SCA |
+| `build.yaml` | Push to `sprint/**` or manual | Docker build, Orca scan, push to ACR |
+| `nonprod-deploy.yml` | Manual | Deploy container to Azure Web App |
+| `security-scan.yml` | — | Security scanning |
+
+### vNext Pipelines (GitHub Actions)
+
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `build-and-release.yml` | — | Build + release |
+| `dev-build-and-release.yml` | — | Dev build + release |
+| `tests.yml` | — | Unit tests |
+| `linting.yml` | — | ESLint |
+| `formatting.yml` | — | Prettier |
+
+### Azure Resource Naming Convention
+
+Pattern: `sidekick-{env}-{iteration}-{service}`
+
+| Component | Pattern | Example |
+|-----------|---------|---------|
+| Resource Group | `sidekick-core-{env}-{iteration}` | `sidekick-core-dev-01` |
+| Web App | `sidekick-{env}-{iteration}-cnxgpt-app` | `sidekick-dev-01-cnxgpt-app` |
+| Front Door Endpoint | `sidekick-{env}-{iteration}-cnxgpt` | `sidekick-dev-01-cnxgpt` |
+| Front Door Profile | `sidekick-nonprod-fd` | — |
+| FD Resource Group | `sidekick-shared-nonprod` | — |
+| Domain | `{env}-{iteration}-employee.ixplatform.ai` | `dev-01-employee.ixplatform.ai` |
+| ACR (nonprod) | `ixhenonprodcr` | Image: `ixhenonprodcr.azurecr.io/cnxgpt:{tag}` |
+
+### Environments
+
+| Env | Iterations | Domain Pattern |
+|-----|-----------|----------------|
+| dev | 01, 02 | `dev-01-employee.ixplatform.ai` |
+| qa | 01, 02 | `qa-01-employee.ixplatform.ai` |
+| prod | — | (separate workflow, separate ACR) |
+
+### Common `az` Commands
+
+```bash
+# Login
+az login
+
+# Deploy to a specific environment
+az webapp config container set \
+  --name sidekick-{env}-{iteration}-cnxgpt-app \
+  --resource-group sidekick-core-{env}-{iteration} \
+  --container-image-name ixhenonprodcr.azurecr.io/cnxgpt:{tag}
+
+# Purge Front Door cache
+az afd endpoint purge \
+  --profile-name sidekick-nonprod-fd \
+  --resource-group sidekick-shared-nonprod \
+  --endpoint-name sidekick-{env}-{iteration}-cnxgpt \
+  --domains "{env}-{iteration}-employee.ixplatform.ai" \
+  --content-paths '/assets/*'
+
+# Check ACR tags
+az acr repository show-tags --name ixhenonprodcr --repository cnxgpt --orderby time_desc --top 5
+
+# Stream Web App logs
+az webapp log tail --name sidekick-{env}-{iteration}-cnxgpt-app --resource-group sidekick-core-{env}-{iteration}
+```
+
+### Image Tag Format
+
+`{version}-{modifier}-{timestamp}-{commit_hash}`
+
+- `modifier`: `dev` (sprint push), `rc` (release build)
+- Example: `1.10.0-dev-2026-03-03T14.07.23Z-8c60461c7ee7...`
+
+---
+
+## CNXChatGPT Architecture (This Repo)
+
+### Tech Stack
+
+- **API**: Node.js, Express, MongoDB (Mongoose)
+- **Client**: React, TypeScript, Tailwind CSS, Vite
+- **Data Provider**: Shared package at `packages/data-provider/`
+- **Testing**: Jest (both `api/` and `client/`), diff coverage enforced in PR checks
+- **Linting**: ESLint + Prettier
+
+### Key Directories
+
+```
+api/
+  models/schema/         # Mongoose schemas (assistant.js, messageSchema.js, etc.)
+  server/
+    controllers/         # Route handlers
+    services/
+      VNext/             # vNext integration
+        VNextSessionManager.js    # REST session creation
+        VNextWebSocketPool.js     # WebSocket connection pool
+        VNextStreamHandler.js     # Stream processing + usage tracking
+        agentContextBuilder.js    # Builds agent context from assistant config
+      vnextRuntimeEngineService.js  # Main vNext service entry point
+      Files/RAG/         # RAG integration (crud.js, etc.)
+      ModelService.js    # Model listing endpoint
+
+client/src/
+  components/
+    Chat/Messages/Content/   # Message rendering (Part.tsx, Markdown.tsx)
+    SidePanel/Builder/       # Assistant config UI (AssistantPanel.tsx)
+
+packages/data-provider/src/  # Shared types and constants
+```
+
+### Assistant Schema Key Fields
+
+```javascript
+{
+  provider: String,     // enum: ['openai', 'azure'] — extend for new providers
+  model: String,        // e.g., 'gpt-4o', 'gpt-4-turbo'
+  instructions: String,
+  tools: [{ type, function }],
+  temperature: Number,
+  piiRedaction: Boolean,
+}
+```
+
+### vNext Integration Flow
+
+1. **Session creation**: `VNextSessionManager.js` → POST `/v1/orgs/{orgId}/sessions` with `persona.llmModel`
+2. **WebSocket connect**: `VNextWebSocketPool.js` → `ws://{host}?orgId=...&sessionId=...`
+3. **Handshake**: Send `event.channel.ready` → receive `effect.channel.input-mode.update`
+4. **Agent context**: Send `event.agent-context.update` with systemPrompt, temperature, maxTokens, tools
+5. **User message**: Send `event.media.input.produced`
+6. **Stream response**: Receive `effect.media.output.stream.fragment-produced` chunks
+7. **Usage**: Receive `effect.llm.usage` with `inputTokens`, `outputTokens`
+
+### PR Check Requirements
+
+- `npm run build:data-provider` must succeed
+- `cd client && npm run build` must succeed
+- Client + API Jest tests must pass with diff coverage threshold
+- `npm run lint` must pass
+- `npx prettier --check .` must pass
+
+---
+
+## vNext Runtime Engine Architecture
+
+### Tech Stack
+
+NestJS, TypeScript, uses OpenAI SDK for LLM calls.
+
+### Key Extension Points (for adding new LLM providers)
+
+1. **Provider enum**: `packages/model/src/llm-model/llm-provider.ts` — `LLMProvider { OpenAIRest, OpenAIRealtime }`
+2. **Config**: `apps/runtime-engine/src/config/llm-model.config.ts` — `LLMConfig`, `resolveLLMModelSecrets()`
+3. **Client factory**: `apps/runtime-engine/src/agent-interaction/openai-rest/openai-rest-client.factory.ts`
+4. **Routing**: `apps/runtime-engine/src/agent-interaction/orchestration-interaction.service.ts` — `getLlmService()`
+5. **Usage events**: `packages/model/src/protocol/channel-effects.ts` — `EffectLlmUsage`
+6. **Model registry**: `libs/llm-model-descriptions/` — static model list or S3/file
+7. **DI module**: `AgentInteractionModule`
+
+### Service Interface
+
+All LLM services implement `LlmService` — currently `OpenAIRestService` and `RealtimeApiService`.
+
+---
+
+## Generic RAG Service Architecture
+
+### Tech Stack
+
+Python, AWS Lambda (Docker), Pinecone vector DB, OpenAI/Bedrock/Azure OpenAI embeddings.
+
+### Key Files
+
+- `GenericRag/indexApi/app.py` — Flask endpoints (`/index/query`, `/index/upsert`)
+- `GenericRag/indexApi/pinecone_retrieval.py` — Vector search implementation
+- Tenant config stored in DynamoDB (`rag_tenant_details` table)
+- Credentials encrypted with AWS KMS
+
+### Embedding Providers
+
+`openai`, `bedrock`, `azure-openai` — determined by tenant config `embedding_model_provider`.
+
+---
+
+## Confluence Wiki
+
+- **Space**: `ixhs` (iX Hello Employee), `HVW` (Hello vNext)
+- **Key pages** (search by title when needed):
+  - "Generic RAG Service" (HVW space)
+  - "ixHello Employee - vNext Runtime Engine Integration" (ixhs space)
+  - "EU Instance Rollout for iX Hello"
+  - "Microsoft Presidio for PII Redaction in iX Hello Employee"
+
+---
+
+## Development Workflow Preferences
+
+- When creating Jira backlogs, prefix ticket summaries with repo indicator: `vNext:`, `GPT:`, `Rag:`
+- Always add "Blocks" dependency links between related tickets
+- Add SP rationale comments after setting story points
+- Stories for code changes, Tasks for config/testing
+- Features as parent (level 1) with Stories/Tasks as children (level 0)
+
+---
+
+## Testing Requirements
+
+These standards apply to the **CNXChatGPT (GPT)** project. The vNext and RAG repos are owned by another team and follow their own standards — we may contribute code there, but their testing policies are separate.
+
+### Unit Tests (GPT project only)
+
+All code changes in CNXChatGPT must include unit tests targeting **75-80% coverage** for both **branch** and **line** coverage.
+
+- **API**: Jest — run with `npm --prefix api run test`. Coverage enforced in PR checks via `scripts/check-diff-coverage.js`.
+- **Client**: Jest — run with `npm --prefix client run test`. Same diff coverage enforcement.
+
+When writing code, include unit tests in the same PR. Do not defer tests to a separate ticket — they are part of the Story's acceptance criteria.
+
+### Automation Tests (E2E — GPT project only)
+
+Every new **Feature** in the GPT project must include a separate **Task** ticket for end-to-end automation test coverage. This ticket:
+
+- Should be titled: `Automation: E2E tests for [Feature Name]`
+- Is a **Task** (not a Story — no production code changes)
+- Lives as a child of the Feature, alongside the implementation Stories
+- Should be linked with a "Blocks" dependency from all implementation Stories (automation runs after code is complete)
+- Tests live in the **CNXGPT_Automation** repo
+- Covers the new user-facing behavior introduced by the Feature
+
+---
+
+## CNXGPT_Automation — Test Automation Patterns
+
+These patterns are **mandatory** for all code in the CNXGPT_Automation repo. They reflect the team's established conventions enforced by QA lead Sean McLemore.
+
+### Page Object Model (POM) — Non-Negotiable
+
+All UI interactions MUST be encapsulated in component/page classes. Tests MUST NOT contain inline page locator chains.
+
+**Do this:**
+```javascript
+// In the test
+async ({ leftSideMenu, assistantLibrary }) => {
+  await leftSideMenu.navigateToSettings();
+  await assistantLibrary.navigateToLibrary();
+}
+```
+
+**Never do this:**
+```javascript
+// Raw page interactions inline in tests — FORBIDDEN
+await page.getByTestId("nav-user").click();
+await page.getByTestId("nav-settings-link").click();
+await page.locator("[role='dialog']").waitFor({ state: "visible" });
+```
+
+### Component Ownership
+
+Locators and interaction methods belong in the component that owns those UI elements:
+
+| Component | Owns | File |
+|-----------|------|------|
+| `LeftSideMenu` | Left sidebar, profile nav, settings dialog, language selector | `components/left-side-menu.js` |
+| `Header` | Top header, assistant combobox, presets, token indicator | `components/header.js` |
+| `AssistantLibrary` | Home/library view, search, assistant cards, create/delete assistant | `components/assistant-library.js` |
+| `RightSideMenu` | Right sidebar, assistant builder form, file uploads | `components/right-side-menu.js` |
+| `ChatWindow` | Chat messages, responses, feedback, file upload in chat | `components/chat-window.js` |
+| `Prompt` | Chat input textarea, text entry | `components/prompt.js` |
+
+When adding new test interactions, find the component that owns those UI elements and add methods there. Do NOT create new components unless testing a genuinely new UI region.
+
+### Playwright Fixtures — Dependency Injection
+
+Tests receive page objects through Playwright fixtures defined in `fixtures/base.fixture.js`:
+
+```javascript
+import { test } from "../../../fixtures/base.fixture";
+
+test("example", async ({ loginPage, chatWindow, header, assistantLibrary, leftSideMenu, prompt }) => {
+  // All components are injected — never instantiate them manually in tests
+});
+```
+
+Available fixtures: `loginPage`, `chatWindow`, `rightMenu`, `header`, `assistantLibrary`, `prompt`, `leftSideMenu`, `assert`, `assertionHelper`.
+
+When adding a new component, register it in `fixtures/base.fixture.js` following the existing pattern.
+
+### No Explicit Waits (waitForTimeout) — Use Proper Waits
+
+`page.waitForTimeout(N)` is **not acceptable** — it inflates execution time and creates flaky tests.
+
+**Use instead:**
+```javascript
+// Wait for element state
+await element.waitFor({ state: "visible" });
+await element.waitFor({ state: "hidden", timeout: 5000 });
+
+// Playwright assertions with auto-retry
+await expect(element).toBeVisible({ timeout: 5000 });
+await expect(element).toContainText("expected text");
+await expect(element).not.toBeEmpty({ timeout: 10000 });
+
+// Wait for page state
+await page.waitForLoadState("domcontentloaded");
+await page.waitForLoadState("networkidle");
+```
+
+### Reusable Methods — Functions Over Inline Logic
+
+If you find yourself writing the same sequence of interactions in multiple tests, extract it into a method on the appropriate component class. Methods should:
+
+- Be named descriptively: `navigateToSettings()`, `changeLanguage(langCode)`, `searchAndSelectAssistantCard(name)`
+- Handle their own waiting/readiness internally
+- Be self-contained — a test calling `changeLanguage("fr-FR")` should not need to know the implementation details
+
+### Test File Structure
+
+```javascript
+import { test } from "../../../fixtures/base.fixture";
+import { expect } from "@playwright/test";
+
+test.describe("Feature Name", { tag: ["@cnxchatRegression", "@feature=feature_name"] }, () => {
+  test.beforeEach(async ({ loginPage }) => {
+    await loginPage.navigateToLogin();
+    await loginPage.tryClickSignInButton("no");
+  });
+
+  test("descriptive test name", async ({ chatWindow, assistantLibrary, leftSideMenu }) => {
+    // Use component methods, not raw page interactions
+  });
+});
+```
+
+### Tags
+
+| Tag | When to Use |
+|-----|-------------|
+| `@cnxchatSmoke` | Critical path smoke tests |
+| `@cnxchatRegression` | Full regression suite |
+| `@adminCenterSmoke` | Admin center smoke |
+| `@API` | API-level tests |
+| `@testCoverage` | Coverage tracking |
+| `@feature=name` | Feature-specific grouping |
+
+### Environment Config
+
+- Environment profiles in `utils/environmentProfiles.js` — 20+ environment configurations
+- `LANG_FILTER` env var filters languages for translation tests: `LANG_FILTER="fr-FR,es-ES"`
+- Global setup saves browser session to `sessions/browser-session.json`
+- B2C login helper: `utils/login-b2c-helper.js`
+
+### Repo Ownership Note
+
+- **CNXChatGPT**, **CNXGPT_AdminApp**, **CNXGPT_Automation**, **terraform-ixhello-sidekick**, **iXHello_DataExport**, **iXHello_GPO_ADF**, **ixHello_Analytics_SQL** — owned by our team
+- **hello-vnext-orchestration** (vNext) and **ixHelloCustomerFileProcessor** (RAG) — owned by another team. We may contribute code or the tickets may move to their Jira board (IXHV for vNext). Dev standards and automation testing requirements above do not apply to those repos.

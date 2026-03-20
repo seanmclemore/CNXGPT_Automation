@@ -770,8 +770,17 @@ export class RightSideMenu {
     let initialFIleName;
     try {
       await this.assistantLibrary.editAssistant(assistantName);
+
+      // Expand the code interpreter file section if collapsed
+      const codeInterpreterSection = this.page
+        .locator('[data-testid="code-interpreter-files"], [data-testid="assistant-panel-form"]')
+        .first();
+      await codeInterpreterSection.waitFor({ state: "visible", timeout: 10000 });
+      await this.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+
       for (const fileName of fileNames) {
-        const fileElement = this.page.locator(`text=${fileName.trim()}`).first();
+        const fileElement = this.assistantPanelForm.locator(`text=${fileName.trim()}`).first();
+        await fileElement.scrollIntoViewIfNeeded().catch(() => {});
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
