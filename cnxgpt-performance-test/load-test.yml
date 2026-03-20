@@ -2,6 +2,13 @@ trigger: none # Only manual triggers allowed
 
 variables:
   - group: grafana-performance-secrets
+  - group: performance-tests-GPO-QA
+  - name: AZURE_SUBSCRIPTION
+    value: "sidekick-nonprod-01"
+  - name: STORAGE_ACCOUNT
+    value: "sidekickqa01gptsa9290"
+  - name: BLOB_CONTAINER
+    value: "performance-test-results"
     
 parameters:
   - name: "scenario"
@@ -132,6 +139,10 @@ parameters:
     type: boolean
     default: false
 
+  - name: releaseVersion
+    displayName: "Release Version (e.g. v1.2.3)"
+    type: string
+
   - name: avgResponseTime
     displayName: "Expected Average Response Time (seconds)"
     type: number
@@ -162,7 +173,11 @@ jobs:
             echo "##vso[task.logissue type=error]Either Authentication Token or Cookies must be provided"
             exit 1
           fi
-        displayName: "Validate Auth Token"
+          if [ -z "${{ parameters.releaseVersion }}" ]; then
+            echo "##vso[task.logissue type=error]Release Version must be provided"
+            exit 1
+          fi
+        displayName: "Validate Parameters"
 
       - checkout: self
         displayName: "Checkout Repository"
@@ -266,6 +281,8 @@ jobs:
             echo "━━━ Running: ${SCRIPT} ━━━"
             echo ""
 
+            SUMMARY_FILE="summary_${SCRIPT%.pt.js}.json"
+
             k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}" \
               --tag "testenv=${{ parameters.environment }}" \
               --tag "buildNumber=$(Build.BuildNumber)" \
@@ -281,7 +298,25 @@ jobs:
               --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
               --env "debugMode=${{ parameters.debugMode }}" \
               --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
-              --summary-export="summary_${SCRIPT%.pt.js}.json" || FAILED=1
+              --summary-export="${SUMMARY_FILE}" || FAILED=1
+
+            # Inject _meta into the JSON summary
+            if [ -f "${SUMMARY_FILE}" ]; then
+              node -e "
+                const fs = require('fs');
+                const data = JSON.parse(fs.readFileSync('${SUMMARY_FILE}', 'utf-8'));
+                data._meta = {
+                  script: '${SCRIPT}',
+                  scenario: '${{ parameters.scenario }}',
+                  timestamp: new Date().toISOString(),
+                  runId: '$(Build.BuildNumber)',
+                  buildUrl: '${BUILD_URL}',
+                  releaseVersion: '${{ parameters.releaseVersion }}',
+                };
+                fs.writeFileSync('${SUMMARY_FILE}', JSON.stringify(data));
+              "
+              echo "  📝 Metadata injected into ${SUMMARY_FILE}"
+            fi
 
             echo ""
             echo "━━━ Completed: ${SCRIPT} ━━━"
@@ -293,10 +328,101 @@ jobs:
           fi
         displayName: "Run Load Tests and Export JSON Summary"
 
+      - script: |
+          npm install --no-save openai dotenv
+        displayName: "Install AI Analysis Dependencies"
+        condition: always()
+
+      - script: |
+          echo "🧠 Running AI analysis on test results..."
+
+          for JSON_FILE in summary_*.json; do
+            if [ -f "$JSON_FILE" ]; then
+              node -e "
+                const { PerformanceAnalyzer } = require('./agents/lib/ai-performance-analyzer.js');
+                const fs = require('fs');
+                const analyzer = new PerformanceAnalyzer(process.env.OPENAI_API_KEY);
+                const data = JSON.parse(fs.readFileSync('${JSON_FILE}', 'utf-8'));
+                analyzer.analyzeResult(data).then(analysis => {
+                  if (!data._meta) data._meta = {};
+                  data._meta.analysis = analysis;
+                  fs.writeFileSync('${JSON_FILE}', JSON.stringify(data));
+                  console.log('  ✅ AI [' + analysis.severity + ']: ' + (data._meta.script || '${JSON_FILE}'));
+                }).catch(err => {
+                  console.error('  ⚠️  AI analysis failed: ' + err.message);
+                });
+              "
+            fi
+          done
+        displayName: "Run AI Analysis on Test Results"
+        condition: always()
+        env:
+          OPENAI_API_KEY: $(OPENAI_API_KEY)
+
+      - script: |
+          mkdir -p $(Build.ArtifactStagingDirectory)/summaries
+          cp summary_*.json $(Build.ArtifactStagingDirectory)/summaries/ 2>/dev/null || echo "No summary files found"
+        displayName: "Copy JSON Summaries to Staging"
+        condition: always()
+
       - task: PublishBuildArtifacts@1
         inputs:
-          PathtoPublish: "$(System.DefaultWorkingDirectory)"
+          PathtoPublish: "$(Build.ArtifactStagingDirectory)/summaries"
           ArtifactName: "LoadTestSummary"
           publishLocation: "Container"
-          Contents: "summary_*.json"
         displayName: "Publish Load Test Summary as Artifact"
+        condition: always()
+
+      - task: AzureCLI@2
+        displayName: "Upload JSON Reports to Blob Storage"
+        condition: always()
+        inputs:
+          azureSubscription: $(AZURE_SUBSCRIPTION)
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "📦 Uploading JSON reports to blob storage..."
+            echo "Storage Account: $(STORAGE_ACCOUNT)"
+            echo "Container: $(BLOB_CONTAINER)"
+            echo "Build: $(Build.BuildNumber)"
+
+
+            # Upload all summary JSON files to blob storage under build number folder
+            FILE_COUNT=0
+            for JSON_FILE in summary_*.json; do
+              if [ -f "$JSON_FILE" ]; then
+                az storage blob upload \
+                  --account-name $(STORAGE_ACCOUNT) \
+                  --container-name $(BLOB_CONTAINER) \
+                  --name "$(Build.BuildNumber)/${JSON_FILE}" \
+                  --file "$JSON_FILE" \
+                  --auth-mode login \
+                  --overwrite
+                echo "  ✅ Uploaded: ${JSON_FILE}"
+                FILE_COUNT=$((FILE_COUNT + 1))
+              fi
+            done
+
+            echo ""
+            echo "📊 Uploaded ${FILE_COUNT} file(s) to $(STORAGE_ACCOUNT)/$(BLOB_CONTAINER)/$(Build.BuildNumber)/"
+
+      - task: AzureCLI@2
+        displayName: "Configure Blob Storage CORS"
+        condition: always()
+        inputs:
+          azureSubscription: $(AZURE_SUBSCRIPTION)
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            # TODO: Restrict --origins to specific domains instead of wildcard
+            az storage cors add \
+              --account-name $(STORAGE_ACCOUNT) \
+              --services b \
+              --methods GET HEAD OPTIONS \
+              --origins "*" \
+              --allowed-headers "*" \
+              --exposed-headers "*" \
+              --max-age 3600 \
+              --auth-mode login \
+              2>/dev/null || echo "CORS already configured"
+

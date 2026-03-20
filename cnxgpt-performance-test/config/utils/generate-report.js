@@ -217,6 +217,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
       const firstTimestamp = results[0]?.timestamp || "—";
       const runLabel = firstTimestamp !== "—" ? firstTimestamp.replace("T", " ").slice(0, 19) : runKey;
       const scenario = [...new Set(results.map((r) => r.scenario))].join(", ");
+      const releaseVersion = results[0]?.data?._meta?.releaseVersion || "—";
 
       const summaryRows = results
         .map((r) => {
@@ -232,6 +233,15 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           const buildUrl = r.data._meta?.buildUrl || "Local Run";
           const sourceCell =
             buildUrl !== "Local Run" ? `<a href="${buildUrl}" target="_blank">Pipeline</a>` : "Local Run";
+
+          // AI Analysis column
+          const analysis = r.data._meta?.analysis;
+          let analysisCell = '<span class="ai-na">—</span>';
+          if (analysis) {
+            const severityClass = `ai-${analysis.severity || "unknown"}`;
+            analysisCell = `<div class="ai-cell"><span class="ai-badge ${severityClass}">${(analysis.severity || "unknown").toUpperCase()}</span><span class="ai-text">${analysis.observation || "—"}</span></div>`;
+          }
+
           return `
           <tr class="${statusClass}">
             <td>${statusIcon} ${r.name}</td>
@@ -248,6 +258,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
             <td>${vus}</td>
             <td>${iters}</td>
             <td>${duration}</td>
+            <td>${analysisCell}</td>
             <td>${sourceCell}</td>
           </tr>`;
         })
@@ -368,6 +379,22 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
                 </table>
               </div>`;
             })()}
+            ${(() => {
+              const analysis = r.data._meta?.analysis;
+              if (!analysis) {
+                return "";
+              }
+              const severityClass = `ai-${analysis.severity || "unknown"}`;
+              return `
+              <div class="ai-section">
+                <h4>🤖 AI Analysis</h4>
+                <div class="ai-detail">
+                  <span class="ai-badge ${severityClass}">${(analysis.severity || "unknown").toUpperCase()}</span>
+                  <p><strong>Observation:</strong> ${analysis.observation || "—"}</p>
+                  <p><strong>Recommendation:</strong> ${analysis.recommendation || "—"}</p>
+                </div>
+              </div>`;
+            })()}
           </div>`;
         })
         .join("\n");
@@ -375,14 +402,14 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
       return `
       <div class="run-section ${isLatest ? "latest" : "previous"}">
         <div class="run-header" onclick="this.parentElement.classList.toggle('collapsed')">
-          <h2>${isLatest ? "🟢 Latest Run" : "⏱ Previous Run"} — ${runLabel} <span class="run-badge">${scenario} · ${results.length} test(s)</span></h2>
+          <h2>${isLatest ? "🟢 Latest Run" : "⏱ Previous Run"} — ${runLabel} <span class="run-badge">${scenario} · ${results.length} test(s)</span> <span class="run-badge">🏷 ${releaseVersion}</span></h2>
           <span class="toggle-icon">▼</span>
         </div>
         <div class="run-body">
           <table class="summary-table">
             <thead>
               <tr>
-                <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs</th><th>Iters</th><th>Duration</th><th>Source</th>
+                <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
               </tr>
             </thead>
             <tbody>${summaryRows}</tbody>
@@ -439,6 +466,19 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
     .bp-stage-empty td { color: #999; }
     .summary-table a { color: #2563eb; text-decoration: none; font-weight: 600; }
     .summary-table a:hover { text-decoration: underline; }
+    .ai-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+    .ai-healthy { background: #dcfce7; color: #166534; }
+    .ai-warning { background: #fef9c3; color: #854d0e; }
+    .ai-critical { background: #fecaca; color: #991b1b; }
+    .ai-unknown { background: #e5e7eb; color: #374151; }
+    .ai-na { color: #999; }
+    .ai-cell { display: flex; align-items: flex-start; gap: 8px; }
+    .ai-text { font-size: 12px; color: #444; line-height: 1.4; }
+    .ai-section { margin-top: 16px; border-top: 2px solid #6366f1; padding-top: 16px; }
+    .ai-section h4 { font-size: 14px; margin-bottom: 10px; }
+    .ai-detail { background: #f8f7ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 14px 18px; font-size: 13px; }
+    .ai-detail p { margin: 6px 0; }
+    .ai-detail .ai-badge { margin-bottom: 8px; }
   </style>
 </head>
 <body>

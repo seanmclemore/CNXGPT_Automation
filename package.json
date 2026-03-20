@@ -8,7 +8,8 @@
     "test:analyze:no-ai": "node agents/analyze-results.js --no-ai",
     "test:run-and-analyze": "npx playwright test --project=chrome; node agents/analyze-results.js",
     "k6": "node cnxgpt-performance-test/config/utils/run-k6.js",
-    "k6:report": "node cnxgpt-performance-test/config/utils/generate-report.js",
+    "k6:report": "node agents/lib/ai-performance-analyzer.js && node cnxgpt-performance-test/config/utils/generate-report.js",
+    "k6:analyze": "node agents/lib/ai-performance-analyzer.js",
     "k6:all": "npm run k6 -- list-assistants.pt.js && npm run k6 -- user.pt.js && npm run k6 -- balance.pt.js && npm run k6 -- conversations.pt.js && npm run k6 -- endpoints.pt.js && npm run k6 -- models.pt.js && npm run k6 -- tools.pt.js && npm run k6 -- access-level.pt.js && npm run k6 -- get-message.pt.js",
     "k6:stress": "node cnxgpt-performance-test/config/utils/run-stress.js",
     "k6:breakpoint": "node cnxgpt-performance-test/config/utils/run-breakpoint.js",
@@ -51,7 +52,7 @@
     "k6": "^0.0.0",
     "mongodb": "^7.1.0",
     "mssql": "^11.0.1",
-    "openai": "^6.27.0",
+    "openai": "^6.32.0",
     "randomstring": "^1.3.0",
     "sharp": "^0.34.2",
     "tesseract.js": "^6.0.1"

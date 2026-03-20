@@ -95,65 +95,95 @@ try {
 }
 
 // Inject metadata (scenario, script, timestamp) into the JSON summary
-if (fs.existsSync(summaryFile)) {
-  const summary = JSON.parse(fs.readFileSync(summaryFile, "utf-8"));
+(async () => {
+  if (fs.existsSync(summaryFile)) {
+    const summary = JSON.parse(fs.readFileSync(summaryFile, "utf-8"));
 
-  // Extract breakpoint stage config from env flags
-  const getEnvVal = (name, def) =>
-    extraFlags.reduce((found, flag, i) => {
-      if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith(`${name}=`)) {
-        return parseInt(extraFlags[i + 1].split("=")[1]);
-      }
-      return found;
-    }, def);
+    // Extract breakpoint stage config from env flags
+    const getEnvVal = (name, def) =>
+      extraFlags.reduce((found, flag, i) => {
+        if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith(`${name}=`)) {
+          return parseInt(extraFlags[i + 1].split("=")[1]);
+        }
+        return found;
+      }, def);
 
-  summary._meta = {
-    script: scriptName,
-    scenario: scenario,
-    timestamp: new Date().toISOString(),
-    runId: getRunId(),
-    buildUrl: process.env.BUILD_URL || "Local Run",
-  };
+    summary._meta = {
+      script: scriptName,
+      scenario: scenario,
+      timestamp: new Date().toISOString(),
+      runId: getRunId(),
+      buildUrl: process.env.BUILD_URL || "Local Run",
+    };
 
-  // Extract env string values
-  const getEnvStr = (name, def) =>
-    extraFlags.reduce((found, flag, i) => {
-      if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith(`${name}=`)) {
-        return extraFlags[i + 1].split("=")[1];
-      }
-      return found;
-    }, def);
+    // Extract env string values
+    const getEnvStr = (name, def) =>
+      extraFlags.reduce((found, flag, i) => {
+        if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith(`${name}=`)) {
+          return extraFlags[i + 1].split("=")[1];
+        }
+        return found;
+      }, def);
 
-  if (scenario === "breakpointTest") {
-    summary._meta.stages = [
-      {
-        duration: getEnvStr("BP_STAGE_1_DURATION", "2m"),
-        targetRate: getEnvVal("START_RATE", 10),
-        label: "Stage 1 — Warm up",
-      },
-      {
-        duration: getEnvStr("BP_STAGE_2_DURATION", "5m"),
-        targetRate: getEnvVal("STAGE_2_RATE", 50),
-        label: "Stage 2 — Ramp",
-      },
-      {
-        duration: getEnvStr("BP_STAGE_3_DURATION", "5m"),
-        targetRate: getEnvVal("STAGE_3_RATE", 100),
-        label: "Stage 3 — Push",
-      },
-      {
-        duration: getEnvStr("BP_STAGE_4_DURATION", "5m"),
-        targetRate: getEnvVal("STAGE_4_RATE", 200),
-        label: "Stage 4 — Break",
-      },
-      { duration: getEnvStr("BP_STAGE_5_DURATION", "2m"), targetRate: 0, label: "Stage 5 — Ramp down" },
-    ];
-    summary._meta.detailFile = detailFile;
+    if (scenario === "breakpointTest") {
+      summary._meta.stages = [
+        {
+          duration: getEnvStr("BP_STAGE_1_DURATION", "2m"),
+          targetRate: getEnvVal("START_RATE", 10),
+          label: "Stage 1 — Warm up",
+        },
+        {
+          duration: getEnvStr("BP_STAGE_2_DURATION", "5m"),
+          targetRate: getEnvVal("STAGE_2_RATE", 50),
+          label: "Stage 2 — Ramp",
+        },
+        {
+          duration: getEnvStr("BP_STAGE_3_DURATION", "5m"),
+          targetRate: getEnvVal("STAGE_3_RATE", 100),
+          label: "Stage 3 — Push",
+        },
+        {
+          duration: getEnvStr("BP_STAGE_4_DURATION", "5m"),
+          targetRate: getEnvVal("STAGE_4_RATE", 200),
+          label: "Stage 4 — Break",
+        },
+        { duration: getEnvStr("BP_STAGE_5_DURATION", "2m"), targetRate: 0, label: "Stage 5 — Ramp down" },
+      ];
+      summary._meta.detailFile = detailFile;
+    }
+
+    fs.writeFileSync(summaryFile, JSON.stringify(summary));
+
+    // Run AI analysis on this test result
+    const { PerformanceAnalyzer } = require("../../../agents/lib/ai-performance-analyzer.js");
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (apiKey) {
+      console.log("🧠 Running AI analysis...");
+      const analyzer = new PerformanceAnalyzer(apiKey);
+      await analyzer
+        .analyzeResult(summary)
+        .then((analysis) => {
+          summary._meta.analysis = analysis;
+          fs.writeFileSync(summaryFile, JSON.stringify(summary));
+          console.log(`  ✅ AI: [${analysis.severity}] ${analysis.observation}`);
+
+          // Auto-generate HTML report after AI analysis
+          const { generateReport } = require("./generate-report.js");
+          generateReport();
+        })
+        .catch((err) => {
+          console.error(`  ⚠️  AI analysis skipped: ${err.message}`);
+          const { generateReport } = require("./generate-report.js");
+          generateReport();
+        });
+    } else {
+      // Auto-generate HTML report without AI
+      const { generateReport } = require("./generate-report.js");
+      generateReport();
+    }
+  } else {
+    // No summary file — still generate report from existing files
+    const { generateReport } = require("./generate-report.js");
+    generateReport();
   }
-
-  fs.writeFileSync(summaryFile, JSON.stringify(summary));
-}
-
-// Auto-generate HTML report
-const { generateReport } = require("./generate-report.js");
-generateReport();
+})();

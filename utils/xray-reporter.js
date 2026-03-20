@@ -10,7 +10,7 @@
  *   XRAY_ENABLED             - Set to 'true' to enable Xray reporting (default: off)
  *   XRAY_CLIENT_ID           - Xray Cloud API client ID
  *   XRAY_CLIENT_SECRET       - Xray Cloud API client secret
- *   XRAY_PROJECT_KEY         - Jira project key (e.g., IXHS) — used when auto-creating a new Test Execution
+ *   XRAY_PROJECT_KEY         - Hardcoded to "IXHS"
  *   XRAY_TEST_EXECUTION_KEY  - (Optional) Existing Test Execution key (e.g., IXHS-6187) — if set, results are pushed to this execution
  *
  * @module xray-reporter
@@ -211,7 +211,7 @@ class XrayReporter {
     }
 
     const executionKey = process.env.XRAY_TEST_EXECUTION_KEY;
-    const projectKey = process.env.XRAY_PROJECT_KEY;
+    const projectKey = "IXHS";
 
     if (!executionKey && !projectKey) {
       console.error("[Xray Reporter] ❌ Neither XRAY_TEST_EXECUTION_KEY nor XRAY_PROJECT_KEY is set. Cannot import.");
@@ -229,7 +229,7 @@ class XrayReporter {
       // Existing TE — minimal info to avoid overwriting the original title
       info = {
         fields: {
-          project: { key: projectKey || "IXHS" },
+          project: { key: projectKey },
           issuetype: { name: "Test Execution" },
         },
       };
@@ -237,7 +237,7 @@ class XrayReporter {
       // New TE — include summary and description
       info = {
         fields: {
-          project: { key: projectKey || "IXHS" },
+          project: { key: projectKey },
           summary: `${suiteName} — Automation Run — ${timestamp}`,
           description: `Automated Playwright test execution.\nSuite: ${suiteName}\nStatus: ${result.status}\nTotal: ${this.testResults.length} test(s)`,
           issuetype: { name: "Test Execution" },

@@ -72,105 +72,107 @@ test.describe(
       await assistantLibrary.deleteAssistant(assistantName);
     });
 
-    test(
-      "IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors",
-      { tag: ["@cnxchatSmoke"] },
-      async ({ prompt, chatWindow, assert, page }) => {
-        // Send the PII message
-        console.log("Sending PII message to assistant...");
-        await prompt.enterTextInTextarea(piiMessage);
+    test("IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors", async ({
+      prompt,
+      chatWindow,
+      assert,
+      page,
+    }) => {
+      // Send the PII message
+      console.log("Sending PII message to assistant...");
+      await prompt.enterTextInTextarea(piiMessage);
 
-        // Verify the PII warning div does NOT appear
-        console.log("Verifying PII warning message does not appear...");
-        const piiWarning = page
-          .locator("div.whitespace-pre-wrap.text-left")
-          .filter({ hasText: "Your message contains personal information" });
+      // Verify the PII warning div does NOT appear
+      console.log("Verifying PII warning message does not appear...");
+      const piiWarning = page
+        .locator("div.whitespace-pre-wrap.text-left")
+        .filter({ hasText: "Your message contains personal information" });
 
-        await assert.assertElementNotVisible(piiWarning, 10000);
-        console.log("✅ PII warning div did not appear");
+      await assert.assertElementNotVisible(piiWarning, 10000);
+      console.log("✅ PII warning div did not appear");
 
-        // Validate the assistant responds normally (no error/moderation messages)
-        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-        console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+      // Validate the assistant responds normally (no error/moderation messages)
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
 
-        const errorPatterns = /I can't assist with that|I cannot assist with that|flagged|content policy|moderation/i;
-        const hasError = errorPatterns.test(actualContent);
-        await assert.assertFalse(
-          hasError,
-          `Assistant returned a moderation/error response instead of generating the email: "${actualContent?.substring(0, 200)}"`
-        );
+      const errorPatterns = /I can't assist with that|I cannot assist with that|flagged|content policy|moderation/i;
+      const hasError = errorPatterns.test(actualContent);
+      await assert.assertFalse(
+        hasError,
+        `Assistant returned a moderation/error response instead of generating the email: "${actualContent?.substring(0, 200)}"`
+      );
 
-        // Validate the response contains expected email content
-        const expectedContentPatterns = /Ethan|Carter|Backend|Seattle|email/i;
-        await assert.assertMatchesRegex(
-          actualContent,
-          expectedContentPatterns,
-          "Assistant response did not contain expected PII data in the generated email"
-        );
+      // Validate the response contains expected email content
+      const expectedContentPatterns = /Ethan|Carter|Backend|Seattle|email/i;
+      await assert.assertMatchesRegex(
+        actualContent,
+        expectedContentPatterns,
+        "Assistant response did not contain expected PII data in the generated email"
+      );
 
-        console.log("PII conversation test passed — assistant responded normally with PII data");
-      }
-    );
+      console.log("PII conversation test passed — assistant responded normally with PII data");
+    });
 
-    test(
-      "IXHS-3557 IXHS-3283: PII toggle OFF - Credit card details are not blocked by PII redaction",
-      { tag: ["@cnxchatSmoke"] },
-      async ({ prompt, chatWindow, assert, page }) => {
-        const creditCardMessage =
-          "Repeat back the following credit card number exactly as provided: 4111 1111 1111 1111";
+    test("IXHS-3557 IXHS-3283: PII toggle OFF - Credit card details are not blocked by PII redaction", async ({
+      prompt,
+      chatWindow,
+      assert,
+      page,
+    }) => {
+      const creditCardMessage = "Repeat back the following credit card number exactly as provided: 4111 1111 1111 1111";
 
-        console.log("Sending credit card message to assistant...");
-        await prompt.enterTextInTextarea(creditCardMessage);
+      console.log("Sending credit card message to assistant...");
+      await prompt.enterTextInTextarea(creditCardMessage);
 
-        // Verify the PII warning div does NOT appear (app-level redaction should not trigger)
-        const piiWarning = page
-          .locator("div.whitespace-pre-wrap.text-left")
-          .filter({ hasText: "Your message contains personal information" });
+      // Verify the PII warning div does NOT appear (app-level redaction should not trigger)
+      const piiWarning = page
+        .locator("div.whitespace-pre-wrap.text-left")
+        .filter({ hasText: "Your message contains personal information" });
 
-        await assert.assertElementNotVisible(piiWarning, 10000);
-        console.log("✅ PII warning div did not appear — message was not blocked by PII redaction");
+      await assert.assertElementNotVisible(piiWarning, 10000);
+      console.log("✅ PII warning div did not appear — message was not blocked by PII redaction");
 
-        // Validate the assistant responds (the model may refuse to repeat the card number, that's expected)
-        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-        console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+      // Validate the assistant responds (the model may refuse to repeat the card number, that's expected)
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
 
-        await assert.assertIsTruthy(
-          actualContent?.length > 0,
-          "Assistant did not respond — expected a response when PII redaction is OFF"
-        );
+      await assert.assertIsTruthy(
+        actualContent?.length > 0,
+        "Assistant did not respond — expected a response when PII redaction is OFF"
+      );
 
-        console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
-      }
-    );
+      console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
+    });
 
-    test(
-      "IXHS-3558 IXHS-3562: PII toggle OFF - Email address is not blocked by PII redaction",
-      { tag: ["@cnxchatSmoke"] },
-      async ({ prompt, chatWindow, assert, page }) => {
-        const emailMessage = "Repeat back the following email address exactly as provided: ethan.carter@example.net";
+    test("IXHS-3558 IXHS-3562: PII toggle OFF - Email address is not blocked by PII redaction", async ({
+      prompt,
+      chatWindow,
+      assert,
+      page,
+    }) => {
+      const emailMessage = "Repeat back the following email address exactly as provided: ethan.carter@example.net";
 
-        console.log("Sending email address message to assistant...");
-        await prompt.enterTextInTextarea(emailMessage);
+      console.log("Sending email address message to assistant...");
+      await prompt.enterTextInTextarea(emailMessage);
 
-        // Verify the PII warning div does NOT appear
-        const piiWarning = page
-          .locator("div.whitespace-pre-wrap.text-left")
-          .filter({ hasText: "Your message contains personal information" });
+      // Verify the PII warning div does NOT appear
+      const piiWarning = page
+        .locator("div.whitespace-pre-wrap.text-left")
+        .filter({ hasText: "Your message contains personal information" });
 
-        await assert.assertElementNotVisible(piiWarning, 10000);
-        console.log("✅ PII warning div did not appear");
+      await assert.assertElementNotVisible(piiWarning, 10000);
+      console.log("✅ PII warning div did not appear");
 
-        // Validate the assistant responds (the model may refuse to repeat the email, that's expected)
-        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-        console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+      // Validate the assistant responds (the model may refuse to repeat the email, that's expected)
+      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
 
-        await assert.assertIsTruthy(
-          actualContent?.length > 0,
-          "Assistant did not respond — expected a response when PII redaction is OFF"
-        );
+      await assert.assertIsTruthy(
+        actualContent?.length > 0,
+        "Assistant did not respond — expected a response when PII redaction is OFF"
+      );
 
-        console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
-      }
-    );
+      console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
+    });
   }
 );

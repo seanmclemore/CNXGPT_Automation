@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>K6 Performance Framework - Architecture</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; padding: 40px; }
+h1 { text-align: center; font-size: 28px; margin-bottom: 8px; color: #fff; }
+.subtitle { text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 40px; }
+.diagram { max-width: 1200px; margin: 0 auto; position: relative; }
+
+/* Flow sections */
+.flow-section { margin-bottom: 50px; }
+.flow-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; padding: 8px 16px; border-radius: 8px; display: inline-block; }
+
+/* Boxes */
+.row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center; }
+.box { border-radius: 12px; padding: 16px 20px; min-width: 160px; text-align: center; position: relative; }
+.box h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.box p { font-size: 11px; line-height: 1.4; opacity: 0.85; }
+.box .icon { font-size: 24px; margin-bottom: 6px; }
+
+/* Colors */
+.input { background: #1e3a5f; border: 2px solid #3b82f6; }
+.config { background: #422006; border: 2px solid #f59e0b; }
+.scripts { background: #2e1065; border: 2px solid #8b5cf6; }
+.exec { background: #052e16; border: 2px solid #22c55e; }
+.ai { background: #1e1b4b; border: 2px solid #6366f1; }
+.storage { background: #4a0e2e; border: 2px solid #ec4899; }
+.report { background: #0c4a6e; border: 2px solid #06b6d4; }
+
+/* Arrows */
+.arrow-down { text-align: center; font-size: 28px; color: #64748b; margin: 8px 0; }
+.arrow-right { font-size: 20px; color: #64748b; display: flex; align-items: center; padding: 0 4px; }
+
+/* Pipeline flow */
+.pipeline-flow { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 10px 0; flex-wrap: wrap; justify-content: center; }
+.step { background: #1e293b; border: 2px solid #475569; border-radius: 10px; padding: 12px 16px; min-width: 120px; text-align: center; flex-shrink: 0; }
+.step .num { font-size: 20px; font-weight: 800; color: #3b82f6; }
+.step .label { font-size: 11px; margin-top: 4px; color: #cbd5e1; }
+.step-arrow { color: #3b82f6; font-size: 20px; flex-shrink: 0; }
+
+/* Two column layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+.section-box { border-radius: 12px; padding: 20px; }
+.section-box h3 { font-size: 15px; margin-bottom: 10px; }
+.section-box ul { list-style: none; font-size: 12px; }
+.section-box li { padding: 3px 0; }
+.section-box li::before { content: "→ "; color: #64748b; }
+
+/* Legend */
+.legend { display: flex; gap: 16px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+/* Divider */
+.divider { border: none; border-top: 1px solid #334155; margin: 30px 0; }
+</style>
+</head>
+<body>
+
+<h1>⚡ K6 Performance Test Framework</h1>
+<p class="subtitle">Architecture & Report Flow — CNXGPT Automation</p>
+
+<div class="diagram">
+
+<!-- INPUT SECTION -->
+<div class="flow-section">
+  <div class="flow-title input">🔧 Input</div>
+  <div class="row">
+    <div class="box input">
+      <div class="icon">📋</div>
+      <h3>.env File</h3>
+      <p>K6_COOKIES (full cookie string)<br>OPENAI_API_KEY<br>CNXCHAT_URL</p>
+    </div>
+    <div class="arrow-right">━━▶</div>
+    <div class="box input">
+      <div class="icon">☁️</div>
+      <h3>Azure DevOps Pipeline</h3>
+      <p>load-test.yml<br>Select: Scenario, Script, VUs<br>Paste: Cookie String</p>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- CONFIG SECTION -->
+<div class="flow-section">
+  <div class="flow-title config">⚙️ Configuration</div>
+  <div class="row">
+    <div class="box config">
+      <h3>load-test-scenarios.js</h3>
+      <p>smokeTest • loadTest • rampTest<br>stressTest • breakpointTest<br>soakTest • spikeTest</p>
+    </div>
+    <div class="box config">
+      <h3>basetest.js</h3>
+      <p>parseCookieString()<br>makeGetRequest()<br>makePostRequest()<br>Cookie Auth</p>
+    </div>
+    <div class="box config">
+      <h3>metrics.js</h3>
+      <p>response_time • response_size<br>status_200..504<br>timeout_errors</p>
+    </div>
+    <div class="box config">
+      <h3>stress-config.js<br>breakpoint-config.js</h3>
+      <p>Per-endpoint VU config<br>Per-endpoint rate config</p>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- TEST SCRIPTS -->
+<div class="flow-section">
+  <div class="flow-title scripts">📝 Test Scripts</div>
+  <div class="row">
+    <div class="box scripts"><h3>list-assistants</h3></div>
+    <div class="box scripts"><h3>user</h3></div>
+    <div class="box scripts"><h3>balance</h3></div>
+    <div class="box scripts"><h3>conversations</h3></div>
+    <div class="box scripts"><h3>endpoints</h3></div>
+    <div class="box scripts"><h3>models</h3></div>
+    <div class="box scripts"><h3>tools</h3></div>
+    <div class="box scripts"><h3>access-level</h3></div>
+    <div class="box scripts"><h3>get-message</h3></div>
+    <div class="box scripts"><h3>chat-assistant</h3></div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- EXECUTION -->
+<div class="flow-section">
+  <div class="flow-title exec">🚀 Execution</div>
+  <div class="two-col">
+    <div class="section-box exec" style="border: 2px solid #22c55e;">
+      <h3>🖥️ Local Run</h3>
+      <ul>
+        <li>npm run k6 -- script.pt.js --env scenario=smokeTest</li>
+        <li>npm run k6:stress (all endpoints)</li>
+        <li>npm run k6:breakpoint (all endpoints)</li>
+        <li>npm run k6:all (all smoke tests)</li>
+        <li>run-k6.js orchestrates execution</li>
+      </ul>
+    </div>
+    <div class="section-box exec" style="border: 2px solid #22c55e;">
+      <h3>☁️ Pipeline Run</h3>
+      <ul>
+        <li>Select scenario + script (or "All")</li>
+        <li>Paste full cookie string</li>
+        <li>k6 runs directly on macOS agent</li>
+        <li>Metadata injected via inline Node.js</li>
+        <li>Pushes metrics to Grafana/Prometheus</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- AI ANALYSIS -->
+<div class="flow-section">
+  <div class="flow-title ai">🤖 AI Analysis (GPT-5.4)</div>
+  <div class="row">
+    <div class="box ai">
+      <div class="icon">🧠</div>
+      <h3>agents/lib/<br>ai-performance-analyzer.js</h3>
+      <p>Reads k6 JSON metrics<br>Sends to OpenAI GPT-5.4<br>Returns structured analysis</p>
+    </div>
+    <div class="arrow-right">━━▶</div>
+    <div class="box ai">
+      <div class="icon">📊</div>
+      <h3>AI Output</h3>
+      <p><strong style="color:#22c55e;">HEALTHY</strong> | <strong style="color:#eab308;">WARNING</strong> | <strong style="color:#ef4444;">CRITICAL</strong><br><br>Observation (1-2 sentences)<br>Recommendation (action item)</p>
+    </div>
+    <div class="arrow-right">━━▶</div>
+    <div class="box ai">
+      <div class="icon">💾</div>
+      <h3>Injected into JSON</h3>
+      <p>_meta.analysis.severity<br>_meta.analysis.observation<br>_meta.analysis.recommendation</p>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- STORAGE -->
+<div class="flow-section">
+  <div class="flow-title storage">💾 Storage</div>
+  <div class="row">
+    <div class="box storage">
+      <div class="icon">📁</div>
+      <h3>Local JSON Files</h3>
+      <p>cnxgpt-performance-test/reports/<br>script_timestamp.json<br>Keeps execution history</p>
+    </div>
+    <div class="box storage">
+      <div class="icon">☁️</div>
+      <h3>Azure Blob Storage</h3>
+      <p>sidekickqa01gptsa9290<br>Container: performance-test-results<br>BuildNumber/summary_script.json<br>Accessed via SAS Token</p>
+    </div>
+    <div class="box storage">
+      <div class="icon">📈</div>
+      <h3>Grafana / Prometheus</h3>
+      <p>Pipeline metrics export<br>-o experimental-prometheus-rw<br>Real-time dashboards</p>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-down">▼</div>
+
+<!-- REPORTING -->
+<div class="flow-section">
+  <div class="flow-title report">📊 Reporting</div>
+  <div class="two-col">
+    <div class="section-box report" style="border: 2px solid #06b6d4;">
+      <h3>🖥️ Local Report (report.html)</h3>
+      <ul>
+        <li>Generated by generate-report.js</li>
+        <li>Reads JSON files from reports/ folder</li>
+        <li>Auto-generated after each k6 run</li>
+        <li>npm run k6:report to regenerate</li>
+      </ul>
+    </div>
+    <div class="section-box report" style="border: 2px solid #06b6d4;">
+      <h3>☁️ Blob Report (performance-report.html)</h3>
+      <ul>
+        <li>Static HTML in static-report/ folder</li>
+        <li>Fetches JSONs from Azure Blob Storage</li>
+        <li>Uses SAS Token for authentication</li>
+        <li>Deploy to Azure Static Web App</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top: 16px;">
+    <div class="section-box" style="background: #1e293b; border: 2px solid #475569; border-radius: 12px;">
+      <h3 style="text-align:center;">📋 Report Content (Both Local & Blob)</h3>
+      <div class="row" style="margin-top: 12px;">
+        <div class="box" style="background:#1a2332; border:1px solid #334155; flex:1;">
+          <h3>Summary Table</h3>
+          <p>Test • Scenario • Avg • Min<br>Med • Max • P90 • P95<br>Reqs • Failed • Checks<br>VUs • Iters • Duration<br>AI Analysis • Source</p>
+        </div>
+        <div class="box" style="background:#1a2332; border:1px solid #334155; flex:1;">
+          <h3>Detail Cards</h3>
+          <p>Response Times<br>Network Stats<br>Status Codes<br>Checks (Pass/Fail)<br>Execution Info</p>
+        </div>
+        <div class="box" style="background:#1a2332; border:1px solid #334155; flex:1;">
+          <h3>🤖 AI Analysis</h3>
+          <p>Severity Badge<br>(Healthy/Warning/Critical)<br>Observation Text<br>Recommendation</p>
+        </div>
+        <div class="box" style="background:#1a2332; border:1px solid #334155; flex:1;">
+          <h3>🔍 Breakpoint Analysis</h3>
+          <p>Per-stage metrics table<br>Target vs Actual Rate<br>Error Rate per stage<br>Auto breakpoint detection</p>
+        </div>
+        <div class="box" style="background:#1a2332; border:1px solid #334155; flex:1;">
+          <h3>📁 Run History</h3>
+          <p>Grouped by runId<br>Latest run expanded<br>Previous runs collapsed<br>Full execution history</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- PIPELINE FLOW -->
+<h2 style="text-align:center; margin-bottom: 20px; color: #fff;">☁️ Pipeline Execution Flow</h2>
+<div class="pipeline-flow">
+  <div class="step"><div class="num">1</div><div class="label">Select Scenario<br>& Script</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">2</div><div class="label">Paste Cookie<br>String</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">3</div><div class="label">K6 Runs<br>Tests</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">4</div><div class="label">Inject _meta<br>into JSON</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">5</div><div class="label">AI Analysis<br>GPT-5.4</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">6</div><div class="label">Publish<br>Artifact</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">7</div><div class="label">Upload JSON<br>to Blob</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">8</div><div class="label">Configure<br>CORS</div></div>
+</div>
+
+<hr class="divider">
+
+<!-- LOCAL FLOW -->
+<h2 style="text-align:center; margin-bottom: 20px; color: #fff;">🖥️ Local Execution Flow</h2>
+<div class="pipeline-flow">
+  <div class="step"><div class="num">1</div><div class="label">Set K6_COOKIES<br>in .env</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">2</div><div class="label">npm run k6 --<br>script.pt.js</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">3</div><div class="label">K6 Runs<br>Test</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">4</div><div class="label">Inject _meta<br>into JSON</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">5</div><div class="label">AI Analysis<br>GPT-5.4</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">6</div><div class="label">Save JSON<br>to reports/</div></div>
+  <div class="step-arrow">→</div>
+  <div class="step"><div class="num">7</div><div class="label">Generate<br>report.html</div></div>
+</div>
+
+<hr class="divider">
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Input</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Configuration</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div> Test Scripts</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Execution</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6366f1;"></div> AI Analysis</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ec4899;"></div> Storage</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#06b6d4;"></div> Reporting</div>
+</div>
+
+</div>
+</body>
+</html>
+

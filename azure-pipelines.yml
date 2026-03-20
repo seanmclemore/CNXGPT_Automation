@@ -6,6 +6,19 @@ parameters:
       - "gpo-qa"
       - "qa"
 
+  - name: xrayEnabled
+    displayName: "Enable Xray Reporting"
+    type: string
+    default: "false"
+    values:
+      - "true"
+      - "false"
+
+  - name: xrayTestExecutionKey
+    displayName: "Xray Test Execution Key (e.g., IXHS-7367). Leave empty to create a new one"
+    type: string
+    default: ""
+
 trigger:
   branches:
     include:
@@ -122,6 +135,11 @@ jobs:
           CNXCHAT_URL: $(CNXCHAT_URL)
           ADMIN_URL: $(ADMIN_URL)
           VOICE_URL: $(VOICE_URL)
+          XRAY_ENABLED: ${{ parameters.xrayEnabled }}
+          XRAY_CLIENT_ID: $(XRAY_CLIENT_ID)
+          XRAY_CLIENT_SECRET: $(XRAY_CLIENT_SECRET)
+          XRAY_TEST_EXECUTION_KEY: ${{ parameters.xrayTestExecutionKey }}
+          XRAY_CLOUD_BASE_URL: https://xray.cloud.getxray.app
 
       # Publish test results and generate artifacts
       - task: PublishTestResults@2
