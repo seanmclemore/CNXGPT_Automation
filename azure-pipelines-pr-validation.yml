@@ -75,6 +75,7 @@ jobs:
         env:
           TEAM_ORG: "CNX-GENAI"
           System.AccessToken: $(System.AccessToken)
+          TRANSLATION_PAT: $(TRANSLATION_PAT)
 
       - task: PublishTestResults@2
         inputs:
