@@ -70,7 +70,16 @@ async function performLogin(page) {
     return false;
   }
 
-  await page.getByTestId("presets-button").waitFor({ state: "visible" });
+  // Wait for any post-login element — try multiple selectors for compatibility across UI versions
+  await Promise.any([
+    page.getByTestId("presets-button").waitFor({ state: "visible", timeout: 30000 }),
+    page.getByTestId("home-button").waitFor({ state: "visible", timeout: 30000 }),
+    page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: 30000 }),
+  ]).catch(() => {
+    throw new Error(
+      "Post-login check failed: none of presets-button, home-button, or search-bar-input appeared within 30s"
+    );
+  });
   return true;
 }
 

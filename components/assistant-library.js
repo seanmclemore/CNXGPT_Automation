@@ -14,9 +14,13 @@ export class AssistantLibrary {
     this.searchInput = page.getByTestId("search-bar-input");
     this.searchClearBtn = page.getByTestId("search-bar-clear-button");
     this.libraryGroups = page.getByTestId("assistant-library-groups");
-    this.groupByDropdown = page.getByTestId("assistant-library-group-by");
+    this.groupByDropdown = page
+      .getByTestId("assistant-library-group-by")
+      .or(page.getByRole("button", { name: /group by/i }));
     this.createBtn = page.getByTestId("create-assistant-button");
     this.assistantCards = page.getByTestId("assistant-card");
+    // No data-testid on library container — using Tailwind utility class as selector
+    this.libraryContainer = page.locator(".bg-canvas-bg");
   }
 
   /**
@@ -164,7 +168,6 @@ export class AssistantLibrary {
     const countBefore = await this.assistantCards.count();
     await this.searchInput.clear();
     await this.searchInput.pressSequentially(term, { delay: 30 });
-    // Wait for card list to update — debounce then re-render
     await this._waitForCardCountToChange(countBefore);
     return await this.assistantCards.count();
   }
@@ -186,7 +189,6 @@ export class AssistantLibrary {
 
   /**
    * Waits for the assistant card count to change from a known value, then stabilize.
-   * Handles debounced search filters that re-render the card list after a delay.
    * @param {number} previousCount - The card count before the action that triggers change
    * @param {number} [timeout=5000] - Maximum time to wait in ms
    */
@@ -196,12 +198,30 @@ export class AssistantLibrary {
       await this.page.waitForTimeout(150);
       const count = await this.assistantCards.count();
       if (count !== previousCount) {
-        // Count changed — wait a bit more for it to settle
         await this.page.waitForTimeout(200);
         return;
       }
     }
-    // Timeout reached — count may legitimately be the same (e.g., search matches all)
+  }
+
+  /**
+   * Returns the computed background color of the library container.
+   * @returns {Promise<string>} The CSS background-color value (e.g., "rgb(255, 255, 255)")
+   */
+  async getLibraryBackgroundColor() {
+    await this.libraryContainer.first().waitFor({ state: "visible" });
+    return await this.libraryContainer.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  }
+
+  /**
+   * Checks if the Group By dropdown is visible in the library view.
+   * @returns {Promise<boolean>} True if the dropdown is visible
+   */
+  async isGroupByDropdownVisible() {
+    return await this.groupByDropdown
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
   }
 
   /**

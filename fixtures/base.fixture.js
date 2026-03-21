@@ -13,6 +13,7 @@ import { LeftSideMenu } from "../components/left-side-menu";
 import { LanguageTestHelper } from "../utils/language-test-helper";
 import { ChatHistory } from "../components/chat-history";
 import { HelpDialog } from "../components/help-dialog";
+import { PageNotFound } from "../components/page-not-found";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -91,5 +92,9 @@ export const test = base.extend({
   helpDialog: async ({ page }, use) => {
     const helpDialog = new HelpDialog(page);
     await use(helpDialog);
+  },
+  pageNotFound: async ({ page, baseURL }, use) => {
+    const pageNotFound = new PageNotFound(page, baseURL);
+    await use(pageNotFound);
   },
 });
