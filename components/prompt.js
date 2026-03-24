@@ -66,6 +66,21 @@ export class Prompt {
    *
    * @author Sean McLemore
    */
+  /**
+   * Sends a message and intercepts the outgoing /chat API request.
+   * Returns the parsed JSON body of the intercepted POST request.
+   * @param {string} text - The message to send.
+   * @param {string} [endpoint="/api/assistants/v2/chat"] - The API endpoint to intercept.
+   * @returns {Promise<Object>} The parsed request body JSON.
+   */
+  async sendAndInterceptChatRequest(text, endpoint = "/api/assistants/v2/chat") {
+    const requestPromise = this.page.waitForRequest((req) => req.url().includes(endpoint) && req.method() === "POST");
+    await this.enterTextInTextarea(text);
+    const request = await requestPromise;
+    console.log(`Intercepted POST to ${endpoint}`);
+    return request.postDataJSON();
+  }
+
   async findAssistantNameWithText(searchText) {
     const locator = this.page
       .locator("div.text-center.text-2xl.font-medium.dark\\:text-white")
