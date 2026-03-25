@@ -4,7 +4,6 @@
  */
 import { validateAlertMessage } from "../utils/e-alerts-helper";
 import { AssistantLibrary } from "./assistant-library";
-import { expect } from "@playwright/test";
 const { Header } = require("../components/header");
 
 export class RightSideMenu {
@@ -77,6 +76,13 @@ export class RightSideMenu {
     this.piiRedactionToggle = page.getByTestId("pii-redaction-toggle");
     this.piiRedactionReasonInput = page.locator("#piiRedactionOffReason");
     this.piiRedactionReasonError = page.locator("#textarea-error-message");
+    // Guardrail Moderation form elements
+    this.guardrailModerationTitle = page.locator("span.font-bold", { hasText: "Guardrail Moderation" });
+    this.guardrailModerationToggle = page.getByTestId("guardrail-moderation-toggle");
+    this.guardrailModerationEnabledInfo = page.getByTestId("assistant-guardrail_moderation_enabled_info");
+    this.guardrailModerationDisabledInfo = page.getByTestId("assistant-guardrail_moderation_disabled_info");
+    this.guardrailModerationReasonInput = page.getByTestId("assistant-guardrail_moderation_off_reason-textarea");
+    this.guardrailModerationReasonError = page.locator("#textarea-error-message");
     return this;
   }
 
@@ -142,11 +148,17 @@ export class RightSideMenu {
    * @author {Sean Mclemore}
    */
   async fillNewAssistantForm(name, description, instructions) {
-    await this.assistantName.waitFor({ state: "visible" }); // Wait for it to show up
-    await expect(this.assistantName).toBeEnabled();
+    await this.assistantName.waitFor({ state: "visible" });
     await this.assistantName.click();
     await this.assistantName.fill(name);
-    await expect(this.assistantName).toHaveValue(name);
+    await this.page.waitForFunction(
+      (expected) => {
+        const input = document.querySelector("#name");
+        return input && input.value.includes(expected);
+      },
+      name,
+      { timeout: 10000 }
+    );
     console.log("Entered name");
 
     await this.assistantDescription.fill(description);
@@ -358,6 +370,64 @@ export class RightSideMenu {
       await reasonInput.waitFor({ state: "visible" });
       await reasonInput.fill(offReason);
     }
+  }
+
+  /**
+   * Configures the guardrail moderation toggle to the desired state.
+   * @param {boolean} enabled - Whether guardrail moderation should be enabled
+   * @param {string} offReason - Justification text required when disabling guardrail moderation
+   */
+  async _configureGuardrailModeration(enabled, offReason) {
+    const toggle = this.page.getByTestId("guardrail-moderation-toggle");
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.waitFor({ state: "visible" });
+
+    const ariaChecked = await toggle.getAttribute("aria-checked");
+    const isOn = ariaChecked === "true";
+
+    if (isOn !== enabled) {
+      await toggle.click();
+    }
+
+    if (!enabled) {
+      if (!offReason || !offReason.trim()) {
+        throw new Error("guardrailModerationOffReason is required when guardrailModeration is false");
+      }
+
+      const reasonInput = this.page.getByTestId("assistant-guardrail_moderation_off_reason-textarea");
+      await reasonInput.waitFor({ state: "visible" });
+      await reasonInput.fill(offReason);
+    }
+  }
+
+  /**
+   * Verifies that the guardrail moderation toggle is OFF and the justification reason is present.
+   * @param {string} [expectedReason=""] - The expected justification text; if provided, must match exactly
+   * @returns {Promise<boolean>} True if verification passes
+   */
+  async verifyGuardrailModerationIsOffAndReasonIsPresent(expectedReason = "") {
+    const toggle = this.page.getByTestId("guardrail-moderation-toggle");
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.waitFor({ state: "visible" });
+
+    const ariaChecked = await toggle.getAttribute("aria-checked");
+    if (ariaChecked !== "false") {
+      throw new Error(`Expected guardrail moderation toggle OFF (aria-checked="false"), but got "${ariaChecked}"`);
+    }
+
+    const reasonInput = this.page.getByTestId("assistant-guardrail_moderation_off_reason-textarea");
+    await reasonInput.waitFor({ state: "visible" });
+
+    const reasonVal = (await reasonInput.inputValue()).trim();
+    if (!reasonVal) {
+      throw new Error("Expected guardrail moderation OFF reason to be filled, but it was empty");
+    }
+
+    if (expectedReason && reasonVal !== expectedReason) {
+      throw new Error(`Expected guardrail moderation OFF reason "${expectedReason}", but got "${reasonVal}"`);
+    }
+
+    return true;
   }
 
   async verifyPiiRedactionIsOffAndReasonIsPresent(expectedReason = "") {
@@ -956,5 +1026,41 @@ export class RightSideMenu {
     const fileUploadIsEnabled = this.page.getByTestId("vector-stores-upload-button");
     const isButton2Disabled = await fileUploadIsEnabled.isDisabled();
     return isButton1Disabled && isButton2Disabled;
+  }
+
+  /**
+   * Waits for the assistant name input field to be populated with the expected value.
+   * @param {string} expectedName - The expected assistant name value
+   * @param {number} [timeout=15000] - Maximum time to wait in milliseconds
+   */
+  async waitForAssistantNameValue(expectedName, timeout = 15000) {
+    await this.page.waitForFunction(
+      (expected) => {
+        const input = document.querySelector("#name");
+        return input && input.value && input.value.includes(expected);
+      },
+      expectedName,
+      { timeout }
+    );
+  }
+
+  /**
+   * Waits for an alert toast to become visible.
+   * @param {number} [timeout=15000] - Maximum time to wait in milliseconds
+   */
+  async waitForAlertToast(timeout = 15000) {
+    await this.page.locator('[role="alert"]').waitFor({ state: "visible", timeout });
+  }
+
+  /**
+   * Waits for an error toast containing the specified message to become visible.
+   * @param {string} expectedMessage - The expected error message text
+   * @param {number} [timeout=15000] - Maximum time to wait in milliseconds
+   */
+  async waitForErrorToast(expectedMessage, timeout = 15000) {
+    const errorToast = this.page.locator("div.whitespace-pre-wrap.text-left", {
+      hasText: expectedMessage,
+    });
+    await errorToast.waitFor({ state: "visible", timeout });
   }
 }

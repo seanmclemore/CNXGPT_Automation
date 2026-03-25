@@ -5,7 +5,8 @@ import { shouldSkipSessionFile } from "./utils/env-helper.js";
 import { seedDb } from "./utils/seed-db.js";
 dotenv.config();
 const retries = process.env.RETRIES ? parseInt(process.env.RETRIES) : 0;
-const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 2;
+const workers = process.env.WORKERS ? parseInt(process.env.WORKERS) : 1;
+// changed from 2 to 1 for default as for many parallel test executions it causes issues
 
 // Seed DB before any tests (runs for all environments when MONGO_URI is set)
 if (process.env.MONGO_URI) {

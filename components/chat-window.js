@@ -535,4 +535,33 @@ export class ChatWindow {
       return await redThumbIcon.isVisible();
     }
   }
+
+  /**
+   * Checks whether a moderation error message is visible in the chat.
+   * @param {RegExp} [pattern=/flagged|blocked|moderation/i] - Regex pattern to match moderation error text
+   * @param {number} [timeout=10000] - Maximum time to wait in milliseconds
+   * @returns {Promise<boolean>} True if a moderation error is visible
+   */
+  async isModerationErrorVisible(pattern = /flagged|blocked|moderation/i, timeout = 10000) {
+    const moderationError = this.page.locator("div.whitespace-pre-wrap.text-left").filter({ hasText: pattern });
+    return await moderationError
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Checks whether a PII moderation warning is visible in the chat.
+   * @param {number} [timeout=10000] - Maximum time to wait in milliseconds
+   * @returns {Promise<boolean>} True if a PII warning is visible
+   */
+  async isPiiWarningVisible(timeout = 10000) {
+    const piiWarning = this.page
+      .locator("div.whitespace-pre-wrap.text-left")
+      .filter({ hasText: "Your message contains personal information" });
+    return await piiWarning
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
 }
