@@ -46,6 +46,11 @@ export const Endpoints = {
     tools: `${BASE_ASSISTANTS_PATH}/tools`,
     getNonRejectedTeamsForAssistantById: (id) => `${BASE_ASSISTANTS_PATH}/getNonRejectedTeamsForAssistant/${id}`,
     chat: `${BASE_ASSISTANTS_PATH}/chat`,
+
+    /**
+     * Abort an active VNext chat stream
+     */
+    abort: `${BASE_ASSISTANTS_PATH}/chat/abort`,
   },
 
   conversations: {
@@ -127,6 +132,7 @@ export const Endpoints = {
      */
     delete: (id) => `${BASE_MODELS_PATH}/${id}`,
   },
+
   endpoints: {
     /**
      * Base endpoint for listing endpoints

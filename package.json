@@ -7,6 +7,14 @@
     "test:analyze": "node agents/analyze-results.js",
     "test:analyze:no-ai": "node agents/analyze-results.js --no-ai",
     "test:run-and-analyze": "npx playwright test --project=chrome; node agents/analyze-results.js",
+    "test:vnext": "npx playwright test --grep @vnext --project=chrome",
+    "test:vnext:api": "npx playwright test tests/api/cnxgpt/vnext/ --project=chrome",
+    "test:vnext:ui": "npx playwright test tests/cnx-chat/vnext/ --project=chrome",
+    "test:vnext:ws": "npx playwright test tests/api/cnxgpt/vnext-ws-protocol/ --project=chrome",
+    "test:vnext:model-dropdown": "npx playwright test tests/cnx-chat/vnext/vnext-model-dropdown.test.js --project=chrome",
+    "test:vnext:integration": "npx playwright test tests/integration/cnxgpt-vnext/ --project=chrome",
+    "test:vnext:claude": "npx playwright test --grep @vnext-claude --project=chrome",
+    "test:vnext:errors": "npx playwright test --grep @vnext-errors --project=chrome",
     "k6": "node cnxgpt-performance-test/config/utils/run-k6.js",
     "k6:report": "node agents/lib/ai-performance-analyzer.js && node cnxgpt-performance-test/config/utils/generate-report.js",
     "k6:analyze": "node agents/lib/ai-performance-analyzer.js",
@@ -55,6 +63,7 @@
     "openai": "^6.32.0",
     "randomstring": "^1.3.0",
     "sharp": "^0.34.2",
-    "tesseract.js": "^6.0.1"
+    "tesseract.js": "^6.0.1",
+    "ws": "^8.20.0"
   }
 }
