@@ -29,6 +29,9 @@ export class Header {
     this.exportBtn = page.getByRole("button", { name: "Export" });
     this.createAssistantBtn = page.getByRole("button", { name: "Create Assistant", exact: true });
     this.tokenIndicator = page.getByTestId("token-indicator");
+    // Chat model dropdown (IXHS-7637 — runtime model switching)
+    this.chatModelDropdown = page.getByTestId("chat-model-dropdown");
+    this.chatModelDropdownButton = page.getByTestId("chat-model-dropdown").getByTestId("select-dropdown-button");
   }
 
   /**
@@ -253,5 +256,77 @@ export class Header {
   async getTokenValue() {
     const valueText = await this.tokenIndicator.innerText();
     return parseInt(valueText.replace("%", "").trim(), 10);
+  }
+
+  /**
+   * Checks whether the chat model dropdown is visible.
+   * @param {number} [timeout=5000] - Timeout in milliseconds
+   * @returns {Promise<boolean>} True if visible
+   */
+  async isChatModelDropdownVisible(timeout = 5000) {
+    return await this.chatModelDropdown
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Gets the currently selected model label from the chat model dropdown.
+   * @returns {Promise<string>} The selected model label
+   */
+  async getSelectedModelInChat() {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    return (await this.chatModelDropdownButton.locator("span.text-xs").innerText()).trim();
+  }
+
+  /**
+   * Opens the chat model dropdown and selects a model by its value/id.
+   * @param {string} modelValue - The value/id of the model (e.g., "gpt-4o")
+   */
+  async switchModelInChat(modelValue) {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+    const option = this.page.getByTestId(`model-option-${modelValue}`);
+    await option.waitFor({ state: "visible" });
+    await option.click();
+    console.log(`Switched chat model to: ${modelValue}`);
+  }
+
+  /**
+   * Opens the chat model dropdown and selects a model by its display label.
+   * Uses force-click to handle dropdown animation/re-render instability.
+   * @param {string} label - The visible label of the model (e.g., "Claude Haiku 4.5")
+   */
+  async switchModelInChatByLabel(label) {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+
+    const option = this.page.locator('[data-testid^="model-option-"]').filter({ hasText: label }).first();
+    await option.waitFor({ state: "visible", timeout: 5000 });
+    await option.click({ force: true });
+    console.log(`Switched chat model to: ${label}`);
+  }
+
+  /**
+   * Opens the chat model dropdown and returns all available model option labels.
+   * @returns {Promise<string[]>} Sorted list of available model labels
+   */
+  async getAvailableModelsInChat() {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+
+    const options = this.page.locator('[data-testid^="model-option-"]');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const models = [];
+    for (let i = 0; i < count; i++) {
+      const label = (await options.nth(i).innerText()).split("\n")[0].trim();
+      models.push(label);
+    }
+
+    // Close dropdown by clicking the trigger again
+    await this.chatModelDropdownButton.click();
+    return models.sort();
   }
 }

@@ -83,6 +83,10 @@ export class RightSideMenu {
     this.guardrailModerationDisabledInfo = page.getByTestId("assistant-guardrail_moderation_disabled_info");
     this.guardrailModerationReasonInput = page.getByTestId("assistant-guardrail_moderation_off_reason-textarea");
     this.guardrailModerationReasonError = page.locator("#textarea-error-message");
+    // Allow Model Switching (IXHS-7637)
+    this.allowModelSwitchingLabel = page.getByTestId("allowModelSwitching-label");
+    this.allowModelSwitchingToggle = page.getByTestId("allow-model-switching-toggle");
+    this.modelSelectDropdown = page.getByTestId("model-select-dropdown");
     return this;
   }
 
@@ -326,6 +330,7 @@ export class RightSideMenu {
     const {
       piiRedactionEnabled = true,
       piiRedactionOffReason = "Automation test - PII redaction disabled for validation",
+      allowModelSwitching = false,
     } = options;
 
     await this.fillNewAssistantForm(name, description, instructions);
@@ -338,6 +343,10 @@ export class RightSideMenu {
 
     // Must happen before clicking Create
     await this._configurePiiRedaction(piiRedactionEnabled, piiRedactionOffReason);
+
+    if (allowModelSwitching) {
+      await this._configureAllowModelSwitching(true);
+    }
 
     await this.createBtn.click();
 
@@ -1062,5 +1071,76 @@ export class RightSideMenu {
       hasText: expectedMessage,
     });
     await errorToast.waitFor({ state: "visible", timeout });
+  }
+
+  /**
+   * Waits for the Allow Model Switching toggle to reach the expected aria-checked state.
+   * Useful in edit mode where the toggle value is loaded asynchronously after the form opens.
+   * @param {boolean} expected - The expected toggle state
+   * @param {number} [timeout=15000]
+   */
+  async waitForAllowModelSwitchingValue(expected, timeout = 15000) {
+    await this.page.waitForFunction(
+      (expectedVal) => {
+        const el = document.querySelector('[data-testid="allow-model-switching-toggle"]');
+        return el && el.getAttribute("aria-checked") === String(expectedVal);
+      },
+      expected,
+      { timeout }
+    );
+  }
+
+  /**
+   * Configures the Allow Model Switching toggle in the assistant editor to the desired state.
+   * @param {boolean} enabled - Whether to enable the toggle
+   */
+  async _configureAllowModelSwitching(enabled) {
+    const toggle = this.page.getByTestId("allow-model-switching-toggle");
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.waitFor({ state: "visible" });
+
+    const ariaChecked = await toggle.getAttribute("aria-checked");
+    const isOn = ariaChecked === "true";
+
+    if (isOn !== enabled) {
+      await toggle.click();
+    }
+  }
+
+  /**
+   * Gets the currently selected model label from the editor model dropdown.
+   * @returns {Promise<string>} The selected model label
+   */
+  async getSelectedModelInEditor() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    return (await btn.innerText()).split("\n")[0].trim();
+  }
+
+  /**
+   * Opens the editor model dropdown and returns all available model labels.
+   * @returns {Promise<string[]>} Sorted list of model labels
+   */
+  async getAvailableModelsInEditor() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const options = this.modelSelectDropdown.locator('ul[role="listbox"] li');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const models = [];
+    for (let i = 0; i < count; i++) {
+      const text = (await options.nth(i).innerText()).split("\n")[0].trim();
+      if (text) {
+        models.push(text);
+      }
+    }
+
+    // Close the dropdown
+    await btn.click();
+    return models.sort();
   }
 }

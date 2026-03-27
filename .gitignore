@@ -396,3 +396,6 @@ FodyWeavers.xsd
 tests/cnx-chat/others/test-data/translations/
 
 .mcp.json
+CLAUDE.md
+.github/copilot-instructions.md
+.github/skills
