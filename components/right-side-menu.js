@@ -724,6 +724,38 @@ export class RightSideMenu {
   }
 
   /**
+   * Uploads multiple files via File Search and waits for processing to complete.
+   * @param {string[]} filePaths - Array of absolute file paths to upload.
+   * @param {number} [timeout=120000] - Max time to wait for processing.
+   */
+  async uploadFilesViaFileSearch(filePaths, timeout = 120000) {
+    await this.fileSearchuploadBtn.setInputFiles(filePaths);
+    await this.uploadToastMsg.waitFor({ state: "visible", timeout: 30000 });
+    const toastText = await this.uploadToastMsg.innerText();
+    console.log(`File Search upload toast: "${toastText}"`);
+    await this.uploadToastMsg.waitFor({ state: "hidden", timeout });
+    await this.page.waitForLoadState("domcontentloaded");
+    console.log(`File Search: ${filePaths.length} file(s) processed`);
+  }
+
+  /**
+   * Uploads multiple files one at a time via Code Interpreter, waiting for each to process.
+   * @param {string[]} filePaths - Array of absolute file paths to upload.
+   * @param {number} [timeout=60000] - Max time per file to wait for processing.
+   */
+  async uploadFilesViaCodeInterpreter(filePaths, timeout = 60000) {
+    for (const filePath of filePaths) {
+      const fileName = filePath.split("/").pop();
+      await this.fileUploadCodeInterpreterBtn.setInputFiles(filePath);
+      await this.uploadToastMsg.waitFor({ state: "visible", timeout: 15000 });
+      console.log(`Code Interpreter uploaded: ${fileName}`);
+      await this.uploadToastMsg.waitFor({ state: "hidden", timeout });
+    }
+    await this.page.waitForLoadState("domcontentloaded");
+    console.log(`Code Interpreter: ${filePaths.length} file(s) processed`);
+  }
+
+  /**
    * Waits for an alert message to appear and checks if its text contains any of the given keywords.
    * @param {string[]} keywords - Array of lowercase keywords to match against the alert text
    * @param {number} [timeout=15000] - Timeout for the alert to appear
