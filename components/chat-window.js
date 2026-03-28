@@ -49,6 +49,11 @@ export class ChatWindow {
     this.cxDefaultTitle = page
       .locator("div.text-token-text-secondary.max-w-md.text-center.text-xl.font-normal")
       .first();
+    this.downloadLink = page
+      .locator(
+        '#cnx-chat-message-view a[download], #cnx-chat-message-view a[href*="sandbox"], p.mb-2.whitespace-pre-wrap > a[target="_blank"]'
+      )
+      .first();
     this.header.setPage(this.page);
     this.prompt.setPage(this.page);
     this.leftMenu.setPage(this.page);
@@ -563,5 +568,31 @@ export class ChatWindow {
       .waitFor({ state: "visible", timeout })
       .then(() => true)
       .catch(() => false);
+  }
+
+  /**
+   * Returns the first download link visible in the AI response area.
+   * @param {number} [timeout=10000] - Maximum time to wait for a link to appear.
+   * @returns {Promise<import('@playwright/test').Locator>} The download link locator.
+   */
+  async getDownloadLink(timeout = 10000) {
+    await this.downloadLink.waitFor({ state: "visible", timeout });
+    return this.downloadLink;
+  }
+
+  /**
+   * Clicks the download link in the AI response and saves the file.
+   * @param {string} savePath - Full path to save the downloaded file.
+   * @param {number} [timeout=15000] - Maximum time to wait for the download link.
+   * @returns {Promise<string>} The saved file path.
+   */
+  async downloadFileFromChat(savePath, timeout = 15000) {
+    const link = await this.getDownloadLink(timeout);
+    const downloadPromise = this.page.waitForEvent("download");
+    await link.click();
+    const download = await downloadPromise;
+    await download.saveAs(savePath);
+    console.log(`Downloaded file saved to: ${savePath}`);
+    return savePath;
   }
 }

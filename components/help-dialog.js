@@ -19,6 +19,7 @@ export class HelpDialog {
     this.concentrixLink = page.getByTestId("support-link-concnetrix");
     this.nonConcentrixInfo = page.getByTestId("support-info-non-concnetrix");
     this.nonConcentrixLink = page.getByTestId("support-link-non-concnetrix");
+    this.closeBtn = page.locator("[role='dialog'] button:has(.sr-only)");
   }
 
   /**
@@ -29,5 +30,23 @@ export class HelpDialog {
     await this.helpLinkIcon.click();
     await this.dialogContent.waitFor({ state: "visible", timeout: 10000 });
     console.log("Help dialog opened");
+  }
+
+  /**
+   * Closes the help dialog by clicking the X button.
+   */
+  async close() {
+    await this.closeBtn.click();
+    await this.dialogContent.waitFor({ state: "hidden", timeout: 5000 });
+    console.log("Help dialog closed");
+  }
+
+  /**
+   * Returns the full text content of the help dialog.
+   * @returns {Promise<string>} The dialog's inner text.
+   */
+  async getDialogText() {
+    await this.dialogContent.waitFor({ state: "visible", timeout: 5000 });
+    return await this.dialogContent.innerText();
   }
 }
