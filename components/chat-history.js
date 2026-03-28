@@ -52,4 +52,42 @@ export class ChatHistory {
       console.log(`Bucket "${headingText}" has ${itemCount} conversation(s)`);
     }
   }
+
+  /**
+   * Returns the heading text of all visible time bucket groups.
+   * @returns {Promise<string[]>} Array of bucket heading strings (e.g., ["Today", "Yesterday", "Last Week"])
+   */
+  async getBucketHeadings() {
+    const count = await this.bucketGroups.count();
+    const headings = [];
+    for (let i = 0; i < count; i++) {
+      const heading = this.bucketGroups.nth(i).getByTestId("conversations-group-name");
+      const text = (await heading.textContent()).trim();
+      headings.push(text);
+    }
+    return headings;
+  }
+
+  /**
+   * Verifies that at least one time bucket group exists and all headings match the allowed values.
+   * @param {object} assert - The custom Assertions instance
+   * @param {string[]} allowedHeadings - Array of valid heading strings (e.g., ["Today", "Yesterday", "Last Week", "Last Month"])
+   */
+  async verifyBucketHeadingsAreValid(assert, allowedHeadings) {
+    // Wait for at least one bucket group to appear (conversations load asynchronously)
+    await this.bucketGroups.first().waitFor({ state: "visible", timeout: 15000 });
+    const bucketCount = await this.bucketGroups.count();
+    await assert.assertTrue(bucketCount >= 1, "Expected at least one time bucket group in the sidebar");
+
+    const headings = await this.getBucketHeadings();
+    console.log(`Found ${headings.length} time bucket(s): ${headings.join(", ")}`);
+
+    for (const heading of headings) {
+      const isValid = allowedHeadings.includes(heading);
+      await assert.assertTrue(
+        isValid,
+        `Unexpected time bucket heading: "${heading}". Expected one of: ${allowedHeadings.join(", ")}`
+      );
+    }
+  }
 }
