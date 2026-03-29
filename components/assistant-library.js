@@ -70,10 +70,8 @@ export class AssistantLibrary {
       await homeBtn.waitFor({ state: "visible", timeout: 15000 });
       await homeBtn.click();
 
-      const searchInput = this.page.getByTestId("search-bar-input");
-      await searchInput.waitFor({ state: "visible", timeout: 15000 });
-      await searchInput.clear();
-      await searchInput.pressSequentially(assistantName, { delay: 30 });
+      // Use searchAssistant which waits for search bar to be visible and enabled
+      await this.searchAssistant(assistantName);
 
       try {
         await assistantCard.waitFor({ state: "visible", timeout: 10000 });
@@ -82,6 +80,7 @@ export class AssistantLibrary {
         return;
       } catch {
         console.log(`[reloadAndSelectAssistant] Assistant not found yet, retrying...`);
+        const searchInput = this.page.getByTestId("search-bar-input");
         await searchInput.clear();
       }
     }
@@ -91,13 +90,13 @@ export class AssistantLibrary {
 
   async editAssistant(assistantName) {
     console.log("Edit the assistant");
-    await this.page.getByTestId("search-bar-input").waitFor();
-    await this.page.getByTestId("search-bar-input").fill(assistantName);
-    await this.page.waitForTimeout(2000);
-    await this.page.locator('button[id*="headlessui-menu-button-"]').nth(1).waitFor({ state: "visible" });
+    await this.searchAssistant(assistantName);
+    await this.page
+      .locator('button[id*="headlessui-menu-button-"]')
+      .nth(1)
+      .waitFor({ state: "visible", timeout: 15000 });
     await this.page.locator('button[id*="headlessui-menu-button-"]').nth(1).click();
-    await this.page.waitForTimeout(1000);
-    await this.page.getByRole("menuitem", { name: "Edit" }).waitFor({ state: "visible" });
+    await this.page.getByRole("menuitem", { name: "Edit" }).waitFor({ state: "visible", timeout: 10000 });
     await this.page.getByRole("menuitem", { name: "Edit" }).click();
     console.log("Edit assistant form is opened");
   }
@@ -106,9 +105,20 @@ export class AssistantLibrary {
     console.log("Searching assistant");
 
     const searchInput = this.page.getByTestId("search-bar-input");
-    await searchInput.waitFor({ state: "visible" });
+    await searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await searchInput.waitFor({ state: "attached", timeout: 15000 });
+    // Wait until the search bar is enabled (not disabled)
+    await this.page.waitForFunction(
+      () => {
+        const input = document.querySelector("[data-testid='search-bar-input']");
+        return input && !input.disabled && !input.readOnly;
+      },
+      { timeout: 15000 }
+    );
     await searchInput.clear();
     await searchInput.pressSequentially(assistantName, { delay: 30 });
+    // Wait for search results to settle after debounce
+    await this.page.waitForTimeout(500);
 
     console.log("Found assistant");
   }
@@ -117,15 +127,18 @@ export class AssistantLibrary {
    * @param {string} assistantName - assistant name
    */
   async deleteAssistant(assistantName) {
-    this.page.reload();
+    await this.page.reload();
     await this.page.waitForLoadState("domcontentloaded");
     const homeBtn = this.page.getByTestId("home-button").first();
+    await homeBtn.waitFor({ state: "visible", timeout: 15000 });
     await homeBtn.click();
 
     await this.searchAssistant(assistantName);
-    await this.page.waitForTimeout(2000);
+    // Wait for the assistant card menu button to be visible after search results settle
+    const menuButton = this.page.getByTestId("assistant-card-menu-button").first();
+    await menuButton.waitFor({ state: "visible", timeout: 15000 });
     console.log("clicking on the 3 dots card");
-    await this.page.getByTestId("assistant-card-menu-button").first().click();
+    await menuButton.click();
     console.log("clicked on the 3 dots card");
     await this.page.getByTestId("delete-assistant-button").first().click();
     await this.page.getByTestId("selection-dialog-close").click();

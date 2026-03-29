@@ -57,7 +57,9 @@ const chatFileTests = [
 
 test.describe(
   "File Search: Chat with Files (Part 3)",
-  { tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6556"] },
+  {
+    tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6556"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();

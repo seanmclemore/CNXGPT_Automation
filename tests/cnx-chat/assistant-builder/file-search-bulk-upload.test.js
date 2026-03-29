@@ -31,7 +31,9 @@ let createdAssistantName = null;
 
 test.describe(
   "File Search: Bulk Upload Validation",
-  { tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6564"] },
+  {
+    tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6564"],
+  },
   () => {
     test.beforeEach(async ({ loginPage, header, assistantLibrary, rightMenu }) => {
       const randomNum = getRandomNumber(100000, 999999);

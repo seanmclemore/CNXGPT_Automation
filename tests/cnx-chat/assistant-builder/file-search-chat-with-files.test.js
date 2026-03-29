@@ -61,7 +61,9 @@ let createdAssistantName = null;
 
 test.describe(
   "File Search: Chat with Files (Part 2)",
-  { tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6553"] },
+  {
+    tag: ["@feature=cnxchat-file-search", "@cnxchatRegression", "@fileUpload", "@IXHS-6553"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();

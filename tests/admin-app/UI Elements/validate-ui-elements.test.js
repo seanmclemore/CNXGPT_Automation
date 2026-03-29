@@ -14,7 +14,7 @@ import { test } from "../../../fixtures/admin-center.fixture.js";
 
 test.describe(
   "Admin center - Teams - Add Team Member module",
-  { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
+  { tag: ["@feature=adminCenter-add-teams"] },
   async () => {
     test.describe.configure({ mode: "serial" });
 

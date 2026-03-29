@@ -19,7 +19,7 @@ import { test } from "../../../fixtures/admin-center.fixture";
 
 test.describe.skip(
   "Generate a token balance request and reject the token request",
-  { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
+  { tag: ["@feature=adminCenter-token-request"] },
   async () => {
     test.describe.configure({ mode: "serial" });
 

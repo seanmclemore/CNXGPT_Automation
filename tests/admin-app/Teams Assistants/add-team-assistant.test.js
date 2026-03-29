@@ -19,7 +19,7 @@ import { console } from "inspector";
 
 test.describe(
   "Admin center - Team Assistant - Show/Hide, Approve/Pending Assistant Count",
-  { tag: ["@feature=adminCenter-add-teams-assistants", "@adminCenterRegression"] },
+  { tag: ["@feature=adminCenter-add-teams-assistants"] },
   async () => {
     test.describe.configure({ mode: "serial" });
 

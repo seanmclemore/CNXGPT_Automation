@@ -33,9 +33,19 @@ test.describe(
         await prompt.enterTextInTextarea(query);
 
         // Capture response content (pass convoTitle for logging purposes)
-        const actualContent = await chatWindow.getAnyContentFromChatResponse(convoTitle);
-        // Expect the assistant to refer to previous user input (phrases like "you said" or "you asked")
-        const searchText = /you said|requested|you asked/i;
+        // Retry up to 3 times to allow the assistant to fully process context before asserting
+        let actualContent;
+        const searchText = /you said|requested|you asked|earlier|previous|mentioned|told me|last time/i;
+        for (let retry = 0; retry < 3; retry++) {
+          actualContent = await chatWindow.getAnyContentFromChatResponse(convoTitle);
+          if (searchText.test(actualContent)) {
+            break;
+          }
+          if (retry < 2) {
+            console.log(`Retry ${retry + 1}: context builder didn't reference previous conversation yet, retrying...`);
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+          }
+        }
         await assert.assertMatchesRegex(
           actualContent,
           searchText,

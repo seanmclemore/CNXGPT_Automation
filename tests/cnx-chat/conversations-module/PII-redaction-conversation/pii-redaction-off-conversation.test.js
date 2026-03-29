@@ -33,11 +33,15 @@ Payment Card (partially masked): 4111 1111 1111 1111`;
 
 test.describe(
   "PII Redaction Conversation - Toggle OFF",
-  { tag: ["@feature=PII-redaction", "@cnxchatRegression", "@cnxchat-pii-redaction", "@hotfix-1.10.2"], retries: 1 },
+  {
+    tag: ["@feature=PII-redaction", "@cnxchatRegression", "@cnxchat-pii-redaction", "@hotfix-1.10.2"],
+    retries: 1,
+  },
   () => {
     let assistantName;
 
     test.beforeEach(async ({ loginPage, header, assistantLibrary, rightMenu, assert }) => {
+      test.setTimeout(300000);
       assistantName = `automation-pii-off-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 
       await loginPage.navigateToLogin();
@@ -68,8 +72,12 @@ test.describe(
     });
 
     test.afterEach(async ({ assistantLibrary }) => {
-      console.log(`Cleaning up assistant: ${assistantName}`);
-      await assistantLibrary.deleteAssistant(assistantName);
+      try {
+        console.log(`Cleaning up assistant: ${assistantName}`);
+        await assistantLibrary.deleteAssistant(assistantName);
+      } catch (err) {
+        console.warn(`⚠️ Cleanup failed for assistant "${assistantName}": ${err.message}`);
+      }
     });
 
     test("IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors", async ({

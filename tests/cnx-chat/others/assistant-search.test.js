@@ -12,7 +12,9 @@ import { getCurrentEnvProfile } from "../../../utils/env-helper.js";
 
 test.describe(
   "Assistant Library — Search",
-  { tag: ["@feature=assistantLibrary", "@cnxchatRegression", "@IXHS-6486"] },
+  {
+    tag: ["@feature=assistantLibrary", "@cnxchatRegression", "@IXHS-6486"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();

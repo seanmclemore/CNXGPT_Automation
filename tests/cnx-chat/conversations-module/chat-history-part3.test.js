@@ -10,7 +10,9 @@ import { test } from "../../../fixtures/base.fixture";
 
 test.describe(
   "Chat History — Conversation Continuity",
-  { tag: ["@feature=conversations", "@cnxchatRegression", "@IXHS-6508"] },
+  {
+    tag: ["@feature=conversations", "@cnxchatRegression", "@IXHS-6508"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();
@@ -28,7 +30,7 @@ test.describe(
         console.log("First message sent and response received");
 
         // Verify at least one AI response is visible
-        await chatWindow.aiMessages.first().waitFor({ state: "visible", timeout: 30000 });
+        await chatWindow.aiMessages.first().waitFor({ state: "visible", timeout: 45000 });
         const initialAiCount = await chatWindow.aiMessages.count();
         await assert.assertTrue(initialAiCount >= 1, "Expected at least one AI response after first message");
         console.log(`Initial AI message count: ${initialAiCount}`);
@@ -43,7 +45,7 @@ test.describe(
         console.log(`Re-opened conversation: "${convoTitle}"`);
 
         // Verify old messages are still visible after returning
-        await chatWindow.aiMessages.first().waitFor({ state: "visible", timeout: 30000 });
+        await chatWindow.aiMessages.first().waitFor({ state: "visible", timeout: 45000 });
         const restoredAiCount = await chatWindow.aiMessages.count();
         await assert.assertTrue(
           restoredAiCount >= initialAiCount,

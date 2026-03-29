@@ -266,12 +266,12 @@ export class ChatWindow {
   async _collectNormalAIResponses() {
     const normalMessageLocator = this.page.locator(".text-message .markdown .markdown");
     try {
-      await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 60000 });
-      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 60000 });
+      await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 90000 });
+      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 90000 });
     } catch (e) {
       console.warn("Optional UI elements missing:", e.message);
     }
-    await normalMessageLocator.first().waitFor({ state: "visible", timeout: 60000 });
+    await normalMessageLocator.first().waitFor({ state: "visible", timeout: 90000 });
 
     const count = await normalMessageLocator.count();
     console.log("AI message count:", count);

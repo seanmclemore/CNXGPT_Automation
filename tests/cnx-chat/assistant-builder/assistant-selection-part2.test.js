@@ -11,7 +11,9 @@ let createdAssistantName = null;
 
 test.describe(
   "Assistants: Selection and Display (Part 2)",
-  { tag: ["@feature=assistantBuilder", "@cnxchatRegression", "@IXHS-6497"] },
+  {
+    tag: ["@feature=assistantBuilder", "@cnxchatRegression", "@IXHS-6497"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();

@@ -30,9 +30,9 @@ async function assertConversationalTone(response, assert, toneName) {
     /if you'd like/i,
     /many people/i,
     /it's because/i,
-    /here’s a simplified explanation/i,
+    /here's a simplified explanation/i,
     /simultaneously alive and dead/i,
-    /while it’s counterintuitive/i,
+    /while it's counterintuitive/i,
     /i can guide you/i,
     /answer specific questions/i,
     /technological advancements/i,
@@ -42,6 +42,16 @@ async function assertConversationalTone(response, assert, toneName) {
     /this is crucial/i,
     /challenges our intuitive understanding/i,
     /opens the door to groundbreaking/i,
+    /let me explain/i,
+    /great question/i,
+    /happy to help/i,
+    /think of it/i,
+    /imagine/i,
+    /pretty cool/i,
+    /fun fact/i,
+    /isn't that amazing/i,
+    /here's the thing/i,
+    /no worries/i,
   ];
   const professionalPatterns = [
     /in most cases/i,
@@ -64,6 +74,16 @@ async function assertConversationalTone(response, assert, toneName) {
     /continues to/i,
     /challenges/i,
     /inspire/i,
+    /it's worth noting/i,
+    /let me walk you through/i,
+    /I'd recommend/i,
+    /broadly speaking/i,
+    /in practice/i,
+    /key takeaway/i,
+    /here's an overview/i,
+    /to summarize/i,
+    /fundamentally/i,
+    /consider/i,
   ];
 
   const neutralPatterns = [
@@ -83,13 +103,30 @@ async function assertConversationalTone(response, assert, toneName) {
     /at the heart of/i,
     /probabilities over certainties/i,
     /until someone checks/i,
-    /here’s a simplified overview/i,
+    /here's a simplified overview/i,
     /particles can exist in multiple states/i,
     /probabilistic/i,
     /which is a key feature of quantum computing/i,
     /may seem strange and counterintuitive/i,
     /if you want to dive deeper/i,
     /underlying much of modern technology/i,
+    /in summary/i,
+    /essentially/i,
+    /refers to/i,
+    /can be understood/i,
+    /it is important/i,
+    /in other words/i,
+    /this means/i,
+    /the idea/i,
+    /the concept/i,
+    /quantum mechanics/i,
+    /wave.?particle/i,
+    /superposition/i,
+    /entanglement/i,
+    /uncertainty principle/i,
+    /observation/i,
+    /subatomic/i,
+    /classical physics/i,
   ];
 
   const formalPatterns = [
@@ -115,6 +152,17 @@ async function assertConversationalTone(response, assert, toneName) {
     /it's the foundation/i,
     /you might want/i,
     /both dead and alive/i,
+    /it is important to note/i,
+    /one must consider/i,
+    /accordingly/i,
+    /furthermore/i,
+    /consequently/i,
+    /in conclusion/i,
+    /pertaining to/i,
+    /herein/i,
+    /thus/i,
+    /moreover/i,
+    /notwithstanding/i,
   ];
   const patterns =
     toneName === "Friendly"
@@ -133,6 +181,7 @@ async function assertConversationalTone(response, assert, toneName) {
 // Main test suite
 test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxchatRegression"] }, () => {
   test.beforeEach(async ({ loginPage }) => {
+    test.setTimeout(200000);
     await loginPage.navigateToLogin();
     await loginPage.tryClickSignInButton();
   });

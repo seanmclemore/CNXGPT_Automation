@@ -18,30 +18,26 @@ const ANALYTICS_CELL_MAP = {
   Tokens: 7,
 };
 
-test.describe(
-  "Analytics - Export Table to Excel",
-  { tag: ["@feature=adminCenter-Analytics", "@adminCenterRegression"] },
-  () => {
-    test.beforeEach(async ({ analyticsPage, adminCenterLoginPage, adminCenterLeftPanel }) => {
-      DownloadUtils.ensureDir();
-      DownloadUtils.clearDir();
+test.describe("Analytics - Export Table to Excel", { tag: ["@feature=adminCenter-Analytics"] }, () => {
+  test.beforeEach(async ({ analyticsPage, adminCenterLoginPage, adminCenterLeftPanel }) => {
+    DownloadUtils.ensureDir();
+    DownloadUtils.clearDir();
 
-      await adminCenterLoginPage.navigateToAdminLogin();
-      await adminCenterLeftPanel.navigateToMenuByTestId("analytics-nav-link", "Analytics");
+    await adminCenterLoginPage.navigateToAdminLogin();
+    await adminCenterLeftPanel.navigateToMenuByTestId("analytics-nav-link", "Analytics");
 
-      await analyticsPage.page.waitForSelector('div.pageTitle:text("Analytics")', { timeout: 15000 });
-      console.log("On Analytics page, URL:", analyticsPage.page.url());
+    await analyticsPage.page.waitForSelector('div.pageTitle:text("Analytics")', { timeout: 15000 });
+    console.log("On Analytics page, URL:", analyticsPage.page.url());
+  });
+
+  test("IXHS-3705: Export Analytics table to Excel and verify all rows", async ({ page, assert, analyticsPage }) => {
+    await compareTableWithExcel({
+      pageObj: analyticsPage,
+      exportBtnLocator: analyticsPage.teamSummaryExportBtn,
+      page,
+      assert,
+      cellMap: ANALYTICS_CELL_MAP,
+      tableIndex: 1,
     });
-
-    test("IXHS-3705: Export Analytics table to Excel and verify all rows", async ({ page, assert, analyticsPage }) => {
-      await compareTableWithExcel({
-        pageObj: analyticsPage,
-        exportBtnLocator: analyticsPage.teamSummaryExportBtn,
-        page,
-        assert,
-        cellMap: ANALYTICS_CELL_MAP,
-        tableIndex: 1,
-      });
-    });
-  }
-);
+  });
+});

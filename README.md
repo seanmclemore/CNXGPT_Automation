@@ -157,11 +157,10 @@ The Grouped Report will be saved in saved as ./feature-grouped-report.html
 # Test tags
 
 1. @cnxchatRegression
-2. @adminCenterRegression
-3. @adminCenterSmoke
-4. @cnxchatSmoke
-5. @productionSmoke
-6. @API
+2. @adminCenterSmoke
+3. @cnxchatSmoke
+4. @productionSmoke
+5. @API
 
 # Run smoke tests:
 
@@ -298,7 +297,6 @@ endLine: 24
 ```
 
 The API framework is designed to work seamlessly with the existing UI testing infrastructure while providing specialized tools and patterns for API testing, request/response handling, and data validation.
-
 
 # Database Stored Procedure Tests
 

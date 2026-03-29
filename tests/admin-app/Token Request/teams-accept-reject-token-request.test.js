@@ -14,43 +14,39 @@
 import { test } from "../../../fixtures/admin-center.fixture";
 let userNameForTokenRequest;
 
-test.describe(
-  "Reject token request",
-  { tag: ["@feature=adminCenter-token-request", "@adminCenterRegression"] },
-  async () => {
-    test.describe.configure({ mode: "serial" });
+test.describe("Reject token request", { tag: ["@feature=adminCenter-token-request"] }, async () => {
+  test.describe.configure({ mode: "serial" });
 
-    const teamName = "IXHE-QA-Test1";
+  const teamName = "IXHE-QA-Test1";
 
-    test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, teamAssistantsPage }) => {
-      await adminCenterLoginPage.navigateToAdminLogin();
-      await teamAssistantsPage.clickOnTeamFromList(teamName);
-      const available = await adminCenterTeamPage.isRequestMoreTokensAvailable();
-      test.skip(!available, "Skipping because no data available for request tokens");
-      userNameForTokenRequest = await adminCenterTeamPage.requestMoreTokens();
-      console.log("Token was requested for:", userNameForTokenRequest);
-    });
+  test.beforeEach(async ({ adminCenterLoginPage, adminCenterTeamPage, teamAssistantsPage }) => {
+    await adminCenterLoginPage.navigateToAdminLogin();
+    await teamAssistantsPage.clickOnTeamFromList(teamName);
+    const available = await adminCenterTeamPage.isRequestMoreTokensAvailable();
+    test.skip(!available, "Skipping because no data available for request tokens");
+    userNameForTokenRequest = await adminCenterTeamPage.requestMoreTokens();
+    console.log("Token was requested for:", userNameForTokenRequest);
+  });
 
-    test("IXHS-860 Reject token request for single team member using Request Token for Selected Button", async ({
-      tokenRequestsPage,
-      assert,
-      adminCenterLeftPanel,
-    }) => {
-      await adminCenterLeftPanel.clickOnTokenRequestMenu();
-      await tokenRequestsPage.searchRequest(userNameForTokenRequest);
-      const rejectConfirmation = await tokenRequestsPage.acceptOrRejectRequest(userNameForTokenRequest, "Reject");
-      await assert.assertTrue(rejectConfirmation);
-    });
+  test("IXHS-860 Reject token request for single team member using Request Token for Selected Button", async ({
+    tokenRequestsPage,
+    assert,
+    adminCenterLeftPanel,
+  }) => {
+    await adminCenterLeftPanel.clickOnTokenRequestMenu();
+    await tokenRequestsPage.searchRequest(userNameForTokenRequest);
+    const rejectConfirmation = await tokenRequestsPage.acceptOrRejectRequest(userNameForTokenRequest, "Reject");
+    await assert.assertTrue(rejectConfirmation);
+  });
 
-    test("IXHS-855 Accept token request for single team member using Request Token for Selected Button", async ({
-      tokenRequestsPage,
-      assert,
-      adminCenterLeftPanel,
-    }) => {
-      await adminCenterLeftPanel.clickOnTokenRequestMenu();
-      await tokenRequestsPage.searchRequest(userNameForTokenRequest);
-      const rejectConfirmation = await tokenRequestsPage.acceptOrRejectRequest(userNameForTokenRequest, "Approve");
-      await assert.assertTrue(rejectConfirmation);
-    });
-  }
-);
+  test("IXHS-855 Accept token request for single team member using Request Token for Selected Button", async ({
+    tokenRequestsPage,
+    assert,
+    adminCenterLeftPanel,
+  }) => {
+    await adminCenterLeftPanel.clickOnTokenRequestMenu();
+    await tokenRequestsPage.searchRequest(userNameForTokenRequest);
+    const rejectConfirmation = await tokenRequestsPage.acceptOrRejectRequest(userNameForTokenRequest, "Approve");
+    await assert.assertTrue(rejectConfirmation);
+  });
+});

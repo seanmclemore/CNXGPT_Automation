@@ -54,14 +54,6 @@ export const environmentProfiles = {
     rejectsCorporateEmail: false,
   },
 
-  // PROD STAGING
-  "prod-01-staging-employee.ixplatform.ai": {
-    name: "PROD_STAGING",
-    usesSession: true,
-    hasSignInButton: false,
-    rejectsCorporateEmail: false,
-  },
-
   // CNXGPT GPO QA
   "qa-01-employee.ixplatform.ai": {
     name: "GPO_QA",
@@ -169,6 +161,54 @@ export const environmentProfiles = {
   // ADMIN CENTER EXTERNAL EMPLOYEE
   "cnx.admincenter.employee.homunculicious.com": {
     name: "EXTERNAL_ADMIN",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // PROD-01 STAGING
+  "prod-01-staging-employee.ixplatform.ai": {
+    name: "PROD_01_STAGING",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // ADMIN CENTER PROD-01 STAGING
+  "admincenter.prod-01-staging-employee.ixplatform.ai": {
+    name: "PROD_01_STAGING_ADMIN",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // PROD-02 STAGING
+  "prod-02-staging-employee.ixplatform.ai": {
+    name: "PROD_02_STAGING",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // ADMIN CENTER PROD-02 STAGING
+  "admincenter.prod-02-staging-employee.ixplatform.ai": {
+    name: "PROD_02_STAGING_ADMIN",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // PROD-CNX STAGING
+  "prod-cnx-staging-employee.ixplatform.ai": {
+    name: "PROD_CNX_STAGING",
+    usesSession: true,
+    hasSignInButton: false,
+    rejectsCorporateEmail: false,
+  },
+
+  // ADMIN CENTER PROD-CNX STAGING
+  "admincenter.prod-cnx-staging-employee.ixplatform.ai": {
+    name: "PROD_CNX_STAGING_ADMIN",
     usesSession: true,
     hasSignInButton: false,
     rejectsCorporateEmail: false,

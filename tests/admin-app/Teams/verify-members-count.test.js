@@ -29,7 +29,7 @@ async function ensureMemberAbsent(adminTab, adminCenterTeamPage, memberName) {
 
 test.describe(
   "Admin center - Teams -Add new members to a team an verify members count",
-  { tag: ["@feature=adminCenter-add-teams", "@adminCenterRegression"] },
+  { tag: ["@feature=adminCenter-add-teams"] },
   async () => {
     test.describe.configure({ mode: "serial" });
 

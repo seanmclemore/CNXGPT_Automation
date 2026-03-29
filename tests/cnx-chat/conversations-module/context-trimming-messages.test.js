@@ -7,7 +7,9 @@ import { test } from "../../../fixtures/base.fixture";
 
 test.describe(
   "Context Trimming - Recent Messages Persist",
-  { tag: ["@feature=conversations", "@cnxchatRegression", "@IXHS-6477"] },
+  {
+    tag: ["@feature=conversations", "@cnxchatRegression", "@IXHS-6477"],
+  },
   () => {
     test.beforeEach(async ({ loginPage }) => {
       await loginPage.navigateToLogin();
