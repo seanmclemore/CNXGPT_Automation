@@ -7,5 +7,5 @@ export { commonSetup as setup };
 export const options = getTestOptions();
 
 export default function () {
-  makeGetRequest("/api/accesslevel");
+  makeGetRequest("/api/userAccess");
 }

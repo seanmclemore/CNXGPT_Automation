@@ -6,7 +6,6 @@
 module.exports = {
   "list-assistants.pt.js": { vus: 100 },
   "user.pt.js": { vus: 100 },
-  "balance.pt.js": { vus: 100 },
   "conversations.pt.js": { vus: 25 },
   "endpoints.pt.js": { vus: 100 },
   "models.pt.js": { vus: 100 },

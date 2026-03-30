@@ -5,8 +5,8 @@ export class AccessLevelClient extends BaseApiClient {
     super();
     this.context = context;
   }
-  // Get all Access levels
-  async getUserAccessLevel(id) {
-    return this.makeRequest("get", Endpoints.useraccess.getById(id));
+  // Get access level for the authenticated user
+  async getUserAccessLevel() {
+    return this.makeRequest("get", Endpoints.useraccess.list);
   }
 }

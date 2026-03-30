@@ -6,6 +6,7 @@ const BASE_CONVERSATIONS_PATH = "/api/convos";
 const BASE_MESSAGES_PATH = "/api/messages";
 const BASE_FILES_PATH = "/api/files";
 const BASE_USER_PATH = "/api/user";
+const BASE_ACCESS_LEVEL_PATH = "/api/userAccess";
 const BASE_LIBRARY_PATH = "/assistant-library";
 const BASE_MODELS_PATH = "/api/models";
 const BASE_ENDPOINTS_PATH = "/api/endpoints";
@@ -97,6 +98,19 @@ export const Endpoints = {
   user: {
     getUser: BASE_USER_PATH,
     pinAssistant: `${BASE_USER_PATH}/pinAssistant`,
+  },
+  useraccess: {
+    /**
+     * Base endpoint for listing user access levels
+     */
+    list: BASE_ACCESS_LEVEL_PATH,
+
+    /**
+     * Get access level for a specific user by ID
+     * @param {string} id - User ID
+     * @returns {string} Endpoint URL
+     */
+    getById: (id) => `${BASE_ACCESS_LEVEL_PATH}/${id}`,
   },
   assistantLibrary: {
     getAssistantLibrary: BASE_LIBRARY_PATH,

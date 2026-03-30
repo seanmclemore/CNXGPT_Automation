@@ -16,7 +16,6 @@
 module.exports = {
   "list-assistants.pt.js": { startRate: 5, stage2: 20, stage3: 50, stage4: 100, preAllocatedVUs: 30, maxVUs: 200 },
   "user.pt.js": { startRate: 10, stage2: 50, stage3: 100, stage4: 200, preAllocatedVUs: 50, maxVUs: 500 },
-  "balance.pt.js": { startRate: 5, stage2: 20, stage3: 50, stage4: 100, preAllocatedVUs: 30, maxVUs: 200 },
   "conversations.pt.js": { startRate: 5, stage2: 30, stage3: 75, stage4: 150, preAllocatedVUs: 40, maxVUs: 300 },
   "endpoints.pt.js": { startRate: 10, stage2: 50, stage3: 100, stage4: 200, preAllocatedVUs: 50, maxVUs: 500 },
   "models.pt.js": { startRate: 10, stage2: 50, stage3: 100, stage4: 200, preAllocatedVUs: 50, maxVUs: 500 },

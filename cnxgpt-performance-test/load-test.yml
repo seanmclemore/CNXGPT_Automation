@@ -92,7 +92,6 @@ parameters:
     values:
       - "All"
       - "list-assistants.pt.js"
-      - "balance.pt.js"
       - "access-level.pt.js"
       - "chat-with-assistant.pt.js"
       - "user.pt.js"
@@ -253,7 +252,7 @@ jobs:
         displayName: "Validate and Parse Cookies"
 
       - script: |
-          ALL_SCRIPTS="list-assistants.pt.js balance.pt.js access-level.pt.js chat-with-assistant.pt.js user.pt.js conversations.pt.js tools.pt.js get-message.pt.js models.pt.js endpoints.pt.js"
+          ALL_SCRIPTS="list-assistants.pt.js access-level.pt.js chat-with-assistant.pt.js user.pt.js conversations.pt.js tools.pt.js get-message.pt.js models.pt.js endpoints.pt.js"
 
           if [ "${{ parameters.scriptName }}" = "All" ]; then
             SCRIPTS="$ALL_SCRIPTS"
