@@ -277,8 +277,43 @@ jobs:
               continue
             fi
 
+            # For stressTest with All scripts, read per-endpoint VUs from stress-config.js
+            if [ "${{ parameters.scenario }}" = "stressTest" ] && [ "${{ parameters.scriptName }}" = "All" ]; then
+              SCRIPT_VUS=$(node -e "const c = require('./cnxgpt-performance-test/config/stress-config.js'); console.log((c['${SCRIPT}'] && c['${SCRIPT}'].vus) || $(TEST_VUS))")
+            else
+              SCRIPT_VUS=$(TEST_VUS)
+            fi
+
+            # For breakpointTest with All scripts, read per-endpoint config from breakpoint-config.js
+            BP_ENV_FLAGS=""
+            if [ "${{ parameters.scenario }}" = "breakpointTest" ] && [ "${{ parameters.scriptName }}" = "All" ]; then
+              BP_ENV_FLAGS=$(node -e "
+                const c = require('./cnxgpt-performance-test/config/breakpoint-config.js');
+                const cfg = c['${SCRIPT}'];
+                if (cfg) {
+                  const flags = [
+                    '--env', 'START_RATE=' + cfg.startRate,
+                    '--env', 'STAGE_2_RATE=' + cfg.stage2,
+                    '--env', 'STAGE_3_RATE=' + cfg.stage3,
+                    '--env', 'STAGE_4_RATE=' + cfg.stage4,
+                    '--env', 'PRE_ALLOCATED_VUS=' + cfg.preAllocatedVUs,
+                    '--env', 'MAX_VUS=' + cfg.maxVUs,
+                  ];
+                  if (cfg.durations) {
+                    flags.push('--env', 'BP_STAGE_1_DURATION=' + cfg.durations[0]);
+                    flags.push('--env', 'BP_STAGE_2_DURATION=' + cfg.durations[1]);
+                    flags.push('--env', 'BP_STAGE_3_DURATION=' + cfg.durations[2]);
+                    flags.push('--env', 'BP_STAGE_4_DURATION=' + cfg.durations[3]);
+                    flags.push('--env', 'BP_STAGE_5_DURATION=' + cfg.durations[4]);
+                  }
+                  console.log(flags.join(' '));
+                }
+              ")
+              echo "  🔧 Breakpoint config: ${BP_ENV_FLAGS}"
+            fi
+
             echo ""
-            echo "━━━ Running: ${SCRIPT} ━━━"
+            echo "━━━ Running: ${SCRIPT} (${SCRIPT_VUS} VUs) ━━━"
             echo ""
 
             SUMMARY_FILE="summary_${SCRIPT%.pt.js}.json"
@@ -293,11 +328,12 @@ jobs:
               --env "COOKIES=${COOKIE_STRING}" \
               --env "scenario=${{ parameters.scenario }}" \
               --env "DURATION=$(TEST_DURATION)m" \
-              --env "VUS=$(TEST_VUS)" \
+              --env "VUS=${SCRIPT_VUS}" \
               --env "ITERATIONS=${{ parameters.iterations }}" \
               --env "TIMEOUT=$((${{ parameters.timeoutSeconds }} * 1000))" \
-              --env "debugMode=${{ parameters.debugMode }}" \
+              --env "DEBUG_MODE=${{ parameters.debugMode }}" \
               --env "AVG_RESPONSE_TIME=$((${{ parameters.avgResponseTime }} * 1000))" \
+              ${BP_ENV_FLAGS} \
               --summary-export="${SUMMARY_FILE}" || FAILED=1
 
             # Inject _meta into the JSON summary
@@ -312,7 +348,24 @@ jobs:
                   runId: '$(Build.BuildNumber)',
                   buildUrl: '${BUILD_URL}',
                   releaseVersion: '${{ parameters.releaseVersion }}',
+                  configuredVUs: ${SCRIPT_VUS},
                 };
+                // Inject breakpoint per-endpoint config into _meta for report display
+                if ('${{ parameters.scenario }}' === 'breakpointTest' && '${{ parameters.scriptName }}' === 'All') {
+                  try {
+                    const bpCfg = require('./cnxgpt-performance-test/config/breakpoint-config.js')['${SCRIPT}'];
+                    if (bpCfg) {
+                      data._meta.breakpointConfig = {
+                        startRate: bpCfg.startRate,
+                        stage2: bpCfg.stage2,
+                        stage3: bpCfg.stage3,
+                        stage4: bpCfg.stage4,
+                        preAllocatedVUs: bpCfg.preAllocatedVUs,
+                        maxVUs: bpCfg.maxVUs,
+                      };
+                    }
+                  } catch(e) {}
+                }
                 fs.writeFileSync('${SUMMARY_FILE}', JSON.stringify(data));
               "
               echo "  📝 Metadata injected into ${SUMMARY_FILE}"

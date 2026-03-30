@@ -23,6 +23,7 @@ module.exports = {
   "tools.pt.js": { startRate: 5, stage2: 20, stage3: 50, stage4: 100, preAllocatedVUs: 30, maxVUs: 200 },
   "access-level.pt.js": { startRate: 5, stage2: 20, stage3: 50, stage4: 100, preAllocatedVUs: 30, maxVUs: 200 },
   "get-message.pt.js": { startRate: 5, stage2: 30, stage3: 75, stage4: 150, preAllocatedVUs: 40, maxVUs: 300 },
+  "chat-with-assistant.pt.js": { startRate: 5, stage2: 20, stage3: 50, stage4: 100, preAllocatedVUs: 30, maxVUs: 200 },
 
   // --- Quick test config (low rates, short durations) — uncomment for testing ---
   // "user.pt.js": { startRate: 2, stage2: 5, stage3: 10, stage4: 15, preAllocatedVUs: 5, maxVUs: 30, durations: ["30s", "1m", "1m", "1m", "30s"] },

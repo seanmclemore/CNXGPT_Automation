@@ -227,7 +227,9 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           const statusClass = passed ? "pass" : "fail";
           const statusIcon = passed ? "✅" : "❌";
           const totalChecks = (checks.passes || 0) + (checks.fails || 0);
-          const vus = m.vus ? m.vus.max : "—";
+          const actualVUs = m.vus ? m.vus.max : "—";
+          const configuredVUs = r.data._meta?.configuredVUs;
+          const vusDisplay = configuredVUs ? `${actualVUs} / ${configuredVUs}` : actualVUs;
           const iters = getCount(m, "iterations");
           const duration = m.iteration_duration ? ((m.iteration_duration.avg * iters) / 1000).toFixed(0) + "s" : "—";
           const buildUrl = r.data._meta?.buildUrl || "Local Run";
@@ -255,7 +257,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
             <td>${getCount(m, "http_reqs")}</td>
             <td>${getMetric(m, "http_req_failed", "value")}</td>
             <td>${checks.passes || 0} / ${totalChecks}</td>
-            <td>${vus}</td>
+            <td>${vusDisplay}</td>
             <td>${iters}</td>
             <td>${duration}</td>
             <td>${analysisCell}</td>
@@ -322,7 +324,8 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
               <div>
                 <h4>Execution</h4>
                 <table>
-                  <tr><td>VUs</td><td>${m.vus ? m.vus.max : "—"}</td></tr>
+                  <tr><td>VUs (peak)</td><td>${m.vus ? m.vus.max : "—"}</td></tr>
+                  ${r.data._meta?.configuredVUs ? `<tr><td>VUs (configured)</td><td>${r.data._meta.configuredVUs}</td></tr>` : ""}
                   <tr><td>Iterations</td><td>${getCount(m, "iterations")}</td></tr>
                   <tr><td>Total Duration</td><td>${m.iteration_duration ? ((m.iteration_duration.avg * getCount(m, "iterations")) / 1000).toFixed(0) + "s" : "—"}</td></tr>
                   <tr><td>Req/s</td><td>${m.http_reqs ? m.http_reqs.rate.toFixed(2) : "—"}</td></tr>
@@ -409,7 +412,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           <table class="summary-table">
             <thead>
               <tr>
-                <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
+                <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
               </tr>
             </thead>
             <tbody>${summaryRows}</tbody>

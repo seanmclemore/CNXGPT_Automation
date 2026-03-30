@@ -13,5 +13,5 @@ module.exports = {
   "tools.pt.js": { vus: 100 },
   "access-level.pt.js": { vus: 100 },
   "get-message.pt.js": { vus: 25 },
-  "chat-with-assistants.pt.js": { vus: 25 },
+  "chat-with-assistant.pt.js": { vus: 25 },
 };

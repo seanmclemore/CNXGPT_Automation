@@ -116,6 +116,18 @@ try {
       buildUrl: process.env.BUILD_URL || "Local Run",
     };
 
+    // Inject configured VUs from stress-config when running stressTest
+    if (scenario === "stressTest") {
+      try {
+        const stressConfig = require("../../config/stress-config.js");
+        if (stressConfig[scriptName]) {
+          summary._meta.configuredVUs = stressConfig[scriptName].vus;
+        }
+      } catch {
+        // stress-config not available, skip
+      }
+    }
+
     // Extract env string values
     const getEnvStr = (name, def) =>
       extraFlags.reduce((found, flag, i) => {
