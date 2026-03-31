@@ -14,6 +14,7 @@ import { LanguageTestHelper } from "../utils/language-test-helper";
 import { ChatHistory } from "../components/chat-history";
 import { HelpDialog } from "../components/help-dialog";
 import { PageNotFound } from "../components/page-not-found";
+import { UnifiedNavWidget } from "../components/unified-nav-widget";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -96,5 +97,9 @@ export const test = base.extend({
   pageNotFound: async ({ page, baseURL }, use) => {
     const pageNotFound = new PageNotFound(page, baseURL);
     await use(pageNotFound);
+  },
+  unifiedNav: async ({ page }, use) => {
+    const unifiedNav = new UnifiedNavWidget(page);
+    await use(unifiedNav);
   },
 });
