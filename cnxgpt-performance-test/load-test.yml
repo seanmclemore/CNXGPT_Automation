@@ -212,7 +212,7 @@ jobs:
           echo "##vso[task.setvariable variable=TEST_DURATION]$DURATION"
           echo "##vso[task.setvariable variable=TEST_VUS]$VUS"
 
-          # Log estimated duration for visibility
+          # Log run configuration for visibility
           SCENARIO="${{ parameters.scenario }}"
           SCRIPT_NAME="${{ parameters.scriptName }}"
           if [ "$SCRIPT_NAME" = "All" ]; then
@@ -231,16 +231,26 @@ jobs:
           esac
 
           EST_TOTAL=$((MINS_PER * SCRIPT_COUNT + 5))
+
+          # Determine VU display
+          if [ "$SCRIPT_NAME" = "All" ] && [ "$SCENARIO" = "stressTest" ]; then
+            VU_DISPLAY="per-endpoint (from stress-config.js)"
+          elif [ "$SCRIPT_NAME" = "All" ] && [ "$SCENARIO" = "breakpointTest" ]; then
+            VU_DISPLAY="per-endpoint (from breakpoint-config.js)"
+          else
+            VU_DISPLAY="${VUS:-${{ parameters.vus }}}"
+          fi
+
           echo ""
           echo "┌──────────────────────────────────────────────┐"
           echo "│ 📋 Run Configuration                         │"
           echo "├──────────────────────────────────────────────┤"
           echo "│ Scenario:        $SCENARIO"
           echo "│ Scripts:         $SCRIPT_NAME ($SCRIPT_COUNT test(s))"
-          echo "│ VUs:             $VUS"
+          echo "│ VUs:             $VU_DISPLAY"
           echo "│ Duration/test:   ~${MINS_PER} min"
           echo "│ Est. total:      ~${EST_TOTAL} min"
-          echo "│ Job timeout:     see pipeline definition"
+          echo "│ Timeout:         240 min"
           echo "│ Environment:     ${{ parameters.environment }}"
           echo "│ Release:         ${{ parameters.releaseVersion }}"
           echo "└──────────────────────────────────────────────┘"
