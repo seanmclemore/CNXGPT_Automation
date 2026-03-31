@@ -256,12 +256,32 @@ export const getScenarios = (testName) => {
 
 /**
  * Common thresholds applied to all scenarios.
- * - http_req_duration: Average response time must be below AVG_RESPONSE_TIME (default: 25s).
- *   abortOnFail: true means the test stops immediately if this threshold is exceeded.
- * - http_req_failed: Less than 1% of requests can fail.
+ *
+ * http_req_duration:
+ *   Aborts smoke/load tests if avg response time exceeds AVG_RESPONSE_TIME (default: 25s).
+ *   Disabled for stress/breakpoint/spike/ramp — slow responses are expected when pushing limits.
+ *
+ * http_req_failed:
+ *   ALWAYS aborts if error rate is too high — catches expired cookies (401), server down, etc.
+ *   Stress/breakpoint tolerate up to 50% errors (some failures expected under extreme load).
+ *   Other scenarios abort at 1% errors.
+ *   30s delay prevents false aborts during initial ramp-up.
  */
+const scenario = __ENV.scenario || "smokeTest";
+const isStressScenario = ["stressTest", "breakpointTest", "spikeTest", "rampTest"].includes(scenario);
+
 export const thresholds = {
-  http_req_duration: [{ threshold: `avg<${__ENV.AVG_RESPONSE_TIME || 25000}`, abortOnFail: true }],
-  http_req_failed: ["rate<0.01"],
-  //http_reqs: ["rate>0"],
+  http_req_duration: [
+    {
+      threshold: `avg<${__ENV.AVG_RESPONSE_TIME || 25000}`,
+      abortOnFail: !isStressScenario,
+    },
+  ],
+  http_req_failed: [
+    {
+      threshold: isStressScenario ? "rate<0.50" : "rate<0.01",
+      abortOnFail: true,
+      delayAbortEval: isStressScenario ? "30s" : "10s",
+    },
+  ],
 };
