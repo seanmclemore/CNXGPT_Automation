@@ -14,10 +14,6 @@ test.describe("Browse website", { tag: ["@feature=conversations", "@cnxchatRegre
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     test(
       `Verify browse website is returning content for ${assistant}`,

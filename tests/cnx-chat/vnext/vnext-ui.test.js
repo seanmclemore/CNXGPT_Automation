@@ -157,7 +157,7 @@ test.describe("VNext Runtime Chat — Browser UI", { tag: ["@vnext", "@vnext-ui"
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page, assistantClient }) => {
+  test.afterEach(async ({ assistantClient }) => {
     // Clean up any assistants created during this test
     if (createdAssistantNames.length > 0) {
       try {
@@ -175,7 +175,6 @@ test.describe("VNext Runtime Chat — Browser UI", { tag: ["@vnext", "@vnext-ui"
         console.warn(`Cleanup failed: ${e.message}`);
       }
     }
-    await page.close();
   });
 
   test("IXHS-7845: model dropdown loads on custom assistant creation", async ({ page, assert }) => {

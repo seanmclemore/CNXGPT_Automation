@@ -69,7 +69,4 @@ test.describe("Shared Links", { tag: ["@feature=other-tests", "@cnxchatRegressio
       `Prompt response matches: expected "${chatResponse}", got "${linkResponse}"`
     );
   });
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

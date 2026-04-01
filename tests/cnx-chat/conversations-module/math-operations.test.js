@@ -32,10 +32,6 @@ test.describe("Math operations", { tag: ["@feature=conversations", "@cnxchatRegr
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     test(`TC-226 - Complex math expressions - ${assistant}`, {}, async ({ chatWindow, assert }) => {
       const searchText = /-12.0|-12|Evaluate|result/i;

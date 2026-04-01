@@ -6,10 +6,6 @@ test.describe("Test Subscription Policy", { tag: ["@feature=other-tests", "@cnxc
     await loginPage.navigateToLogin();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   test("should display the Subscription Policy pdf", async ({ page, assert }) => {
     const isSuccess = await testPolicyPrivacySubscriptionLinks(page, "Subscription Agreement", "SubscriptionAgreement");
     await assert.assertTrue(isSuccess);

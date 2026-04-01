@@ -49,8 +49,4 @@ test.describe("Page Interaction Tests", { tag: ["@feature=conversations", "@cnxc
       }
     );
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

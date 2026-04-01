@@ -6,6 +6,18 @@ parameters:
       - "gpo-qa"
       - "qa"
 
+  - name: workers
+    displayName: "Number of parallel workers"
+    type: string
+    default: ""
+    values:
+      - ""
+      - "1"
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+
   - name: xrayEnabled
     displayName: "Enable Xray Reporting"
     type: string
@@ -116,10 +128,17 @@ jobs:
           export CI=true
           echo "Environment: $(CNXCHAT_URL)"
           echo "Email: $(CHAT_EMAIL)"
-          echo "Number of workers: $(workers)"
+
+          # Use pipeline parameter if provided, otherwise fall back to variable group
+          WORKERS="${{ parameters.workers }}"
+          if [ -z "$WORKERS" ]; then
+            WORKERS="$(workers)"
+          fi
+
+          echo "Number of workers: $WORKERS"
           echo "Number of retries: $(retries)"
           echo "Running test suite @$(testTag)"
-          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries)
+          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$WORKERS --retries=$(retries) --global-timeout=6300000 # 105 min — stops Playwright gracefully before the 120 min pipeline timeout
           exitCode=$?
 
           if [ $exitCode -ne 0 ]; then

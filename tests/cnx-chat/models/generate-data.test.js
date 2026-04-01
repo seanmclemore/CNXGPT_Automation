@@ -31,10 +31,6 @@ test.describe("Generate data", { tag: ["@feature=models", "@cnxchatRegression"],
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     // Test Case HGPT-298
     test(`Ask the app to generate SQL queries ${assistant}`, async ({ chatWindow, assert }, testInfo) => {

@@ -33,10 +33,6 @@ test.describe("Generate image", { tag: ["@feature=models", "@cnxchatRegression"]
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     // Test Case: Generate Customized Portraits
     test(

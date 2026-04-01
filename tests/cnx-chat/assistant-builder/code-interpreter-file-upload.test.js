@@ -61,9 +61,8 @@ test.describe(
       await rightMenu.createNewAssistant(assistantName, "test", "test", "CX", "Private");
     });
 
-    test.afterEach(async ({ page, assistantLibrary }) => {
+    test.afterEach(async ({ assistantLibrary }) => {
       await assistantLibrary.deleteAssistant(assistantName);
-      await page.close();
     });
 
     // One test per file

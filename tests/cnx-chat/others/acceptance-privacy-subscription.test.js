@@ -20,8 +20,4 @@ test.describe("login links Tests", { tag: ["@feature=other-tests", "@cnxchatRegr
       await assert.assertTextToContain(extractedText, "Privacy Policy");
     }
   );
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

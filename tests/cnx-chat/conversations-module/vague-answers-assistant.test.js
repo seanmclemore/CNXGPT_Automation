@@ -148,8 +148,4 @@ test.describe("Vague Answers Tests", { tag: ["@feature=conversations", "@cnxchat
       );
     });
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

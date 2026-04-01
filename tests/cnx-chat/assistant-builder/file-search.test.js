@@ -39,7 +39,6 @@ test.describe(
       await page.waitForTimeout(3000);
       await page.reload();
       await assistantLibrary.deleteAssistant(assistantName);
-      await page.close();
     });
 
     for (const { file, tags } of fileTests) {

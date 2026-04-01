@@ -16,8 +16,4 @@ test.describe("Preconfigured assistant Tests", { tag: ["@feature=other-tests", "
       await assert.assertTrue(isSmartPlanVisible, "preconfigured assistant was not selected");
     }
   );
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

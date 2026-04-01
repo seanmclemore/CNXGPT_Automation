@@ -29,10 +29,6 @@ test.describe("Read text", { tag: ["@feature=models", "@cnxchatRegression"] }, (
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     // HGPT-373: Read aloud user-typed message
     test(

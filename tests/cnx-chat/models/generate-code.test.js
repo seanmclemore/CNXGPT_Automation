@@ -31,10 +31,6 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"],
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     // Test Case HGPT-409
     test(

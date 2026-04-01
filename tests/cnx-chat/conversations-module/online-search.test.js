@@ -34,10 +34,6 @@ test.describe("Online search", { tag: ["@feature=conversations", "@cnxchatRegres
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     test(
       `TC-175 -Search: simple query - Weather ${assistant}`,

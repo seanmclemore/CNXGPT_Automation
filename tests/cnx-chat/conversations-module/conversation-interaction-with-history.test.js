@@ -53,9 +53,5 @@ test.describe(
         );
       });
     });
-
-    test.afterEach(async ({ page }) => {
-      await page.close();
-    });
   }
 );

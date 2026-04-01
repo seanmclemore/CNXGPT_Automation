@@ -32,10 +32,6 @@ test.describe("Translate content", { tag: ["@feature=conversations", "@cnxchatRe
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     test(
       `TC-186-Perform basic translation ${assistant}`,

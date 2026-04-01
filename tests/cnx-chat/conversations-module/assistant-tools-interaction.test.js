@@ -23,11 +23,7 @@ test.describe("Assistant Tools Interaction", { tag: ["@feature=assistants", "@cn
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
-  // --- IXHS-1323: Browse Website Tool ---
+  assistants;
   assistants.forEach((assistant) => {
     test(
       `IXHS-1323: Verify browse website tool works for assistant - ${assistant}`,

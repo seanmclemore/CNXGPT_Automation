@@ -63,8 +63,4 @@ test.describe("IXHS-3701: Token Consumption Tests", { tag: ["@feature=conversati
       await assert.assertTrue(before !== after);
     });
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

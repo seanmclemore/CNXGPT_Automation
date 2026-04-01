@@ -188,6 +188,91 @@ async function callSPGetUserUsageMetricsCounts(orgId, interval = "0", user = "")
 
   return result.recordset;
 }
+
+/**
+ * Executes the stored procedure `spGetAssistantTeamMetricsCounts`.
+ * Team Metrics page — assistant metrics broken down by team.
+ *
+ * @async
+ * @function callSPGetAssistantTeamMetricsCounts
+ * @param {string} orgId - Organization identifier (required).
+ * @param {string} [interval="0"] - Interval code ('0','7','30','1M','3M').
+ * @param {string} [assistantId=""] - Assistant OID filter (optional).
+ * @param {string} [teamOid=""] - Team OID filter (optional).
+ * @returns {Promise<Array<Object>>} Resolves with assistant/team metric rows.
+ * @throws {Error} If orgId is missing or the database call fails.
+ */
+async function callSPGetAssistantTeamMetricsCounts(orgId, interval = "0", assistantId = "", teamOid = "") {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  const pool = await getConnection();
+  const result = await pool
+    .request()
+    .input("orgId", sql.NVarChar, orgId)
+    .input("interval", sql.NVarChar, interval)
+    .input("assistant_id", sql.NVarChar, assistantId)
+    .input("team_oid", sql.NVarChar, teamOid)
+    .execute("spGetAssistantTeamMetricsCounts");
+
+  return result.recordset;
+}
+
+/**
+ * Executes the stored procedure `spGetTeamUserMetricsCounts_v1`.
+ * Teams page — L1 returns team list with user counts, L2 returns user metrics for a team.
+ *
+ * @async
+ * @function callSPGetTeamUserMetricsCounts_v1
+ * @param {string} level - 'L1' (team list) or 'L2' (user metrics by team).
+ * @param {string} orgId - Organization identifier (required).
+ * @param {string} [interval="0"] - Interval code ('0','7','30','1M','3M').
+ * @param {string} [teamUser=""] - Team name or username filter (L1 search).
+ * @param {string} [teamoid=""] - Team OID filter (L2 drill-down).
+ * @returns {Promise<Array<Object>>} Resolves with team or user metric rows.
+ * @throws {Error} If orgId or level is missing or the database call fails.
+ */
+async function callSPGetTeamUserMetricsCounts_v1(level, orgId, interval = "0", teamUser = "", teamoid = "") {
+  if (!level) {
+    throw new Error("level is required");
+  }
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
+  const pool = await getConnection();
+  const result = await pool
+    .request()
+    .input("level", sql.NVarChar, level)
+    .input("orgId", sql.NVarChar, orgId)
+    .input("interval", sql.NVarChar, interval)
+    .input("teamUser", sql.NVarChar, teamUser)
+    .input("teamoid", sql.NVarChar, teamoid)
+    .execute("spGetTeamUserMetricsCounts_v1");
+
+  return result.recordset;
+}
+
+/**
+ * Executes a raw SQL query against the analytics database.
+ * Used by data-validation tests to inspect table contents directly.
+ *
+ * @async
+ * @function executeQuery
+ * @param {string} query - The SQL query string to execute.
+ * @returns {Promise<Array<Object>>} Resolves with the recordset.
+ * @throws {Error} If the database call fails.
+ *
+ * @example
+ * const rows = await executeQuery("SELECT TOP 10 * FROM dbo.assistants");
+ */
+async function executeQuery(query) {
+  const pool = await getConnection();
+  const result = await pool.request().query(query);
+  return result.recordset;
+}
+
 module.exports = {
   callSPGetAssistantRoster,
   callSPGetTeamOwnerCounts,
@@ -196,4 +281,7 @@ module.exports = {
   callSPGetUserAssistantMetricsCounts,
   callSPGetUserUsageSummaryMetricsCounts,
   callSPGetUserUsageMetricsCounts,
+  callSPGetAssistantTeamMetricsCounts,
+  callSPGetTeamUserMetricsCounts_v1,
+  executeQuery,
 };

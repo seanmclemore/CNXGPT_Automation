@@ -1,8 +1,12 @@
 const sql = require("mssql");
 const { DefaultAzureCredential } = require("@azure/identity");
 
+let poolPromise = null;
+
 /**
  * Establishes a secure connection to the Azure SQL database using AAD authentication.
+ * Uses an explicit ConnectionPool instance (not the global singleton) so multiple
+ * concurrent requests can be served in parallel without contention.
  *
  * @async
  * @function getConnection
@@ -17,19 +21,36 @@ const { DefaultAzureCredential } = require("@azure/identity");
  * @author Sean Mclemore
  */
 async function getConnection() {
-  const credential = new DefaultAzureCredential();
-  const tokenResponse = await credential.getToken("https://database.windows.net/.default");
-  console.log("SQL_SERVER env variable:", process.env.SQL_SERVER);
+  if (poolPromise) {
+    const pool = await poolPromise;
+    if (pool.connected) {
+      return pool;
+    }
+    poolPromise = null;
+  }
 
-  return await sql.connect({
-    server: process.env.SQL_SERVER,
-    database: "data-analytics",
-    options: { encrypt: true },
-    authentication: {
-      type: "azure-active-directory-access-token",
-      options: { token: tokenResponse.token },
-    },
-  });
+  poolPromise = (async () => {
+    const credential = new DefaultAzureCredential();
+    const tokenResponse = await credential.getToken("https://database.windows.net/.default");
+    console.log("SQL_SERVER env variable:", process.env.SQL_SERVER);
+
+    const pool = new sql.ConnectionPool({
+      server: process.env.SQL_SERVER,
+      database: "data-analytics",
+      pool: { max: 10, min: 2, idleTimeoutMillis: 30000 },
+      requestTimeout: 120000,
+      options: { encrypt: true },
+      authentication: {
+        type: "azure-active-directory-access-token",
+        options: { token: tokenResponse.token },
+      },
+    });
+
+    await pool.connect();
+    return pool;
+  })();
+
+  return poolPromise;
 }
 
 module.exports = { getConnection, sql };

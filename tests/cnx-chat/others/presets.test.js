@@ -32,8 +32,7 @@ test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
     await header.selectDefaultPreset("presetName");
   });
 
-  test.afterEach(async ({ page, header }) => {
+  test.afterEach(async ({ header }) => {
     await header.deletePreset();
-    await page.close();
   });
 });

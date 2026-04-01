@@ -11,9 +11,8 @@ test.describe("Create new assistant", { tag: ["@feature=private-assistants", "@c
     await assistantLibrary.expandAssistantBuilderIfCollapsed();
   });
 
-  test.afterEach(async ({ page, assistantLibrary }) => {
+  test.afterEach(async ({ assistantLibrary }) => {
     await assistantLibrary.deleteAssistant(assistantName);
-    await page.close();
   });
 
   test("Create a new private assistant", { tag: ["@productionSmoke"] }, async ({ assert, rightMenu }) => {

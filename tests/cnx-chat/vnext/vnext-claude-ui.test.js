@@ -162,10 +162,6 @@ test.describe("VNext Claude Sonnet 4-5 — Browser UI", { tag: ["@vnext", "@vnex
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   const createdAssistantNames = [];
 
   test.afterEach(async ({ assistantClient }) => {

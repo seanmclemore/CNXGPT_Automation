@@ -26,8 +26,4 @@ test.describe("Analyze data", { tag: ["@feature=conversations", "@cnxchatRegress
       }
     );
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

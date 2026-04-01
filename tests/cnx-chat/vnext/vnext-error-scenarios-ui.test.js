@@ -156,10 +156,6 @@ test.describe("VNext Error Scenarios — Browser UI", { tag: ["@vnext", "@vnext-
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   // ──────────────────────────────────────────────────────────────────────────
   // Req 6 — 503 in UI shows user-friendly error, not a raw stack trace
   // ──────────────────────────────────────────────────────────────────────────

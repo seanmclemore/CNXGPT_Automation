@@ -5,10 +5,6 @@ test.describe("Test CNX Chat Login Page", { tag: ["@feature=other-tests", "@cnxc
     await loginPage.navigateToLogin();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   test("should display the login page elements and perform login @testCoverage", async ({
     page,
     loginPage,

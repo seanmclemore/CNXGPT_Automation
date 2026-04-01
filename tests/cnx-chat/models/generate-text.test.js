@@ -30,10 +30,6 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
     await loginPage.tryClickSignInButton();
   });
 
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
   assistants.forEach((assistant) => {
     // Test Case: Generate text based on a conversation
     test(

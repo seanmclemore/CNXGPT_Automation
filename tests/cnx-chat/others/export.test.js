@@ -42,8 +42,4 @@ test.describe("Export Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
       await assert.assertIsTruthy(fs.existsSync("test-results/" + fileName));
     });
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

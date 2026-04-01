@@ -138,10 +138,6 @@ test.describe(
       await loginPage.tryClickSignInButton();
     });
 
-    test.afterEach(async ({ page }) => {
-      await page.close();
-    });
-
     const createdAssistantNames = [];
 
     test.afterEach(async ({ assistantClient }) => {

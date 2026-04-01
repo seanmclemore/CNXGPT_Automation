@@ -224,8 +224,4 @@ test.describe("Generate a file and download it", { tag: ["@feature=Data", "@cnxc
       }
     );
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

@@ -212,8 +212,4 @@ test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegress
       }
     );
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });

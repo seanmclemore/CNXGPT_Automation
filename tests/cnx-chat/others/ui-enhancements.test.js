@@ -11,8 +11,4 @@ test.describe("cnxchat UI enhancements", { tag: ["@feature=other-tests", "@cnxch
     const isStarIconVisible = await header.verifyStarIconIsVisible();
     await assert.assertTrue(isStarIconVisible, "star icon is not visible");
   });
-
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
 });
