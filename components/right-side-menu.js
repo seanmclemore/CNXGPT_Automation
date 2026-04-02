@@ -87,6 +87,8 @@ export class RightSideMenu {
     this.allowModelSwitchingLabel = page.getByTestId("allowModelSwitching-label");
     this.allowModelSwitchingToggle = page.getByTestId("allow-model-switching-toggle");
     this.modelSelectDropdown = page.getByTestId("model-select-dropdown");
+    // Side panel close (X) button
+    this.sidePanelCloseBtn = page.getByTestId("side-panel-x-button");
     return this;
   }
 
@@ -1211,5 +1213,31 @@ export class RightSideMenu {
     // Close the dropdown
     await btn.click();
     return models.sort();
+  }
+
+  /**
+   * Clicks the side panel close (X) button and waits for the panel form to disappear.
+   */
+  async closeSidePanelWithXButton() {
+    await this.sidePanelCloseBtn.waitFor({ state: "visible" });
+    await this.sidePanelCloseBtn.click();
+    await this.assistantPanelForm.waitFor({ state: "hidden", timeout: 5000 });
+    console.log("Closed side panel via X button");
+  }
+
+  /**
+   * Checks whether the side panel close (X) button is visible.
+   * @returns {Promise<boolean>}
+   */
+  async isSidePanelCloseButtonVisible() {
+    return await this.sidePanelCloseBtn.isVisible().catch(() => false);
+  }
+
+  /**
+   * Checks whether the assistant panel form (right side panel content) is visible.
+   * @returns {Promise<boolean>}
+   */
+  async isSidePanelOpen() {
+    return await this.assistantPanelForm.isVisible().catch(() => false);
   }
 }
