@@ -15,6 +15,7 @@ import { ChatHistory } from "../components/chat-history";
 import { HelpDialog } from "../components/help-dialog";
 import { PageNotFound } from "../components/page-not-found";
 import { UnifiedNavWidget } from "../components/unified-nav-widget";
+import { ErrorPage } from "../components/error-page";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -101,5 +102,9 @@ export const test = base.extend({
   unifiedNav: async ({ page }, use) => {
     const unifiedNav = new UnifiedNavWidget(page);
     await use(unifiedNav);
+  },
+  errorPage: async ({ page, baseURL }, use) => {
+    const errorPage = new ErrorPage(page, baseURL);
+    await use(errorPage);
   },
 });
