@@ -656,6 +656,22 @@ export class RightSideMenu {
   }
 
   /**
+   * Checks if a specific file is visible in the File Search (vector stores) section
+   * of the assistant builder panel. Use this after reopening an assistant to verify
+   * that previously uploaded files persist.
+   * @param {string} fileName - The file name to check (e.g., "world.cpp")
+   * @returns {Promise<boolean>} True if the file name is visible in the assistant panel form
+   */
+  async isFileVisibleInFileSearch(fileName) {
+    const fileElement = this.assistantPanelForm.locator(`text=${fileName.trim()}`).first();
+    await fileElement.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+    return await fileElement
+      .waitFor({ state: "visible", timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
    * Checks if a date string is visible in the file manager panel.
    * Scoped to the file manager panel content to avoid false matches elsewhere on the page.
    * @param {string} datePattern - Date text to search for (e.g., "18 Mar 2026")
@@ -724,16 +740,37 @@ export class RightSideMenu {
   }
 
   /**
-   * Uploads multiple files via File Search and waits for processing to complete.
+   * Uploads multiple files via File Search one at a time, waiting for each file's
+   * toast cycle (visible → hidden) to complete before uploading the next. This ensures
+   * every file is fully indexed before the caller proceeds (e.g., saving or navigating away).
    * @param {string[]} filePaths - Array of absolute file paths to upload.
-   * @param {number} [timeout=120000] - Max time to wait for processing.
+   * @param {number} [timeout=120000] - Max time to wait per file for the toast to disappear.
    */
   async uploadFilesViaFileSearch(filePaths, timeout = 120000) {
-    await this.fileSearchuploadBtn.setInputFiles(filePaths);
-    await this.uploadToastMsg.waitFor({ state: "visible", timeout: 30000 });
-    const toastText = await this.uploadToastMsg.innerText();
-    console.log(`File Search upload toast: "${toastText}"`);
-    await this.uploadToastMsg.waitFor({ state: "hidden", timeout });
+    const vectorStores = this.page.getByTestId("vector-stores");
+    for (const filePath of filePaths) {
+      const fileName = filePath.split("/").pop();
+      await this.fileSearchuploadBtn.setInputFiles(filePath);
+
+      console.log(`File Search: uploading "${fileName}"`);
+      // Step 1: wait for progress-circle to appear, confirming React has registered
+      // the upload and rendered the file entry. Without this, the subsequent "hidden"
+      // check returns immediately (element not yet in DOM), causing the function to
+      // return before the upload has even started.
+      await vectorStores
+        .getByTestId("progress-circle")
+        .waitFor({ state: "visible", timeout: 10000 })
+        .catch(() => {});
+      // Step 2: wait for progress-circle to disappear — upload is fully done (success
+      // or error). More reliable than toast detection: an informational "taking longer"
+      // warning toast can appear and disappear while upload is still in progress.
+      await vectorStores.getByTestId("progress-circle").waitFor({ state: "hidden", timeout });
+      // Step 3: verify file is in the panel. Present = success. Absent = error (file
+      // removed from DOM on failure) — test fails with a clear timeout message.
+      const fileEntry = vectorStores.locator(`text=${fileName.trim()}`).first();
+      await fileEntry.waitFor({ state: "visible", timeout: 15000 });
+      console.log(`File Search: "${fileName}" upload confirmed in panel`);
+    }
     await this.page.waitForLoadState("domcontentloaded");
     console.log(`File Search: ${filePaths.length} file(s) processed`);
   }
@@ -891,7 +928,7 @@ export class RightSideMenu {
 
       for (const fileName of fileNames) {
         const fileElement = this.assistantPanelForm.locator(`text=${fileName.trim()}`).first();
-        await fileElement.scrollIntoViewIfNeeded().catch(() => {});
+        await fileElement.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
         await fileElement.waitFor({ state: "visible", timeout: 20000 });
         const isVisible = await fileElement.isVisible();
 
