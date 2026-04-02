@@ -330,9 +330,9 @@ jobs:
               SCRIPT_VUS=$(TEST_VUS)
             fi
 
-            # For breakpointTest with All scripts, read per-endpoint config from breakpoint-config.js
+            # For breakpointTest, read per-endpoint config from breakpoint-config.js
             BP_ENV_FLAGS=""
-            if [ "${{ parameters.scenario }}" = "breakpointTest" ] && [ "${{ parameters.scriptName }}" = "All" ]; then
+            if [ "${{ parameters.scenario }}" = "breakpointTest" ]; then
               BP_ENV_FLAGS=$(node -e "
                 const c = require('./cnxgpt-performance-test/config/breakpoint-config.js');
                 const cfg = c['${SCRIPT}'];
@@ -364,7 +364,14 @@ jobs:
 
             SUMMARY_FILE="summary_${SCRIPT%.pt.js}.json"
 
-            k6 run -o experimental-prometheus-rw "${SCRIPT_PATH}" \
+            # For breakpointTest, also export detailed JSONL for per-stage analysis
+            BP_OUT_FLAG=""
+            if [ "${{ parameters.scenario }}" = "breakpointTest" ]; then
+              DETAIL_FILE="detail_${SCRIPT%.pt.js}.jsonl"
+              BP_OUT_FLAG="--out json=${DETAIL_FILE}"
+            fi
+
+            k6 run -o experimental-prometheus-rw ${BP_OUT_FLAG} "${SCRIPT_PATH}" \
               --tag "testenv=${{ parameters.environment }}" \
               --tag "buildNumber=$(Build.BuildNumber)" \
               --tag "scenario=${{ parameters.scenario }}" \
@@ -397,7 +404,7 @@ jobs:
                   configuredVUs: ${SCRIPT_VUS},
                 };
                 // Inject breakpoint per-endpoint config into _meta for report display
-                if ('${{ parameters.scenario }}' === 'breakpointTest' && '${{ parameters.scriptName }}' === 'All') {
+                if ('${{ parameters.scenario }}' === 'breakpointTest') {
                   try {
                     const bpCfg = require('./cnxgpt-performance-test/config/breakpoint-config.js')['${SCRIPT}'];
                     if (bpCfg) {
@@ -411,6 +418,74 @@ jobs:
                       };
                     }
                   } catch(e) {}
+
+                  // Define stage boundaries from breakpoint-config or defaults
+                  let sr=10, s2=50, s3=100, s4=200, d1='2m', d2='5m', d3='5m', d4='5m', d5='2m';
+                  try {
+                    const bpCfg = require('./cnxgpt-performance-test/config/breakpoint-config.js')['${SCRIPT}'];
+                    if (bpCfg) { sr=bpCfg.startRate||sr; s2=bpCfg.stage2||s2; s3=bpCfg.stage3||s3; s4=bpCfg.stage4||s4; }
+                    if (bpCfg && bpCfg.durations) { [d1,d2,d3,d4,d5]=bpCfg.durations; }
+                  } catch(e) {}
+                  data._meta.stages = [
+                    { duration: d1, targetRate: sr, label: 'Stage 1 — Warm up' },
+                    { duration: d2, targetRate: s2, label: 'Stage 2 — Ramp' },
+                    { duration: d3, targetRate: s3, label: 'Stage 3 — Push' },
+                    { duration: d4, targetRate: s4, label: 'Stage 4 — Break' },
+                    { duration: d5, targetRate: 0, label: 'Stage 5 — Ramp down' },
+                  ];
+
+                  // Parse JSONL detail file for per-stage breakpoint analysis
+                  const detailPath = 'detail_${SCRIPT%.pt.js}.jsonl';
+                  if (require('fs').existsSync(detailPath)) {
+                    try {
+                      const stageBoundaries = [];
+                      let cumulative = 0;
+                      for (const stage of data._meta.stages) {
+                        const dur = parseInt(stage.duration) * (stage.duration.includes('m') ? 60 : 1);
+                        stageBoundaries.push({ start: cumulative, end: cumulative + dur, ...stage });
+                        cumulative += dur;
+                      }
+                      const lines = fs.readFileSync(detailPath, 'utf-8').split('\\n');
+                      let testStartTime = null;
+                      const durationPoints = [];
+                      const failPoints = [];
+                      for (const line of lines) {
+                        if (!line.trim()) continue;
+                        try {
+                          const entry = JSON.parse(line);
+                          if (entry.type === 'Point' && entry.metric === 'http_req_duration') {
+                            const ts = new Date(entry.data.time).getTime();
+                            if (!testStartTime) testStartTime = ts;
+                            durationPoints.push({ elapsed: (ts - testStartTime) / 1000, duration: entry.data.value });
+                          }
+                          if (entry.type === 'Point' && entry.metric === 'http_req_failed') {
+                            const ts = new Date(entry.data.time).getTime();
+                            if (!testStartTime) testStartTime = ts;
+                            failPoints.push({ elapsed: (ts - testStartTime) / 1000, failed: entry.data.value === 1 });
+                          }
+                        } catch(e) {}
+                      }
+                      if (durationPoints.length > 0) {
+                        const stageResults = stageBoundaries.map(stage => {
+                          const pts = durationPoints.filter(p => p.elapsed >= stage.start && p.elapsed < stage.end);
+                          const durs = pts.map(p => p.duration);
+                          if (durs.length === 0) return { label: stage.label, duration: stage.duration, targetRate: stage.targetRate, requests: 0, avg: 0, min: 0, max: 0, p95: 0, errors: 0, errorRate: '0.0', reqPerSec: '0.0' };
+                          durs.sort((a,b) => a - b);
+                          const sum = durs.reduce((a,b) => a + b, 0);
+                          const durSec = stage.end - stage.start;
+                          const stageFails = failPoints.filter(p => p.elapsed >= stage.start && p.elapsed < stage.end);
+                          const failCount = stageFails.filter(p => p.failed).length;
+                          return { label: stage.label, duration: stage.duration, targetRate: stage.targetRate, requests: durs.length, avg: sum / durs.length, min: durs[0], max: durs[durs.length - 1], p95: durs[Math.floor(durs.length * 0.95)], errors: failCount, errorRate: stageFails.length > 0 ? ((failCount / stageFails.length) * 100).toFixed(1) : '0.0', reqPerSec: (durs.length / durSec).toFixed(1) };
+                        });
+                        let breakpointStage = null;
+                        for (const s of stageResults) {
+                          if (parseFloat(s.errorRate) > 5 || s.avg > 10000) { breakpointStage = s.label; break; }
+                        }
+                        data._meta.breakpoint = { stageResults, breakpointStage };
+                        console.log(breakpointStage ? '  ⚠️  Breakpoint at: ' + breakpointStage : '  ✅ No breakpoint detected');
+                      }
+                    } catch(e) { console.error('  ⚠️  Breakpoint analysis skipped: ' + e.message); }
+                  }
                 }
                 fs.writeFileSync('${SUMMARY_FILE}', JSON.stringify(data));
               "
@@ -425,6 +500,9 @@ jobs:
           if [ $FAILED -eq 1 ]; then
             echo "##vso[task.logissue type=warning]One or more tests had threshold failures"
           fi
+
+          # Clean up JSONL detail files (can be very large, data is already in summary JSON)
+          rm -f detail_*.jsonl 2>/dev/null
         displayName: "Run Load Tests and Export JSON Summary"
 
       - script: |
