@@ -6,18 +6,6 @@ parameters:
       - "gpo-qa"
       - "qa"
 
-  - name: workers
-    displayName: "Number of parallel workers"
-    type: string
-    default: ""
-    values:
-      - ""
-      - "1"
-      - "2"
-      - "3"
-      - "4"
-      - "5"
-
   - name: xrayEnabled
     displayName: "Enable Xray Reporting"
     type: string
@@ -60,7 +48,7 @@ variables:
 jobs:
   - job: RunTests
     displayName: "Run Playwright Tests"
-    timeoutInMinutes: 120
+    timeoutInMinutes: 170
     strategy:
       matrix:
         Chrome:
@@ -128,17 +116,10 @@ jobs:
           export CI=true
           echo "Environment: $(CNXCHAT_URL)"
           echo "Email: $(CHAT_EMAIL)"
-
-          # Use pipeline parameter if provided, otherwise fall back to variable group
-          WORKERS="${{ parameters.workers }}"
-          if [ -z "$WORKERS" ]; then
-            WORKERS="$(workers)"
-          fi
-
-          echo "Number of workers: $WORKERS"
+          echo "Number of workers: $(workers)"
           echo "Number of retries: $(retries)"
           echo "Running test suite @$(testTag)"
-          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$WORKERS --retries=$(retries) --global-timeout=6300000 # 105 min — stops Playwright gracefully before the 120 min pipeline timeout
+          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries) --global-timeout=8400000 # 140 min — leaves 30 min buffer for Xray uploads, report publishing & Teams notification
           exitCode=$?
 
           if [ $exitCode -ne 0 ]; then
