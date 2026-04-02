@@ -164,6 +164,106 @@ try {
       summary._meta.detailFile = detailFile;
     }
 
+    // For breakpointTest, pre-compute per-stage metrics from JSONL and embed in JSON
+    if (scenario === "breakpointTest" && fs.existsSync(detailFile) && summary._meta.stages) {
+      try {
+        const stageBoundaries = [];
+        let cumulative = 0;
+        for (const stage of summary._meta.stages) {
+          const durationSec = parseInt(stage.duration) * (stage.duration.includes("m") ? 60 : 1);
+          stageBoundaries.push({ start: cumulative, end: cumulative + durationSec, ...stage });
+          cumulative += durationSec;
+        }
+
+        const lines = fs.readFileSync(detailFile, "utf-8").split("\n");
+        let testStartTime = null;
+        const durationPoints = [];
+        const failPoints = [];
+
+        for (const line of lines) {
+          if (!line.trim()) {
+            continue;
+          }
+          try {
+            const entry = JSON.parse(line);
+            if (entry.type === "Point" && entry.metric === "http_req_duration") {
+              const ts = new Date(entry.data.time).getTime();
+              if (!testStartTime) {
+                testStartTime = ts;
+              }
+              durationPoints.push({ elapsed: (ts - testStartTime) / 1000, duration: entry.data.value });
+            }
+            if (entry.type === "Point" && entry.metric === "http_req_failed") {
+              const ts = new Date(entry.data.time).getTime();
+              if (!testStartTime) {
+                testStartTime = ts;
+              }
+              failPoints.push({ elapsed: (ts - testStartTime) / 1000, failed: entry.data.value === 1 });
+            }
+          } catch {
+            // skip malformed lines
+          }
+        }
+
+        if (durationPoints.length > 0) {
+          const stageResults = stageBoundaries.map((stage) => {
+            const stagePoints = durationPoints.filter((p) => p.elapsed >= stage.start && p.elapsed < stage.end);
+            const durations = stagePoints.map((p) => p.duration);
+            if (durations.length === 0) {
+              return {
+                label: stage.label,
+                duration: stage.duration,
+                targetRate: stage.targetRate,
+                requests: 0,
+                avg: 0,
+                min: 0,
+                max: 0,
+                p95: 0,
+                errors: 0,
+                errorRate: "0.0",
+                reqPerSec: "0.0",
+              };
+            }
+            durations.sort((a, b) => a - b);
+            const sum = durations.reduce((a, b) => a + b, 0);
+            const durationSec = stage.end - stage.start;
+            const stageFails = failPoints.filter((p) => p.elapsed >= stage.start && p.elapsed < stage.end);
+            const failCount = stageFails.filter((p) => p.failed).length;
+            return {
+              label: stage.label,
+              duration: stage.duration,
+              targetRate: stage.targetRate,
+              requests: durations.length,
+              avg: sum / durations.length,
+              min: durations[0],
+              max: durations[durations.length - 1],
+              p95: durations[Math.floor(durations.length * 0.95)],
+              errors: failCount,
+              errorRate: stageFails.length > 0 ? ((failCount / stageFails.length) * 100).toFixed(1) : "0.0",
+              reqPerSec: (durations.length / durationSec).toFixed(1),
+            };
+          });
+
+          let breakpointStage = null;
+          for (const stage of stageResults) {
+            if (parseFloat(stage.errorRate) > 5 || stage.avg > 10000) {
+              breakpointStage = stage.label;
+              break;
+            }
+          }
+
+          summary._meta.breakpoint = { stageResults, breakpointStage };
+          console.log(
+            breakpointStage
+              ? `  ⚠️  Breakpoint identified at: ${breakpointStage}`
+              : "  ✅ No breakpoint detected — all stages within thresholds"
+          );
+        }
+      } catch (err) {
+        console.error(`  ⚠️  Breakpoint analysis skipped: ${err.message}`);
+      }
+    }
+
     fs.writeFileSync(summaryFile, JSON.stringify(summary));
 
     // Run AI analysis on this test result
