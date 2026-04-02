@@ -378,6 +378,56 @@ export class AssistantLibrary {
     return await menuBtn.isVisible().catch(() => false);
   }
 
+  /**
+   * Checks whether the search bar clear (X) button has the visible opacity class.
+   * The clear button uses Tailwind opacity-0/opacity-100 for visibility,
+   * so we check the CSS class directly for reliability.
+   * @returns {Promise<boolean>} True if the clear button has opacity-100.
+   */
+  async isSearchBarClearButtonVisible() {
+    const classes = await this.searchClearBtn.getAttribute("class");
+    return classes !== null && classes.includes("opacity-100");
+  }
+
+  /**
+   * Clicks the search bar clear (X) button to clear the input text.
+   * Waits for the button to have opacity-100 before clicking.
+   */
+  async clickSearchBarClearButton() {
+    await this.page.waitForFunction((selector) => {
+      const el = document.querySelector(selector);
+      return el && el.classList.contains("opacity-100");
+    }, '[data-testid="search-bar-clear-button"]');
+    await this.searchClearBtn.click();
+    console.log("Clicked search bar clear button");
+  }
+
+  /**
+   * Gets the current value of the search bar input.
+   * @returns {Promise<string>} The current input value.
+   */
+  async getSearchBarInputValue() {
+    return await this.searchInput.inputValue();
+  }
+
+  /**
+   * Clicks the create assistant (+) button to open the assistant side panel.
+   */
+  async clickCreateAssistantButton() {
+    await this.createBtn.waitFor({ state: "visible" });
+    await this.createBtn.click();
+    console.log("Clicked create assistant button");
+  }
+
+  /**
+   * Checks whether the create assistant (+) button is disabled.
+   * @returns {Promise<boolean>} True if the button is disabled.
+   */
+  async isCreateAssistantButtonDisabled() {
+    await this.createBtn.waitFor({ state: "attached" });
+    return await this.createBtn.isDisabled();
+  }
+
   async expandAssistantBuilderIfCollapsed() {
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();
