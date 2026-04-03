@@ -10,6 +10,7 @@ const BASE_ACCESS_LEVEL_PATH = "/api/userAccess";
 const BASE_LIBRARY_PATH = "/assistant-library";
 const BASE_MODELS_PATH = "/api/models";
 const BASE_ENDPOINTS_PATH = "/api/endpoints";
+const BASE_MEMORY_PATH = "/api/memory";
 
 export const Endpoints = {
   assistants: {
@@ -178,5 +179,31 @@ export const Endpoints = {
      * @returns {string} Endpoint URL
      */
     delete: (id) => `${BASE_ENDPOINTS_PATH}/${id}`,
+  },
+
+  memory: {
+    /**
+     * Base endpoint for listing user memories
+     */
+    list: BASE_MEMORY_PATH,
+
+    /**
+     * Create endpoint for new memory facts
+     */
+    create: BASE_MEMORY_PATH,
+
+    /**
+     * Update endpoint for a memory fact by memoryId
+     * @param {string} memoryId - Memory ID
+     * @returns {string} Endpoint URL
+     */
+    update: (memoryId) => `${BASE_MEMORY_PATH}/${memoryId}`,
+
+    /**
+     * Delete endpoint for a memory fact by memoryId
+     * @param {string} memoryId - Memory ID
+     * @returns {string} Endpoint URL
+     */
+    delete: (memoryId) => `${BASE_MEMORY_PATH}/${memoryId}`,
   },
 };
