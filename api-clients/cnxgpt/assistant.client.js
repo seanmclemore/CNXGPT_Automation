@@ -93,6 +93,29 @@ export class AssistantsClient extends BaseApiClient {
     return this.makeRequest("delete", `${Endpoints.assistants.delete(id)}?${queryParams}`);
   }
 
+  /**
+   * Deletes an assistant by name. Lists all assistants, finds the match, and
+   * deletes it. No-ops silently when the assistant is not found.
+   *
+   * Works with both the api.fixture `apiContext` and a raw `page.request`
+   * context, so UI tests can reuse this without switching fixtures.
+   *
+   * @param {string} name - The assistant name to search for and delete.
+   * @returns {Promise<boolean>} true if deleted, false if not found.
+   */
+  async deleteAssistantByName(name) {
+    const response = await this.listAssistants();
+    const assistants = response?.data?.data || response?.data || [];
+    const match = assistants.find((a) => a.name === name);
+    if (!match) {
+      console.log(`deleteAssistantByName: assistant "${name}" not found — skipping`);
+      return false;
+    }
+    await this.deleteAssistant(match.id);
+    console.log(`deleteAssistantByName: deleted assistant "${name}" (${match.id})`);
+    return true;
+  }
+
   // Upload an avatar for an assistant
   async uploadAvatar(assistantId, file, metadata) {
     const formData = new FormData();

@@ -54,6 +54,16 @@ export class ChatWindow {
         '#cnx-chat-message-view a[download], #cnx-chat-message-view a[href*="sandbox"], p.mb-2.whitespace-pre-wrap > a[target="_blank"]'
       )
       .first();
+    // Feedback UI (IXHS-7515)
+    this.messageFeedback = page.getByTestId("message-feedback");
+    this.feedbackThumbsUp = page.getByTestId("feedback-thumbs-up");
+    this.feedbackThumbsDown = page.getByTestId("feedback-thumbs-down");
+    this.feedbackPanel = page.getByTestId("feedback-panel");
+    this.feedbackChips = page.getByTestId("feedback-chips");
+    this.feedbackComment = page.getByTestId("feedback-comment");
+    this.feedbackSubmit = page.getByTestId("feedback-submit");
+    this.feedbackCancel = page.getByTestId("feedback-cancel");
+
     this.header.setPage(this.page);
     this.prompt.setPage(this.page);
     this.leftMenu.setPage(this.page);
@@ -594,5 +604,107 @@ export class ChatWindow {
     await download.saveAs(savePath);
     console.log(`Downloaded file saved to: ${savePath}`);
     return savePath;
+  }
+
+  // ─── Feedback UI (IXHS-7515) ──────────────────────────────────────────────
+
+  /**
+   * Hovers over the last AI message container to trigger group-hover CSS,
+   * making the feedback thumb buttons visible.
+   * @returns {Promise<void>}
+   */
+  async hoverLastAIMessage() {
+    await this.aiMessages.last().hover();
+  }
+
+  /**
+   * Checks whether the ENABLE_USER_FEEDBACK feature is active in the current
+   * environment by probing for the presence of a feedback container in the DOM.
+   * Call this only after at least one AI message has been rendered.
+   * @param {number} [timeout=5000]
+   * @returns {Promise<boolean>}
+   */
+  async isFeedbackFeatureEnabled(timeout = 5000) {
+    return await this.messageFeedback
+      .first()
+      .waitFor({ state: "attached", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Hovers the last AI message and clicks the thumbs-up button.
+   * Uses force:true to bypass CSS opacity-0 at desktop breakpoints.
+   * @returns {Promise<void>}
+   */
+  async clickThumbsUp() {
+    await this.hoverLastAIMessage();
+    await this.feedbackThumbsUp.last().click({ force: true });
+  }
+
+  /**
+   * Hovers the last AI message and clicks the thumbs-down button.
+   * Uses force:true to bypass CSS opacity-0 at desktop breakpoints.
+   * @returns {Promise<void>}
+   */
+  async clickThumbsDown() {
+    await this.hoverLastAIMessage();
+    await this.feedbackThumbsDown.last().click({ force: true });
+  }
+
+  /**
+   * Returns true when the feedback panel on the last AI message is open.
+   * Checks the aria-hidden attribute (false = open, true = closed).
+   * @returns {Promise<boolean>}
+   */
+  async isFeedbackPanelOpen() {
+    const ariaHidden = await this.feedbackPanel.last().getAttribute("aria-hidden");
+    return ariaHidden === "false";
+  }
+
+  /**
+   * Counts the number of reason chip buttons currently rendered in the DOM.
+   * Each chip has a data-testid prefixed with "feedback-chip-".
+   * @returns {Promise<number>}
+   */
+  async getFeedbackChipCount() {
+    return await this.page.locator("[data-testid^='feedback-chip-']").count();
+  }
+
+  /**
+   * Clicks a specific reason chip by its category value.
+   * @param {string} chipValue - One of: incorrect, not_relevant, outdated, not_enough_detail, other
+   * @returns {Promise<void>}
+   */
+  async clickFeedbackChip(chipValue) {
+    await this.page.getByTestId(`feedback-chip-${chipValue}`).click({ force: true });
+  }
+
+  /**
+   * Clicks the Submit button on the feedback panel.
+   * @returns {Promise<void>}
+   */
+  async submitFeedback() {
+    await this.feedbackSubmit.last().click();
+  }
+
+  /**
+   * Returns true if the thumbs-up button on the last AI message is in the
+   * active (highlighted) state, indicated by the text-green-600 CSS class.
+   * @returns {Promise<boolean>}
+   */
+  async isFeedbackThumbsUpActive() {
+    const classes = await this.feedbackThumbsUp.last().getAttribute("class");
+    return (classes ?? "").includes("text-green-600");
+  }
+
+  /**
+   * Returns true if the thumbs-down button on the last AI message is in the
+   * active (highlighted) state, indicated by the text-red-600 CSS class.
+   * @returns {Promise<boolean>}
+   */
+  async isFeedbackThumbsDownActive() {
+    const classes = await this.feedbackThumbsDown.last().getAttribute("class");
+    return (classes ?? "").includes("text-red-600");
   }
 }
