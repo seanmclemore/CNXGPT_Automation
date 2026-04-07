@@ -464,6 +464,19 @@ export class RightSideMenu {
 
     return true;
   }
+
+  /**
+   * Checks whether the PII redaction reason input is visible.
+   * @param {number} timeout - Max time to wait for visibility (ms)
+   * @returns {Promise<boolean>} True if the reason input is visible
+   */
+  async isPiiReasonInputVisible(timeout = 2000) {
+    return await this.piiRedactionReasonInput
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
   /**
    * Checks if the confirmation banner is displayed for the creation of a new assistant.
    *
