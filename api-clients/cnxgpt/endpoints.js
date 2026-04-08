@@ -10,6 +10,7 @@ const BASE_ACCESS_LEVEL_PATH = "/api/userAccess";
 const BASE_LIBRARY_PATH = "/assistant-library";
 const BASE_MODELS_PATH = "/api/models";
 const BASE_ENDPOINTS_PATH = "/api/endpoints";
+const BASE_FEEDBACK_PATH = "/api/feedback";
 const BASE_MEMORY_PATH = "/api/memory";
 
 export const Endpoints = {
@@ -146,6 +147,34 @@ export const Endpoints = {
      * @returns {string} Endpoint URL
      */
     delete: (id) => `${BASE_MODELS_PATH}/${id}`,
+  },
+
+  feedback: {
+    /**
+     * Create a new feedback record
+     */
+    create: BASE_FEEDBACK_PATH,
+
+    /**
+     * Update an existing feedback record by ID
+     * @param {string} id - Feedback ID
+     * @returns {string} Endpoint URL
+     */
+    update: (id) => `${BASE_FEEDBACK_PATH}/${id}`,
+
+    /**
+     * Retrieve feedback for a specific message
+     * @param {string} messageId - Message ID
+     * @returns {string} Endpoint URL
+     */
+    getByMessageId: (messageId) => `${BASE_FEEDBACK_PATH}/${messageId}`,
+
+    /**
+     * Delete a feedback record by ID
+     * @param {string} id - Feedback ID
+     * @returns {string} Endpoint URL
+     */
+    delete: (id) => `${BASE_FEEDBACK_PATH}/${id}`,
   },
 
   endpoints: {

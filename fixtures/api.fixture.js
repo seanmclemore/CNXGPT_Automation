@@ -13,6 +13,7 @@ import { Assertions } from "../utils/assertions";
 import { UserClient } from "../api-clients/cnxgpt/user.client";
 import { AssistantLibraryClient } from "../api-clients/cnxgpt/assistantLibrary.client";
 import { ModelsClient } from "../api-clients/cnxgpt/models.client.js";
+import { FeedbackClient } from "../api-clients/cnxgpt/feedback.client";
 import { MemoryClient } from "../api-clients/cnxgpt/memory.client.js";
 dotenv.config();
 export const test = base.extend({
@@ -99,6 +100,10 @@ export const test = base.extend({
   },
   modelsClient: async ({ apiContext }, use) => {
     const client = new ModelsClient(apiContext);
+    await use(client);
+  },
+  feedbackClient: async ({ apiContext }, use) => {
+    const client = new FeedbackClient(apiContext);
     await use(client);
   },
   memoryClient: async ({ apiContext }, use) => {
