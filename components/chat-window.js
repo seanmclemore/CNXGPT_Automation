@@ -71,6 +71,17 @@ export class ChatWindow {
   }
 
   /**
+   * Returns the user-message-content element inside the nth user message container.
+   * Used by regression tests for IXHS-8430 to verify the user message identity
+   * (icon and name) is preserved after a response is received.
+   * @param {number} [index=0] - Zero-based index of the user message container.
+   * @returns {import('@playwright/test').Locator}
+   */
+  getUserMessageContent(index = 0) {
+    return this.userMessages.nth(index).getByTestId("user-message-content");
+  }
+
+  /**
    * Asynchronously retrieves and verifies website content based on a specified URL,
    * title, and text by interacting with a chat assistant interface.
    *
