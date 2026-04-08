@@ -333,6 +333,7 @@ export class RightSideMenu {
       piiRedactionEnabled = true,
       piiRedactionOffReason = "Automation test - PII redaction disabled for validation",
       allowModelSwitching = false,
+      model = null,
     } = options;
 
     await this.fillNewAssistantForm(name, description, instructions);
@@ -341,6 +342,10 @@ export class RightSideMenu {
 
     if (teamName) {
       await this.selectTeam(teamName);
+    }
+
+    if (model) {
+      await this.selectModelInEditor(model);
     }
 
     // Must happen before clicking Create
@@ -1252,5 +1257,37 @@ export class RightSideMenu {
    */
   async isSidePanelOpen() {
     return await this.assistantPanelForm.isVisible().catch(() => false);
+  }
+
+  /**
+   * Checks whether the model selector dropdown is visible in the assistant builder form.
+   * Use this to guard tests that depend on USE_DB_MODEL_CONFIG being enabled.
+   * @param {number} [timeout=5000]
+   * @returns {Promise<boolean>}
+   */
+  async isModelSelectorVisible(timeout = 5000) {
+    return await this.modelSelectDropdown
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Selects a specific model from the editor model dropdown by its display label.
+   * @param {string} modelLabel - The display name of the model to select (e.g. "GPT-4.1")
+   * @returns {Promise<void>}
+   */
+  async selectModelInEditor(modelLabel) {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const option = this.modelSelectDropdown.locator('ul[role="listbox"] li').filter({ hasText: modelLabel }).first();
+    await option.waitFor({ state: "visible", timeout: 5000 });
+    await option.click();
+
+    // Confirm dropdown closed and selection updated
+    await btn.waitFor({ state: "visible" });
   }
 }

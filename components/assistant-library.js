@@ -440,4 +440,17 @@ export class AssistantLibrary {
       console.log("Assistant builder section is already open.");
     }
   }
+
+  /**
+   * Navigates to the library, clicks Create Assistant, and expands the builder panel.
+   * Consolidates the 4-line setup sequence that appears at the start of every
+   * assistant-creation test.
+   * @returns {Promise<void>}
+   */
+  async openAssistantBuilder() {
+    await this.navigateToLibrary();
+    await this.createBtn.waitFor({ state: "visible" });
+    await this.createBtn.click();
+    await this.expandAssistantBuilderIfCollapsed();
+  }
 }
