@@ -38,6 +38,61 @@ export class LeftSideMenu {
     this.pinnedSection = page.getByTestId("pinned-assistants");
     this.noPinnedMsg = page.getByText("No pinned assistants");
     this.newConversationBtn = page.getByTestId("new-conversation-button");
+    // Left nav toggle button (collapses/expands the sidebar)
+    this.navToggleButton = page.getByTestId("left-nav-toggle-button");
+    // ixHello Customer link inside the user profile menu.
+    // Note: NavLinks.tsx passes data-testid (kebab) instead of dataTestId (camelCase) to NavLink,
+    // so the rendered element has no data-testid. Using role+name selector as workaround.
+    this.ixHelloCustomerMenuLink = page.getByRole("link", { name: "ixHello Customer" });
+  }
+
+  /**
+   * Clicks the left nav toggle button to minimize (collapse) the sidebar.
+   * After minimizing, the home button and new conversation button move to the top header.
+   */
+  async minimizeNav() {
+    await this.navToggleButton.waitFor({ state: "visible" });
+    await this.navToggleButton.click();
+    console.log("Clicked nav toggle to minimize left navigation");
+  }
+
+  /**
+   * Opens the user profile menu at the bottom of the left sidebar.
+   * Waits for the menu items to be visible before returning.
+   */
+  async openUserProfileMenu() {
+    await this.profile.waitFor({ state: "visible" });
+    await this.profile.click();
+    await this.ixHelloCustomerMenuLink.waitFor({ state: "visible", timeout: 5000 });
+    console.log("User profile menu opened");
+  }
+
+  /**
+   * Checks if the ixHello Customer link is visible in the user profile menu.
+   * Returns false when ixHelloCustomerURL is not configured in startup config.
+   * @returns {Promise<boolean>}
+   */
+  async isIxHelloCustomerLinkVisible() {
+    await this.profile.waitFor({ state: "visible" });
+    await this.profile.click();
+    return await this.ixHelloCustomerMenuLink
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Opens the user profile menu, clicks the ixHello Customer link, and returns the new tab that opens.
+   * Encapsulates the context event capture so tests do not reach into `page.context()` directly.
+   * @returns {Promise<import('@playwright/test').Page>} The new page that opened in the new tab.
+   */
+  async openIxHelloCustomerLinkAndGetNewPage() {
+    await this.openUserProfileMenu();
+    const pagePromise = this.page.context().waitForEvent("page");
+    await this.ixHelloCustomerMenuLink.click();
+    const newPage = await pagePromise;
+    await newPage.waitForLoadState("load");
+    return newPage;
   }
 
   /**

@@ -29,6 +29,9 @@ export class Header {
     this.exportBtn = page.getByRole("button", { name: "Export" });
     this.createAssistantBtn = page.getByRole("button", { name: "Create Assistant", exact: true });
     this.tokenIndicator = page.getByTestId("token-indicator");
+    // Buttons that move into the header when the left nav is minimized (navVisible=false)
+    this.homeButton = page.getByTestId("header").getByTestId("home-button");
+    this.newConversationButton = page.getByTestId("header").getByTestId("new-conversation-button");
     // Chat model dropdown (IXHS-7637 — runtime model switching)
     this.chatModelDropdown = page.getByTestId("chat-model-dropdown");
     this.chatModelDropdownButton = page.getByTestId("chat-model-dropdown").getByTestId("select-dropdown-button");
