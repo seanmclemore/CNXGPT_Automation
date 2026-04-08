@@ -1185,7 +1185,7 @@ export class RightSideMenu {
    */
   async _configureAllowModelSwitching(enabled) {
     const toggle = this.page.getByTestId("allow-model-switching-toggle");
-    await toggle.scrollIntoViewIfNeeded();
+    await toggle.scrollIntoViewIfNeeded({ timeout: 15000 });
     await toggle.waitFor({ state: "visible" });
 
     const ariaChecked = await toggle.getAttribute("aria-checked");

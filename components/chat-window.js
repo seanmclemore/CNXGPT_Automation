@@ -222,6 +222,8 @@ export class ChatWindow {
     const finalLocator = this.page.locator("#cnx-chat-message-multimessage-area .final-completion");
     const copyBtn = this.page.locator("button[title='Copy to clipboard']").nth(1);
     const loading = this.loadingIcon;
+    const stopBtn = this.page.locator('[aria-label="Stop generating"]');
+    let streamingStarted = false;
 
     while (Date.now() - start < timeout) {
       try {
@@ -243,12 +245,24 @@ export class ChatWindow {
       }
 
       try {
+        const stopVisible = await stopBtn.isVisible().catch(() => false);
+        if (stopVisible) {
+          streamingStarted = true;
+        }
+
         const loadingVisible = await loading.isVisible().catch(() => false);
         if (!loadingVisible) {
           // If there's no loading spinner and at least one normal message exists, consider it done
           const normalMsg = this.page.locator(".text-message .markdown .markdown").first();
           if ((await normalMsg.count()) > 0 && (await normalMsg.isVisible().catch(() => false))) {
             console.log("No loading spinner and a normal message is visible — conversation likely finished.");
+            return true;
+          }
+
+          // Streaming started (stop button was visible) and now it's gone — response is complete.
+          // This handles Code Interpreter and other responses that don't use .text-message .markdown .markdown.
+          if (streamingStarted && !stopVisible) {
+            console.log("Streaming ended (stop button appeared then disappeared) — conversation complete.");
             return true;
           }
         }
@@ -304,7 +318,28 @@ export class ChatWindow {
     } catch (e) {
       console.warn("Optional UI elements missing:", e.message);
     }
-    await normalMessageLocator.first().waitFor({ state: "visible", timeout: 90000 });
+
+    const hasNormalMessages = await normalMessageLocator
+      .first()
+      .waitFor({ state: "visible", timeout: 90000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (!hasNormalMessages) {
+      // Fallback for Code Interpreter and other response types that don't use
+      // the .text-message .markdown .markdown structure.
+      console.warn("Standard markdown locator not found; falling back to assistant-message-content");
+      const lastContent = this.aiMessageContent.last();
+      await lastContent.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+      // Ensure streaming has fully completed before reading the text
+      await this.page
+        .locator('[aria-label="Stop generating"]')
+        .waitFor({ state: "detached", timeout: 30000 })
+        .catch(() => {});
+      const text = await lastContent.evaluate((el) => el.innerText.trim()).catch(() => "");
+      console.log("✓ Fallback AI Response (assistant-message-content):", text);
+      return text;
+    }
 
     const count = await normalMessageLocator.count();
     console.log("AI message count:", count);
