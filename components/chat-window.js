@@ -273,6 +273,18 @@ export class ChatWindow {
     }
   }
 
+  /**
+   * Waits until the Nth "Read aloud" button is visible, indicating the Nth AI response
+   * has finished streaming. Call with the current read-aloud count before sending a
+   * subsequent message to reliably gate on the new response completing.
+   * @param {number} n - Zero-based index of the expected "Read aloud" button.
+   * @param {number} [timeout=60000] - Maximum wait time in ms.
+   * @returns {Promise<void>}
+   */
+  async waitForNthResponseComplete(n, timeout = 60000) {
+    await this.readAloud.nth(n).waitFor({ state: "visible", timeout });
+  }
+
   async _collectNormalAIResponses() {
     const normalMessageLocator = this.page.locator(".text-message .markdown .markdown");
     try {
