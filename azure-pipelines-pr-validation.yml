@@ -53,9 +53,9 @@ jobs:
 
           TEST_FILES=()
           for file in $CHANGED_FILES; do
-            if [[ $file == *".test.js" ]]; then
+            if [[ $file == *".test.js" ]] && [[ -f "$file" ]]; then
               echo "Found changed test file: $file"
-              TEST_FILES+=("$file")  
+              TEST_FILES+=("$file")
             fi
           done
 
@@ -64,7 +64,7 @@ jobs:
           if [ ${#TEST_FILES[@]} -gt 0 ]; then
             export CI=true
             export MONGO_URI=""
-            export CNXCHAT_URL=$(GPO_BASE_URL)
+            export CNXCHAT_URL=$(CNXCHAT_URL)
             export email=$(CHAT_EMAIL)
             export password=$(CHAT_PASSWORD)
             npx playwright test "${TEST_FILES[@]}" --project="chrome" --timeout=1200000

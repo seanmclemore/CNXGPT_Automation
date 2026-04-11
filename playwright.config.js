@@ -37,6 +37,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     headless: !!process.env.CI,
+    acceptDownloads: true,
   },
   fullyParallel: true,
   testDir: "tests/",

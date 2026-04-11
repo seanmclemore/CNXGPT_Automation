@@ -231,7 +231,7 @@ function normalize(value) {
 module.exports = {
   getAllRowsFromUI,
   compareTableWithExcel,
-  DownloadUtils: { save: saveDownload, ensureDir, clearDir },
+  DownloadUtils: { save: saveDownload, ensureDir, clearDir, path: (filename) => path.join(DOWNLOAD_DIR, filename) },
   ExcelUtils: { read: readExcel, transformRows },
   SUPER_ADMIN_CELL_MAP,
   ORG_ADMIN_CELL_MAP,

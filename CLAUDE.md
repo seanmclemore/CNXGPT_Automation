@@ -1,1 +1,0 @@
-../cnxgpt-ai-config/agents.md

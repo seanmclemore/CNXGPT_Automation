@@ -571,14 +571,11 @@ export class ChatWindow {
   /**
    * Shares feedback on a chat response
    * @param {boolean} isGoodFeedback - true for good response, false for poor response
-   */
-  /**
-   * Shares feedback on a chat response
-   * @param {boolean} isGoodFeedback - true for good response, false for poor response
    * @param {string} feedbackMessage - message to enter into the textarea
+   * @param {string[]} [reasonCodes] - reason codes to select for negative feedback (e.g. ["incorrect", "not_relevant"])
    * @returns {boolean} - true if confirmation icon appears, false otherwise
    */
-  async shareFeedback(isGoodFeedback, feedbackMessage = "Automated feedback") {
+  async shareFeedback(isGoodFeedback, feedbackMessage = "Automated feedback", reasonCodes = []) {
     if (isGoodFeedback) {
       await this.goodResponseThumbsUp.waitFor({ state: "visible", timeout: 10000 });
       await this.goodResponseThumbsUp.click();
@@ -587,15 +584,23 @@ export class ChatWindow {
       await this.poorResponseThumbsDown.click();
     }
 
+    // Select reason codes for negative feedback (chips are only shown for bad rating)
+    if (!isGoodFeedback && reasonCodes.length > 0) {
+      for (const code of reasonCodes) {
+        const reasonChip = this.page.locator(`[data-testid="feedback-chip-${code}"], [data-reason="${code}"]`);
+        await reasonChip.first().waitFor({ state: "visible", timeout: 5000 });
+        await reasonChip.first().click({ force: true });
+        console.log(`Selected reason code: ${code}`);
+      }
+    }
+
     // Wait for feedback textarea
-    const feedbackTextarea = this.page.locator('textarea[placeholder="Tell us more about your experience..."]');
-    await feedbackTextarea.waitFor({ state: "visible", timeout: 10000 });
-    await feedbackTextarea.fill(feedbackMessage);
+    await this.feedbackComment.last().waitFor({ state: "visible", timeout: 10000 });
+    await this.feedbackComment.last().fill(feedbackMessage);
 
     // Submit feedback
-    const submitBtn = this.page.getByRole("button", { name: "Submit Feedback" });
-    await submitBtn.waitFor({ state: "visible", timeout: 5000 });
-    await submitBtn.click();
+    await this.feedbackSubmit.last().waitFor({ state: "visible", timeout: 10000 });
+    await this.feedbackSubmit.last().click();
 
     // Confirmation check
     if (isGoodFeedback) {
@@ -607,6 +612,43 @@ export class ChatWindow {
       await redThumbIcon.waitFor({ state: "visible", timeout: 15000 });
       return await redThumbIcon.isVisible();
     }
+  }
+
+  /**
+   * Checks whether feedback buttons (thumbs up/down) are visible on the page.
+   * @param {number} [timeout=5000] - Maximum time to wait in milliseconds
+   * @returns {Promise<boolean>} True if feedback buttons are visible
+   */
+  async isFeedbackUIVisible(timeout = 5000) {
+    try {
+      await this.goodResponseThumbsUp.first().waitFor({ state: "visible", timeout });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Checks whether the feedback confirmation icon (green or red thumb) is visible,
+   * indicating that feedback was previously submitted.
+   * @returns {Promise<{hasPositive: boolean, hasNegative: boolean}>}
+   */
+  async getFeedbackState() {
+    const greenThumb = this.page.locator(
+      "svg.text-green-600, button[title='Good response'].text-green-600, [data-testid='feedback-thumbs-up'].text-green-600"
+    );
+    const redThumb = this.page.locator(
+      "svg.text-red-600, button[title='Poor response'].text-red-600, [data-testid='feedback-thumbs-down'].text-red-600"
+    );
+    const hasPositive = await greenThumb
+      .first()
+      .isVisible()
+      .catch(() => false);
+    const hasNegative = await redThumb
+      .first()
+      .isVisible()
+      .catch(() => false);
+    return { hasPositive, hasNegative };
   }
 
   /**

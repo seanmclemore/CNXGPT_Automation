@@ -395,8 +395,12 @@ FodyWeavers.xsd
 # Fetched translation files (downloaded from CNXChatGPT repo at test time)
 tests/cnx-chat/others/test-data/translations/
 
+# AI assistant config files (user-specific)
 .mcp.json
 CLAUDE.md
+CLAUDE.md.bak
 .github/copilot-instructions.md
+.github/copilot-instructions.md.bak
 .github/skills
+.github/skills.bak
 .claude
