@@ -108,12 +108,21 @@ try {
         return found;
       }, def);
 
+    // Extract environment URL from --env ENVIRONMENT=... flags
+    const environment = extraFlags.reduce((found, flag, i) => {
+      if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith("ENVIRONMENT=")) {
+        return extraFlags[i + 1].split("=").slice(1).join("=");
+      }
+      return found;
+    }, "https://qa-01-employee.ixplatform.ai");
+
     summary._meta = {
       script: scriptName,
       scenario: scenario,
       timestamp: new Date().toISOString(),
       runId: getRunId(),
       buildUrl: process.env.BUILD_URL || "Local Run",
+      environment: environment.replace(/\/+$/, ""),
     };
 
     // Inject configured VUs from stress-config when running stressTest
@@ -266,12 +275,28 @@ try {
 
     fs.writeFileSync(summaryFile, JSON.stringify(summary));
 
-    // Run AI analysis on this test result
+    // Run AI analysis and description generation on this test result
     const { PerformanceAnalyzer } = require("../../../agents/lib/ai-performance-analyzer.js");
     const apiKey = process.env.OPENAI_API_KEY;
     if (apiKey) {
       console.log("🧠 Running AI analysis...");
       const analyzer = new PerformanceAnalyzer(apiKey);
+
+      // Generate description if not already present
+      const scriptFullPath = path.resolve(process.cwd(), scriptPath);
+      if (fs.existsSync(scriptFullPath) && !summary._meta.description) {
+        try {
+          const scriptSource = fs.readFileSync(scriptFullPath, "utf-8");
+          const description = await analyzer.generateDescription(scriptName, scriptSource);
+          if (description) {
+            summary._meta.description = description;
+            console.log(`  📝 Description: ${description}`);
+          }
+        } catch (err) {
+          console.error(`  ⚠️  Description generation skipped: ${err.message}`);
+        }
+      }
+
       await analyzer
         .analyzeResult(summary)
         .then((analysis) => {

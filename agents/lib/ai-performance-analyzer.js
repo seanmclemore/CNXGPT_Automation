@@ -125,6 +125,47 @@ Thresholds: duration avg<25s ${d.avg && d.avg < 25000 ? "PASSED" : "FAILED"}, fa
       recommendation: "Review metrics manually.",
     };
   }
+
+  /**
+   * Generates a brief, plain-language description of what a K6 test does.
+   * Reads the script source and asks the AI for a 1-sentence description.
+   * @param {string} scriptName - e.g. "chat-with-assistant.pt.js"
+   * @param {string} scriptSource - the full source code of the K6 test script
+   * @returns {Promise<string>} a one-sentence description
+   */
+  async generateDescription(scriptName, scriptSource) {
+    try {
+      const response = await this.client.chat.completions.create({
+        model: this.model,
+        max_completion_tokens: 150,
+        messages: [
+          {
+            role: "system",
+            content: `You generate a single, concise, plain-language sentence describing what a K6 performance test does from the user's perspective. Examples:
+- "User sends a chat message to an AI assistant and streams the response."
+- "User fetches the list of available AI models."
+- "User retrieves their conversation history."
+
+Rules:
+- Always start with "User" as the subject.
+- One sentence only, no quotes, no period at the end.
+- Focus on what the user action is, not implementation details.
+- Respond with ONLY the description sentence, nothing else.`,
+          },
+          {
+            role: "user",
+            content: `Script name: ${scriptName}\n\nSource code:\n${scriptSource}`,
+          },
+        ],
+      });
+      const text = response.choices?.[0]?.message?.content?.trim() || "";
+      // Strip surrounding quotes if AI added them
+      return text.replace(/^["']|["']$/g, "").replace(/\.$/, "");
+    } catch (err) {
+      console.error(`  ⚠️  Description generation failed: ${err.message}`);
+      return null;
+    }
+  }
 }
 
 async function analyzeAllResults(force = false) {
@@ -156,6 +197,20 @@ async function analyzeAllResults(force = false) {
       data._meta = {};
     }
     data._meta.analysis = analysis;
+
+    // Generate description if missing
+    if (!data._meta.description && data._meta.script) {
+      const scriptPath = path.resolve(REPORTS_DIR, "..", "scripts", data._meta.script);
+      if (fs.existsSync(scriptPath)) {
+        const scriptSource = fs.readFileSync(scriptPath, "utf-8");
+        const description = await analyzer.generateDescription(data._meta.script, scriptSource);
+        if (description) {
+          data._meta.description = description;
+          console.log(`    📝 Description: ${description}`);
+        }
+      }
+    }
+
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
     analyzed++;
   }

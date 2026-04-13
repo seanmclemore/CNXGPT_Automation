@@ -278,6 +278,29 @@
       .ai-detail .ai-badge {
         margin-bottom: 8px;
       }
+      .env-banner {
+        background: #eef6ff;
+        border: 1px solid #93c5fd;
+        border-radius: 6px;
+        padding: 10px 16px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #1e40af;
+      }
+      .env-banner a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .env-banner a:hover {
+        text-decoration: underline;
+      }
+      .desc-cell {
+        font-size: 12px;
+        color: #555;
+        font-style: italic;
+        max-width: 220px;
+      }
     </style>
   </head>
   <body>
@@ -398,6 +421,7 @@
           const runLabel = firstTs !== "—" ? firstTs.replace("T", " ").slice(0, 19) : runKey;
           const scenarios = [...new Set(results.map((r) => r.scenario))].join(", ");
           const releaseVersion = results[0]?.data?._meta?.releaseVersion || "—";
+          const envUrl = results[0]?.data?._meta?.environment || "";
 
           // Summary rows
           let summaryRows = "";
@@ -425,9 +449,12 @@
               analysisCell = `<div class="ai-cell"><span class="ai-badge ${sevClass}">${(analysis.severity || "unknown").toUpperCase()}</span><span class="ai-text">${escHtml(analysis.observation || "—")}</span></div>`;
             }
 
+            const description = r.data._meta?.description || "—";
+
             summaryRows += `<tr class="${statusClass}">
             <td>${statusIcon} ${escHtml(r.name)}</td>
             <td>${escHtml(r.scenario)}</td>
+            <td class="desc-cell">${escHtml(description)}</td>
             <td>${getMetric(m, "http_req_duration", "avg")}</td>
             <td>${getMetric(m, "http_req_duration", "min")}</td>
             <td>${getMetric(m, "http_req_duration", "med")}</td>
@@ -583,10 +610,11 @@
             <span class="toggle-icon">▼</span>
           </div>
           <div class="run-body">
+            ${envUrl ? `<div class="env-banner">🌐 Environment: <a href="${escHtml(envUrl)}" target="_blank">${escHtml(envUrl)}</a></div>` : ""}
             <table class="summary-table">
               <thead>
                 <tr>
-                  <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
+                  <th>Test</th><th>Scenario</th><th>Description</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
                 </tr>
               </thead>
               <tbody>${summaryRows}</tbody>

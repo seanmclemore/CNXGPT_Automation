@@ -218,6 +218,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
       const runLabel = firstTimestamp !== "—" ? firstTimestamp.replace("T", " ").slice(0, 19) : runKey;
       const scenario = [...new Set(results.map((r) => r.scenario))].join(", ");
       const releaseVersion = results[0]?.data?._meta?.releaseVersion || "—";
+      const envUrl = results[0]?.data?._meta?.environment || "—";
 
       const summaryRows = results
         .map((r) => {
@@ -235,6 +236,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           const buildUrl = r.data._meta?.buildUrl || "Local Run";
           const sourceCell =
             buildUrl !== "Local Run" ? `<a href="${buildUrl}" target="_blank">Pipeline</a>` : "Local Run";
+          const description = r.data._meta?.description || "—";
 
           // AI Analysis column
           const analysis = r.data._meta?.analysis;
@@ -248,6 +250,7 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           <tr class="${statusClass}">
             <td>${statusIcon} ${r.name}</td>
             <td>${r.scenario}</td>
+            <td class="desc-cell">${description}</td>
             <td>${getMetric(m, "http_req_duration", "avg")}</td>
             <td>${getMetric(m, "http_req_duration", "min")}</td>
             <td>${getMetric(m, "http_req_duration", "med")}</td>
@@ -409,10 +412,11 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
           <span class="toggle-icon">▼</span>
         </div>
         <div class="run-body">
+          ${envUrl !== "—" ? `<div class="env-banner">🌐 Environment: <a href="${envUrl}" target="_blank">${envUrl}</a></div>` : ""}
           <table class="summary-table">
             <thead>
               <tr>
-                <th>Test</th><th>Scenario</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
+                <th>Test</th><th>Scenario</th><th>Description</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
               </tr>
             </thead>
             <tbody>${summaryRows}</tbody>
@@ -482,6 +486,10 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
     .ai-detail { background: #f8f7ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 14px 18px; font-size: 13px; }
     .ai-detail p { margin: 6px 0; }
     .ai-detail .ai-badge { margin-bottom: 8px; }
+    .env-banner { background: #eef6ff; border: 1px solid #93c5fd; border-radius: 6px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #1e40af; }
+    .env-banner a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .env-banner a:hover { text-decoration: underline; }
+    .desc-cell { font-size: 12px; color: #555; font-style: italic; max-width: 220px; }
   </style>
 </head>
 <body>
