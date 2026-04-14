@@ -21,6 +21,10 @@ export class AssistantLibrary {
     this.assistantCards = page.getByTestId("assistant-card");
     // No data-testid on library container — using Tailwind utility class as selector
     this.libraryContainer = page.locator(".bg-canvas-bg");
+
+    // Home screen banner — no data-testid on Banner component; using Tailwind class (same pattern as libraryContainer)
+    this.homeBanner = page.locator(".bg-cnx-banner-blue");
+    this.bannerCloseButton = page.getByRole("button", { name: "Close banner" });
   }
 
   /**
@@ -426,6 +430,36 @@ export class AssistantLibrary {
   async isCreateAssistantButtonDisabled() {
     await this.createBtn.waitFor({ state: "attached" });
     return await this.createBtn.isDisabled();
+  }
+
+  /**
+   * Checks whether the home screen banner is currently visible.
+   * Banner only renders if `config.banner.text` is set AND `hasSeenBanner` is not in localStorage.
+   * @returns {Promise<boolean>}
+   */
+  async isBannerVisible() {
+    return await this.homeBanner
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Returns the first anchor link inside the banner (rendered via ReactMarkdown).
+   * @returns {import('@playwright/test').Locator}
+   */
+  getBannerLink() {
+    return this.homeBanner.locator("a").first();
+  }
+
+  /**
+   * Removes the `hasSeenBanner` flag from localStorage so the banner re-appears on next load.
+   * Must be called before a page reload to ensure banner is visible in tests.
+   * @returns {Promise<void>}
+   */
+  async clearBannerSeenFlag() {
+    await this.page.evaluate(() => localStorage.removeItem("hasSeenBanner"));
+    console.log("Cleared hasSeenBanner localStorage flag");
   }
 
   async expandAssistantBuilderIfCollapsed() {

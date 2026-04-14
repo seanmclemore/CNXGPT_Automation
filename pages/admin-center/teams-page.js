@@ -29,6 +29,9 @@ export class AdminCenterTeamPage {
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
 
+    // Unassigned users section
+    this.viewUnassignedBtn = page.getByTestId("view-unassigned-users-button");
+
     // Pagination selectors for this page
     this.paginationSelectors = {
       nextButton: (page) => page.getByTestId("next-button-team-selection-pagination"),
@@ -438,6 +441,118 @@ export class AdminCenterTeamPage {
       this.pagination = new PaginationComponent(this.page, this.paginationSelectors);
     }
     await this.pagination.changeItemsPerPage(count);
+  }
+
+  // ========= Unassigned Users Methods =========
+
+  /**
+   * Clicks the "View Unassigned Users" button to switch to the unassigned users view.
+   * @returns {Promise<void>}
+   */
+  async clickViewUnassigned() {
+    await this.viewUnassignedBtn.waitFor({ state: "visible" });
+    await this.viewUnassignedBtn.click();
+    console.log("Clicked View Unassigned Users button");
+  }
+
+  /**
+   * Returns whether the unassigned users grid has at least one user entry visible.
+   * @returns {Promise<boolean>}
+   */
+  async isUnassignedGridVisible() {
+    return await this.page
+      .locator('[data-testid^="unassigned-username-link-"]')
+      .first()
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Returns the count of unassigned users listed in the grid.
+   * @returns {Promise<number>}
+   */
+  async getUnassignedUserCount() {
+    const links = this.page.locator('[data-testid^="unassigned-username-link-"]');
+    return await links.count();
+  }
+
+  /**
+   * Clicks on an unassigned user by zero-based index to open the "Add User to Teams" modal.
+   * @param {number} index
+   */
+  async clickUnassignedUserByIndex(index) {
+    const link = this.page.getByTestId(`unassigned-username-link-${index}`);
+    await link.waitFor({ state: "visible" });
+    await link.click();
+    console.log(`Clicked unassigned user at index ${index}`);
+  }
+
+  /**
+   * Checks whether a specific email address appears in the unassigned users grid.
+   * Returns false if the grid is empty or the email is not listed.
+   * @param {string} email
+   * @returns {Promise<boolean>}
+   */
+  async isUserEmailInUnassignedList(email) {
+    const gridVisible = await this.isUnassignedGridVisible();
+    if (!gridVisible) {
+      console.log("isUserEmailInUnassignedList(): unassigned grid is empty");
+      return false;
+    }
+    const emailLink = this.page.locator('[data-testid^="unassigned-email-link-"]').filter({ hasText: email });
+    return await emailLink
+      .waitFor({ state: "visible", timeout: 3000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Creates a new team via the "Add Team" modal.
+   * Clicks the "Add Team" button, fills the team name, submits the form,
+   * and waits for the success toast to confirm creation.
+   *
+   * @param {string} teamName - The name for the new team.
+   * @returns {Promise<void>}
+   */
+  async createTeam(teamName) {
+    const addTeamBtn = this.page.getByTestId("add-team-button");
+    await addTeamBtn.waitFor({ state: "visible" });
+    await addTeamBtn.click();
+
+    const nameInput = this.page.getByTestId("team-name-textbox");
+    await nameInput.waitFor({ state: "visible" });
+    await nameInput.fill(teamName);
+    // Blazor's @bind-Value syncs model.TeamName on the change event (blur), not input.
+    // Press Tab to trigger blur so the model is populated before clicking submit.
+    await nameInput.press("Tab");
+
+    const submitBtn = this.page.getByTestId("modal-submit-button");
+    await submitBtn.waitFor({ state: "visible" });
+    await submitBtn.click();
+
+    await validateToastAlertMessage(this.page, `Team ${teamName} created.`);
+    console.log(`Team "${teamName}" created successfully`);
+  }
+
+  /**
+   * Deletes the currently selected (open) team by clicking "Delete Team" and confirming.
+   * Must be called when the team member view is already open for the target team.
+   * Waits for the deletion toast to confirm the operation completed.
+   *
+   * @returns {Promise<void>}
+   */
+  async deleteSelectedTeam() {
+    const deleteBtn = this.page.getByTestId("delete-team-button");
+    await deleteBtn.waitFor({ state: "visible", timeout: 10000 });
+    await deleteBtn.click();
+
+    // ModalConfirmation uses data-test-id (missing trailing 'd') — must use locator(), not getByTestId()
+    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
+    await confirmBtn.waitFor({ state: "visible", timeout: 5000 });
+    await confirmBtn.click();
+
+    console.log("Team deletion confirmed");
   }
 
   /**
