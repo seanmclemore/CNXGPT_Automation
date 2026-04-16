@@ -28,7 +28,7 @@ export class AdminCenterLoginPage {
     return urlToUse;
   }
 
-  async navigateToAdminLogin() {
+  async navigateToAdminLogin(orgName = "testOrg") {
     const urlToUse = await this.goToAdminCenter();
     const email = process.env.email || "";
 
@@ -47,7 +47,7 @@ export class AdminCenterLoginPage {
     // If environment uses session and no 2FA needed, login without 2FA
     if (!profile.usesSession) {
       console.log(`Logging in without 2FA for environment: ${profile.name}`);
-      await loginWithout2fa(this.page, email, process.env.password);
+      await loginWithout2fa(this.page, email, process.env.password, orgName);
     } else {
       console.log(`2FA or session handling required for environment: ${profile.name}`);
       // Implement other login flows or 2FA handling here if needed

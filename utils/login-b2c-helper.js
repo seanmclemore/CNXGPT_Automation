@@ -7,7 +7,7 @@
  * @param {string} password - The user's password.
  * @returns {Promise<void>} - A promise that resolves once the login process is complete.
  */
-export async function loginWithout2fa(page, email, password) {
+export async function loginWithout2fa(page, email, password, orgName = "testOrg") {
   console.log("Validate credentials before proceeding");
   if (!email || !password) {
     throw new Error("Email or password is not defined in the environment variables.");
@@ -43,11 +43,11 @@ export async function loginWithout2fa(page, email, password) {
       await page.locator("#next").click();
     }
 
-    // Select organization — wait for the "testOrg" option to appear after B2C redirect
-    const testOrgOption = page.getByText("testOrg", { exact: true });
+    // Select organization — wait for the org option to appear after B2C redirect
+    const testOrgOption = page.getByText(orgName, { exact: true });
     try {
       await testOrgOption.waitFor({ state: "visible", timeout: 30000 });
-      console.log("Organization selection page detected, selecting testOrg...");
+      console.log(`Organization selection page detected, selecting ${orgName}...`);
       await testOrgOption.click();
       await page.getByRole("button", { name: "Next" }).click();
       console.log("Organization selected and confirmed.");
