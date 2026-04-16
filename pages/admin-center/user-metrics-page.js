@@ -7,10 +7,12 @@ export class UserMetricsPage {
     this.page = page;
 
     // Header area
-    this.usersSummaryHeader = page.getByText("Users Summary").first();
+    // TODO: request data-testid="user-metrics-header" from FE to replace text-based selector
+    this.usersSummaryHeader = page.getByRole("heading", { name: /users summary/i });
 
     // Go Back navigation button
-    this.goBackLink = page.getByRole("button", { name: "Go Back" });
+    // TODO: request data-testid="go-back-button" from FE to replace text-based selector
+    this.goBackLink = page.getByRole("button", { name: /go back/i });
 
     // Search input — the textbox inside the article
     this.searchInput = page.getByRole("textbox").first();
@@ -65,7 +67,7 @@ export class UserMetricsPage {
     await this.searchInput.fill(searchText);
     await this.searchInput.press("Enter");
     console.log(`Searched for user: ${searchText}`);
-    await this.page.waitForLoadState("networkidle");
+    await this.userListRows.first().waitFor({ state: "visible" });
   }
 
   /**
@@ -74,7 +76,7 @@ export class UserMetricsPage {
   async clearSearch() {
     await this.searchInput.fill("");
     await this.searchInput.press("Enter");
-    await this.page.waitForLoadState("networkidle");
+    await this.userListRows.first().waitFor({ state: "visible" });
   }
 
   /**
@@ -117,27 +119,6 @@ export class UserMetricsPage {
     await row.waitFor({ state: "visible" });
     await row.click();
     console.log(`Clicked user row at index ${index}`);
-    // Wait for highlight state to settle via DOM polling instead of a fixed sleep
-    const handle = await row.elementHandle();
-    await this.page
-      .waitForFunction(
-        (el) => {
-          const targets = [el, ...el.querySelectorAll("*")];
-          for (const t of targets) {
-            if (/active|selected|highlight/i.test(t.className || "")) {
-              return true;
-            }
-            const bg = getComputedStyle(t).backgroundColor;
-            if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" && bg !== "rgb(255, 255, 255)") {
-              return true;
-            }
-          }
-          return false;
-        },
-        handle,
-        { timeout: 5000 }
-      )
-      .catch(() => {});
     return await this._isRowHighlighted(row);
   }
 
@@ -149,19 +130,19 @@ export class UserMetricsPage {
    */
   async _isRowHighlighted(row) {
     const result = await row.evaluate((el) => {
-      // Check the element itself and all descendants for highlight styling
+      // Prefer aria-selected (accessibility-correct)
+      if (el.getAttribute("aria-selected") === "true") {
+        return { highlighted: true, reason: "aria-selected=true" };
+      }
+      // Fall back to class-name inspection on the row and its descendants
       const targets = [el, ...el.querySelectorAll("*")];
       for (const target of targets) {
-        const style = getComputedStyle(target);
-        const bg = style.backgroundColor;
         const cls = target.className || "";
         if (/active|selected|highlight/i.test(cls)) {
           return { highlighted: true, reason: `class: ${cls}` };
         }
-        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent" && bg !== "rgb(255, 255, 255)") {
-          return { highlighted: true, reason: `background: ${bg} on <${target.tagName}> class="${cls}"` };
-        }
       }
+      // TODO: if neither works, request a data-testid or aria-selected from the FE team
       return { highlighted: false, reason: "no highlight found" };
     });
     console.log(`Row highlight check: ${result.reason}`);

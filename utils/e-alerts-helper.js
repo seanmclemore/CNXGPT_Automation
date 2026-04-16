@@ -55,29 +55,61 @@ export async function validateToastAlertMessage(page, expectedMessage) {
 }
 
 export async function waitForSuccessToastAndClose(page, expectedText = "Members") {
-  // Bind the toast dynamically
   console.log("Waiting for success message");
   const toast = page.locator(".toast-body");
+  const alertMessage = page.locator("role=alert");
   const toastCloseButton = page.locator('button[data-bs-dismiss="toast"]');
 
-  // 1. Wait for the toast to appear
-  await toast.waitFor({ state: "visible", timeout: 5000 });
-
-  // 2. Optional: verify text
-  const toastText = await toast.textContent();
-  if (!toastText.includes(expectedText)) {
-    throw new Error(`Unexpected toast message: ${toastText}`);
+  // 1. Wait for a toast or alert to appear (10s budget)
+  const toastOrAlert = toast.or(alertMessage);
+  try {
+    await toastOrAlert.waitFor({ state: "visible", timeout: 10000 });
+  } catch {
+    // Capture page title for minimal diagnostics (fast, no risk of hanging)
+    const title = await page.title().catch(() => "unknown");
+    const url = page.url();
+    const msg = `No toast or alert appeared within 10s. Expected success toast containing "${expectedText}". Page: ${url} (${title})`;
+    console.error(`❌ ${msg}`);
+    throw new Error(msg);
   }
 
-  console.log(`✅ Toast displayed: "${toastText.trim()}"`);
+  // 2. Check if a role=alert appeared instead of a toast
+  const alertVisible = await alertMessage.isVisible().catch(() => false);
+  const toastVisible = await toast.isVisible().catch(() => false);
 
-  // 3. Close it
-  await toastCloseButton.waitFor({ state: "visible" });
-  await toastCloseButton.click();
+  if (alertVisible && !toastVisible) {
+    const alertText = await alertMessage.textContent({ timeout: 3000 }).catch(() => "");
+    const msg = `Alert message appeared instead of success toast: "${alertText.trim()}"`;
+    console.error(`❌ ${msg}`);
+    throw new Error(msg);
+  }
 
-  // 4. Ensure it's gone
-  await toast.waitFor({ state: "hidden", timeout: 5000 });
-  console.log("Toast closed successfully");
+  // 3. Read the toast text
+  const toastText = await toast.textContent({ timeout: 3000 });
+  const trimmedText = toastText.trim();
+
+  // 4. Verify text is not an error message
+  const errorIndicators = ["could not", "failed", "error", "unable to", "try again"];
+  const isError = errorIndicators.some((indicator) => trimmedText.toLowerCase().includes(indicator));
+  if (isError) {
+    console.error(`❌ Toast indicates an error: "${trimmedText}"`);
+    throw new Error(`Toast indicates an error: "${trimmedText}"`);
+  }
+
+  if (!trimmedText.includes(expectedText)) {
+    console.error(`❌ Unexpected toast message: "${trimmedText}". Expected: "${expectedText}"`);
+    throw new Error(`Unexpected toast message: "${trimmedText}". Expected it to contain: "${expectedText}"`);
+  }
+
+  console.log(`✅ Toast displayed: "${trimmedText}"`);
+
+  // 5. Close it
+  const closeVisible = await toastCloseButton.isVisible({ timeout: 3000 }).catch(() => false);
+  if (closeVisible) {
+    await toastCloseButton.click();
+    await toast.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
+    console.log("Toast closed successfully");
+  }
 }
 
 export async function AdminCenterValidateToastAlertMessage(page, expectedMessage) {

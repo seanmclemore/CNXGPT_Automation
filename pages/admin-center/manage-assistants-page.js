@@ -39,6 +39,19 @@ export class ManageAssistantsPage {
   }
 
   // -------------------
+  // Column Header Helpers
+  // -------------------
+
+  /**
+   * Returns a locator for a specific column header in the manage assistants table.
+   * @param {string} columnName - The visible text of the column header
+   * @returns {import('@playwright/test').Locator}
+   */
+  getColumnHeaderLocator(columnName) {
+    return this.page.locator("div.divTableHead", { hasText: columnName }).first();
+  }
+
+  // -------------------
   // Assistant List Actions
   // -------------------
 
@@ -49,13 +62,31 @@ export class ManageAssistantsPage {
 
   async searchAssistant(assistantName) {
     await this.searchBox.waitFor({ state: "visible" });
+
+    // Register the watcher BEFORE fill so the debounced search request is captured
+    // even if it fires after networkidle would have resolved.
+    // Use a broad URL filter (/api/) rather than the specific search endpoint URL.
+    // The admin-center search API may use a different path than the chat API (/api/assistants/v2).
+    // A broad filter catches any background GET (e.g., the initial table-load response) and
+    // prevents blocking indefinitely when the search is client-side only.
+    const searchSettled = this.page
+      .waitForResponse((resp) => resp.url().includes("/api/") && resp.ok() && resp.request().method() === "GET", {
+        timeout: 10000,
+      })
+      .catch(() => null); // Graceful no-op if search is client-side (no network call)
+
     await this.searchBox.fill(assistantName);
     await this.searchBox.press("Enter");
-    await this.page.waitForTimeout(2000);
+    await searchSettled;
   }
 
   async getAssistantRow(assistantName) {
-    return this.page.locator("div.divTableRow", { hasText: assistantName }).first();
+    // Use the broad div.divTableRow selector (no divTableBody scope) so that newly-created
+    // or pending rows — which may be rendered outside divTableBody in some environments —
+    // are also matched. div.divTableBody > div.divTableRow is too restrictive here.
+    const row = this.page.locator("div.divTableRow", { hasText: assistantName }).first();
+    await row.waitFor({ state: "visible", timeout: 15000 });
+    return row;
   }
 
   async verifyAssistantFields(name, description, instruction) {
@@ -155,7 +186,7 @@ export class ManageAssistantsPage {
     await this.searchAssistant(name);
     const row = await this.getAssistantRow(name);
     const editBtn = row.getByTestId("edit-assistant-icon");
-    await editBtn.waitFor({ state: "visible" });
+    await editBtn.waitFor({ state: "visible", timeout: 15000 });
     await editBtn.click();
 
     const editTitle = this.page.getByRole("heading", { name: /edit assistant/i });

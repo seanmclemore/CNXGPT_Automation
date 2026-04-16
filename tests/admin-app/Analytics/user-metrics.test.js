@@ -17,19 +17,17 @@ test.describe("Analytics - User Metrics", { tag: ["@feature=adminCenter-Analytic
   test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel, analyticsPage, userMetricsPage }) => {
     await adminCenterLoginPage.navigateToAdminLogin();
     await adminCenterLeftPanel.navigateToMenuByTestId("analytics-nav-link", "Analytics");
-    await analyticsPage.waitForPageLoad();
+    await analyticsPage.pageTitle.waitFor({ state: "visible", timeout: 15000 });
     console.log("On Analytics page, URL:", analyticsPage.page.url());
 
     // Navigate to User Metrics drill-down.
-    // If the navigation link or route is not available in this environment, skip the
-    // test gracefully rather than failing the entire suite with an unrecoverable error.
-    try {
-      await analyticsPage.navigateToUserMetrics();
-      await userMetricsPage.waitForPageLoad();
-    } catch (err) {
-      console.log("User Metrics navigation unavailable:", err.message.slice(0, 300));
-      test.skip(true, "User Metrics navigation not available in this environment");
+    // Skip gracefully if the 'more details' link is absent (e.g., no org-summary data in CI).
+    const navigated = await analyticsPage.navigateToUserMetrics();
+    if (!navigated) {
+      test.skip();
+      return;
     }
+    await userMetricsPage.waitForPageLoad();
   });
 
   // ─── IXHS-2694 ───────────────────────────────────────────────────
@@ -64,6 +62,7 @@ test.describe("Analytics - User Metrics", { tag: ["@feature=adminCenter-Analytic
 
       // Get the first user's text to extract search terms
       const userTexts = await userMetricsPage.getUserListTexts();
+      await assert.assertTrue(userTexts.length > 0, "Expected at least one user in the list before searching");
       console.log("First user entry:", userTexts[0]);
 
       // Search by a portion of the first user's name to verify filtering works

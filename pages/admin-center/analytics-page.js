@@ -11,175 +11,36 @@ export class AnalyticsPage {
     // Team summary table — second divTable on the page (first is Org Summary).
     // Uses the same selector pattern as the export-teams-summary test.
     this.teamSummaryTable = page.locator("div.divTable").nth(1);
-    this.teamSummaryHeaders = this.teamSummaryTable.locator("div.divTableHead div.divTableCell");
-    this.teamSummaryRows = this.teamSummaryTable.locator("div.divTableBody div.divTableRow");
+    this.teamSummaryHeaders = this.teamSummaryTable.locator("div.divTableHead");
+    this.teamSummaryRows = this.teamSummaryTable.locator("div.divTableBody > div.divTableRow");
 
-    // No-data banner
-    this.noDataMessage = page.getByText("No Teams Data Available");
+    // Team data rows identified by data-testid (more resilient than nth(1) positional selector)
+    this.teamRows = page.locator('[data-testid^="team-row-click-"]');
 
-    // Navigation to User Metrics is handled entirely in navigateToUserMetrics()
-    // via a DOM TreeWalker evaluate — no constructor locator needed.
-  }
+    // No-data banner — use a flexible regex to handle text variations across environments
+    this.noDataMessage = page.getByText(/no\s+(teams?\s+)?data\s+available/i);
 
-  /**
-   * Waits for the Analytics page to be fully loaded.
-   */
-  async waitForPageLoad() {
-    await this.pageTitle.waitFor({ state: "visible", timeout: 15000 });
-    console.log("Analytics page loaded");
+    // "Click here for more details" link next to Users in Org Summary.
+    // Uses getByText (matches any element) as the broadest possible fallback — the element
+    // type varies across environments and may not always be a standard <a> or <button>.
+    // TODO: request data-testid="users-details-link" from FE for a more targeted selector
+    this.usersDetailsLink = page.getByText(/more details/i).first();
   }
 
   /**
    * Navigates to the User Metrics drill-down page by clicking the Users details link.
+   * Returns false if the link is not present (e.g., no org-summary data in this environment).
+   * @returns {Promise<boolean>} true if navigation succeeded, false if the link was not found.
    */
   async navigateToUserMetrics() {
-    // Wait for page data to stabilize so the link has time to render.
-    await Promise.race([
-      this.teamSummaryRows.first().waitFor({ state: "visible", timeout: 15000 }),
-      this.noDataMessage.waitFor({ state: "visible", timeout: 15000 }),
-    ]).catch(() => {});
-
-    // Strategy 1 — TreeWalker: text phrases that might label the navigation link.
-    // Strategy 2 — href scan for any <a> containing "user" or "metric".
-    // Strategy 3 — cursor:pointer ancestor of the "Users" label in the org summary
-    //              (the tile itself is clickable but has no href or explicit link text).
-    const evalResult = await this.page.evaluate(() => {
-      // --- 1. text phrase scan ---
-      const textPatterns = [
-        /click here for more details/i,
-        /more details/i,
-        /view details/i,
-        /user metrics/i,
-        /users summary/i,
-        /view more/i,
-      ];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-      let node;
-      while ((node = walker.nextNode())) {
-        const parent = node.parentElement;
-        if (!parent || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(parent.tagName)) {
-          continue;
-        }
-        const text = node.textContent.trim();
-        for (const pattern of textPatterns) {
-          if (pattern.test(text)) {
-            parent.click();
-            return { found: true, strategy: "text", text: text.slice(0, 80), tag: parent.tagName };
-          }
-        }
-      }
-
-      // --- 2. href scan ---
-      const userLink = [...document.querySelectorAll("a[href]")].find((a) =>
-        /user|metric/i.test(a.getAttribute("href") || "")
-      );
-      if (userLink) {
-        userLink.click();
-        return { found: true, strategy: "href", href: userLink.getAttribute("href") };
-      }
-
-      // --- 3. click parent of "Users" in org summary (first divTable), regardless of cursor style.
-      //        The Users tile may have a React onClick handler without cursor:pointer CSS. ---
-      const orgSummary = document.querySelector("div.divTable");
-      if (orgSummary) {
-        const usersLeaves = [...orgSummary.querySelectorAll("*")].filter(
-          (el) => el.childElementCount === 0 && /^users?$/i.test(el.textContent.trim())
-        );
-        if (usersLeaves.length > 0) {
-          const parent = usersLeaves[0].parentElement;
-          if (parent && parent !== document.body) {
-            parent.click();
-            return {
-              found: true,
-              strategy: "users-parent-click",
-              tag: parent.tagName,
-              cls: (parent.className || "").toString().slice(0, 60),
-              testId: parent.dataset?.testid ?? null,
-            };
-          }
-        }
-      }
-
-      // Not found — collect ALL testIds (unfiltered) and leaf pointer-elements for diagnosis.
-      const allTestIds = [...document.querySelectorAll("[data-testid]")]
-        .map((el) => ({ testId: el.dataset.testid, tag: el.tagName, text: el.textContent.trim().slice(0, 30) }))
-        .slice(0, 30);
-      const allLinks = [...document.querySelectorAll("a[href]")]
-        .map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim().slice(0, 40) }))
-        .slice(0, 20);
-      const pointerLeaves = [...document.querySelectorAll("*")]
-        .filter(
-          (el) =>
-            el.childElementCount === 0 && el.offsetParent !== null && window.getComputedStyle(el).cursor === "pointer"
-        )
-        .map((el) => ({
-          tag: el.tagName,
-          text: el.textContent.trim().slice(0, 40),
-          testId: el.dataset?.testid ?? null,
-        }))
-        .slice(0, 20);
-      return { found: false, url: location.href, allTestIds, allLinks, pointerLeaves };
-    });
-
-    if (evalResult.found && evalResult.strategy !== "users-parent-click") {
-      // text / href strategies navigate automatically — trust them.
-      console.log(
-        "[navigateToUserMetrics] success:",
-        JSON.stringify({ strategy: evalResult.strategy, text: evalResult.text })
-      );
-      console.log("Navigated to User Metrics page");
-      return;
+    const isVisible = await this.usersDetailsLink.isVisible({ timeout: 15000 }).catch(() => false);
+    if (!isVisible) {
+      console.log("'More details' link not found — User Metrics may be unavailable in this environment");
+      return false;
     }
-
-    if (evalResult.found && evalResult.strategy === "users-parent-click") {
-      // Blind click — verify that navigation actually happened before accepting it.
-      const navigated = await this.page
-        .getByText("Users Summary")
-        .waitFor({ state: "visible", timeout: 5000 })
-        .then(() => true)
-        .catch(() => false);
-      if (navigated) {
-        console.log("[navigateToUserMetrics] success via users-parent-click");
-        return;
-      }
-      console.log("[navigateToUserMetrics] users-parent-click did not navigate, falling through to URL strategy");
-    }
-
-    // Strategy 4 — URL navigation.
-    // App routes use no-separator lowercase (manageassistants, accesscontrol) OR
-    // hyphenated (team-assistants, feedback-report). Try both variants.
-    const origin = this.page.url().replace(/\/[^/]*$/, ""); // strip last path segment
-    const urlCandidates = [
-      `${origin}/userssummary`,
-      `${origin}/usermetrics`,
-      `${origin}/users-summary`,
-      `${origin}/user-metrics`,
-      `${origin}/analytics/users`,
-      `${origin}/analytics/userssummary`,
-    ];
-    console.log("[navigateToUserMetrics] trying URL candidates:", urlCandidates);
-
-    for (const candidate of urlCandidates) {
-      await this.page.goto(candidate);
-      await this.page.waitForLoadState("domcontentloaded");
-      const isMetrics = await this.page
-        .getByText("Users Summary")
-        .isVisible()
-        .catch(() => false);
-      if (isMetrics) {
-        console.log(`[navigateToUserMetrics] reached User Metrics via URL: ${candidate}`);
-        return;
-      }
-    }
-
-    // All strategies failed — surface full diagnostics in the error.
-    console.log("[navigateToUserMetrics] ALL FAILED:", JSON.stringify(evalResult));
-    throw new Error(
-      `Cannot navigate to User Metrics. URL: ${evalResult.url} | ` +
-        `allTestIds: ${JSON.stringify(evalResult.allTestIds?.slice(0, 10))} | ` +
-        `pointerLeaves: ${JSON.stringify(evalResult.pointerLeaves?.slice(0, 8))} | ` +
-        `links: ${JSON.stringify(evalResult.allLinks)}`
-    );
+    await this.usersDetailsLink.click();
+    console.log("Navigated to User Metrics page");
+    return true;
   }
 
   /**
@@ -199,12 +60,15 @@ export class AnalyticsPage {
 
     await this.dateFilterDropdown.selectOption({ label: match });
     console.log(`Selected date filter: ${match}`);
-    // Wait for the table data or no-data banner to reflect the new filter.
-    // Use 20 s to accommodate slower date ranges (e.g. LAST 3 MONTHS).
-    await Promise.race([
-      this.teamSummaryRows.first().waitFor({ state: "visible", timeout: 20000 }),
-      this.noDataMessage.waitFor({ state: "visible", timeout: 20000 }),
-    ]).catch(() => {});
+    // Wait for either team rows (data-testid or table body) or the no-data banner.
+    // 30 s budget: CI environments may be slow to re-render after a date filter change.
+    await this.teamRows
+      .first()
+      .or(this.teamSummaryRows.first())
+      .or(this.noDataMessage)
+      .waitFor({ state: "visible", timeout: 30000 });
+    // Brief stabilization delay to let the page finish rendering after the initial element appears
+    await this.page.waitForTimeout(1000);
   }
 
   /**
@@ -229,82 +93,112 @@ export class AnalyticsPage {
   }
 
   /**
-   * Returns true when team data is present (table visible), false when the no-data banner shows.
+   * Returns true when team data is present (rows exist), false when the no-data banner shows.
+   * Checks multiple indicators: data-testid team rows, divTable body rows, and no-data message.
    * @returns {Promise<boolean>}
    */
   async hasTeamData() {
     const noData = await this.noDataMessage.isVisible().catch(() => false);
-    return !noData;
+    if (noData) {
+      return false;
+    }
+    // Primary check: data-testid team rows
+    const rowCount = await this.teamRows.count();
+    if (rowCount > 0) {
+      return true;
+    }
+    // Fallback: check if the team summary table has any body rows
+    const tableRowCount = await this.teamSummaryRows.count();
+    return tableRowCount > 0;
   }
 
   /**
    * Returns the visible column header texts from the team summary table.
+   * Uses multiple strategies to handle DOM structure variations.
    * Requires data to be present.
    * @returns {Promise<string[]>}
    */
   async getTeamSummaryColumnHeaders() {
-    // Wait for the team summary table (nth(1)) rows to be visible before reading headers.
-    await this.teamSummaryRows.first().waitFor({ state: "visible", timeout: 15000 });
-
-    // Use evaluate scoped to the second divTable so we always read the Team Summary
-    // headers regardless of the exact class name on the header container element.
-    const headers = await this.page.evaluate(() => {
-      const tables = document.querySelectorAll("div.divTable");
-      const teamTable = tables[1]; // index 1 = Team Summary (index 0 = Org Summary)
-      if (!teamTable) {
-        return [];
-      }
-
-      const body = teamTable.querySelector(".divTableBody");
-      if (!body) {
-        return [];
-      }
-
-      // The header is the element immediately before the body, or the first child.
-      const headerArea = body.previousElementSibling ?? teamTable.children[0];
-      if (!headerArea || headerArea === body) {
-        return [];
-      }
-
-      const leafTexts = [];
-      for (const el of headerArea.querySelectorAll("*")) {
-        if (el.children.length === 0 && el.textContent.trim()) {
-          const text = el.textContent.trim();
-          // Skip sort icons / non-letter symbols (e.g. ▲, ↑, ↓)
-          if (/[a-zA-Z]/.test(text)) {
-            leafTexts.push(text);
-          }
+    // Strategy 1: Walk up from data-testid team rows to find the enclosing divTable
+    const count = await this.teamRows.count();
+    if (count > 0) {
+      const headers = await this.teamRows.first().evaluate((row) => {
+        let el = row.parentElement;
+        while (el && !el.classList.contains("divTable")) {
+          el = el.parentElement;
         }
+        if (!el) {
+          return [];
+        }
+        // Collect text from all .divTableHead elements (one per column)
+        const heads = el.querySelectorAll(".divTableHead");
+        return Array.from(heads)
+          .map((h) => h.textContent.trim())
+          .filter((t) => t.length > 0);
+      });
+      if (headers.length > 0) {
+        return headers;
       }
-      return leafTexts;
-    });
+    }
 
-    console.log("[getTeamSummaryColumnHeaders] returned:", JSON.stringify(headers));
-    return headers;
+    // Strategy 2: Use the positional team summary table selector
+    const headerCount = await this.teamSummaryHeaders.count();
+    if (headerCount > 0) {
+      const texts = await this.teamSummaryHeaders.allTextContents();
+      const filtered = texts.map((t) => t.trim()).filter((h) => h.length > 0);
+      if (filtered.length > 0) {
+        return filtered;
+      }
+    }
+
+    // Strategy 3: Scan all divTable elements for one with team-related header text
+    const allTables = this.page.locator("div.divTable");
+    const tableCount = await allTables.count();
+    for (let i = 0; i < tableCount; i++) {
+      const headTexts = await allTables.nth(i).evaluate((table) => {
+        const heads = table.querySelectorAll(".divTableHead");
+        return Array.from(heads)
+          .map((h) => h.textContent.trim())
+          .filter((t) => t.length > 0);
+      });
+      if (headTexts.length >= 5 && headTexts.some((h) => /team/i.test(h)) && headTexts.some((h) => /users/i.test(h))) {
+        console.log(`Found team summary headers in divTable[${i}]:`, headTexts);
+        return headTexts;
+      }
+    }
+
+    console.log("getTeamSummaryColumnHeaders: No headers found across all strategies");
+    return [];
   }
 
   /**
    * Returns the number of data rows currently visible in the team summary table.
+   * Checks data-testid team rows first, falls back to table body rows.
    * @returns {Promise<number>}
    */
   async getTeamSummaryRowCount() {
+    const count = await this.teamRows.count();
+    if (count > 0) {
+      return count;
+    }
     return await this.teamSummaryRows.count();
   }
 
   /**
    * Returns all team names listed in the team summary table.
+   * Uses the data-testid team rows to avoid dependence on the fragile nth(1) table selector.
    * @returns {Promise<string[]>}
    */
   async getTeamNames() {
-    await this.teamSummaryRows.first().waitFor({ state: "visible", timeout: 15000 });
-    const count = await this.teamSummaryRows.count();
+    const count = await this.teamRows.count();
+    if (count === 0) {
+      return [];
+    }
     const names = [];
     for (let i = 0; i < count; i++) {
-      const firstCell = this.teamSummaryRows.nth(i).locator("div.divTableCell").first();
+      const firstCell = this.teamRows.nth(i).locator(".divTableCell").first();
       const text = await firstCell.textContent();
-      if (text) {
-        names.push(text.trim());
-      }
+      names.push(text?.trim() ?? "");
     }
     return names;
   }

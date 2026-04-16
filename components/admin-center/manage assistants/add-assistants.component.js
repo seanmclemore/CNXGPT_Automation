@@ -104,9 +104,14 @@ export class AddAssistantComponent {
   async submit(expectedToast) {
     console.log("[AddAssistantComponent] Submitting Add Assistant form");
     await this.submitBtn.waitFor({ state: "visible" });
-    await this.submitBtn.waitFor({ state: "attached" });
     await this.submitBtn.click();
-    await this.submitBtn.waitFor({ state: "hidden" });
+    console.log("[AddAssistantComponent] Submit button clicked");
+
+    // Give the modal a moment to close; don't block if it stays open
+    await this.submitBtn
+      .waitFor({ state: "hidden", timeout: 5000 })
+      .catch(() => console.log("[AddAssistantComponent] Modal did not close within 5s"));
+
     console.log("[AddAssistantComponent] Waiting for success toast");
     await waitForSuccessToastAndClose(this.page, expectedToast);
 
