@@ -61,7 +61,6 @@ export class VNextChatClient extends BaseApiClient {
       isCreatedByUser: true,
       parentMessageId: options.parentMessageId || "00000000-0000-0000-0000-000000000000",
       messageId: crypto.randomUUID(),
-      responseMessageId: crypto.randomUUID(),
       error: false,
       model,
       assistant_id: assistantId,
@@ -69,9 +68,6 @@ export class VNextChatClient extends BaseApiClient {
       isContinued: options.isContinued || false,
       ...(options.conversationId && { conversationId: options.conversationId }),
       ...(options.thread_id && { thread_id: options.thread_id }),
-      instructions: options.instructions || null,
-      promptPrefix: options.promptPrefix || null,
-      files: options.files || [],
     };
   }
 }

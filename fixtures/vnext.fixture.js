@@ -63,6 +63,15 @@ export const test = baseTest.extend({
   ],
 
   /**
+   * Base URL for the CNXChat app — sourced from API_BASE_URL in .env.
+   * Use this in tests instead of instantiating BaseApiClient just for the URL.
+   */
+  // eslint-disable-next-line no-empty-pattern
+  baseUrl: async ({}, use) => {
+    await use(new BaseApiClient().baseURL);
+  },
+
+  /**
    * Authenticated API context for VNext API tests.
    */
   apiContext: async ({ browserForApi }, use) => {

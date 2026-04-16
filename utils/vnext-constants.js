@@ -94,7 +94,9 @@ export const VNextModels = Object.freeze({
   GPT_5: "gpt-5",
   CLAUDE_HAIKU_45: "claude-haiku-4-5",
   CLAUDE_SONNET_45: "claude-sonnet-4-5",
+  CLAUDE_OPUS_45: "claude-opus-4-5",
   CLAUDE_SONNET_46: "claude-sonnet-4-6",
+  CLAUDE_OPUS_46: "claude-opus-4-6",
   // Legacy aliases — kept for backward compatibility with existing tests
   CLAUDE: "claude-sonnet-4-5",
   GPT: "gpt-4o",
@@ -110,7 +112,9 @@ export const VNextModelLabels = Object.freeze({
   GPT_5: "GPT-5",
   CLAUDE_HAIKU_45: "Claude Haiku 4.5",
   CLAUDE_SONNET_45: "Claude Sonnet 4.5",
+  CLAUDE_OPUS_45: "Claude Opus 4.5",
   CLAUDE_SONNET_46: "Claude Sonnet 4.6",
+  CLAUDE_OPUS_46: "Claude Opus 4.6",
 });
 
 /**
