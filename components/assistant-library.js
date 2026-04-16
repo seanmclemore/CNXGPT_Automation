@@ -42,11 +42,7 @@ export class AssistantLibrary {
     await searchInput.clear();
     await searchInput.pressSequentially(assistantName, { delay: 30 });
 
-    const assistantCard = this.page
-      .locator("div.flex.w-full.justify-between.self-start section h3", {
-        hasText: assistantName,
-      })
-      .nth(0);
+    const assistantCard = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
     await assistantCard.waitFor({ state: "visible", timeout: 15000 });
     await assistantCard.click();
   }
@@ -55,20 +51,70 @@ export class AssistantLibrary {
    * Reloads the page and searches for the assistant in the library, retrying up to maxRetries times
    * if the assistant card is not found. Useful after creating a new assistant where backend
    * propagation may delay the assistant appearing in the list.
+   *
+   * The assistant list is backed by a 3-tier cache (LRU → Redis → MongoDB).
+   * After an assistant is created via API, there can be a multi-second delay
+   * before the LRU/Redis caches are invalidated and the new assistant appears
+   * in the GET /api/assistants/v2/ response. The exponential backoff between
+   * retries gives the cache enough time to propagate.
+   *
    * @param {string} assistantName - The name of the assistant to find and select
-   * @param {number} maxRetries - Maximum number of reload attempts (default: 5)
+   * @param {number} maxRetries - Maximum number of reload attempts (default: 8)
    */
-  async reloadAndSelectAssistant(assistantName, maxRetries = 5) {
-    const assistantCard = this.page
-      .locator("div.flex.w-full.justify-between.self-start section h3", {
-        hasText: assistantName,
-      })
-      .nth(0);
+  async reloadAndSelectAssistant(assistantName, maxRetries = 8) {
+    // Use data-testid locator (matches AssistantCard.tsx) instead of fragile
+    // Tailwind CSS class selectors that break when styling changes.
+    const assistantCard = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       console.log(`[reloadAndSelectAssistant] Attempt ${attempt}/${maxRetries} — reloading page...`);
-      await this.page.reload({ waitUntil: "networkidle" });
-      await this.page.waitForLoadState("domcontentloaded");
+
+      // Set up the response listener BEFORE reload so it captures the
+      // /api/assistants response that fires during page load. Previously
+      // the listener was created AFTER reload({ waitUntil: "networkidle" }),
+      // which meant the response had already arrived and was always missed.
+      //
+      // The URL filter must match the React app's list call:
+      //   GET /api/assistants/v2?endpoint=assistants&limit=100&order=desc
+      // but NOT match sub-resource URLs like /api/assistants/v2/tools,
+      // /api/assistants/v2/documents, or /api/assistants/v2/<id>.
+      const isAssistantListUrl = (url) => {
+        const parsed = new URL(url);
+        return parsed.pathname.endsWith("/api/assistants/v2") || parsed.pathname.endsWith("/api/assistants/v2/");
+      };
+      const assistantListPromise = this.page
+        .waitForResponse((resp) => isAssistantListUrl(resp.url()) && resp.status() === 200, { timeout: 30000 })
+        .catch(() => null);
+
+      await this.page.reload({ waitUntil: "domcontentloaded" });
+
+      // Wait for the assistant list API response that was captured during reload.
+      // The endpoint returns { data: Assistant[], first_id, last_id, has_more }
+      // — the array is nested under .data, NOT the top-level response.
+      const assistantListResp = await assistantListPromise;
+      if (assistantListResp) {
+        try {
+          const respUrl = assistantListResp.url();
+          const body = await assistantListResp.json();
+          const assistants = Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
+          const found = assistants.some((a) => a.name === assistantName);
+          console.log(`[reloadAndSelectAssistant] Captured URL: ${respUrl}`);
+          console.log(
+            `[reloadAndSelectAssistant] Assistant list API returned ${assistants.length} assistants, target "${assistantName}" ${found ? "FOUND" : "NOT in list"}`
+          );
+          if (!found) {
+            console.log(`[reloadAndSelectAssistant] Assistant not in API response, retrying...`);
+            continue;
+          }
+        } catch {
+          console.log(`[reloadAndSelectAssistant] Could not parse assistant list response, continuing...`);
+        }
+      } else {
+        console.log(`[reloadAndSelectAssistant] Assistant list API response not detected, continuing...`);
+      }
+
+      // Wait for network to settle after DOM is ready so card data is hydrated.
+      await this.page.waitForLoadState("networkidle").catch(() => {});
 
       const homeBtn = this.page.getByTestId("home-button").first();
       await homeBtn.waitFor({ state: "visible", timeout: 15000 });
@@ -83,7 +129,7 @@ export class AssistantLibrary {
         await assistantCard.click();
         return;
       } catch {
-        console.log(`[reloadAndSelectAssistant] Assistant not found yet, retrying...`);
+        console.log(`[reloadAndSelectAssistant] Assistant card not visible after search, retrying...`);
         const searchInput = this.page.getByTestId("search-bar-input");
         await searchInput.clear();
       }
@@ -126,6 +172,31 @@ export class AssistantLibrary {
 
     console.log("Found assistant");
   }
+  /**
+   * Checks whether an assistant with the given name exists in the library.
+   * Navigates to the library, searches, and returns true/false without throwing.
+   * @param {string} assistantName - The assistant name to search for
+   * @param {number} [timeout=10000] - Max time to wait for the card to appear
+   * @returns {Promise<boolean>}
+   */
+  async isAssistantInLibrary(assistantName, timeout = 10000) {
+    const homeBtn = this.page.getByTestId("home-button").first();
+    await homeBtn.waitFor({ state: "visible", timeout: 10000 });
+    await homeBtn.click();
+
+    const searchInput = this.page.getByTestId("search-bar-input");
+    await searchInput.waitFor({ state: "visible", timeout: 10000 });
+    await searchInput.clear();
+    await searchInput.pressSequentially(assistantName, { delay: 30 });
+
+    const assistantCard = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
+
+    return await assistantCard
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
   /**
    * This method will delete the private assistant
    * @param {string} assistantName - assistant name

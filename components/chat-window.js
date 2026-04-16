@@ -63,6 +63,13 @@ export class ChatWindow {
     this.feedbackComment = page.getByTestId("feedback-comment");
     this.feedbackSubmit = page.getByTestId("feedback-submit");
     this.feedbackCancel = page.getByTestId("feedback-cancel");
+    // RAG Confidence & Sources locators
+    this.confidenceIndicator = page.getByTestId("confidence-indicator");
+    this.confidenceBadge = page.getByTestId("confidence-badge");
+    this.confidenceWarning = page.getByTestId("confidence-warning");
+    this.sourceList = page.getByTestId("source-list");
+    this.sourceListToggle = page.getByTestId("source-list-toggle");
+    this.sourceListItems = page.getByTestId("source-list-items");
 
     this.header.setPage(this.page);
     this.prompt.setPage(this.page);
@@ -79,6 +86,130 @@ export class ChatWindow {
    */
   getUserMessageContent(index = 0) {
     return this.userMessages.nth(index).getByTestId("user-message-content");
+  }
+
+  /**
+   * Waits for the RAG confidence indicator to appear after an AI response.
+   * @param {number} timeout - Max wait time in ms
+   * @returns {Promise<boolean>} true if confidence indicator is visible
+   */
+  async isConfidenceIndicatorVisible(timeout = 60000) {
+    try {
+      await this.confidenceIndicator.first().waitFor({ state: "visible", timeout });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Gets the confidence badge text (e.g., "High Confidence", "Medium Confidence", "Low Confidence").
+   * @returns {Promise<string>} The badge text
+   */
+  async getConfidenceBadgeText() {
+    await this.confidenceBadge.first().waitFor({ state: "visible" });
+    return await this.confidenceBadge.first().innerText();
+  }
+
+  /**
+   * Checks if the low-confidence warning message is displayed.
+   * @returns {Promise<boolean>} true if the warning is visible
+   */
+  async isLowConfidenceWarningVisible() {
+    try {
+      await this.confidenceWarning.first().waitFor({ state: "visible", timeout: 5000 });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Checks if the source list toggle is visible after an AI response.
+   * @param {number} timeout - Max wait time in ms
+   * @returns {Promise<boolean>} true if source list is visible
+   */
+  async isSourceListVisible(timeout = 60000) {
+    try {
+      await this.sourceListToggle.first().waitFor({ state: "visible", timeout });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Gets the source count from the toggle button text (e.g., "Sources (3)" → 3).
+   * @returns {Promise<number>} The source count
+   */
+  async getSourceCount() {
+    await this.sourceListToggle.first().waitFor({ state: "visible" });
+    const text = await this.sourceListToggle.first().innerText();
+    const match = text.match(/\((\d+)\)/);
+    return match ? parseInt(match[1], 10) : 0;
+  }
+
+  /**
+   * Expands the source list by clicking the toggle button.
+   */
+  async expandSourceList() {
+    await this.sourceListToggle.first().waitFor({ state: "visible" });
+    const isExpanded = await this.sourceListToggle.first().getAttribute("aria-expanded");
+    if (isExpanded !== "true") {
+      await this.sourceListToggle.first().click();
+    }
+    await this.sourceListItems.first().waitFor({ state: "visible" });
+  }
+
+  /**
+   * Gets all source item texts from the expanded source list.
+   * @returns {Promise<string[]>} Array of source item texts
+   */
+  async getSourceItemTexts() {
+    await this.expandSourceList();
+    const items = this.sourceListItems.first().locator("li");
+    const count = await items.count();
+    const texts = [];
+    for (let i = 0; i < count; i++) {
+      texts.push(await items.nth(i).innerText());
+    }
+    return texts;
+  }
+
+  /**
+   * Checks if inline citation markers are present in the AI response.
+   * The app's citationLinks.ts transforms [N] markers into <sup>N</sup>
+   * elements, so we look for rendered <sup> elements in the message area
+   * rather than searching raw text for [N] patterns.
+   * @returns {Promise<number[]>} Array of citation numbers found
+   */
+  async getInlineCitationMarkers() {
+    // Wait for the AI response to be fully rendered
+    await this._collectNormalAIResponses();
+
+    // citationLinks.ts renders [N] → <sup>N</sup> in the markdown output.
+    // Use data-testid locator for the assistant message content area,
+    // then find <sup> elements inside it (avoids fragile CSS class selectors).
+    const sups = this.page.getByTestId("assistant-message-content").locator("sup");
+    const count = await sups.count();
+    const markers = [];
+    for (let i = 0; i < count; i++) {
+      const text = await sups.nth(i).innerText();
+      const num = parseInt(text, 10);
+      if (!isNaN(num)) {
+        markers.push(num);
+      }
+    }
+
+    // Fallback: also check raw text for [N] in case citationLinks didn't
+    // process them (e.g. no matching citation data in the response).
+    if (markers.length === 0) {
+      const responseText = await this._collectNormalAIResponses();
+      const matches = responseText.match(/\[(\d+)\]/g) || [];
+      markers.push(...matches.map((m) => parseInt(m.replace(/[[\]]/g, ""), 10)));
+    }
+
+    return markers;
   }
 
   /**

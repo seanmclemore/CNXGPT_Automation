@@ -71,13 +71,15 @@ async function performLogin(page) {
   }
 
   // Wait for any post-login element — try multiple selectors for compatibility across UI versions
+  // Localhost B2C flows may go through DeviceAuthTls/reprocess which takes ~120s
+  const postLoginTimeout = process.env.CNXCHAT_URL?.includes("localhost") ? 180000 : 30000;
   await Promise.any([
-    page.getByTestId("presets-button").waitFor({ state: "visible", timeout: 30000 }),
-    page.getByTestId("home-button").waitFor({ state: "visible", timeout: 30000 }),
-    page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: 30000 }),
+    page.getByTestId("presets-button").waitFor({ state: "visible", timeout: postLoginTimeout }),
+    page.getByTestId("home-button").waitFor({ state: "visible", timeout: postLoginTimeout }),
+    page.getByTestId("search-bar-input").waitFor({ state: "visible", timeout: postLoginTimeout }),
   ]).catch(() => {
     throw new Error(
-      "Post-login check failed: none of presets-button, home-button, or search-bar-input appeared within 30s"
+      `Post-login check failed: none of presets-button, home-button, or search-bar-input appeared within ${postLoginTimeout / 1000}s`
     );
   });
   return true;

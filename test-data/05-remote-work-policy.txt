@@ -1,0 +1,42 @@
+iX Hello Employee — Remote & Hybrid Work Policy (Effective March 2026)
+
+1. Eligibility
+All employees who have completed their 90-day probationary period are eligible for hybrid or fully remote work arrangements, subject to manager approval and role requirements. Customer-facing roles and roles requiring physical lab access may have limited remote eligibility.
+
+2. Hybrid Work Model
+The default work arrangement is hybrid: employees are expected in the office a minimum of 2 days per week (Tuesday and Thursday are designated "anchor days" for team collaboration). The remaining 3 days may be worked from any approved remote location.
+
+3. Fully Remote Arrangements
+Fully remote work may be approved for roles that do not require regular in-person collaboration. Fully remote employees must:
+- Maintain a dedicated home office setup that meets ergonomic standards
+- Be available during core business hours (10:00 AM - 4:00 PM in their local time zone)
+- Travel to the nearest office for quarterly team events (travel expenses covered by the company)
+- Have a reliable internet connection with minimum 50 Mbps download and 10 Mbps upload speeds
+
+4. Home Office Equipment
+The company provides a one-time $1,500 home office stipend for new remote/hybrid employees to purchase:
+- Ergonomic chair and desk
+- External monitor (up to 27 inches)
+- Keyboard, mouse, and headset
+- Webcam (if laptop camera is insufficient)
+Receipts must be submitted through Concur within 60 days of purchase. Equipment remains company property and must be returned upon separation.
+
+5. Communication Expectations
+- Respond to Slack messages within 2 hours during core business hours
+- Keep your Slack status updated to reflect availability
+- Camera should be on during team meetings and 1:1s (bandwidth permitting)
+- Use the "Working From" status feature to indicate your location (office/home/other)
+
+6. International Remote Work
+Working from a country other than your employment country requires prior approval from HR and Legal due to tax and labor law implications. International remote work is limited to 30 calendar days per year. Employees must submit requests at least 15 business days in advance.
+
+7. Coworking Spaces
+Employees without access to a company office may use approved coworking spaces. The company reimburses up to $300/month for coworking memberships. Hot-desk arrangements at WeWork and Regus locations can be booked through the Facilities team.
+
+8. Performance & Accountability
+Remote work arrangements are reviewed quarterly. Continued eligibility depends on:
+- Meeting performance expectations and deliverables
+- Maintaining responsiveness during core hours
+- Active participation in team meetings and collaboration
+- Compliance with IT security policies for remote access
+Managers may require increased office presence if performance concerns arise.
