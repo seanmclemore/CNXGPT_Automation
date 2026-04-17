@@ -172,10 +172,13 @@ function generateDescription(script) {
       // Inject stress stage metadata
       const vus = summary._meta.configuredVUs || getEnvVal("VUS", 1);
       summary._meta.stressStages = [
-        { duration: "2m", targetVUs: vus, label: "Stage 1 — Ramp to 1× VUs" },
-        { duration: "5m", targetVUs: Math.round(vus * 2), label: "Stage 2 — Ramp to 2× VUs" },
-        { duration: "2m", targetVUs: Math.round(vus * 3), label: "Stage 3 — Ramp to 3× VUs" },
-        { duration: "2m", targetVUs: 0, label: "Stage 4 — Ramp down" },
+        { duration: "2m", targetVUs: Math.round(vus * 0.25), label: "Stage 1 — Ramp to 25%" },
+        { duration: "3m", targetVUs: Math.round(vus * 0.25), label: "Stage 2 — Hold at 25%" },
+        { duration: "2m", targetVUs: Math.round(vus * 0.75), label: "Stage 3 — Ramp to 75%" },
+        { duration: "3m", targetVUs: Math.round(vus * 0.75), label: "Stage 4 — Hold at 75%" },
+        { duration: "2m", targetVUs: vus, label: "Stage 5 — Ramp to 100%" },
+        { duration: "5m", targetVUs: vus, label: "Stage 6 — Hold at peak" },
+        { duration: "2m", targetVUs: 0, label: "Stage 7 — Ramp down" },
       ];
     }
 

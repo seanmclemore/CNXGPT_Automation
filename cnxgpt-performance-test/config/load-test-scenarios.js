@@ -19,7 +19,7 @@
  *   loadTest        - Normal load simulation (configurable VUs × iterations)
  *   rampTest        - Gradual ramp up/down over 24 minutes
  *   enduranceTest   - Constant load for a set duration
- *   stressTest      - Push beyond limits with 3× VU ramp (11 minutes)
+ *   stressTest      - Gradual real-world ramp to peak VUs with hold phases (19 minutes)
  *   throughputTest  - Constant request rate (100 req/min)
  *   soakTest        - Extended 2-hour run at 50% VUs
  *   spikeTest       - Sudden 5× VU spike and drop (3 minutes)
@@ -146,22 +146,25 @@ export const getScenarios = (testName) => {
     },
 
     /**
-     * stressTest - Push beyond system limits
+     * stressTest - Real-world stress simulation
      * Executor: ramping-vus
-     * 4 stages: VUs → 2× VUs → 3× VUs → 0.
-     * Duration: 11 minutes total.
-     * Use case: Determine how the system behaves under extreme load and how it recovers.
+     * 7 stages: gradual ramp to 25% → hold → ramp to 75% → hold → ramp to 100% → hold at peak → ramp down.
+     * Duration: ~19 minutes total.
+     * Use case: Simulate realistic traffic growth patterns — gradual ramp-up, sustained peaks, and recovery.
      */
     stressTest: {
       executor: "ramping-vus",
       stages: [
-        { duration: "2m", target: defaults.VUS },
-        { duration: "5m", target: Math.round(defaults.VUS * 2) },
-        { duration: "2m", target: Math.round(defaults.VUS * 3) },
-        { duration: "2m", target: 0 },
+        { duration: "2m", target: Math.round(defaults.VUS * 0.25) }, // Warm up to 25%
+        { duration: "3m", target: Math.round(defaults.VUS * 0.25) }, // Hold at 25% — baseline stability
+        { duration: "2m", target: Math.round(defaults.VUS * 0.75) }, // Ramp to 75%
+        { duration: "3m", target: Math.round(defaults.VUS * 0.75) }, // Hold at 75% — observe behaviour
+        { duration: "2m", target: defaults.VUS }, // Ramp to 100% peak
+        { duration: "5m", target: defaults.VUS }, // Hold at peak — sustained stress
+        { duration: "2m", target: 0 }, // Ramp down
       ],
       tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
-      // Note: Pushes the system beyond its limits to see how it handles high load.
+      // Note: Simulates realistic traffic growth with hold periods to observe system stability at each level.
     },
 
     /**

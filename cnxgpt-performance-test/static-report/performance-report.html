@@ -619,7 +619,7 @@
           );
           results.push(...fetched.filter(Boolean));
         }
-        return results;
+        return results.filter((r) => r.data && r.data.metrics);
       }
 
       // ─── Group blob names by runId (from folder path, no fetch needed)
@@ -658,7 +658,7 @@
           // Summary rows
           let summaryRows = "";
           results.forEach((r) => {
-            const m = r.data.metrics;
+            const m = r.data.metrics || {};
             const checks = m.checks || {};
             const totalChecks = (checks.passes || 0) + (checks.fails || 0);
             const httpFailRate = m.http_req_failed && m.http_req_failed.value != null ? m.http_req_failed.value * 100 : 0;
@@ -712,9 +712,9 @@
           // Detail cards
           let detailSections = "";
           results.forEach((r) => {
-            const m = r.data.metrics;
-            const checks = m.checks || {};
-            const statusCounters = [
+             const m = r.data.metrics || {};
+             const checks = m.checks || {};
+             const statusCounters = [
               "status_200",
               "status_400",
               "status_401",
