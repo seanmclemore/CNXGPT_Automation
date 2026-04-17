@@ -363,15 +363,16 @@ jobs:
             echo ""
 
             SUMMARY_FILE="summary_${SCRIPT%.pt.js}.json"
+            SCRIPT_START_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-            # For breakpointTest, also export detailed JSONL for per-stage analysis
-            BP_OUT_FLAG=""
-            if [ "${{ parameters.scenario }}" = "breakpointTest" ]; then
+            # For breakpointTest and stressTest, also export detailed JSONL for per-stage analysis
+            DETAIL_OUT_FLAG=""
+            if [ "${{ parameters.scenario }}" = "breakpointTest" ] || [ "${{ parameters.scenario }}" = "stressTest" ]; then
               DETAIL_FILE="detail_${SCRIPT%.pt.js}.jsonl"
-              BP_OUT_FLAG="--out json=${DETAIL_FILE}"
+              DETAIL_OUT_FLAG="--out json=${DETAIL_FILE}"
             fi
 
-            k6 run -o experimental-prometheus-rw ${BP_OUT_FLAG} "${SCRIPT_PATH}" \
+            k6 run -o experimental-prometheus-rw ${DETAIL_OUT_FLAG} "${SCRIPT_PATH}" \
               --tag "testenv=${{ parameters.environment }}" \
               --tag "buildNumber=$(Build.BuildNumber)" \
               --tag "scenario=${{ parameters.scenario }}" \
@@ -397,13 +398,81 @@ jobs:
                 data._meta = {
                   script: '${SCRIPT}',
                   scenario: '${{ parameters.scenario }}',
-                  timestamp: new Date().toISOString(),
+                  timestamp: '${SCRIPT_START_TIME}',
                   runId: '$(Build.BuildNumber)',
                   buildUrl: '${BUILD_URL}',
                   releaseVersion: '${{ parameters.releaseVersion }}',
                   configuredVUs: ${SCRIPT_VUS},
-                  environment: '${{ parameters.environment }}'.replace(/\/+$/, ''),
+                  environment: '${{ parameters.environment }}',
                 };
+
+                // Inject stress test stage analysis
+                if ('${{ parameters.scenario }}' === 'stressTest') {
+                  const vus = ${SCRIPT_VUS};
+                  data._meta.stressStages = [
+                    { duration: '2m', targetVUs: vus, label: 'Stage 1 — Ramp to 1× VUs' },
+                    { duration: '5m', targetVUs: Math.round(vus * 2), label: 'Stage 2 — Ramp to 2× VUs' },
+                    { duration: '2m', targetVUs: Math.round(vus * 3), label: 'Stage 3 — Ramp to 3× VUs' },
+                    { duration: '2m', targetVUs: 0, label: 'Stage 4 — Ramp down' },
+                  ];
+
+                  const detailPath = 'detail_${SCRIPT%.pt.js}.jsonl';
+                  if (fs.existsSync(detailPath)) {
+                    try {
+                      const stageBoundaries = [];
+                      let cumulative = 0;
+                      for (const stage of data._meta.stressStages) {
+                        const dur = parseInt(stage.duration) * (stage.duration.includes('m') ? 60 : 1);
+                        stageBoundaries.push({ start: cumulative, end: cumulative + dur, ...stage });
+                        cumulative += dur;
+                      }
+                      const lines = fs.readFileSync(detailPath, 'utf-8').split('\\n');
+                      let testStartTime = null;
+                      const durationPoints = [];
+                      const failPoints = [];
+                      for (const line of lines) {
+                        if (!line.trim()) continue;
+                        try {
+                          const entry = JSON.parse(line);
+                          if (entry.type === 'Point' && entry.metric === 'http_req_duration') {
+                            const ts = new Date(entry.data.time).getTime();
+                            if (!testStartTime) testStartTime = ts;
+                            durationPoints.push({ elapsed: (ts - testStartTime) / 1000, duration: entry.data.value });
+                          }
+                          if (entry.type === 'Point' && entry.metric === 'http_req_failed') {
+                            const ts = new Date(entry.data.time).getTime();
+                            if (!testStartTime) testStartTime = ts;
+                            failPoints.push({ elapsed: (ts - testStartTime) / 1000, failed: entry.data.value === 1 });
+                          }
+                        } catch(e) {}
+                      }
+                      if (durationPoints.length > 0) {
+                        const stageResults = stageBoundaries.map(stage => {
+                          const pts = durationPoints.filter(p => p.elapsed >= stage.start && p.elapsed < stage.end);
+                          const durs = pts.map(p => p.duration);
+                          if (durs.length === 0) return { label: stage.label, duration: stage.duration, targetVUs: stage.targetVUs, requests: 0, avg: 0, min: 0, max: 0, p95: 0, errors: 0, errorRate: '0.0', reqPerSec: '0.0' };
+                          durs.sort((a,b) => a - b);
+                          const sum = durs.reduce((a,b) => a + b, 0);
+                          const durSec = stage.end - stage.start;
+                          const stageFails = failPoints.filter(p => p.elapsed >= stage.start && p.elapsed < stage.end);
+                          const failCount = stageFails.filter(p => p.failed).length;
+                          return { label: stage.label, duration: stage.duration, targetVUs: stage.targetVUs, requests: durs.length, avg: sum / durs.length, min: durs[0], max: durs[durs.length - 1], p95: durs[Math.floor(durs.length * 0.95)], errors: failCount, errorRate: stageFails.length > 0 ? ((failCount / stageFails.length) * 100).toFixed(1) : '0.0', reqPerSec: (durs.length / durSec).toFixed(1) };
+                        });
+                        let failedStage = null;
+                        for (const s of stageResults) {
+                          if (parseFloat(s.errorRate) > 5 || s.avg > 10000) { failedStage = s.label; break; }
+                        }
+                        let maxSupportedVUs = 0;
+                        for (const s of stageResults) {
+                          const isFail = parseFloat(s.errorRate) > 5 || s.avg > 10000;
+                          if (!isFail && s.targetVUs > 0 && s.requests > 0) maxSupportedVUs = s.targetVUs;
+                        }
+                        data._meta.stress = { stageResults, failedStage, maxSupportedVUs };
+                        console.log(failedStage ? '  ⚠️  Stress failure at: ' + failedStage + ' (max supported: ' + maxSupportedVUs + ' VUs)' : '  ✅ No stress failure (up to ' + maxSupportedVUs + ' VUs)');
+                      }
+                    } catch(e) { console.error('  ⚠️  Stress analysis skipped: ' + e.message); }
+                  }
+                }
                 // Inject breakpoint per-endpoint config into _meta for report display
                 if ('${{ parameters.scenario }}' === 'breakpointTest') {
                   try {
@@ -519,36 +588,16 @@ jobs:
               node -e "
                 const { PerformanceAnalyzer } = require('./agents/lib/ai-performance-analyzer.js');
                 const fs = require('fs');
-                const path = require('path');
                 const analyzer = new PerformanceAnalyzer(process.env.OPENAI_API_KEY);
                 const data = JSON.parse(fs.readFileSync('${JSON_FILE}', 'utf-8'));
-
-                (async () => {
+                analyzer.analyzeResult(data).then(analysis => {
                   if (!data._meta) data._meta = {};
-
-                  // Generate description from script source
-                  if (!data._meta.description && data._meta.script) {
-                    const scriptPath = path.resolve('cnxgpt-performance-test/scripts', data._meta.script);
-                    if (fs.existsSync(scriptPath)) {
-                      try {
-                        const src = fs.readFileSync(scriptPath, 'utf-8');
-                        const desc = await analyzer.generateDescription(data._meta.script, src);
-                        if (desc) { data._meta.description = desc; console.log('  📝 Description: ' + desc); }
-                      } catch(e) { console.error('  ⚠️  Description skipped: ' + e.message); }
-                    }
-                  }
-
-                  // Run AI analysis
-                  try {
-                    const analysis = await analyzer.analyzeResult(data);
-                    data._meta.analysis = analysis;
-                    console.log('  ✅ AI [' + analysis.severity + ']: ' + (data._meta.script || '${JSON_FILE}'));
-                  } catch(err) {
-                    console.error('  ⚠️  AI analysis failed: ' + err.message);
-                  }
-
+                  data._meta.analysis = analysis;
                   fs.writeFileSync('${JSON_FILE}', JSON.stringify(data));
-                })();
+                  console.log('  ✅ AI [' + analysis.severity + ']: ' + (data._meta.script || '${JSON_FILE}'));
+                }).catch(err => {
+                  console.error('  ⚠️  AI analysis failed: ' + err.message);
+                });
               "
             fi
           done
@@ -623,4 +672,146 @@ jobs:
               --max-age 3600 \
               --auth-mode login \
               2>/dev/null || echo "CORS already configured"
+
+      # -----------------------------------------------------------------------
+      # App Insights PDF Report — queries Azure App Insights + Monitor and
+      # generates a PDF performance report for each k6 summary file.
+      # -----------------------------------------------------------------------
+
+      - script: |
+          cd $(Build.SourcesDirectory)
+          npm install pdfkit --prefix agents --silent
+        displayName: "Install pdfkit for PDF Report Generation"
+        condition: always()
+
+      - task: AzureCLI@2
+        displayName: "Generate App Insights PDF Reports"
+        condition: always()
+        inputs:
+          azureSubscription: $(AZURE_SUBSCRIPTION)
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "📊 Generating App Insights PDF reports..."
+            echo "Environment: ${{ parameters.environment }}"
+
+            # The agent resolves the correct App Insights resource automatically
+            # from _meta.environment stored in each summary JSON file.
+            # --environment overrides _meta.environment (useful if not set).
+            # Summary JSONs are generated in $(Build.SourcesDirectory) by k6.
+            mkdir -p $(Build.SourcesDirectory)/cnxgpt-performance-test/pdf-reports
+            node $(Build.SourcesDirectory)/agents/app-insights-report.js \
+              --json-dir    $(Build.SourcesDirectory) \
+              --output-dir  $(Build.SourcesDirectory)/cnxgpt-performance-test/pdf-reports \
+              --environment "${{ parameters.environment }}"
+
+            PDF_COUNT=$(ls $(Build.SourcesDirectory)/cnxgpt-performance-test/pdf-reports/*.pdf 2>/dev/null | wc -l | tr -d ' ')
+            echo "✅ Generated ${PDF_COUNT} PDF report(s)."
+
+      - task: PublishBuildArtifacts@1
+        displayName: "Publish PDF Reports as Artifact"
+        condition: always()
+        inputs:
+          PathtoPublish: "$(Build.SourcesDirectory)/cnxgpt-performance-test/pdf-reports"
+          ArtifactName: "AppInsightsPDFReports"
+          publishLocation: "Container"
+
+      - task: AzureCLI@2
+        displayName: "Upload PDF Reports to Blob Storage"
+        condition: always()
+        inputs:
+          azureSubscription: $(AZURE_SUBSCRIPTION)
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            echo "📦 Uploading PDF reports and App Insights data to blob storage..."
+
+            PDF_REPORTS_DIR="$(Build.SourcesDirectory)/cnxgpt-performance-test/pdf-reports"
+            SUMMARIES_DIR="$(Build.SourcesDirectory)"
+
+            PDF_COUNT=0
+            for PDF_FILE in ${PDF_REPORTS_DIR}/*.pdf; do
+              if [ -f "$PDF_FILE" ]; then
+                PDF_BASENAME=$(basename "$PDF_FILE")
+                BLOB_NAME="$(Build.BuildNumber)/pdf/${PDF_BASENAME}"
+                az storage blob upload \
+                  --account-name $(STORAGE_ACCOUNT) \
+                  --container-name $(BLOB_CONTAINER) \
+                  --name "$BLOB_NAME" \
+                  --file "$PDF_FILE" \
+                  --auth-mode login \
+                  --overwrite
+                echo "  ✅ Uploaded PDF: ${PDF_BASENAME}"
+                PDF_COUNT=$((PDF_COUNT + 1))
+              fi
+            done
+
+            # Upload App Insights JSON data files
+            DATA_COUNT=0
+            for DATA_FILE in ${PDF_REPORTS_DIR}/app-insights-data_*.json; do
+              if [ -f "$DATA_FILE" ]; then
+                DATA_BASENAME=$(basename "$DATA_FILE")
+                BLOB_NAME="$(Build.BuildNumber)/app-insights/${DATA_BASENAME}"
+                az storage blob upload \
+                  --account-name $(STORAGE_ACCOUNT) \
+                  --container-name $(BLOB_CONTAINER) \
+                  --name "$BLOB_NAME" \
+                  --file "$DATA_FILE" \
+                  --auth-mode login \
+                  --overwrite
+                echo "  ✅ Uploaded data: ${DATA_BASENAME}"
+                DATA_COUNT=$((DATA_COUNT + 1))
+              fi
+            done
+
+            # Upload combined PDF (all endpoints in one document)
+            COMBINED_PDF_BLOB=""
+            if [ -f "${PDF_REPORTS_DIR}/app-insights-combined-report.pdf" ]; then
+              COMBINED_PDF_BLOB="$(Build.BuildNumber)/pdf/app-insights-combined-report.pdf"
+              az storage blob upload \
+                --account-name $(STORAGE_ACCOUNT) \
+                --container-name $(BLOB_CONTAINER) \
+                --name "$COMBINED_PDF_BLOB" \
+                --file "${PDF_REPORTS_DIR}/app-insights-combined-report.pdf" \
+                --auth-mode login \
+                --overwrite
+              echo "  ✅ Uploaded combined PDF: app-insights-combined-report.pdf"
+            fi
+
+            # Inject appInsightsPdf, appInsightsData, and appInsightsCombinedPdf blob paths into summary JSONs
+            for PDF_FILE in ${PDF_REPORTS_DIR}/app-insights-report_*.pdf; do
+              if [ -f "$PDF_FILE" ]; then
+                PDF_BASENAME=$(basename "$PDF_FILE")
+                # Extract script name: app-insights-report_summary_models_2026-... → summary_models
+                SCRIPT_PART=$(echo "$PDF_BASENAME" | sed 's/app-insights-report_//;s/_[0-9].*\.pdf//')
+                SUMMARY_MATCH="${SUMMARIES_DIR}/${SCRIPT_PART}.json"
+                DATA_MATCH="app-insights-data_${SCRIPT_PART}.json"
+
+                if [ -f "$SUMMARY_MATCH" ]; then
+                  PDF_BLOB="$(Build.BuildNumber)/pdf/${PDF_BASENAME}"
+                  DATA_BLOB="$(Build.BuildNumber)/app-insights/${DATA_MATCH}"
+                  node -e "
+                    const fs = require('fs');
+                    const data = JSON.parse(fs.readFileSync('${SUMMARY_MATCH}', 'utf-8'));
+                    if (!data._meta) data._meta = {};
+                    data._meta.appInsightsPdf = '${PDF_BLOB}';
+                    data._meta.appInsightsData = '${DATA_BLOB}';
+                    if ('${COMBINED_PDF_BLOB}') data._meta.appInsightsCombinedPdf = '${COMBINED_PDF_BLOB}';
+                    fs.writeFileSync('${SUMMARY_MATCH}', JSON.stringify(data));
+                    console.log('  📎 Linked PDF + data to ${SCRIPT_PART}.json');
+                  "
+                  # Re-upload the updated summary JSON (blob name uses just the filename, not full path)
+                  az storage blob upload \
+                    --account-name $(STORAGE_ACCOUNT) \
+                    --container-name $(BLOB_CONTAINER) \
+                    --name "$(Build.BuildNumber)/${SCRIPT_PART}.json" \
+                    --file "$SUMMARY_MATCH" \
+                    --auth-mode login \
+                    --overwrite
+                fi
+              fi
+            done
+
+            echo ""
+            echo "📊 Uploaded ${PDF_COUNT} PDF(s) + ${DATA_COUNT} data file(s) to $(STORAGE_ACCOUNT)/$(BLOB_CONTAINER)/$(Build.BuildNumber)/"
 

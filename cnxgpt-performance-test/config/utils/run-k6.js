@@ -82,8 +82,8 @@ const scenario = extraFlags.reduce((found, flag, i) => {
 
 const k6Args = ["run", "--env", `COOKIES=${cookies}`, "--summary-export", summaryFile, ...extraFlags, scriptPath];
 
-// For breakpointTest, also export detailed JSON logs for per-stage analysis
-if (scenario === "breakpointTest") {
+// For breakpointTest and stressTest, also export detailed JSON logs for per-stage analysis
+if (scenario === "breakpointTest" || scenario === "stressTest") {
   k6Args.splice(k6Args.indexOf(scriptPath), 0, "--out", `json=${detailFile}`);
 }
 
@@ -95,6 +95,23 @@ try {
 }
 
 // Inject metadata (scenario, script, timestamp) into the JSON summary
+
+// Static description map for known scripts
+function generateDescription(script) {
+  const descriptions = {
+    "list-assistants.pt.js": "User fetches the list of available AI assistants",
+    "conversations.pt.js": "User retrieves their conversation history",
+    "models.pt.js": "User loads the list of available AI models",
+    "endpoints.pt.js": "User fetches the configured API endpoints",
+    "user.pt.js": "User retrieves their profile information",
+    "access-level.pt.js": "User checks their access level permissions",
+    "get-message.pt.js": "User retrieves messages from a conversation",
+    "tools.pt.js": "User loads the list of available tools",
+    "chat-with-assistant.pt.js": "User sends a chat message to an AI assistant",
+  };
+  return descriptions[script] || "";
+}
+
 (async () => {
   if (fs.existsSync(summaryFile)) {
     const summary = JSON.parse(fs.readFileSync(summaryFile, "utf-8"));
@@ -108,13 +125,28 @@ try {
         return found;
       }, def);
 
-    // Extract environment URL from --env ENVIRONMENT=... flags
-    const environment = extraFlags.reduce((found, flag, i) => {
-      if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith("ENVIRONMENT=")) {
-        return extraFlags[i + 1].split("=").slice(1).join("=");
+    // Resolve the environment URL from --env ENVIRONMENT=... or .env CNXCHAT_URL or default
+    const envDefault = (() => {
+      const envPath = path.resolve(__dirname, "..", "..", "..", ".env");
+      if (fs.existsSync(envPath)) {
+        const lines = fs.readFileSync(envPath, "utf-8").split("\n");
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("#") && trimmed.startsWith("CNXCHAT_URL=")) {
+            return trimmed.substring("CNXCHAT_URL=".length).replace(/^['"]|['"]$/g, "");
+          }
+        }
       }
-      return found;
-    }, "https://qa-01-employee.ixplatform.ai");
+      return "https://qa-01-employee.ixplatform.ai";
+    })();
+    const environment = extraFlags
+      .reduce((found, flag, i) => {
+        if (flag === "--env" && extraFlags[i + 1] && extraFlags[i + 1].startsWith("ENVIRONMENT=")) {
+          return extraFlags[i + 1].split("=")[1];
+        }
+        return found;
+      }, envDefault)
+      .replace(/\/+$/, "");
 
     summary._meta = {
       script: scriptName,
@@ -122,7 +154,8 @@ try {
       timestamp: new Date().toISOString(),
       runId: getRunId(),
       buildUrl: process.env.BUILD_URL || "Local Run",
-      environment: environment.replace(/\/+$/, ""),
+      environment: environment,
+      description: generateDescription(scriptName),
     };
 
     // Inject configured VUs from stress-config when running stressTest
@@ -135,6 +168,15 @@ try {
       } catch {
         // stress-config not available, skip
       }
+
+      // Inject stress stage metadata
+      const vus = summary._meta.configuredVUs || getEnvVal("VUS", 1);
+      summary._meta.stressStages = [
+        { duration: "2m", targetVUs: vus, label: "Stage 1 — Ramp to 1× VUs" },
+        { duration: "5m", targetVUs: Math.round(vus * 2), label: "Stage 2 — Ramp to 2× VUs" },
+        { duration: "2m", targetVUs: Math.round(vus * 3), label: "Stage 3 — Ramp to 3× VUs" },
+        { duration: "2m", targetVUs: 0, label: "Stage 4 — Ramp down" },
+      ];
     }
 
     // Extract env string values
@@ -273,51 +315,165 @@ try {
       }
     }
 
+    // For stressTest, pre-compute per-stage metrics from JSONL and embed in JSON
+    if (scenario === "stressTest" && fs.existsSync(detailFile) && summary._meta.stressStages) {
+      try {
+        const stageBoundaries = [];
+        let cumulative = 0;
+        for (const stage of summary._meta.stressStages) {
+          const durationSec = parseInt(stage.duration) * (stage.duration.includes("m") ? 60 : 1);
+          stageBoundaries.push({ start: cumulative, end: cumulative + durationSec, ...stage });
+          cumulative += durationSec;
+        }
+
+        const lines = fs.readFileSync(detailFile, "utf-8").split("\n");
+        let testStartTime = null;
+        const durationPoints = [];
+        const failPoints = [];
+
+        for (const line of lines) {
+          if (!line.trim()) {
+            continue;
+          }
+          try {
+            const entry = JSON.parse(line);
+            if (entry.type === "Point" && entry.metric === "http_req_duration") {
+              const ts = new Date(entry.data.time).getTime();
+              if (!testStartTime) {
+                testStartTime = ts;
+              }
+              durationPoints.push({ elapsed: (ts - testStartTime) / 1000, duration: entry.data.value });
+            }
+            if (entry.type === "Point" && entry.metric === "http_req_failed") {
+              const ts = new Date(entry.data.time).getTime();
+              if (!testStartTime) {
+                testStartTime = ts;
+              }
+              failPoints.push({ elapsed: (ts - testStartTime) / 1000, failed: entry.data.value === 1 });
+            }
+          } catch {
+            // skip
+          }
+        }
+
+        if (durationPoints.length > 0) {
+          const stageResults = stageBoundaries.map((stage) => {
+            const stagePoints = durationPoints.filter((p) => p.elapsed >= stage.start && p.elapsed < stage.end);
+            const durations = stagePoints.map((p) => p.duration);
+            if (durations.length === 0) {
+              return {
+                label: stage.label,
+                duration: stage.duration,
+                targetVUs: stage.targetVUs,
+                requests: 0,
+                avg: 0,
+                min: 0,
+                max: 0,
+                p95: 0,
+                errors: 0,
+                errorRate: "0.0",
+                reqPerSec: "0.0",
+              };
+            }
+            durations.sort((a, b) => a - b);
+            const sum = durations.reduce((a, b) => a + b, 0);
+            const durationSec = stage.end - stage.start;
+            const stageFails = failPoints.filter((p) => p.elapsed >= stage.start && p.elapsed < stage.end);
+            const failCount = stageFails.filter((p) => p.failed).length;
+            return {
+              label: stage.label,
+              duration: stage.duration,
+              targetVUs: stage.targetVUs,
+              requests: durations.length,
+              avg: sum / durations.length,
+              min: durations[0],
+              max: durations[durations.length - 1],
+              p95: durations[Math.floor(durations.length * 0.95)],
+              errors: failCount,
+              errorRate: stageFails.length > 0 ? ((failCount / stageFails.length) * 100).toFixed(1) : "0.0",
+              reqPerSec: (durations.length / durationSec).toFixed(1),
+            };
+          });
+
+          let failedStage = null;
+          for (const stage of stageResults) {
+            if (parseFloat(stage.errorRate) > 5 || stage.avg > 10000) {
+              failedStage = stage.label;
+              break;
+            }
+          }
+
+          // Determine max supported VUs: the highest stage target that didn't fail
+          let maxSupportedVUs = 0;
+          for (const stage of stageResults) {
+            const isFail = parseFloat(stage.errorRate) > 5 || stage.avg > 10000;
+            if (!isFail && stage.targetVUs > 0 && stage.requests > 0) {
+              maxSupportedVUs = stage.targetVUs;
+            }
+          }
+
+          summary._meta.stress = { stageResults, failedStage, maxSupportedVUs };
+          console.log(
+            failedStage
+              ? `  ⚠️  Stress failure at: ${failedStage} (max supported: ${maxSupportedVUs} VUs)`
+              : `  ✅ No stress failure — all stages passed (up to ${maxSupportedVUs} VUs)`
+          );
+        }
+      } catch (err) {
+        console.error(`  ⚠️  Stress analysis skipped: ${err.message}`);
+      }
+    }
+
     fs.writeFileSync(summaryFile, JSON.stringify(summary));
 
-    // Run AI analysis and description generation on this test result
+    // Run AI analysis on this test result
     const { PerformanceAnalyzer } = require("../../../agents/lib/ai-performance-analyzer.js");
     const apiKey = process.env.OPENAI_API_KEY;
     if (apiKey) {
       console.log("🧠 Running AI analysis...");
       const analyzer = new PerformanceAnalyzer(apiKey);
-
-      // Generate description if not already present
-      const scriptFullPath = path.resolve(process.cwd(), scriptPath);
-      if (fs.existsSync(scriptFullPath) && !summary._meta.description) {
-        try {
-          const scriptSource = fs.readFileSync(scriptFullPath, "utf-8");
-          const description = await analyzer.generateDescription(scriptName, scriptSource);
-          if (description) {
-            summary._meta.description = description;
-            console.log(`  📝 Description: ${description}`);
-          }
-        } catch (err) {
-          console.error(`  ⚠️  Description generation skipped: ${err.message}`);
-        }
-      }
-
       await analyzer
         .analyzeResult(summary)
         .then((analysis) => {
           summary._meta.analysis = analysis;
           fs.writeFileSync(summaryFile, JSON.stringify(summary));
           console.log(`  ✅ AI: [${analysis.severity}] ${analysis.observation}`);
-
-          // Auto-generate HTML report after AI analysis
-          const { generateReport } = require("./generate-report.js");
-          generateReport();
         })
         .catch((err) => {
           console.error(`  ⚠️  AI analysis skipped: ${err.message}`);
-          const { generateReport } = require("./generate-report.js");
-          generateReport();
         });
-    } else {
-      // Auto-generate HTML report without AI
-      const { generateReport } = require("./generate-report.js");
-      generateReport();
     }
+
+    // Generate App Insights PDF + data JSON (requires Azure CLI auth: az login)
+    try {
+      const { processFile } = require("../../../agents/app-insights-report.js");
+
+      if (summary._meta.environment) {
+        console.log("📊 Generating App Insights report...");
+        const outputDir = path.join(reportsDir, "pdf");
+        if (!fs.existsSync(outputDir)) {
+          fs.mkdirSync(outputDir, { recursive: true });
+        }
+
+        const result = await processFile(summaryFile, outputDir);
+        if (result) {
+          const runId = summary._meta.runId || getRunId();
+          const pdfName = path.basename(result.pdfPath);
+          const dataName = path.basename(result.jsonPath);
+          summary._meta.appInsightsPdf = `${runId}/pdf/${pdfName}`;
+          summary._meta.appInsightsData = `${runId}/app-insights/${dataName}`;
+          fs.writeFileSync(summaryFile, JSON.stringify(summary));
+          console.log(`  ✅ PDF: ${result.pdfPath}`);
+          console.log(`  ✅ Data: ${result.jsonPath}`);
+        }
+      }
+    } catch (err) {
+      console.error(`  ⚠️  App Insights report skipped: ${err.message}`);
+    }
+
+    // Auto-generate HTML report
+    const { generateReport } = require("./generate-report.js");
+    generateReport();
   } else {
     // No summary file — still generate report from existing files
     const { generateReport } = require("./generate-report.js");

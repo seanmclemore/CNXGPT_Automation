@@ -100,8 +100,10 @@
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 16px;
+      }
+      .summary-table-wrapper {
         overflow-x: auto;
-        display: block;
+        margin-bottom: 16px;
       }
       .summary-table th {
         background: #f0f0f0;
@@ -122,6 +124,9 @@
       }
       .summary-table tr.fail td:first-child {
         border-left: 4px solid #ef4444;
+      }
+      .summary-table tr.warning td:first-child {
+        border-left: 4px solid #f59e0b;
       }
       .summary-table tr:hover {
         background: #f9f9f9;
@@ -278,34 +283,244 @@
       .ai-detail .ai-badge {
         margin-bottom: 8px;
       }
-      .env-banner {
-        background: #eef6ff;
-        border: 1px solid #93c5fd;
-        border-radius: 6px;
-        padding: 10px 16px;
-        margin-bottom: 16px;
-        font-size: 13px;
-        color: #1e40af;
+      .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin: 24px 0;
+        flex-wrap: wrap;
       }
-      .env-banner a {
-        color: #2563eb;
-        text-decoration: none;
+      .pagination button {
+        background: #fff;
+        color: #1a1a2e;
+        border: 1px solid #ddd;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .pagination button:hover:not(:disabled) {
+        background: #1a1a2e;
+        color: #fff;
+      }
+      .pagination button.active {
+        background: #1a1a2e;
+        color: #fff;
+        border-color: #1a1a2e;
+      }
+      .pagination button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .pagination .page-info {
+        font-size: 13px;
+        color: #666;
+        margin: 0 8px;
+      }
+      .help-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #e5e7eb;
+        color: #1a1a2e;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-left: 10px;
+        vertical-align: middle;
+        transition: all 0.2s;
+        border: none;
+      }
+      .help-icon:hover {
+        background: #1a1a2e;
+        color: #fff;
+      }
+      .help-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      .help-overlay.visible {
+        display: flex;
+      }
+      .help-dialog {
+        background: #fff;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 720px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+      .help-dialog h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+        color: #1a1a2e;
+      }
+      .help-dialog h3 {
+        font-size: 15px;
+        margin: 18px 0 8px;
+        color: #1a1a2e;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .help-dialog p {
+        font-size: 13px;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 8px;
+      }
+      .help-dialog .help-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 22px;
+        cursor: pointer;
+        color: #999;
+        padding: 4px 8px;
+      }
+      .help-dialog .help-close:hover {
+        color: #333;
+      }
+      .help-stage-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin: 8px 0 16px;
+      }
+      .help-stage-table th {
+        background: #f0f0f0;
+        padding: 6px 10px;
+        text-align: left;
+        font-size: 11px;
+        border-bottom: 2px solid #ddd;
+      }
+      .help-stage-table td {
+        padding: 5px 10px;
+        border-bottom: 1px solid #eee;
+      }
+      .help-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
         font-weight: 600;
       }
-      .env-banner a:hover {
-        text-decoration: underline;
-      }
-      .desc-cell {
-        font-size: 12px;
-        color: #555;
-        font-style: italic;
-        max-width: 220px;
-      }
+      .help-badge-stress { background: #fef3c7; color: #92400e; }
+      .help-badge-bp { background: #dbeafe; color: #1e40af; }
+      .help-badge-smoke { background: #dcfce7; color: #166534; }
+      .help-threshold { background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 10px 14px; font-size: 12px; margin: 8px 0; }
+      .help-threshold code { background: #fee2e2; padding: 1px 4px; border-radius: 3px; font-size: 11px; }
+      .th-tip { cursor: help; }
+      .tip-box { position: fixed; background: #1a1a2e; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 400; white-space: nowrap; pointer-events: none; z-index: 9999; opacity: 0; transition: opacity 0.15s; }
+      .app-insights-section { margin-top: 16px; border-top: 2px solid #0078d4; padding-top: 16px; }
+      .app-insights-section h4 { font-size: 14px; margin-bottom: 10px; color: #0078d4; }
+      .app-insights-btn { background: #0078d4; color: #fff; border: none; padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+      .app-insights-btn:hover { background: #005a9e; }
+      .app-insights-btn:disabled { opacity: 0.5; cursor: wait; }
+      .app-insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+      .app-insights-card { background: #f0f7ff; border: 1px solid #cce4f7; border-radius: 8px; padding: 14px; }
+      .app-insights-card h5 { font-size: 12px; color: #004578; margin-bottom: 8px; }
+      .app-insights-card table { width: 100%; font-size: 12px; }
+      .app-insights-card td { padding: 3px 0; }
+      .app-insights-card td:last-child { text-align: right; font-weight: 600; }
+      .app-insights-chart { width: 100%; height: 120px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; margin-top: 8px; }
+      .run-download-btn { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 12px; border-radius: 4px; font-size: 12px; cursor: pointer; margin-left: 12px; transition: all 0.2s; text-decoration: none; }
+      .run-download-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.7); }
+      .run-download-full { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.5); color: #fff; padding: 4px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 12px; transition: all 0.2s; text-decoration: none; }
+      .run-download-full:hover { background: rgba(255,255,255,0.25); border-color: #fff; }
+      @media print { body * { visibility: hidden; } .run-section.printing, .run-section.printing * { visibility: visible; } .run-section.printing { position: absolute; left: 0; top: 0; width: 100%; } .run-section.printing .run-body { display: block !important; } .run-section.printing .toggle-icon, .run-section.printing .run-download-btn, .run-section.printing .run-download-full { display: none !important; } }
     </style>
   </head>
   <body>
-    <h1>K6 Performance Test Report</h1>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <h1>K6 Performance Test Report <button class="help-icon" onclick="document.getElementById('helpOverlay').classList.add('visible')" title="What do these tests mean?">?</button></h1>
+      <img src="https://cte-admin.ixplatform.ai/b2c_assets/images/dark_ix_logo.svg" alt="iX Logo" style="height:36px;" />
+    </div>
     <p class="timestamp" id="timestamp">Loading results from Azure Blob Storage...</p>
+
+    <!-- Help Dialog -->
+    <div class="help-overlay" id="helpOverlay" onclick="if(event.target===this)this.classList.remove('visible')">
+      <div class="help-dialog">
+        <button class="help-close" onclick="document.getElementById('helpOverlay').classList.remove('visible')">&times;</button>
+        <h2>📖 Understanding Performance Test Types</h2>
+
+        <h3><span class="help-badge help-badge-stress">STRESS TEST</span> What does it do?</h3>
+        <p>The <strong>stress test</strong> pushes the system beyond normal operating limits by ramping concurrent users (VUs) through increasing stages. It answers: <em>"At what number of concurrent users does the system fail?"</em></p>
+        <p>Each stage multiplies the configured VUs. For example, with <code>VUS=100</code>:</p>
+        <table class="help-stage-table">
+          <thead><tr><th>Stage</th><th>Duration</th><th>Target VUs</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Stage 1</td><td>2 min</td><td>100 (1×)</td><td>Warm up — baseline load</td></tr>
+            <tr><td>Stage 2</td><td>5 min</td><td>200 (2×)</td><td>Double the load — find degradation</td></tr>
+            <tr><td>Stage 3</td><td>2 min</td><td>300 (3×)</td><td>Triple the load — push to failure</td></tr>
+            <tr><td>Stage 4</td><td>2 min</td><td>0</td><td>Ramp down — test recovery</td></tr>
+          </tbody>
+        </table>
+        <div class="help-threshold">
+          <strong>How failure is detected:</strong> A stage is marked as <span style="color:#991b1b;font-weight:600;">failed</span> when:<br>
+          • <code>Error rate &gt; 5%</code> — too many requests are failing<br>
+          • <code>Avg response time &gt; 10 seconds</code> — responses are unacceptably slow<br><br>
+          The report shows the <strong>max supported VUs</strong> — the highest VU target from the last stage that passed.
+        </div>
+
+        <h3><span class="help-badge help-badge-bp">BREAKPOINT TEST</span> What does it do?</h3>
+        <p>The <strong>breakpoint test</strong> gradually increases the <em>request rate</em> (requests per second) to find the exact throughput limit. Unlike the stress test, it controls <strong>how fast requests are sent</strong>, not how many users are connected. It answers: <em>"At what request rate does the system fail?"</em></p>
+        <p>k6 automatically allocates as many VUs as needed (up to a max) to sustain the target rate. Example:</p>
+        <table class="help-stage-table">
+          <thead><tr><th>Stage</th><th>Duration</th><th>Target Rate</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Stage 1</td><td>2 min</td><td>10 req/s</td><td>Warm up — baseline throughput</td></tr>
+            <tr><td>Stage 2</td><td>5 min</td><td>50 req/s</td><td>Moderate throughput — find degradation</td></tr>
+            <tr><td>Stage 3</td><td>5 min</td><td>100 req/s</td><td>High throughput — push limits</td></tr>
+            <tr><td>Stage 4</td><td>5 min</td><td>200 req/s</td><td>Extreme throughput — find breaking point</td></tr>
+            <tr><td>Stage 5</td><td>2 min</td><td>0 req/s</td><td>Ramp down — test recovery</td></tr>
+          </tbody>
+        </table>
+        <div class="help-threshold">
+          <strong>How failure is detected:</strong> Same thresholds as stress test (<code>error rate &gt; 5%</code> or <code>avg &gt; 10s</code>).<br><br>
+          The number of VUs at failure depends on server response time — slower responses require more VUs to sustain the same rate.
+        </div>
+
+        <h3><span class="help-badge help-badge-smoke">OTHER TESTS</span></h3>
+        <p><strong>Smoke Test</strong> — Quick health check with 10 VUs × 10 iterations. Verifies endpoints are up and responding correctly.</p>
+        <p><strong>Load Test</strong> — Simulates expected production traffic with configurable VUs and iterations.</p>
+        <p><strong>Soak Test</strong> — Extended 2-hour run at 50% VUs to detect memory leaks and degradation over time.</p>
+        <p><strong>Spike Test</strong> — Sudden 5× VU surge and drop to test how the system handles traffic bursts.</p>
+
+        <h3>📊 Report Columns Explained</h3>
+        <table class="help-stage-table">
+          <thead><tr><th>Column</th><th>What It Means</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Avg / Min / Med / Max</strong></td><td>Response time statistics (average, minimum, median, maximum)</td></tr>
+            <tr><td><strong>P90 / P95</strong></td><td>90th and 95th percentile response times — 90% or 95% of requests were faster than this</td></tr>
+            <tr><td><strong>Reqs</strong></td><td>Total number of HTTP requests made</td></tr>
+            <tr><td><strong>Failed</strong></td><td>Percentage of requests that returned non-200 status codes</td></tr>
+            <tr><td><strong>Checks</strong></td><td>Passed / Total assertion checks (status code, response format)</td></tr>
+            <tr><td><strong>VUs (peak/cfg)</strong></td><td>Actual peak concurrent users / configured target VUs</td></tr>
+            <tr><td><strong>AI Analysis</strong></td><td>AI-generated severity assessment: <span class="help-badge" style="background:#dcfce7;color:#166534;">HEALTHY</span> <span class="help-badge" style="background:#fef9c3;color:#854d0e;">WARNING</span> <span class="help-badge" style="background:#fecaca;color:#991b1b;">CRITICAL</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
     <div id="report-container">
       <div class="loading"><span class="spinner"></span> Fetching test results...</div>
     </div>
@@ -356,15 +571,24 @@
         return await res.json();
       }
 
-      // ─── Fetch and parse all JSON files ──────────────────────────────
-      async function fetchAllResults() {
-        const blobNames = await listBlobs();
-        if (blobNames.length === 0) {
-          throw new Error("No JSON files found in blob storage.");
-        }
+      // ─── Sort run keys: newest first, numeric build number aware ────
+      function sortRunKeys(keys) {
+        return keys.sort((a, b) => {
+          if (a === "unknown") return 1;
+          if (b === "unknown") return -1;
+          const [aDate, aNum] = a.split(".");
+          const [bDate, bNum] = b.split(".");
+          if (aDate && bDate && aNum !== undefined && bNum !== undefined) {
+            if (aDate !== bDate) return bDate.localeCompare(aDate);
+            return parseInt(bNum, 10) - parseInt(aNum, 10);
+          }
+          return b.localeCompare(a);
+        });
+      }
 
+      // ─── Fetch JSON content for a list of blob names ────────────────
+      async function fetchBlobResults(blobNames) {
         const results = [];
-        // Fetch in parallel, batches of 10
         for (let i = 0; i < blobNames.length; i += 10) {
           const batch = blobNames.slice(i, i + 10);
           const fetched = await Promise.all(
@@ -374,7 +598,6 @@
                 if (!res.ok) return null;
                 const data = await res.json();
                 const meta = data._meta || {};
-                // Extract runId from blob path (folder name) or _meta
                 const pathParts = name.split("/");
                 const runId = meta.runId || (pathParts.length > 1 ? pathParts[0] : "unknown");
                 const scriptName = meta.script
@@ -385,6 +608,7 @@
                   data,
                   scenario: meta.scenario || "—",
                   timestamp: meta.timestamp || "—",
+                  description: meta.description || "",
                   runId,
                   file: name,
                 };
@@ -398,8 +622,20 @@
         return results;
       }
 
-      // ─── Build the report HTML ───────────────────────────────────────
-      function buildReport(allResults) {
+      // ─── Group blob names by runId (from folder path, no fetch needed)
+      function groupBlobsByRun(blobNames) {
+        const runBlobs = {};
+        for (const name of blobNames) {
+          const pathParts = name.split("/");
+          const runId = pathParts.length > 1 ? pathParts[0] : "unknown";
+          if (!runBlobs[runId]) runBlobs[runId] = [];
+          runBlobs[runId].push(name);
+        }
+        return runBlobs;
+      }
+
+      // ─── Build the report HTML for a set of results ─────────────────
+      function buildReport(allResults, startIndex = 0) {
         // Group by runId
         const runs = {};
         for (const r of allResults) {
@@ -407,31 +643,27 @@
           runs[r.runId].push(r);
         }
 
-        const sortedRunKeys = Object.keys(runs).sort((a, b) => {
-          if (a === "unknown") return 1;
-          if (b === "unknown") return -1;
-          return b.localeCompare(a);
-        });
+        const sortedRunKeys = sortRunKeys(Object.keys(runs));
 
         let html = "";
         sortedRunKeys.forEach((runKey, runIndex) => {
           const results = runs[runKey];
-          const isLatest = runIndex === 0;
+          const isLatest = startIndex === 0 && runIndex === 0;
           const firstTs = results[0]?.timestamp || "—";
           const runLabel = firstTs !== "—" ? firstTs.replace("T", " ").slice(0, 19) : runKey;
           const scenarios = [...new Set(results.map((r) => r.scenario))].join(", ");
           const releaseVersion = results[0]?.data?._meta?.releaseVersion || "—";
-          const envUrl = results[0]?.data?._meta?.environment || "";
+          const environment = results[0]?.data?._meta?.environment || "";
 
           // Summary rows
           let summaryRows = "";
           results.forEach((r) => {
             const m = r.data.metrics;
             const checks = m.checks || {};
-            const passed = (checks.passes || 0) > 0 && (checks.fails || 0) === 0;
-            const statusClass = passed ? "pass" : "fail";
-            const statusIcon = passed ? "✅" : "❌";
             const totalChecks = (checks.passes || 0) + (checks.fails || 0);
+            const httpFailRate = m.http_req_failed && m.http_req_failed.value != null ? m.http_req_failed.value * 100 : 0;
+            const statusClass = httpFailRate < 0.5 ? "pass" : httpFailRate <= 5 ? "warning" : "fail";
+            const statusIcon = httpFailRate < 0.5 ? "✅" : httpFailRate <= 5 ? "⚠️" : "❌";
             const actualVUs = m.vus ? m.vus.max : "—";
             const configuredVUs = r.data._meta?.configuredVUs;
             const vusDisplay = configuredVUs ? `${actualVUs} / ${configuredVUs}` : actualVUs;
@@ -449,12 +681,16 @@
               analysisCell = `<div class="ai-cell"><span class="ai-badge ${sevClass}">${(analysis.severity || "unknown").toUpperCase()}</span><span class="ai-text">${escHtml(analysis.observation || "—")}</span></div>`;
             }
 
-            const description = r.data._meta?.description || "—";
+            // App Insights PDF download
+            const pdfPath = r.data._meta?.appInsightsPdf;
+            const pdfCell = pdfPath
+              ? `<a href="/api/get-blob?name=${encodeURIComponent(pdfPath)}" target="_blank" title="Download App Insights PDF Report" style="text-decoration:none;">📥 PDF</a>`
+              : '<span class="ai-na">—</span>';
 
             summaryRows += `<tr class="${statusClass}">
-            <td>${statusIcon} ${escHtml(r.name)}</td>
+            <td>${statusIcon} <strong>${escHtml(r.name)}</strong></td>
+            <td style="font-size:11px;color:#666;">${r.description ? escHtml(r.description) : "—"}</td>
             <td>${escHtml(r.scenario)}</td>
-            <td class="desc-cell">${escHtml(description)}</td>
             <td>${getMetric(m, "http_req_duration", "avg")}</td>
             <td>${getMetric(m, "http_req_duration", "min")}</td>
             <td>${getMetric(m, "http_req_duration", "med")}</td>
@@ -469,6 +705,7 @@
             <td>${duration}</td>
             <td>${analysisCell}</td>
             <td>${sourceCell}</td>
+            <td>${pdfCell}</td>
           </tr>`;
           });
 
@@ -555,7 +792,8 @@
             }
 
             detailSections += `<div class="detail-card">
-            <h3>${escHtml(r.name)} <span style="font-size:13px; color:#666; font-weight:400;">— ${escHtml(r.scenario)}</span></h3>
+            <h3>${escHtml(r.name)} <span style="font-size:13px; color:#666; font-weight:400;">— ${escHtml(r.scenario)}</span>${r.data._meta?.appInsightsPdf ? ` <a href="/api/get-blob?name=${encodeURIComponent(r.data._meta.appInsightsPdf)}" target="_blank" style="font-size:12px; margin-left:12px; background:#0078d4; color:#fff; padding:4px 10px; border-radius:4px; text-decoration:none; font-weight:600;">📥 App Insights PDF</a>` : ""}</h3>
+            ${r.description ? `<p style="font-size:12px; color:#888; margin-bottom:12px;">${escHtml(r.description)}</p>` : ""}
             <div class="detail-grid">
               <div>
                 <h4>Response Time</h4>
@@ -600,25 +838,92 @@
               </div>
             </div>
             ${bpSection}
+            ${(() => {
+              // Stress test stage analysis
+              const st = r.data._meta?.stress;
+              if (r.scenario !== "stressTest" || !st || !st.stageResults) return "";
+
+              const stBanner = st.failedStage
+                ? `<div class="bp-banner bp-fail">⚠️ Stress failure at: <strong>${escHtml(st.failedStage)}</strong> — Max supported: <strong>${st.maxSupportedVUs} concurrent users</strong></div>`
+                : `<div class="bp-banner bp-pass">✅ No stress failure — all stages passed up to <strong>${st.maxSupportedVUs} concurrent users</strong></div>`;
+
+              const stageRows = st.stageResults.map((s) => {
+                const isBreak = parseFloat(s.errorRate) > 5 || s.avg > 10000;
+                const rowClass = isBreak ? "bp-stage-fail" : s.requests === 0 ? "bp-stage-empty" : "";
+                const fmtAvg = s.avg > 100 ? (s.avg / 1000).toFixed(2) + "s" : s.avg.toFixed(0) + "ms";
+                const fmtMin = s.min > 100 ? (s.min / 1000).toFixed(2) + "s" : s.min.toFixed(0) + "ms";
+                const fmtMax = s.max > 100 ? (s.max / 1000).toFixed(2) + "s" : s.max.toFixed(0) + "ms";
+                const fmtP95 = s.p95 > 100 ? (s.p95 / 1000).toFixed(2) + "s" : (s.p95 || 0).toFixed(0) + "ms";
+                return `<tr class="${rowClass}">
+                  <td>${escHtml(s.label)}</td>
+                  <td>${escHtml(s.duration)}</td>
+                  <td>${s.targetVUs} VUs</td>
+                  <td>${s.requests}</td>
+                  <td>${s.reqPerSec} req/s</td>
+                  <td>${fmtAvg}</td>
+                  <td>${fmtMin}</td>
+                  <td>${fmtMax}</td>
+                  <td>${fmtP95}</td>
+                  <td>${s.errors || 0}</td>
+                  <td>${s.errorRate}%</td>
+                </tr>`;
+              }).join("");
+
+              return `<div class="bp-section">
+                <h4>📊 Stress Test Analysis</h4>
+                ${stBanner}
+                <table class="bp-table">
+                  <thead>
+                    <tr>
+                      <th>Stage</th><th>Duration</th><th>Target VUs</th><th>Requests</th><th>Actual Rate</th><th>Avg</th><th>Min</th><th>Max</th><th>P95</th><th>Errors</th><th>Error Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>${stageRows}</tbody>
+                </table>
+              </div>`;
+            })()}
             ${aiSection}
+            ${(() => {
+              const aiDataPath = r.data._meta?.appInsightsData;
+              if (!aiDataPath) return "";
+              const containerId = "ai-inline-" + Math.random().toString(36).substr(2, 9);
+              return `<div class="app-insights-section">
+                <h4>🔎 Azure App Insights — Server-Side Metrics</h4>
+                <button class="app-insights-btn" onclick="loadAppInsights('${escHtml(aiDataPath)}', '${containerId}', this)">📊 Load App Insights Data</button>
+                <div id="${containerId}"></div>
+              </div>`;
+            })()}
           </div>`;
           });
 
+          // Collect PDF links for run-level download
+          const pdfLinks = results
+            .filter((r) => r.data._meta?.appInsightsPdf)
+            .map((r) => ({ name: r.name, path: r.data._meta.appInsightsPdf }));
+          const pdfButtons = pdfLinks.map((p) =>
+            `<a href="/api/get-blob?name=${encodeURIComponent(p.path)}" target="_blank" class="run-download-btn" onclick="event.stopPropagation();">📥 ${escHtml(p.name)} PDF</a>`
+          ).join("");
+          const combinedPdfPath = results.map((r) => r.data._meta?.appInsightsCombinedPdf).find(Boolean);
+          const fullReportBtn = combinedPdfPath
+            ? `<a href="/api/get-blob?name=${encodeURIComponent(combinedPdfPath)}" target="_blank" class="run-download-full" onclick="event.stopPropagation();" title="Download combined App Insights PDF for all endpoints">📄 Full Report</a>`
+            : `<button class="run-download-full" onclick="event.stopPropagation(); printRunSection(this);" title="Download full execution report as PDF">📄 Full Report</button>`;
+
           html += `<div class="run-section ${isLatest ? "latest" : "previous"}${isLatest ? "" : " collapsed"}">
           <div class="run-header" onclick="this.parentElement.classList.toggle('collapsed')">
-            <h2>${isLatest ? "🟢 Latest Run" : "⏱ Previous Run"} — ${escHtml(runLabel)} <span class="run-badge">${escHtml(scenarios)} · ${results.length} test(s)</span> <span class="run-badge">🏷 ${escHtml(releaseVersion)}</span></h2>
+            <h2>${isLatest ? "🟢 Latest Run" : "⏱ Previous Run"} — ${escHtml(runLabel)} <span class="run-badge">${escHtml(scenarios)} · ${results.length} test(s)</span> <span class="run-badge">🏷 ${escHtml(releaseVersion)}</span>${environment ? ` <span class="run-badge">🌐 ${escHtml(environment)}</span>` : ""}${fullReportBtn}${pdfButtons}</h2>
             <span class="toggle-icon">▼</span>
           </div>
           <div class="run-body">
-            ${envUrl ? `<div class="env-banner">🌐 Environment: <a href="${escHtml(envUrl)}" target="_blank">${escHtml(envUrl)}</a></div>` : ""}
+            <div class="summary-table-wrapper">
             <table class="summary-table">
               <thead>
                 <tr>
-                  <th>Test</th><th>Scenario</th><th>Description</th><th>Avg</th><th>Min</th><th>Med</th><th>Max</th><th>P90</th><th>P95</th><th>Reqs</th><th>Failed</th><th>Checks</th><th>VUs (peak/cfg)</th><th>Iters</th><th>Duration</th><th>AI Analysis</th><th>Source</th>
+                  <th class="th-tip" data-tip="Test script name">Test</th><th class="th-tip" data-tip="What this endpoint does">Description</th><th class="th-tip" data-tip="Test scenario type (smoke, load, stress, etc.)">Scenario</th><th class="th-tip" data-tip="Average response time across all requests">Avg</th><th class="th-tip" data-tip="Fastest response time recorded">Min</th><th class="th-tip" data-tip="Median response time (50th percentile)">Med</th><th class="th-tip" data-tip="Slowest response time recorded">Max</th><th class="th-tip" data-tip="90% of requests were faster than this">P90</th><th class="th-tip" data-tip="95% of requests were faster than this">P95</th><th class="th-tip" data-tip="Total HTTP requests made">Reqs</th><th class="th-tip" data-tip="Percentage of requests with non-200 status">Failed</th><th class="th-tip" data-tip="Passed / Total assertion checks">Checks</th><th class="th-tip" data-tip="Actual peak VUs / configured target VUs">VUs (peak/cfg)</th><th class="th-tip" data-tip="Total iterations completed">Iters</th><th class="th-tip" data-tip="Estimated total test duration">Duration</th><th class="th-tip" data-tip="AI-generated severity: HEALTHY, WARNING, or CRITICAL">AI Analysis</th><th class="th-tip" data-tip="Pipeline link or Local Run">Source</th><th class="th-tip" data-tip="App Insights PDF report download">Report</th>
                 </tr>
               </thead>
               <tbody>${summaryRows}</tbody>
             </table>
+            </div>
             <h3 style="font-size:16px; margin:16px 0 12px;">Details</h3>
             ${detailSections}
           </div>
@@ -628,16 +933,106 @@
         return html;
       }
 
+      // ─── Pagination config ──────────────────────────────────────────
+      const RUNS_PER_PAGE = 10;
+
       // ─── Main ────────────────────────────────────────────────────────
       async function main() {
         const container = document.getElementById("report-container");
         const tsEl = document.getElementById("timestamp");
 
         try {
-          const allResults = await fetchAllResults();
+          // Step 1: List all blob names (fast — just names, no content)
+          const allBlobNames = await listBlobs();
+          if (allBlobNames.length === 0) {
+            throw new Error("No JSON files found in blob storage.");
+          }
+
+          // Step 2: Group by runId from folder path (no fetching yet)
+          const runBlobs = groupBlobsByRun(allBlobNames);
+          const sortedRunIds = sortRunKeys(Object.keys(runBlobs));
+          const totalRuns = sortedRunIds.length;
+
+          // Step 3: Fetch only the first batch of runs
+          const firstBatchIds = sortedRunIds.slice(0, RUNS_PER_PAGE);
+          const firstBatchBlobs = firstBatchIds.flatMap((id) => runBlobs[id]);
+          const firstResults = await fetchBlobResults(firstBatchBlobs);
+
           const now = new Date().toISOString().replace("T", " ").slice(0, 19);
-          tsEl.textContent = `Generated: ${now} — ${allResults.length} result(s) from Azure Blob Storage`;
-          container.innerHTML = buildReport(allResults);
+          tsEl.textContent = `Generated: ${now} — ${totalRuns} run(s), ${allBlobNames.length} file(s) in Azure Blob Storage`;
+
+          // Step 4: Set up pagination
+          const totalPages = Math.ceil(totalRuns / RUNS_PER_PAGE);
+          const resultsDiv = document.createElement("div");
+          resultsDiv.id = "results-content";
+          resultsDiv.innerHTML = buildReport(firstResults, 0);
+          container.innerHTML = "";
+          container.appendChild(resultsDiv);
+
+          if (totalPages > 1) {
+            const paginationDiv = document.createElement("div");
+            paginationDiv.className = "pagination";
+            container.appendChild(paginationDiv);
+
+            const cache = { 1: firstResults };
+            let currentPage = 1;
+
+            function renderPagination(page) {
+              paginationDiv.innerHTML = "";
+
+              const prevBtn = document.createElement("button");
+              prevBtn.textContent = "« Prev";
+              prevBtn.disabled = page === 1;
+              prevBtn.addEventListener("click", () => goToPage(page - 1));
+              paginationDiv.appendChild(prevBtn);
+
+              for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+                btn.className = i === page ? "active" : "";
+                btn.addEventListener("click", () => goToPage(i));
+                paginationDiv.appendChild(btn);
+              }
+
+              const nextBtn = document.createElement("button");
+              nextBtn.textContent = "Next »";
+              nextBtn.disabled = page === totalPages;
+              nextBtn.addEventListener("click", () => goToPage(page + 1));
+              paginationDiv.appendChild(nextBtn);
+
+              const info = document.createElement("span");
+              info.className = "page-info";
+              info.textContent = `Page ${page} of ${totalPages} · ${totalRuns} runs`;
+              paginationDiv.appendChild(info);
+            }
+
+            async function goToPage(page) {
+              if (page === currentPage) return;
+              const btns = paginationDiv.querySelectorAll("button");
+              btns.forEach((b) => (b.disabled = true));
+              resultsDiv.innerHTML = '<div class="loading"><span class="spinner"></span> Loading page...</div>';
+
+              try {
+                let results = cache[page];
+                if (!results) {
+                  const start = (page - 1) * RUNS_PER_PAGE;
+                  const pageIds = sortedRunIds.slice(start, start + RUNS_PER_PAGE);
+                  const pageBlobs = pageIds.flatMap((id) => runBlobs[id]);
+                  results = await fetchBlobResults(pageBlobs);
+                  cache[page] = results;
+                }
+                currentPage = page;
+                resultsDiv.innerHTML = buildReport(results, (page - 1) * RUNS_PER_PAGE);
+                renderPagination(page);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              } catch (err) {
+                resultsDiv.innerHTML = `<div class="error">❌ Failed to load page: ${escHtml(err.message)}</div>`;
+                btns.forEach((b) => (b.disabled = false));
+              }
+            }
+
+            renderPagination(1);
+          }
         } catch (err) {
           container.innerHTML = `<div class="error">
           <p>❌ Failed to load reports: ${escHtml(err.message)}</p>
@@ -648,6 +1043,155 @@
         </div>`;
         }
       }
+
+      // ─── App Insights inline rendering ──────────────────────────
+      async function loadAppInsights(blobPath, containerId, btn) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        // Toggle: if already loaded, hide/show
+        if (container.dataset.loaded === "true") {
+          container.style.display = container.style.display === "none" ? "block" : "none";
+          btn.textContent = container.style.display === "none" ? "📊 Show App Insights Data" : "📊 Hide App Insights Data";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "⏳ Loading...";
+        container.innerHTML = '<div class="loading" style="padding:20px;"><span class="spinner"></span> Fetching App Insights data...</div>';
+
+        try {
+          const res = await fetch(`/api/get-blob?name=${encodeURIComponent(blobPath)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          container.innerHTML = renderAppInsights(data);
+          container.dataset.loaded = "true";
+          btn.textContent = "📊 Hide App Insights Data";
+          btn.disabled = false;
+        } catch (err) {
+          container.innerHTML = `<p style="color:#991b1b; margin-top:8px;">❌ Failed to load App Insights data: ${escHtml(err.message)}</p>`;
+          btn.textContent = "📊 Retry";
+          btn.disabled = false;
+        }
+      }
+
+      function renderAppInsights(data) {
+        const rs = data.requestSummary || {};
+        const fmtMs = (v) => {
+          if (v == null || v === "NaN" || (typeof v === "number" && isNaN(v))) return "—";
+          return v > 1000 ? (v / 1000).toFixed(2) + "s" : Math.round(v) + "ms";
+        };
+        const fmtMB = (v) => v != null ? v + " MB" : "—";
+
+        // Request summary card
+        const summaryHtml = `<div class="app-insights-card">
+          <h5>📡 Server-Side Request Metrics (App Insights)</h5>
+          <table>
+            <tr><td>Total Requests</td><td>${rs.totalRequests ?? "—"}</td></tr>
+            <tr><td>Failed Requests</td><td>${rs.failedRequests ?? 0}</td></tr>
+            <tr><td>Failure Rate</td><td>${rs.failureRate != null && rs.failureRate !== "NaN" ? rs.failureRate + "%" : "—"}</td></tr>
+            <tr><td>Avg Duration</td><td>${fmtMs(rs.avgDuration)}</td></tr>
+            <tr><td>Min Duration</td><td>${fmtMs(rs.minDuration)}</td></tr>
+            <tr><td>Median</td><td>${fmtMs(rs.medianDuration)}</td></tr>
+            <tr><td>P90</td><td>${fmtMs(rs.p90Duration)}</td></tr>
+            <tr><td>P95</td><td>${fmtMs(rs.p95Duration)}</td></tr>
+            <tr><td>Max Duration</td><td>${fmtMs(rs.maxDuration)}</td></tr>
+          </table>
+        </div>`;
+
+        // Request timeline card
+        const timeline = data.requestTimeline || [];
+        let timelineHtml = "";
+        if (timeline.length > 0) {
+          const timeRows = timeline.map((t) => {
+            const time = new Date(t.timestamp).toISOString().slice(11, 16);
+            return `<tr>
+              <td>${time}</td>
+              <td>${t.requests}</td>
+              <td>${fmtMs(t.avgDuration)}</td>
+              <td>${fmtMs(t.maxDuration)}</td>
+              <td>${t.failures || 0}</td>
+            </tr>`;
+          }).join("");
+          timelineHtml = `<div class="app-insights-card">
+            <h5>⏱ Request Timeline (5-min buckets)</h5>
+            <div style="max-height:200px; overflow-y:auto;">
+            <table>
+              <tr style="background:#e0efff;"><td><strong>Time</strong></td><td><strong>Reqs</strong></td><td><strong>Avg</strong></td><td><strong>Max</strong></td><td><strong>Fails</strong></td></tr>
+              ${timeRows}
+            </table>
+            </div>
+          </div>`;
+        }
+
+        // CPU & Memory card
+        const cpuMem = data.cpuMemoryTimeline || [];
+        let cpuMemHtml = "";
+        if (cpuMem.length > 0) {
+          const cpuRows = cpuMem.map((p) => {
+            const time = new Date(p.timestamp).toISOString().slice(11, 16);
+            return `<tr>
+              <td>${time}</td>
+              <td>${p.cpuAvg != null ? p.cpuAvg.toFixed(1) : "—"}</td>
+              <td>${p.cpuMax != null ? p.cpuMax.toFixed(1) : "—"}</td>
+              <td>${fmtMB(p.memAvgMB)}</td>
+              <td>${fmtMB(p.memMaxMB)}</td>
+            </tr>`;
+          }).join("");
+          cpuMemHtml = `<div class="app-insights-card">
+            <h5>🖥 CPU & Memory (App Service — 5-min intervals)</h5>
+            <div style="max-height:200px; overflow-y:auto;">
+            <table>
+              <tr style="background:#e0efff;"><td><strong>Time</strong></td><td><strong>CPU Avg</strong></td><td><strong>CPU Max</strong></td><td><strong>Mem Avg</strong></td><td><strong>Mem Max</strong></td></tr>
+              ${cpuRows}
+            </table>
+            </div>
+          </div>`;
+        }
+
+        // Info bar
+        const window = data.testWindow || {};
+        const infoHtml = `<div style="font-size:11px; color:#666; margin-top:8px;">
+          📡 Source: <strong>${escHtml(data.appInsightsName || "—")}</strong> · 
+          App Service: <strong>${escHtml(data.appServiceName || "—")}</strong> · 
+          Endpoint: <strong>${escHtml(data.endpointName || "—")}</strong> · 
+          Window: ${window.startTime ? window.startTime.slice(11, 19) : "—"} → ${window.endTime ? window.endTime.slice(11, 19) : "—"}
+        </div>`;
+
+        return `${infoHtml}<div class="app-insights-grid">${summaryHtml}${timelineHtml}${cpuMemHtml}</div>`;
+      }
+
+      function printRunSection(btn) {
+        const section = btn.closest('.run-section');
+        if (!section) return;
+        const wasCollapsed = section.classList.contains('collapsed');
+        section.classList.remove('collapsed');
+        section.classList.add('printing');
+        setTimeout(() => {
+          window.print();
+          section.classList.remove('printing');
+          if (wasCollapsed) section.classList.add('collapsed');
+        }, 200);
+      }
+
+      // JS tooltip for .th-tip (avoids overflow clipping)
+      (function() {
+        const tip = document.createElement('div');
+        tip.className = 'tip-box';
+        document.body.appendChild(tip);
+        document.addEventListener('mouseover', function(e) {
+          const el = e.target.closest('.th-tip');
+          if (!el || !el.dataset.tip) return;
+          tip.textContent = el.dataset.tip;
+          tip.style.opacity = '1';
+          const r = el.getBoundingClientRect();
+          tip.style.left = (r.left + r.width / 2 - tip.offsetWidth / 2) + 'px';
+          tip.style.top = (r.top - tip.offsetHeight - 6) + 'px';
+        });
+        document.addEventListener('mouseout', function(e) {
+          if (e.target.closest('.th-tip')) tip.style.opacity = '0';
+        });
+      })();
 
       main();
     </script>
