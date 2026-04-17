@@ -18,6 +18,8 @@ import { UsersMappingComponent } from "../components/admin-center/teams/user-map
 import { TeamSelectionComponent } from "../components/admin-center/teams/team-selection.component";
 import { AddTeamMemberComponent } from "../components/admin-center/teams/add-team-member.component";
 import { TeamMembersPage } from "../pages/admin-center/team-members.page";
+import { QuickEditPage } from "../pages/admin-center/quick-edit-page";
+import { BulkUploadComponent } from "../components/admin-center/teams/bulk-upload.component";
 import { AddAssistantComponent } from "../components/admin-center/manage assistants/add-assistants.component";
 import { HeaderComponent } from "../components/admin-center/header.component";
 
@@ -93,6 +95,14 @@ export const test = base.extend({
   addTeamMembers: async ({ adminTab }, use) => {
     const client = new AddTeamMemberComponent(adminTab);
     await use(client);
+  },
+  quickEditPage: async ({ adminTab, adminURL }, use) => {
+    const quickEditPage = new QuickEditPage(adminTab, adminURL);
+    await use(quickEditPage);
+  },
+  bulkUpload: async ({ adminTab }, use) => {
+    const bulkUpload = new BulkUploadComponent(adminTab);
+    await use(bulkUpload);
   },
   addAssistants: async ({ adminTab }, use) => {
     const client = new AddAssistantComponent(adminTab);

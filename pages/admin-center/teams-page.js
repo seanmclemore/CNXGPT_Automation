@@ -1,5 +1,6 @@
 import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 import { PaginationComponent } from "../../components/admin-center/pagination-component";
+import { waitForLoader } from "../../utils/admin-center-helper";
 
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
@@ -29,8 +30,12 @@ export class AdminCenterTeamPage {
     this.selectBtn = page.getByText("Select All", { exact: true });
     this.clearAllBtn = page.getByText("Clear All", { exact: true });
 
+    // SuperAdmin sync button — recalculates TotalMembers from UserTeam collection
+    this.syncMemberCountButton = page.getByTestId("sync-team-member-count-button");
+
     // Unassigned users section
     this.viewUnassignedBtn = page.getByTestId("view-unassigned-users-button");
+    this.viewTeamsBtn = page.getByTestId("view-teams-button");
 
     // Pagination selectors for this page
     this.paginationSelectors = {
@@ -452,7 +457,19 @@ export class AdminCenterTeamPage {
   async clickViewUnassigned() {
     await this.viewUnassignedBtn.waitFor({ state: "visible" });
     await this.viewUnassignedBtn.click();
+    await waitForLoader(this.page);
     console.log("Clicked View Unassigned Users button");
+  }
+
+  /**
+   * Clicks the "View Teams" button to return from the unassigned users view
+   * back to the main Teams view (where tabs including User Mapping are accessible).
+   */
+  async clickViewTeams() {
+    await this.viewTeamsBtn.waitFor({ state: "visible" });
+    await this.viewTeamsBtn.click();
+    await waitForLoader(this.page);
+    console.log("Clicked View Teams button");
   }
 
   /**
@@ -474,6 +491,13 @@ export class AdminCenterTeamPage {
    */
   async getUnassignedUserCount() {
     const links = this.page.locator('[data-testid^="unassigned-username-link-"]');
+    await Promise.any([
+      links.first().waitFor({ state: "visible", timeout: 10000 }),
+      this.page
+        .locator("div", { hasText: "No records to display" })
+        .first()
+        .waitFor({ state: "visible", timeout: 10000 }),
+    ]).catch(() => {});
     return await links.count();
   }
 
@@ -505,6 +529,68 @@ export class AdminCenterTeamPage {
       .waitFor({ state: "visible", timeout: 3000 })
       .then(() => true)
       .catch(() => false);
+  }
+
+  /**
+   * Reads the TotalMembers count from the team detail view header.
+   * The header renders as: [TeamName] · [X Member | X Members]
+   * where X is TeamSelected.TotalMembers from MongoDB.
+   *
+   * Use before and after clickSyncMemberCount() to verify the sync button
+   * updates the count in-place without a page reload.
+   *
+   * @returns {Promise<number>}
+   */
+  /**
+   * Reads the TotalMembers count from the team detail view header.
+   * The header renders as: [TeamName] · [X Member | X Members]
+   * where X is TeamSelected.TotalMembers from MongoDB.
+   *
+   * @param {number|null} [expectedCount=null] - When provided, waits up to 10s
+   *   for the header to display exactly this count (e.g. pass 1 after sync to
+   *   give Blazor's in-place re-render time to propagate). On timeout the method
+   *   returns the current value, letting the caller's expect() surface the failure.
+   * @returns {Promise<number>}
+   */
+  async getTeamDetailMemberCount(expectedCount = null) {
+    // The team detail header renders the count as a standalone span with text
+    // "N Member" (when N==1) or "N Members" (when N!=1). This pattern is unique
+    // to that span — the team name uses sectionTitle class and the separator uses
+    // the middle-dot character, so neither matches /^\d+ Members?$/.
+    if (expectedCount !== null) {
+      // Soft wait: give the UI time to update to the expected count.
+      // Catch timeout so the caller's expect() reports the failure, not this method.
+      const expectedPattern = new RegExp(`^${expectedCount} Members?$`);
+      await this.page
+        .locator("span")
+        .filter({ hasText: expectedPattern })
+        .waitFor({ state: "visible", timeout: 10000 })
+        .catch(() => {});
+    }
+
+    const countSpan = this.page.locator("span").filter({ hasText: /^\d+ Members?$/ });
+    await countSpan.waitFor({ state: "visible", timeout: 5000 });
+    const text = await countSpan.textContent();
+    const count = parseInt(text.match(/\d+/)?.[0] ?? "0", 10);
+    console.log(`Team detail TotalMembers: ${count}`);
+    return count;
+  }
+
+  /**
+   * Clicks the "Sync Members Count" button (SuperAdmin-only, Teams page header).
+   * SyncTeamMembersCountAsync re-aggregates UserTeam documents to fix denormalized
+   * TotalMembers counts that drift when members are added via bulk upload.
+   * The button is rendered above the view-mode conditional so it is accessible
+   * from both the team list and team detail views.
+   *
+   * No loader appears after clicking from the team detail view — Blazor updates
+   * TotalMembers in-place via SignalR re-render. Callers should wait for the
+   * expected count to appear rather than relying on a loader signal.
+   */
+  async clickSyncMemberCount() {
+    await this.syncMemberCountButton.waitFor({ state: "visible" });
+    await this.syncMemberCountButton.click();
+    console.log("Clicked Sync Member Count button");
   }
 
   /**

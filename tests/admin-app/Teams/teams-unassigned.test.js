@@ -44,45 +44,19 @@ test.describe(
         console.log(`✅ IXHS-1882: Verified "${loggedInEmail}" is not listed in the unassigned users section`);
       }
     );
+  }
+);
 
-    test(
-      "IXHS-1900: Teams - Verify that support users can reassign unassigned users to an appropriate team from the 'Unassigned' section",
-      { tag: ["@IXHS-6577"] },
-      async ({ adminCenterLeftPanel, adminCenterTeamPage, assert }) => {
-        await adminCenterLeftPanel.clickOnteamMenu();
+test.describe(
+  "Admin Center - Teams - Reassign Unassigned Users",
+  { tag: ["@adminCenterRegression", "@feature=adminCenter-teams"] },
+  () => {
+    test.setTimeout(90000);
 
-        await adminCenterTeamPage.clickViewUnassigned();
-
-        const unassignedCount = await adminCenterTeamPage.getUnassignedUserCount();
-
-        if (unassignedCount === 0) {
-          console.log("ℹ️ IXHS-1900: No unassigned users in this environment — reassign flow not applicable");
-          return;
-        }
-
-        // Click on the first unassigned user to open the "Add User to Teams" modal
-        await adminCenterTeamPage.clickUnassignedUserByIndex(0);
-
-        // Verify the modal is visible — confirms support users have access to the reassign flow
-        const modalAddBtn = adminCenterTeamPage.page.getByTestId("modal-add-button");
-        const modalVisible = await modalAddBtn
-          .waitFor({ state: "visible", timeout: 8000 })
-          .then(() => true)
-          .catch(() => false);
-
-        await assert.assertTrue(
-          modalVisible,
-          "Add User to Teams modal should appear when a support user clicks an unassigned user"
-        );
-
-        // Cancel without reassigning — preserve test data
-        const cancelBtn = adminCenterTeamPage.page.getByTestId("modal-cancel-button");
-        await cancelBtn.waitFor({ state: "visible" });
-        await cancelBtn.click();
-
-        console.log("✅ IXHS-1900: Support user can access the reassign modal for an unassigned user");
-      }
-    );
+    // IXHS-1900 requires an org that has unassigned users — uses Concentrix org.
+    test.beforeEach(async ({ adminCenterLoginPage }) => {
+      await adminCenterLoginPage.navigateToAdminLogin("Concentrix");
+    });
 
     test(
       "IXHS-2133: Teams: Search for a new member by first name",
@@ -125,6 +99,45 @@ test.describe(
         }
 
         console.log(`✅ IXHS-2133: Search by first name "${firstName}" returned matching results`);
+      }
+    );
+
+    test(
+      "IXHS-1900: Teams - Verify that support users can reassign unassigned users to an appropriate team from the 'Unassigned' section",
+      { tag: ["@IXHS-6577"] },
+      async ({ adminCenterLeftPanel, adminCenterTeamPage, assert }) => {
+        await adminCenterLeftPanel.clickOnteamMenu();
+
+        await adminCenterTeamPage.clickViewUnassigned();
+
+        const unassignedCount = await adminCenterTeamPage.getUnassignedUserCount();
+
+        if (unassignedCount === 0) {
+          console.log("ℹ️ IXHS-1900: No unassigned users in this environment — reassign flow not applicable");
+          return;
+        }
+
+        // Click on the first unassigned user to open the "Add User to Teams" modal
+        await adminCenterTeamPage.clickUnassignedUserByIndex(0);
+
+        // Verify the modal is visible — confirms support users have access to the reassign flow
+        const modalAddBtn = adminCenterTeamPage.page.getByTestId("modal-add-button");
+        const modalVisible = await modalAddBtn
+          .waitFor({ state: "visible", timeout: 8000 })
+          .then(() => true)
+          .catch(() => false);
+
+        await assert.assertTrue(
+          modalVisible,
+          "Add User to Teams modal should appear when a support user clicks an unassigned user"
+        );
+
+        // Cancel without reassigning — preserve test data
+        const cancelBtn = adminCenterTeamPage.page.getByTestId("modal-cancel-button");
+        await cancelBtn.waitFor({ state: "visible" });
+        await cancelBtn.click();
+
+        console.log("✅ IXHS-1900: Support user can access the reassign modal for an unassigned user");
       }
     );
   }

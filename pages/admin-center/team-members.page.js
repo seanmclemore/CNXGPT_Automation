@@ -95,11 +95,16 @@ export class TeamMembersPage {
     // Locate the row that contains the member name
     const firstRow = this.memberRowByName(memberName);
     await firstRow.waitFor({ state: "visible", timeout: 5000 });
+    await firstRow.hover();
     const deleteButton = firstRow.locator('[data-testid^="delete-team-member-button"]');
+    const deleteButtonCount = await deleteButton.count();
+    console.log(`deleteMember(): delete button count in row: ${deleteButtonCount}`);
     await deleteButton.waitFor({ state: "visible", timeout: 5000 });
-    await deleteButton.click();
-    const deleteConfirmBtn = this.page.locator('[data-test-id^="modal-confirmation-confirm-button"]');
-    await deleteConfirmBtn.waitFor({ state: "visible", timeout: 5000 });
+    console.log("deleteMember(): clicking delete button...");
+    await deleteButton.click({ force: true });
+    console.log("deleteMember(): delete button clicked, waiting for confirmation modal...");
+    const deleteConfirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
+    await deleteConfirmBtn.waitFor({ state: "visible", timeout: 10000 });
     await deleteConfirmBtn.click();
     await waitForSuccessToastAndClose(this.page, "deleted.");
     console.log(`✅ Cleanup complete: member "${memberName}" deleted`);

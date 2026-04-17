@@ -35,6 +35,10 @@ export class AddTeamMemberComponent {
 
     /* Member list buttons (dynamic by index) */
     this.memberButtonByIndex = (index) => page.getByTestId(`assign-user-${index}-selector-button`);
+
+    /* Duplicate validation */
+    this.noUsersAvailableText = page.getByText("(No users available)");
+    this.closeButton = page.getByTestId("modal-close-x-button");
   }
 
   /**
@@ -119,20 +123,49 @@ export class AddTeamMemberComponent {
     await this._selectRole(role);
 
     console.log("➡ Getting first member from list...");
-    const firstMember = await this._getFirstMemberName();
-    console.log("first member:", firstMember);
+    const firstButton = this.memberButtonByIndex(0);
+    await firstButton.waitFor({ state: "visible" });
+    const fullText = await firstButton.textContent();
+    const memberName = fullText.split("(")[0].trim();
+    const memberEmail = fullText.match(/\(([^)]+)\)/)?.[1]?.trim() ?? memberName;
+    console.log(`first member: ${memberName} (${memberEmail})`);
 
-    await this._searchMember(firstMember);
+    await this._searchMember(memberName);
 
-    console.log(`➡ Selecting member: ${firstMember}`);
-    await this._selectMemberByName(firstMember);
+    console.log(`➡ Selecting member: ${memberName}`);
+    await this._selectMemberByName(memberName);
 
-    console.log(`➡ Clicking Add button for member: ${firstMember}`);
+    console.log(`➡ Clicking Add button for member: ${memberName}`);
     await this._clickAddButton();
     await waitForSuccessToastAndClose(this.page);
-    console.log("addNewMemberToTeam(): ✅ Added member to the team", role);
-    return firstMember;
+    console.log(`addNewMemberToTeam(): ✅ Added member to the team ${role} — email: ${memberEmail}`);
+    return memberEmail;
   }
+  /**
+   * Waits for the "(No users available)" message to appear.
+   * This message is shown when a searched email belongs to an existing team member
+   * because the modal pre-filters available users to exclude current members.
+   *
+   * @returns {Promise<boolean>} True if message is visible, false on timeout
+   */
+  async isNoUsersAvailableVisible() {
+    return this.noUsersAvailableText
+      .waitFor({ state: "visible", timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Closes the Add Team Member modal if it is currently visible.
+   * Call in finally blocks to prevent modal state from leaking between tests.
+   */
+  async closeModal() {
+    if (await this.closeButton.isVisible()) {
+      await this.closeButton.click();
+      console.log("closeModal(): modal closed");
+    }
+  }
+
   async _selectMemberByName(memberName, maxRetries = 5) {
     console.log("_selectMemberByName(): Selecting members from the list", memberName);
     const expectedBgColor = "rgb(48, 98, 185)";
