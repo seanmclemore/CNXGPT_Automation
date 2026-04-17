@@ -20,6 +20,7 @@ export class HelpDialog {
     this.nonConcentrixInfo = page.getByTestId("support-info-non-concnetrix");
     this.nonConcentrixLink = page.getByTestId("support-link-non-concnetrix");
     this.closeBtn = page.locator("[role='dialog'] button:has(.sr-only)");
+    this.versionText = page.locator('[data-testid="help-dialog-content"]').getByText(/Version\s+\S+/);
   }
 
   /**

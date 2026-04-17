@@ -769,7 +769,7 @@ export class RightSideMenu {
   async uploadFilesViaFileSearch(filePaths, timeout = 120000) {
     const vectorStores = this.page.getByTestId("vector-stores");
     for (const filePath of filePaths) {
-      const fileName = filePath.split("/").pop();
+      const fileName = filePath.split(/[/\\]/).pop();
       await this.fileSearchuploadBtn.setInputFiles(filePath);
 
       console.log(`File Search: uploading "${fileName}"`);
@@ -802,7 +802,7 @@ export class RightSideMenu {
    */
   async uploadFilesViaCodeInterpreter(filePaths, timeout = 60000) {
     for (const filePath of filePaths) {
-      const fileName = filePath.split("/").pop();
+      const fileName = filePath.split(/[/\\]/).pop();
       await this.fileUploadCodeInterpreterBtn.setInputFiles(filePath);
       await this.uploadToastMsg.waitFor({ state: "visible", timeout: 15000 });
       console.log(`Code Interpreter uploaded: ${fileName}`);
