@@ -534,6 +534,13 @@ export class AssistantLibrary {
   }
 
   async expandAssistantBuilderIfCollapsed() {
+    // After clicking "Create Assistant", React must update conversation.endpoint before
+    // the builder nav link renders. Wait for the accordion button to exist (any state)
+    // before checking whether it is collapsed — avoids a false-positive "already open"
+    // when the element simply hasn't rendered yet.
+    const anyBuilderBtn = this.page.locator('button[data-testid="assistant-builder-button"]');
+    await anyBuilderBtn.waitFor({ state: "visible", timeout: 15000 });
+
     const builderToggle = this.page.locator('div[data-state="closed"] button[data-testid="assistant-builder-button"]');
     const isCollapsed = await builderToggle.isVisible();
 
