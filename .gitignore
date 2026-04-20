@@ -30,6 +30,12 @@ cnxgpt-performance-test/reports/.run-id
 # Browser session files (generated at runtime)
 sessions/
 
+# Playwright MCP auto-generated page snapshots
+.playwright-mcp/
+
+# Test-downloaded artefacts (xlsx/csv/pdf dropped by the app during E2E runs)
+downloads/
+
 # Generated/local files
 automation_coverage_report.txt
 capture-session.mjs

@@ -17,6 +17,7 @@
  *  - IXHS-3523: SSN with space separators is redacted
  *  - IXHS-3524: Invalid SSN starting with 000 is NOT redacted
  *  - IXHS-3458: Invalid SSN is NOT redacted (malformed format)
+ *  - IXHS-3763: SSN must not be part of a larger alphanumeric token
  */
 import { test } from "../../../../fixtures/base.fixture";
 import { shortId, cleanupAssistant } from "../../../../utils/assistant-cleanup-util.js";
@@ -194,6 +195,46 @@ test.describe(
         console.log(
           `✅ IXHS-3458: Malformed SSNs passed through unchanged — displayed text: "${displayedText.trim()}"`
         );
+      }
+    );
+
+    test(
+      "IXHS-3763: Verify SSN must not be part of a larger alphanumeric token",
+      { tag: ["@IXHS-6708"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // ACT — embed an SSN pattern inside a larger alphanumeric token.
+        // Presidio's SSN recognizer uses word-boundary context; when the 9-digit
+        // pattern is surrounded by extra alphanumerics it should NOT be classified
+        // as an SSN, so the redaction should NOT fire for these inputs.
+        const invalidSsn1 = "abc123-45-6789xyz";
+        const invalidSsn2 = "user_987654321test";
+
+        await prompt.fillAndClickSend(
+          `My identifiers are ${invalidSsn1} and ${invalidSsn2}. Please confirm you received them verbatim.`
+        );
+
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        // ASSERT — the embedded alphanumeric "SSN-like" substrings pass through
+        // unchanged, and the user message bubble does NOT contain a REDACTED token.
+        await assert.assertTrue(
+          displayedText.includes(invalidSsn1),
+          `Embedded SSN "${invalidSsn1}" should NOT be redacted — it is inside a larger alphanumeric token`
+        );
+        await assert.assertTrue(
+          displayedText.includes(invalidSsn2),
+          `Embedded SSN "${invalidSsn2}" should NOT be redacted — it is inside a larger alphanumeric token`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "No REDACTED token should appear — Presidio must not match SSN inside a larger alphanumeric string"
+        );
+
+        console.log(`✅ IXHS-3763: embedded SSN patterns preserved unchanged — "${displayedText.trim()}"`);
       }
     );
   }

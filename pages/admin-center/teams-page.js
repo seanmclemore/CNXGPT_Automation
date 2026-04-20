@@ -267,6 +267,140 @@ export class AdminCenterTeamPage {
     }
   }
 
+  // ========= AI-Reviewed Token Request Methods =========
+
+  /**
+   * Returns usernames of the first N team members who have 0 tokens and no pending token request.
+   * Rows are rendered with the `+` request-tokens icon; we accept either the modern
+   * `data-testid="request-tokens-team-member-button-*"` attribute or the older Tooltip-wrapped
+   * `span[aria-label="Request more tokens"]` — whichever happens to be present on the deployed
+   * build. If neither selector matches any row, returns an empty array (caller should skip).
+   *
+   * @param {number} count - Number of eligible members to return.
+   * @returns {Promise<string[]>} Usernames (from second divTableCell) of eligible rows.
+   */
+  async getFirstZeroTokenMemberNames(count = 1) {
+    await this.page.locator("div.divTableBody").waitFor({ state: "visible" });
+
+    const modernRows = this.page.locator('div.divTableRow:has([data-testid^="request-tokens-team-member-button-"])');
+    const legacyRows = this.page.locator('div.divTableRow:has(span[aria-label="Request more tokens"])');
+
+    const modernCount = await modernRows.count();
+    const legacyCount = await legacyRows.count();
+    const rows = modernCount > 0 ? modernRows : legacyRows;
+    const rowCount = modernCount > 0 ? modernCount : legacyCount;
+
+    const take = Math.min(count, rowCount);
+    const names = [];
+    for (let i = 0; i < take; i++) {
+      const name = (await rows.nth(i).locator("div.divTableCell").nth(1).innerText()).trim();
+      names.push(name);
+    }
+    return names;
+  }
+
+  /**
+   * Opens the single-user "Request increase token" modal by clicking the `+` icon
+   * on the row for the given user name, then fills the business justification and submits.
+   *
+   * @param {string} userName - Name of a user whose row shows the + icon.
+   * @param {string} justification - Text to enter into the business justification field.
+   * @returns {Promise<void>}
+   */
+  async requestTokenIncreaseForUser(userName, justification) {
+    const row = this.page.locator("div.divTableRow", {
+      has: this.page.locator("div.divTableCell", { hasText: userName }),
+    });
+    await row.first().waitFor({ state: "visible" });
+
+    const plusIcon = row.first().locator('[data-testid^="request-tokens-team-member-button-"]');
+    await plusIcon.waitFor({ state: "visible" });
+    await plusIcon.click();
+
+    const textarea = this.page.getByTestId("modal-business-justification-textarea");
+    await textarea.waitFor({ state: "visible" });
+    await textarea.fill(justification);
+
+    const requestBtn = this.page.getByTestId("modal-token-request-request-button");
+    await requestBtn.waitFor({ state: "visible" });
+    await requestBtn.click();
+
+    // Modal closes on submit; confirmation toast is handled by caller via validateToastAlertMessage.
+    await textarea.waitFor({ state: "hidden", timeout: 10000 });
+  }
+
+  /**
+   * Selects the checkbox on rows whose second divTableCell matches a name in `userNames`.
+   *
+   * @param {string[]} userNames
+   */
+  async selectTeamMemberCheckboxes(userNames) {
+    for (const name of userNames) {
+      const row = this.page.locator("div.divTableRow", {
+        has: this.page.locator("div.divTableCell", { hasText: name }),
+      });
+      await row.first().waitFor({ state: "visible" });
+      const checkbox = row.first().locator('input[type="checkbox"]');
+      await checkbox.check();
+    }
+  }
+
+  /**
+   * Clicks "Request Tokens for Selected" then fills bulk business justification and confirms.
+   *
+   * @param {string} justification
+   */
+  async bulkRequestTokensForSelected(justification) {
+    const bulkBtn = this.page.getByTestId("request-tokens-selection-team-management-button");
+    await bulkBtn.waitFor({ state: "visible" });
+    await bulkBtn.click();
+
+    const textarea = this.page.getByTestId("modal-bulk-business-justification-textarea");
+    await textarea.waitFor({ state: "visible" });
+    await textarea.fill(justification);
+
+    const confirmBtn = this.page.getByTestId("modal-bulk-confirmation-confirm-button");
+    await confirmBtn.waitFor({ state: "visible" });
+    await confirmBtn.click();
+
+    await textarea.waitFor({ state: "hidden", timeout: 10000 });
+  }
+
+  /**
+   * Returns true if the user's row still shows the `+` request-tokens icon
+   * (i.e. TokenBalance <= 0 AND IsTokenRequestPending === false).
+   *
+   * Useful to assert AI-approved path (icon should disappear) vs AI-rejected path
+   * (request stays pending, so icon is hidden while pending).
+   *
+   * @param {string} userName
+   * @returns {Promise<boolean>}
+   */
+  async hasPlusIconForUser(userName) {
+    const row = this.page.locator("div.divTableRow", {
+      has: this.page.locator("div.divTableCell", { hasText: userName }),
+    });
+    const plusIcon = row.first().locator('[data-testid^="request-tokens-team-member-button-"]');
+    return await plusIcon
+      .waitFor({ state: "visible", timeout: 3000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Refreshes the teams page by clicking the currently-selected team from the team list again,
+   * which re-fetches team members (needed to pick up the AI-review status change).
+   *
+   * @param {string} teamName
+   */
+  async refreshTeamMembers(teamName) {
+    await this.page.reload();
+    const teamItem = this.page.locator("div.divTableRow.team-row").locator("div.divTableCell", { hasText: teamName });
+    await teamItem.first().waitFor({ state: "visible", timeout: 10000 });
+    await teamItem.first().click();
+    await waitForLoader(this.page);
+  }
+
   /**
    * Clears any selected filters or checkboxes in the Team page.
    * This method is called before adding or editing team members.

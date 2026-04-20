@@ -124,6 +124,59 @@ export class TokenRequestsPage {
     await this.confirmBtn.click();
   }
 
+  /**
+   * Polls the Pending Token Requests page for a row whose AIReviewResult cell contains
+   * the expected prefix ("REJECTED:" or "APPROVED:"). The row is matched by user name
+   * in the second divTableCell. Reloads the page each poll cycle to pick up the
+   * asynchronous AI-review completion.
+   *
+   * @param {string} userName - User whose request we are waiting on.
+   * @param {"REJECTED:"|"APPROVED:"|"System Error:"} expectedPrefix
+   * @param {number} [timeoutMs=60000]
+   * @returns {Promise<boolean>} true if expected row appeared in time, false otherwise.
+   */
+  async waitForAIReviewResult(userName, expectedPrefix, timeoutMs = 60000) {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      await this.page.reload();
+      await waitForLoader(this.page);
+      const row = this.page.locator("div.divTableRow", {
+        has: this.page.locator("div.divTableCell", { hasText: userName }),
+      });
+      const rowCount = await row.count();
+      if (rowCount > 0) {
+        const aiCell = row.first().locator("div.divTableCell").nth(6);
+        const title = (await aiCell.getAttribute("title")) || "";
+        const text = (await aiCell.innerText()).trim();
+        const cellContent = title || text;
+        if (cellContent.startsWith(expectedPrefix)) {
+          return true;
+        }
+      }
+      // Reload + waitForLoader on the next iteration is the throttle — no extra sleep needed.
+    }
+    return false;
+  }
+
+  /**
+   * Returns the AIReviewResult cell text for a pending request row matched by user name,
+   * or null if the row is not present.
+   *
+   * @param {string} userName
+   * @returns {Promise<string|null>}
+   */
+  async getAIReviewResultForUser(userName) {
+    const row = this.page.locator("div.divTableRow", {
+      has: this.page.locator("div.divTableCell", { hasText: userName }),
+    });
+    if ((await row.count()) === 0) {
+      return null;
+    }
+    const aiCell = row.first().locator("div.divTableCell").nth(6);
+    const title = await aiCell.getAttribute("title");
+    return title && title.length > 0 ? title : (await aiCell.innerText()).trim();
+  }
+
   /*
    * This method is to add users in token request page as the precondition
    * @param {userNames} -passing user names to reject token request
