@@ -1,5 +1,5 @@
 /**
- * @module RedisCache
+ * @module AccessControl
  */
 
 export class AccessControlPage {
@@ -59,6 +59,7 @@ export class AccessControlPage {
   async addNewAdmin(targetEmail, adminType = "super") {
     const addButton = adminType === "super" ? this.addSuperAdminBtn : this.addOrgAdminBtn;
 
+    await addButton.waitFor({ state: "visible", timeout: 15000 });
     await addButton.click();
     await this.emailInputField.fill(targetEmail);
     await this.emailInputField.press("Enter");
@@ -139,25 +140,122 @@ export class AccessControlPage {
    * @param {string} email - The email address of the admin to delete.
    * @returns {Promise<void>} - Resolves once the admin is deleted or warns if not found.
    */
-  async deleteAdminByEmail(email) {
+  async deleteAdminByEmail(email, adminType = "super") {
+    if (adminType === "org") {
+      await this.orgAdminTab.click();
+    }
+
     const deleteButtonSelector = `//div[contains(@class,"divTableRow")]//div[text()="${email}"]/following-sibling::div//i[@class="fa-solid fa-trash icon-small"]`;
+    const deleteButton = this.page.locator(deleteButtonSelector);
+    await deleteButton.waitFor({ state: "visible", timeout: 15000 });
+    await deleteButton.click();
 
-    // Wait for the delete button to be visible
-    const deleteButton = await this.page.waitForSelector(deleteButtonSelector, { state: "visible" });
+    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
+    await confirmBtn.waitFor({ state: "visible", timeout: 20000 });
+    await confirmBtn.click();
 
-    if (deleteButton) {
-      await deleteButton.click();
+    await this.page.locator(`text=${email}`).waitFor({ state: "detached", timeout: 15000 });
+    console.log(`Deleted admin: ${email}`);
+  }
 
-      // Now get the confirm button inside the modal
-      const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
-      await confirmBtn.waitFor({ state: "visible", timeout: 20000 });
-      await confirmBtn.click();
+  /**
+   * Clicks the edit (pencil) button for a given admin row.
+   * @param {string} email
+   */
+  async clickEditByEmail(email) {
+    const editButtonSelector = `//div[contains(@class,"divTableRow")]//div[text()="${email}"]/following-sibling::div//i[contains(@class,"fa-pen")]`;
+    const editButton = this.page.locator(editButtonSelector);
+    await editButton.waitFor({ state: "visible", timeout: 15000 });
+    await editButton.click();
+    console.log(`Clicked edit for admin: ${email}`);
+  }
 
-      // Wait for the row to disappear
-      await this.page.waitForSelector(`text=${email}`, { state: "detached" });
-      console.log(`Deleted admin: ${email}`);
-    } else {
-      console.warn(`Delete button not found for admin: ${email}`);
+  /**
+   * Returns true if the edit modal's Update button is visible.
+   * Edit modals (ModalEditSuperAdmin / ModalEditOrgAdmin) render a primary
+   * button with data-testid="modal-update-button".
+   */
+  async isEditModalVisible() {
+    const updateBtn = this.page.getByTestId("modal-update-button");
+    try {
+      await updateBtn.waitFor({ state: "visible", timeout: 5000 });
+      return await updateBtn.isVisible();
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Clicks the Update button in the edit modal to save changes.
+   */
+  async confirmEditModal() {
+    const updateBtn = this.page.getByTestId("modal-update-button");
+    await updateBtn.waitFor({ state: "visible", timeout: 10000 });
+    await updateBtn.click();
+    console.log("Clicked Update in edit modal");
+  }
+
+  /**
+   * Clicks the Cancel button in the edit modal to discard changes.
+   * Edit modals use data-testid="modal-cancel-button" (distinct from the
+   * Add-admin modal's data-testid="modal-access-control-cancel-button").
+   */
+  async cancelEditModal() {
+    const cancelBtn = this.page.getByTestId("modal-cancel-button");
+    await cancelBtn.waitFor({ state: "visible", timeout: 10000 });
+    await cancelBtn.click();
+    console.log("Clicked Cancel in edit modal");
+  }
+
+  /**
+   * Selects the checkbox in the row for a given admin email.
+   * @param {string} email
+   */
+  async selectRowCheckboxByEmail(email) {
+    const checkboxSelector = `//div[contains(@class,"divTableRow")]//div[text()="${email}"]/preceding-sibling::div//input[@type="checkbox"]`;
+    const checkbox = this.page.locator(checkboxSelector);
+    await checkbox.waitFor({ state: "visible", timeout: 15000 });
+    await checkbox.click();
+    console.log(`Selected checkbox for admin: ${email}`);
+  }
+
+  /**
+   * Clicks the "Delete Selected" button visible after row checkboxes are selected.
+   */
+  async clickBulkRemoveBtn() {
+    const bulkRemoveBtn = this.page.locator('button[title="Delete selected records"]');
+    await bulkRemoveBtn.waitFor({ state: "visible", timeout: 10000 });
+    await bulkRemoveBtn.click();
+    console.log("Clicked Delete Selected button");
+  }
+
+  /**
+   * Confirms the bulk-removal confirmation modal.
+   * ModalConfirmation.razor renders the destructive primary button with
+   * data-test-id="modal-confirmation-confirm-button" (note: the razor uses the
+   * `data-test-id` spelling for this button, unlike its sibling Continue/Cancel
+   * buttons which use `data-testid`).
+   */
+  async confirmBulkRemoval() {
+    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
+    await confirmBtn.waitFor({ state: "visible", timeout: 10000 });
+    await confirmBtn.click();
+    console.log("Confirmed bulk removal");
+  }
+
+  /**
+   * Selects multiple admin rows by email and bulk-removes them.
+   * @param {string[]} emails
+   */
+  async bulkRemoveAdminsByEmail(emails) {
+    for (const email of emails) {
+      await this.selectRowCheckboxByEmail(email);
+    }
+    await this.clickBulkRemoveBtn();
+    await this.confirmBulkRemoval();
+    for (const email of emails) {
+      await this.page.locator(`text=${email}`).waitFor({ state: "detached", timeout: 15000 });
+      console.log(`Bulk removed admin: ${email}`);
     }
   }
 }
