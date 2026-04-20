@@ -23,6 +23,7 @@
     "k6:breakpoint": "node cnxgpt-performance-test/config/utils/run-breakpoint.js",
     "k6:insights": "node cnxgpt-performance-test/config/utils/refresh-insights.js",
     "k6:newrun": "rm -f cnxgpt-performance-test/reports/.run-id",
+    "seed": "npx playwright test tests/api/cnxgpt/seed-data.test.js --project=chrome --workers=2 --grep @seed-data",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "prepare": "husky"

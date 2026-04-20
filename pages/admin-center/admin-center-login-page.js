@@ -28,7 +28,7 @@ export class AdminCenterLoginPage {
     return urlToUse;
   }
 
-  async navigateToAdminLogin(orgName = "testOrg") {
+  async navigateToAdminLogin(orgName = "Concentrix") {
     const urlToUse = await this.goToAdminCenter();
     const email = process.env.email || "";
 

@@ -395,6 +395,9 @@ FodyWeavers.xsd
 # Fetched translation files (downloaded from CNXChatGPT repo at test time)
 tests/cnx-chat/others/test-data/translations/
 
+# Seed config — contains credentials, must not be committed (use seed-config.example.json as template)
+utils/seed-config.json
+
 # AI assistant config files (user-specific)
 .mcp.json
 CLAUDE.md

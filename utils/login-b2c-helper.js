@@ -45,7 +45,7 @@ export async function loginWithout2fa(page, email, password, orgName = "Concentr
     }
 
     // Select organization — wait for the org option to appear after B2C redirect
-    const orgOption = page.getByText(orgName, { exact: true });
+    const orgOption = page.getByRole("option", { name: orgName, exact: true });
     try {
       await orgOption.waitFor({ state: "visible", timeout: 30000 });
       console.log(`Organization selection page detected, selecting ${orgName}...`);
