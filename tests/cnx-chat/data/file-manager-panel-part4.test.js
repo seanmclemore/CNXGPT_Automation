@@ -112,7 +112,7 @@ test.describe(
     // IXHS-1201: File Manager search functionality by name
     test(
       "IXHS-1201: File Manager: Verify search functionality by name",
-      { tag: ["@IXHS-1201"] },
+      { tag: ["@IXHS-1201", "@cnxgpt-release-2.0"] },
       async ({ chatWindow, rightMenu, assert }) => {
         const filePath = resolve(testDataDir, "world.cpp");
 
@@ -136,7 +136,7 @@ test.describe(
     // IXHS-1792: File Manager accordion chevron based on state
     test(
       "IXHS-1792: Verify File Manager accordion chevron based on its state",
-      { tag: ["@IXHS-1792"] },
+      { tag: ["@IXHS-1792", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, chatWindow, assert }) => {
         const filePath = resolve(testDataDir, "hello_world.csv");
 

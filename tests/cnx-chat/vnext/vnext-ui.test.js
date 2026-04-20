@@ -177,28 +177,36 @@ test.describe("VNext Runtime Chat — Browser UI", { tag: ["@vnext", "@vnext-ui"
     }
   });
 
-  test("IXHS-7845: model dropdown loads on custom assistant creation", async ({ page, assert }) => {
-    const data = await createAndOpenAssistant(page, `VNext UI Model Test ${Date.now()}`, createdAssistantNames);
-    if ((data?.vnextRuntime?.length || 0) === 0) {
-      test.skip(true, "No vnextRuntime models available");
+  test(
+    "IXHS-7845: model dropdown loads on custom assistant creation",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      const data = await createAndOpenAssistant(page, `VNext UI Model Test ${Date.now()}`, createdAssistantNames);
+      if ((data?.vnextRuntime?.length || 0) === 0) {
+        test.skip(true, "No vnextRuntime models available");
+      }
+      await assert.assertArrayLengthGreaterThan(data.vnextRuntime, 0);
     }
-    await assert.assertArrayLengthGreaterThan(data.vnextRuntime, 0);
-  });
+  );
 
-  test("IXHS-7846: send message and receive streamed response", async ({ page, assert }) => {
-    test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
+  test(
+    "IXHS-7846: send message and receive streamed response",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
-    await createAndOpenAssistant(page, `VNext UI Chat Test ${Date.now()}`, createdAssistantNames);
+      await createAndOpenAssistant(page, `VNext UI Chat Test ${Date.now()}`, createdAssistantNames);
 
-    const chatPromise = waitForChatApiResponse(page);
-    await sendChatMessage(page, 'Say "hello world" and nothing else.');
-    await chatPromise;
+      const chatPromise = waitForChatApiResponse(page);
+      await sendChatMessage(page, 'Say "hello world" and nothing else.');
+      await chatPromise;
 
-    const response = await waitForAssistantResponse(page);
-    await assert.assertTrue(response.length > 0, "Expected assistant response to be non-empty");
-  });
+      const response = await waitForAssistantResponse(page);
+      await assert.assertTrue(response.length > 0, "Expected assistant response to be non-empty");
+    }
+  );
 
-  test("IXHS-7847: context preserved across messages", async ({ page, assert }) => {
+  test("IXHS-7847: context preserved across messages", { tag: ["@cnxgpt-release-2.0"] }, async ({ page, assert }) => {
     test.setTimeout(VNextTimeouts.CHAT_TIMEOUT * 3 + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
     await createAndOpenAssistant(page, `VNext UI Context Test ${Date.now()}`, createdAssistantNames);
@@ -217,7 +225,7 @@ test.describe("VNext Runtime Chat — Browser UI", { tag: ["@vnext", "@vnext-ui"
     await assert.assertTextToContain(reply.toLowerCase(), "elephant");
   });
 
-  test("IXHS-7848: stop button aborts streaming", async ({ page, assert }) => {
+  test("IXHS-7848: stop button aborts streaming", { tag: ["@cnxgpt-release-2.0"] }, async ({ page, assert }) => {
     test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
     await createAndOpenAssistant(page, `VNext UI Stop Test ${Date.now()}`, createdAssistantNames);
@@ -238,7 +246,7 @@ test.describe("VNext Runtime Chat — Browser UI", { tag: ["@vnext", "@vnext-ui"
     }
   });
 
-  test("IXHS-7849: switching between conversations", async ({ page, assert }) => {
+  test("IXHS-7849: switching between conversations", { tag: ["@cnxgpt-release-2.0"] }, async ({ page, assert }) => {
     test.setTimeout(VNextTimeouts.CHAT_TIMEOUT * 3 + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
     await createAndOpenAssistant(page, `VNext UI Switch Test ${Date.now()}`, createdAssistantNames);

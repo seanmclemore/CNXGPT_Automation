@@ -37,7 +37,7 @@ test.describe("Generate image", { tag: ["@feature=models", "@cnxchatRegression"]
     // Test Case: Generate Customized Portraits
     test(
       `IXHS-331: Customized Portraits ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke", "@cnxgpt-release-2.0-smoke"] },
       async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
         const query = "Generate a portrait of a person with short brown hair, wearing glasses, and smiling.";

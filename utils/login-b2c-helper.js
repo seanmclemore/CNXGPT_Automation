@@ -5,9 +5,10 @@
  * @param {import('@playwright/test').Page} page - The Playwright page instance.
  * @param {string} email - The user's email address.
  * @param {string} password - The user's password.
+ * @param orgName - The organization name to select after login (default: "Concentrix").
  * @returns {Promise<void>} - A promise that resolves once the login process is complete.
  */
-export async function loginWithout2fa(page, email, password, orgName = "testOrg") {
+export async function loginWithout2fa(page, email, password, orgName = "Concentrix") {
   console.log("Validate credentials before proceeding");
   if (!email || !password) {
     throw new Error("Email or password is not defined in the environment variables.");
@@ -44,11 +45,11 @@ export async function loginWithout2fa(page, email, password, orgName = "testOrg"
     }
 
     // Select organization — wait for the org option to appear after B2C redirect
-    const testOrgOption = page.getByText(orgName, { exact: true });
+    const orgOption = page.getByText(orgName, { exact: true });
     try {
-      await testOrgOption.waitFor({ state: "visible", timeout: 30000 });
+      await orgOption.waitFor({ state: "visible", timeout: 30000 });
       console.log(`Organization selection page detected, selecting ${orgName}...`);
-      await testOrgOption.click();
+      await orgOption.click();
       await page.getByRole("button", { name: "Next" }).click();
       console.log("Organization selected and confirmed.");
     } catch {

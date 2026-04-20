@@ -59,7 +59,7 @@ test.describe("Generate Code", { tag: ["@feature=models", "@cnxchatRegression"],
     // Test Case HGPT-294
     test(
       `Ask the App to generate code in java ${assistant}`,
-      { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+      { tag: ["@cnxchatSmoke", "@productionSmoke", "@cnxgpt-release-2.0-smoke"] },
       async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
         const searchText = /if \(number % 2 == 0\)|if \(num % 2 == 0\)|public static void main\(String\[\] args\)/i;

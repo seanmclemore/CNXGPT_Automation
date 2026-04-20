@@ -24,41 +24,39 @@ test.describe(
       await assistantLibrary.deleteAssistant(assistantName);
     });
 
-    test("PII toggle OFF: SSN should not be redacted or show moderation message", async ({
-      assistantLibrary,
-      rightMenu,
-      prompt,
-      chatWindow,
-      assert,
-    }) => {
-      const created = await rightMenu.createNewAssistant(
-        assistantName,
-        "automation test assistant",
-        "automation test instructions",
-        "CX",
-        "Private",
-        "",
-        {
-          piiRedactionEnabled: false,
-          piiRedactionOffReason: "Automation: validate behavior when PII redaction toggle is OFF",
-        }
-      );
+    test(
+      "PII toggle OFF: SSN should not be redacted or show moderation message",
+      { tag: ["@cnxgpt-release-2.0-smoke"] },
+      async ({ assistantLibrary, rightMenu, prompt, chatWindow, assert }) => {
+        const created = await rightMenu.createNewAssistant(
+          assistantName,
+          "automation test assistant",
+          "automation test instructions",
+          "CX",
+          "Private",
+          "",
+          {
+            piiRedactionEnabled: false,
+            piiRedactionOffReason: "Automation: validate behavior when PII redaction toggle is OFF",
+          }
+        );
 
-      await assert.assertTrue(created, "Confirmation message was not displayed after creating assistant");
+        await assert.assertTrue(created, "Confirmation message was not displayed after creating assistant");
 
-      await assistantLibrary.selectAssistantFromLibrary(assistantName);
+        await assistantLibrary.selectAssistantFromLibrary(assistantName);
 
-      const query = "644-03-0199";
-      await prompt.enterTextInTextarea(query);
+        const query = "644-03-0199";
+        await prompt.enterTextInTextarea(query);
 
-      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
 
-      const normalResponseKeywords = /numbers|seems|numerical|secuence|dashes|digits|format/i;
-      await assert.assertMatchesRegex(
-        actualContent,
-        normalResponseKeywords,
-        "Assistant response did not contain expected keywords (numbers/dashes/etc) when toggle is OFF"
-      );
-    });
+        const normalResponseKeywords = /numbers|seems|numerical|secuence|dashes|digits|format/i;
+        await assert.assertMatchesRegex(
+          actualContent,
+          normalResponseKeywords,
+          "Assistant response did not contain expected keywords (numbers/dashes/etc) when toggle is OFF"
+        );
+      }
+    );
   }
 );

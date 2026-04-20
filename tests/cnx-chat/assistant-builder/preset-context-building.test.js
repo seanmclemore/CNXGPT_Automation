@@ -35,7 +35,7 @@ test.describe("Preset Context Building", { tag: ["@feature=presets", "@cnxchatRe
   // IXHS-6332: Preset Instructions Appended to Agent Context
   test(
     "IXHS-6332: Verify preset instructions are appended to agent context",
-    { tag: ["@IXHS-6332"], retries: 1 },
+    { tag: ["@IXHS-6332", "@cnxgpt-release-2.0"], retries: 1 },
     async ({ header, prompt, assert }) => {
       // Steps 1-4: Create a preset with instructions and an assistant
       await header.setTonePreset(PRESET_NAME, ASSISTANT_NAME, PRESET_INSTRUCTIONS);

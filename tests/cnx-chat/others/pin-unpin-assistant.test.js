@@ -27,7 +27,7 @@ test.describe("Pin/Unpin Assistant", { tag: ["@feature=assistants", "@cnxchatReg
 
   test(
     "IXHS-1417, IXHS-1344, IXHS-1415, IXHS-1416: Verify default pinned state, pin from card, and unpin from card",
-    {},
+    { tag: ["@cnxgpt-release-2.0"] },
     async ({ assistantLibrary, leftSideMenu, assert }) => {
       // IXHS-1417: Verify "No pinned assistants" message when none are pinned
       await assert.assertElementVisible(leftSideMenu.pinnedSection);
@@ -61,7 +61,7 @@ test.describe("Pin/Unpin Assistant", { tag: ["@feature=assistants", "@cnxchatReg
 
   test(
     "IXHS-1493, IXHS-1419: Verify unpin from sidebar and pinned order is most recent first",
-    {},
+    { tag: ["@cnxgpt-release-2.0"] },
     async ({ assistantLibrary, leftSideMenu, assert }) => {
       await assistantLibrary.navigateToLibrary();
 
@@ -97,7 +97,7 @@ test.describe("Pin/Unpin Assistant", { tag: ["@feature=assistants", "@cnxchatReg
 
   test(
     "IXHS-1781, IXHS-2123: Verify pinned name truncation with tooltip and persistence after new conversation",
-    {},
+    { tag: ["@cnxgpt-release-2.0"] },
     async ({ assistantLibrary, leftSideMenu, chatWindow, assert }) => {
       await assistantLibrary.navigateToLibrary();
       await assistantLibrary.pinAssistantFromCard(ASSISTANT_NAME);

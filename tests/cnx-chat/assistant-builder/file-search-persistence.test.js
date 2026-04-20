@@ -50,7 +50,7 @@ test.describe(
 
     test(
       "IXHS-7323: Verify uploaded file under File Search appears after reopening the Assistant",
-      { tag: ["@IXHS-7319"] },
+      { tag: ["@IXHS-7319", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, assistantLibrary, assert }) => {
         const filePath = resolve(testDataDir, "ReactJS.txt");
         const fileName = "ReactJS.txt";
@@ -79,7 +79,7 @@ test.describe(
 
     test(
       "IXHS-7319: Verify multiple uploaded files persist in File Search after closing and reopening assistant",
-      { tag: ["@IXHS-7319"] },
+      { tag: ["@IXHS-7319", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, assistantLibrary, assert }) => {
         const files = ["ReactJS.txt", "linked_list.py", "technology_impact.pdf"];
         const filePaths = files.map((f) => resolve(testDataDir, f));

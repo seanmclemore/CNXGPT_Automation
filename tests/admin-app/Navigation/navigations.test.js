@@ -48,7 +48,7 @@ test.describe("Test Admin Center Navigations", { tag: ["@feature=adminCenter-Nav
   // Test the "Manage Assistants" panel navigation and verify if a unique element renders
   test(
     "IXHS-7289: Should be able to navigate into the Manage Assistants page",
-    { tag: ["@adminCenterSmoke", "@productionSmoke"] },
+    { tag: ["@adminCenterSmoke", "@productionSmoke", "@admin-release-2.0-smoke"] },
     async ({ adminCenterLeftPanel, assert, manageAssistantPage }) => {
       await adminCenterLeftPanel.navigateToMenuByText("Manage Assistants");
       await assert.assertElementVisible(manageAssistantPage.addAssistantBtn);

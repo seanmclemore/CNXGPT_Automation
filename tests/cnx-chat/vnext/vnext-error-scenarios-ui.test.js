@@ -159,98 +159,106 @@ test.describe("VNext Error Scenarios — Browser UI", { tag: ["@vnext", "@vnext-
   // ──────────────────────────────────────────────────────────────────────────
   // Req 6 — 503 in UI shows user-friendly error, not a raw stack trace
   // ──────────────────────────────────────────────────────────────────────────
-  test("IXHS-7859: service unavailable (503) shows user-friendly error message in UI", async ({ page, assert }) => {
-    test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
+  test(
+    "IXHS-7859: service unavailable (503) shows user-friendly error message in UI",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
-    await createClaudeAssistantAndOpen(page);
+      await createClaudeAssistantAndOpen(page);
 
-    // Intercept the chat request and simulate a 503 response
-    await page.route("**/api/assistants/v2/chat**", (route) =>
-      route.fulfill({
-        status: 503,
-        contentType: "application/json",
-        body: JSON.stringify({ error: "Service temporarily unavailable. Please try again." }),
-      })
-    );
+      // Intercept the chat request and simulate a 503 response
+      await page.route("**/api/assistants/v2/chat**", (route) =>
+        route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Service temporarily unavailable. Please try again." }),
+        })
+      );
 
-    await sendChatMessage(page, "Hello");
+      await sendChatMessage(page, "Hello");
 
-    // Wait up to 15s for an error state to appear in the UI
-    // The UI should display a friendly message — NOT a raw 503 or stack trace
-    const errorLocator = page.locator(
-      '[data-testid="error-message"], [role="alert"], .error-message, [class*="error"]'
-    );
+      // Wait up to 15s for an error state to appear in the UI
+      // The UI should display a friendly message — NOT a raw 503 or stack trace
+      const errorLocator = page.locator(
+        '[data-testid="error-message"], [role="alert"], .error-message, [class*="error"]'
+      );
 
-    try {
-      await errorLocator.first().waitFor({ state: "visible", timeout: 15_000 });
-      const errorText = (await errorLocator.first().textContent()) || "";
+      try {
+        await errorLocator.first().waitFor({ state: "visible", timeout: 15_000 });
+        const errorText = (await errorLocator.first().textContent()) || "";
 
-      // Should NOT be an empty string
-      await assert.assertTrue(errorText.trim().length > 0, "Expected error message to be non-empty");
+        // Should NOT be an empty string
+        await assert.assertTrue(errorText.trim().length > 0, "Expected error message to be non-empty");
 
-      // Should NOT expose raw HTTP status codes like "503" in a technical context
-      // (a friendly message such as "Something went wrong" is acceptable)
-      await assert.assertFalse(/^\s*503\s*$/.test(errorText), "Expected error text not to show raw 503 status code");
-    } catch {
-      // If no dedicated error element exists, verify the stop button is gone
-      // (response cycle completed) and the assistant message area has content
-      const stopBtn = page.locator('[aria-label="Stop generating"]');
-      await assert.assertElementNotVisible(stopBtn, 10000);
+        // Should NOT expose raw HTTP status codes like "503" in a technical context
+        // (a friendly message such as "Something went wrong" is acceptable)
+        await assert.assertFalse(/^\s*503\s*$/.test(errorText), "Expected error text not to show raw 503 status code");
+      } catch {
+        // If no dedicated error element exists, verify the stop button is gone
+        // (response cycle completed) and the assistant message area has content
+        const stopBtn = page.locator('[aria-label="Stop generating"]');
+        await assert.assertElementNotVisible(stopBtn, 10000);
+      }
     }
-  });
+  );
 
   // ──────────────────────────────────────────────────────────────────────────
   // Req 7 — 429 in UI shows generic error; no provider name displayed
   // ──────────────────────────────────────────────────────────────────────────
-  test("IXHS-7860: rate limit (429) shows generic error with no provider name in UI", async ({ page, assert }) => {
-    test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
+  test(
+    "IXHS-7860: rate limit (429) shows generic error with no provider name in UI",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
-    await createClaudeAssistantAndOpen(page);
+      await createClaudeAssistantAndOpen(page);
 
-    // Intercept the chat request and simulate a 429 response
-    await page.route("**/api/assistants/v2/chat**", (route) =>
-      route.fulfill({
-        status: 429,
-        contentType: "application/json",
-        body: JSON.stringify({ error: "Too many requests. Please slow down and try again." }),
-      })
-    );
+      // Intercept the chat request and simulate a 429 response
+      await page.route("**/api/assistants/v2/chat**", (route) =>
+        route.fulfill({
+          status: 429,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Too many requests. Please slow down and try again." }),
+        })
+      );
 
-    await sendChatMessage(page, "Hello");
+      await sendChatMessage(page, "Hello");
 
-    // Wait for any visible error indicator.
-    // Include assistant-message-content because error responses from mocked endpoints
-    // are rendered as assistant messages, not dedicated error elements.
-    const errorLocator = page.locator(
-      '[data-testid="error-message"], [data-testid="assistant-message-content"], [role="alert"], .error-message, [class*="error"]'
-    );
+      // Wait for any visible error indicator.
+      // Include assistant-message-content because error responses from mocked endpoints
+      // are rendered as assistant messages, not dedicated error elements.
+      const errorLocator = page.locator(
+        '[data-testid="error-message"], [data-testid="assistant-message-content"], [role="alert"], .error-message, [class*="error"]'
+      );
 
-    try {
-      await errorLocator.first().waitFor({ state: "visible", timeout: 15_000 });
-      const errorText = (await errorLocator.first().textContent()) || "";
+      try {
+        await errorLocator.first().waitFor({ state: "visible", timeout: 15_000 });
+        const errorText = (await errorLocator.first().textContent()) || "";
 
-      // Verify no provider identifiers are visible to the user
-      const errorTextLower = errorText.toLowerCase();
-      for (const identifier of PROVIDER_IDENTIFIERS) {
-        await assert.assertFalse(
-          errorTextLower.includes(identifier),
-          `Provider identifier "${identifier}" must not be visible in the UI error message`
-        );
-      }
-    } catch {
-      // Fallback: check only the chat message area for provider identifiers.
-      // Checking the full body would include sidebar conversation titles and other
-      // unrelated UI text that may legitimately contain provider names (e.g. past chat titles).
-      const messageContents = await page
-        .locator('[data-testid="assistant-message-content"], [data-testid="error-message"]')
-        .allTextContents();
-      const chatText = messageContents.join(" ").toLowerCase();
-      for (const identifier of PROVIDER_IDENTIFIERS) {
-        await assert.assertFalse(
-          chatText.includes(identifier),
-          `Provider identifier "${identifier}" must not appear in chat message content`
-        );
+        // Verify no provider identifiers are visible to the user
+        const errorTextLower = errorText.toLowerCase();
+        for (const identifier of PROVIDER_IDENTIFIERS) {
+          await assert.assertFalse(
+            errorTextLower.includes(identifier),
+            `Provider identifier "${identifier}" must not be visible in the UI error message`
+          );
+        }
+      } catch {
+        // Fallback: check only the chat message area for provider identifiers.
+        // Checking the full body would include sidebar conversation titles and other
+        // unrelated UI text that may legitimately contain provider names (e.g. past chat titles).
+        const messageContents = await page
+          .locator('[data-testid="assistant-message-content"], [data-testid="error-message"]')
+          .allTextContents();
+        const chatText = messageContents.join(" ").toLowerCase();
+        for (const identifier of PROVIDER_IDENTIFIERS) {
+          await assert.assertFalse(
+            chatText.includes(identifier),
+            `Provider identifier "${identifier}" must not appear in chat message content`
+          );
+        }
       }
     }
-  });
+  );
 });

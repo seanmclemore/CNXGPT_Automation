@@ -134,7 +134,7 @@ test.describe.serial(
 
     test(
       "IXHS-8475: Verify switching back to English restores English language",
-      { tag: ["@IXHS-7748", "@IXHS-4515", "@IXHS-4873", "@IXHS-8475"] },
+      { tag: ["@IXHS-7748", "@IXHS-4515", "@IXHS-4873", "@IXHS-8475", "@admincenter-release-2.0"] },
       async ({ headerComponent, assert }) => {
         await headerComponent.selectLanguage("pt-br");
         const intermediate = await headerComponent.waitForSelectedLanguage("pt-br");

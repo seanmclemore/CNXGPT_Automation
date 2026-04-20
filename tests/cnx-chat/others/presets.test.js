@@ -10,7 +10,7 @@ test.describe("Preset Tests", { tag: ["@feature=other-tests", "@cnxchatRegressio
 
   test(
     "IXHS-350 IXHS-351 IXHS-353: Create new preset",
-    { tag: ["@cnxchatSmoke", "@productionSmoke"] },
+    { tag: ["@cnxchatSmoke", "@productionSmoke", "@cnxgpt-release-2.0"] },
     async ({ header, assert }) => {
       console.log("Running test for creating new presets...");
       const isSpanVisible = await header.savePreset("presetName");

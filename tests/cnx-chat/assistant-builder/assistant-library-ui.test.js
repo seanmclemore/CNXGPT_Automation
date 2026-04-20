@@ -16,7 +16,7 @@ test.describe(
 
     test(
       "IXHS-7457: Verify Assistant Library page background color and Group By dropdown UI",
-      { tag: ["@IXHS-7457"] },
+      { tag: ["@IXHS-7457", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, assert }) => {
         // Step 1: Navigate to the Assistant Library
         await assistantLibrary.navigateToLibrary();

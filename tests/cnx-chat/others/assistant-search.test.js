@@ -23,7 +23,7 @@ test.describe(
 
     test(
       "IXHS-1429, IXHS-1321: Verify search by assistant name returns matching results",
-      {},
+      { tag: ["@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, assert }) => {
         // Ensure we're on the library page
         await assistantLibrary.searchInput.waitFor({ state: "visible", timeout: 15000 });

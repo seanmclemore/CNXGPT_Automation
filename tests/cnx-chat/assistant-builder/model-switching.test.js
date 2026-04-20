@@ -104,7 +104,7 @@ test.describe(
 
     test(
       "IXHS-7865: Model selector hidden by default",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, prompt, assert }) => {
         // Create an assistant with allowModelSwitching = false (default)
         const assistantName = `IXHS7865-NoSwitch-${shortId()}`;
@@ -169,7 +169,7 @@ test.describe.serial(
 
     test(
       "IXHS-7866: Enable model switching toggle in Assistant Editor",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, assert }) => {
         const assistantName = `IXHS7866-EnableSwitch-${shortId()}`;
         assistantNames.push(assistantName);
@@ -209,7 +209,7 @@ test.describe.serial(
 
     test(
       "IXHS-7867: Model selector visible when toggle is enabled",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ page, assistantLibrary, header, rightMenu, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -253,7 +253,7 @@ test.describe.serial(
 
     test(
       "IXHS-7868: Available models in chat match models in assistant editor",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -302,7 +302,7 @@ test.describe.serial(
 
     test(
       "IXHS-7869: Switch model mid-conversation",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, prompt, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -366,7 +366,7 @@ test.describe.serial(
 
     test(
       "IXHS-7870: Model switch does not persist after session ends",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ page, assistantLibrary, header, rightMenu, chatHistory, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -436,7 +436,7 @@ test.describe.serial(
 
     test(
       "IXHS-7871: Disable toggle removes model selector from chat",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, prompt, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -498,7 +498,7 @@ test.describe.serial(
 
     test(
       "IXHS-7872: Conversation default model used after assistant update in active session",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ page, assistantLibrary, header, rightMenu, prompt, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 
@@ -588,7 +588,7 @@ test.describe.serial(
 
     test(
       "IXHS-7873: Model selector show only one option when only one model available",
-      { tag: ["@IXHS-7864"] },
+      { tag: ["@IXHS-7864", "@cnxgpt-release-2.0"] },
       async ({ assistantLibrary, header, rightMenu, assert }) => {
         test.skip(modelSwitchingDeployed === false, "allowModelSwitching feature not deployed on this environment");
 

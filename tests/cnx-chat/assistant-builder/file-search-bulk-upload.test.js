@@ -72,7 +72,7 @@ test.describe(
 
     test(
       "IXHS-5945: File Search: Verify uploading 10 files at a time",
-      { tag: ["@IXHS-5945"] },
+      { tag: ["@IXHS-5945", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, assistantLibrary, assert }) => {
         await assistantLibrary.editAssistant(createdAssistantName);
         await rightMenu.fileSearchuploadBtn.setInputFiles(tenFiles);
@@ -100,7 +100,7 @@ test.describe(
 
     test(
       "IXHS-5946: File Search: Verify error when more than 10 files uploaded",
-      { tag: ["@IXHS-5946"] },
+      { tag: ["@IXHS-5946", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, assistantLibrary, assert }) => {
         await assistantLibrary.editAssistant(createdAssistantName);
         await rightMenu.fileSearchuploadBtn.setInputFiles(elevenFiles);

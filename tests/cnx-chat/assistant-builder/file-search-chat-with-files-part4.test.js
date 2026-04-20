@@ -89,7 +89,7 @@ test.describe(
       assistants.forEach((assistant) => {
         test(
           `${fileObj.tag.replace("@", "")}: Chat with files: Attach ${fileObj.extension} file ${assistant}`,
-          { tag: [fileObj.tag], retries: 1 },
+          { tag: [fileObj.tag, "@cnxgpt-release-2.0"], retries: 1 },
           async ({ chatWindow, assert }) => {
             await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
@@ -106,7 +106,7 @@ test.describe(
     // IXHS-5673: Upload file via File Search, verify it appears in File Manager
     test(
       "IXHS-5673: File Manager: Verify uploaded file under File Search is seen in File Manager",
-      { tag: ["@IXHS-5673"] },
+      { tag: ["@IXHS-5673", "@cnxgpt-release-2.0"] },
       async ({ rightMenu, header, assistantLibrary, assert }) => {
         const randomNum = getRandomNumber(100000, 999999);
         createdAssistantName = `automation-FSFM${randomNum}`;

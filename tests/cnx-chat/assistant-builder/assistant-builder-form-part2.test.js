@@ -19,7 +19,7 @@ test.describe(
 
     test(
       "IXHS-2283, IXHS-2282, IXHS-3714: Verify shared-with and teams tooltips, and teams hidden when Private",
-      {},
+      { tag: ["@cnxgpt-release-2.0"] },
       async ({ header, assistantLibrary, rightMenu, assert }) => {
         // Open the Create Assistant form
         await header.createAssistantBtn.waitFor({ state: "visible" });

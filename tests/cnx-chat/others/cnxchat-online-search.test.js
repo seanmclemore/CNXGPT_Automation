@@ -9,7 +9,7 @@ test.describe("CNXChat Online Search / Browse", { tag: ["@cnxchatRegression", "@
 
   test(
     "IXHS-1443: Upon refreshing the browser, default selected featured tab should be displayed",
-    { tag: ["@IXHS-6633"] },
+    { tag: ["@IXHS-6633", "@cnxgpt-release-2.0"] },
     async ({ assistantLibrary, assert, page }) => {
       await assistantLibrary.navigateToLibrary();
 

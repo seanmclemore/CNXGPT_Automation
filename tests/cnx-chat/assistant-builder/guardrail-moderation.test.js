@@ -115,7 +115,7 @@ test.describe(
     test(
       "IXHS-7716: Create assistant with guardrail moderation enabled (default)",
       {
-        tag: ["@IXHS-7716", "@IXHS-7001"],
+        tag: ["@IXHS-7716", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         const assistantName = `IXHS7716-GrdOn-${shortId()}`;
@@ -143,7 +143,7 @@ test.describe(
     test(
       "IXHS-7717: Create assistant with guardrail moderation disabled and valid justification",
       {
-        tag: ["@IXHS-7717", "@IXHS-7001"],
+        tag: ["@IXHS-7717", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         const assistantName = `IXHS7717-GrdOff-${shortId()}`;
@@ -202,7 +202,7 @@ test.describe(
     test(
       "IXHS-7718: Create assistant with guardrail OFF and verify persistence after reload",
       {
-        tag: ["@IXHS-7718", "@IXHS-7001"],
+        tag: ["@IXHS-7718", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assistantLibrary, assert, page }) => {
         const assistantName = `IXHS7718-Persist-${shortId()}`;
@@ -241,7 +241,7 @@ test.describe(
     test(
       "IXHS-7719: Create assistant with guardrail OFF, re-enable via edit, verify persistence",
       {
-        tag: ["@IXHS-7719", "@IXHS-7001"],
+        tag: ["@IXHS-7719", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assistantLibrary, assert, page }) => {
         const assistantName = `IXHS7719-Reenable-${shortId()}`;
@@ -296,7 +296,7 @@ test.describe(
     test(
       "IXHS-7720: Edit assistant from guardrail ON (default) to OFF and verify persistence",
       {
-        tag: ["@IXHS-7720", "@IXHS-7001"],
+        tag: ["@IXHS-7720", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assistantLibrary, assert, page }) => {
         const assistantName = `IXHS7720-OnToOff-${shortId()}`;

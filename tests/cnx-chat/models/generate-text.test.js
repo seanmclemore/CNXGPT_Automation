@@ -34,7 +34,7 @@ test.describe("Generate text", { tag: ["@feature=models", "@cnxchatRegression"] 
     // Test Case: Generate text based on a conversation
     test(
       `Generate text based on a conversation ${assistant}`,
-      { tag: ["@productionSmoke"] },
+      { tag: ["@productionSmoke", "@cnxgpt-release-2.0-smoke"] },
       async ({ chatWindow, assert }) => {
         console.log("Running test for:", assistant);
         const searchText = /28 states/i;

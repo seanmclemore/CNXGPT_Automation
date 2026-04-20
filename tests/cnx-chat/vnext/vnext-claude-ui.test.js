@@ -187,113 +187,125 @@ test.describe("VNext Claude Sonnet 4-5 — Browser UI", { tag: ["@vnext", "@vnex
   // ──────────────────────────────────────────────────────────────────────────
   // Req 1 — select claude-sonnet-4-5 from dropdown → verify selection persists
   // ──────────────────────────────────────────────────────────────────────────
-  test("IXHS-7850: select claude-sonnet-4-5 from model dropdown → selection persists", async ({ page, assert }) => {
-    const data = await openCreateAssistantWithModels(page);
-    const models = data?.vnextRuntime || [];
-    // vnextRuntime may contain model objects or string IDs — check both value and id fields
-    const hasClaudeSonnet45 = models.some((m) =>
-      typeof m === "string"
-        ? m === VNextModels.CLAUDE_SONNET_45
-        : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
-    );
-    test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
+  test(
+    "IXHS-7850: select claude-sonnet-4-5 from model dropdown → selection persists",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      const data = await openCreateAssistantWithModels(page);
+      const models = data?.vnextRuntime || [];
+      // vnextRuntime may contain model objects or string IDs — check both value and id fields
+      const hasClaudeSonnet45 = models.some((m) =>
+        typeof m === "string"
+          ? m === VNextModels.CLAUDE_SONNET_45
+          : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
+      );
+      test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
 
-    const dropdown = await openModelDropdown(page);
-    await dropdown.click();
+      const dropdown = await openModelDropdown(page);
+      await dropdown.click();
 
-    // Select Claude Sonnet 4.5 from the options list using its UI display name
-    await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
+      // Select Claude Sonnet 4.5 from the options list using its UI display name
+      await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
 
-    // Dropdown label should reflect the selected model's display name
-    await assert.assertElementContainsText(dropdown, VNextModelLabels.CLAUDE_SONNET_45);
-  });
+      // Dropdown label should reflect the selected model's display name
+      await assert.assertElementContainsText(dropdown, VNextModelLabels.CLAUDE_SONNET_45);
+    }
+  );
 
   // ──────────────────────────────────────────────────────────────────────────
   // Req 2 — send message with Claude selected → receive response in UI
   // ──────────────────────────────────────────────────────────────────────────
-  test("IXHS-7851: send message with claude-sonnet-4-5 selected → response renders in UI", async ({ page, assert }) => {
-    test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
+  test(
+    "IXHS-7851: send message with claude-sonnet-4-5 selected → response renders in UI",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
-    const data = await openCreateAssistantWithModels(page);
-    const models = data?.vnextRuntime || [];
-    // vnextRuntime may contain model objects or string IDs — check both value and id fields
-    const hasClaudeSonnet45 = models.some((m) =>
-      typeof m === "string"
-        ? m === VNextModels.CLAUDE_SONNET_45
-        : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
-    );
-    test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
+      const data = await openCreateAssistantWithModels(page);
+      const models = data?.vnextRuntime || [];
+      // vnextRuntime may contain model objects or string IDs — check both value and id fields
+      const hasClaudeSonnet45 = models.some((m) =>
+        typeof m === "string"
+          ? m === VNextModels.CLAUDE_SONNET_45
+          : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
+      );
+      test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
 
-    // Fill assistant name
-    const nameInput = page.getByTestId(VNextSelectors.ASSISTANT_NAME_INPUT);
-    const claudeE2EName = `Claude E2E Test ${Date.now()}`;
-    createdAssistantNames.push(claudeE2EName);
-    await nameInput.fill(claudeE2EName);
+      // Fill assistant name
+      const nameInput = page.getByTestId(VNextSelectors.ASSISTANT_NAME_INPUT);
+      const claudeE2EName = `Claude E2E Test ${Date.now()}`;
+      createdAssistantNames.push(claudeE2EName);
+      await nameInput.fill(claudeE2EName);
 
-    // Select Claude Sonnet 4.5 from dropdown using its UI display name
-    const dropdown = await openModelDropdown(page);
-    await dropdown.click();
-    await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
-    await assert.assertElementContainsText(dropdown, VNextModelLabels.CLAUDE_SONNET_45);
+      // Select Claude Sonnet 4.5 from dropdown using its UI display name
+      const dropdown = await openModelDropdown(page);
+      await dropdown.click();
+      await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
+      await assert.assertElementContainsText(dropdown, VNextModelLabels.CLAUDE_SONNET_45);
 
-    // Save the assistant and navigate to its chat via the library
-    await navigateToAssistantChat(page, claudeE2EName);
+      // Save the assistant and navigate to its chat via the library
+      await navigateToAssistantChat(page, claudeE2EName);
 
-    // Send message and verify both the HTTP 200 and the rendered response
-    const chatPromise = waitForChatApiResponse(page);
-    await sendChatMessage(page, 'Say exactly: "Claude UI OK"');
-    await chatPromise;
+      // Send message and verify both the HTTP 200 and the rendered response
+      const chatPromise = waitForChatApiResponse(page);
+      await sendChatMessage(page, 'Say exactly: "Claude UI OK"');
+      await chatPromise;
 
-    await waitForAssistantResponse(page, VNextTimeouts.CHAT_TIMEOUT);
-    const assistantMsg = page.getByTestId(VNextSelectors.ASSISTANT_MESSAGE).last();
-    await assert.assertElementVisible(assistantMsg);
-    const text = await assistantMsg.textContent();
-    await assert.assertTrue(text?.trim().length > 0, "Expected Claude response text to be non-empty");
-  });
+      await waitForAssistantResponse(page, VNextTimeouts.CHAT_TIMEOUT);
+      const assistantMsg = page.getByTestId(VNextSelectors.ASSISTANT_MESSAGE).last();
+      await assert.assertElementVisible(assistantMsg);
+      const text = await assistantMsg.textContent();
+      await assert.assertTrue(text?.trim().length > 0, "Expected Claude response text to be non-empty");
+    }
+  );
 
   // ──────────────────────────────────────────────────────────────────────────
   // Req 3 — streaming renders progressively with Claude model
   // ──────────────────────────────────────────────────────────────────────────
-  test("IXHS-7852: Claude streaming: stop button appears before response completes", async ({ page, assert }) => {
-    test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
+  test(
+    "IXHS-7852: Claude streaming: stop button appears before response completes",
+    { tag: ["@cnxgpt-release-2.0"] },
+    async ({ page, assert }) => {
+      test.setTimeout(VNextTimeouts.CHAT_TIMEOUT + VNextTimeouts.PAGE_LOAD_TIMEOUT);
 
-    const data = await openCreateAssistantWithModels(page);
-    const models = data?.vnextRuntime || [];
-    // vnextRuntime may contain model objects or string IDs — check both value and id fields
-    const hasClaudeSonnet45 = models.some((m) =>
-      typeof m === "string"
-        ? m === VNextModels.CLAUDE_SONNET_45
-        : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
-    );
-    test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
+      const data = await openCreateAssistantWithModels(page);
+      const models = data?.vnextRuntime || [];
+      // vnextRuntime may contain model objects or string IDs — check both value and id fields
+      const hasClaudeSonnet45 = models.some((m) =>
+        typeof m === "string"
+          ? m === VNextModels.CLAUDE_SONNET_45
+          : (m.value || m.id || "") === VNextModels.CLAUDE_SONNET_45
+      );
+      test.skip(!hasClaudeSonnet45, "claude-sonnet-4-5 not available in vnextRuntime models");
 
-    // Fill assistant name and select Claude model
-    const nameInput = page.getByTestId(VNextSelectors.ASSISTANT_NAME_INPUT);
-    const claudeStreamName = `Claude Stream Test ${Date.now()}`;
-    createdAssistantNames.push(claudeStreamName);
-    await nameInput.fill(claudeStreamName);
+      // Fill assistant name and select Claude model
+      const nameInput = page.getByTestId(VNextSelectors.ASSISTANT_NAME_INPUT);
+      const claudeStreamName = `Claude Stream Test ${Date.now()}`;
+      createdAssistantNames.push(claudeStreamName);
+      await nameInput.fill(claudeStreamName);
 
-    const dropdown = await openModelDropdown(page);
-    await dropdown.click();
-    await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
+      const dropdown = await openModelDropdown(page);
+      await dropdown.click();
+      await page.getByText(VNextModelLabels.CLAUDE_SONNET_45).first().click();
 
-    // Save the assistant and navigate to its chat via the library
-    await navigateToAssistantChat(page, claudeStreamName);
+      // Save the assistant and navigate to its chat via the library
+      await navigateToAssistantChat(page, claudeStreamName);
 
-    // Send a long-form prompt to ensure streaming takes measurable time
-    await sendChatMessage(page, "Write a detailed 10-sentence paragraph about the history of computer science.");
+      // Send a long-form prompt to ensure streaming takes measurable time
+      await sendChatMessage(page, "Write a detailed 10-sentence paragraph about the history of computer science.");
 
-    // Stop button becomes visible = streaming has started (progressive rendering confirmed)
-    const stopBtn = page.getByTestId(VNextSelectors.STOP_BUTTON);
-    await stopBtn.waitFor({ state: "visible", timeout: 15_000 });
+      // Stop button becomes visible = streaming has started (progressive rendering confirmed)
+      const stopBtn = page.getByTestId(VNextSelectors.STOP_BUTTON);
+      await stopBtn.waitFor({ state: "visible", timeout: 15_000 });
 
-    // Wait for streaming to complete (stop button disappears)
-    await stopBtn.waitFor({ state: "detached", timeout: VNextTimeouts.CHAT_TIMEOUT });
+      // Wait for streaming to complete (stop button disappears)
+      await stopBtn.waitFor({ state: "detached", timeout: VNextTimeouts.CHAT_TIMEOUT });
 
-    // Final response must be present and non-empty
-    const assistantMsg = page.getByTestId(VNextSelectors.ASSISTANT_MESSAGE).last();
-    await assert.assertElementVisible(assistantMsg);
-    const text = await assistantMsg.textContent();
-    await assert.assertTrue(text?.trim().length > 0, "Expected Claude streaming response text to be non-empty");
-  });
+      // Final response must be present and non-empty
+      const assistantMsg = page.getByTestId(VNextSelectors.ASSISTANT_MESSAGE).last();
+      await assert.assertElementVisible(assistantMsg);
+      const text = await assistantMsg.textContent();
+      await assert.assertTrue(text?.trim().length > 0, "Expected Claude streaming response text to be non-empty");
+    }
+  );
 });

@@ -44,7 +44,7 @@ test.describe.serial("Context Building", { tag: ["@feature=context-building", "@
   // IXHS-5164: Knowledge file links for RAG are attached in context log
   test(
     "IXHS-5164: Verify knowledge file is used in RAG context when chatting",
-    { tag: ["@IXHS-6524", "@IXHS-5164"], retries: 1 },
+    { tag: ["@IXHS-6524", "@IXHS-5164", "@cnxgpt-release-2.0"], retries: 1 },
     async ({ header, assistantLibrary, rightMenu, prompt, chatWindow, assert }) => {
       // Step 1: Create a new assistant
       const randomNum = getRandomNumber(100000, 999999);

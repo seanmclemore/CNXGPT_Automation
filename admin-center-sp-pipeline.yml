@@ -15,13 +15,25 @@ parameters:
   - name: TEST_SCRIPT
     displayName: "Select SP Test to Run"
     type: string
-    default: "getAssistantRoster.test.js"
+    default: "All"
     values:
       - "All"
-      - "getAssistantRoster.test.js"
       - "getSuperAdminCount.test.js"
       - "getTeamOwnerCount.test.js"
       - "getUserRoster.test.js"
+      - "Assistant metrics/All"
+      - "Assistant metrics/getAssistantRoster.test.js"
+      - "Assistant metrics/spGetAssistantTeamMetricsCounts.test.js"
+      - "Assistant metrics/spGetUserAssistantMetricsCounts.test.js"
+      - "Teams/spGetTeamUserMetricsCounts_v1.test.js"
+      - "User metrics/spGetUserUsageMetricsCounts.test.js"
+      - "User metrics/spGetUserUsageSummaryMetricsCounts.test.js"
+      - "data-validation/All"
+      - "data-validation/assistants.validation.test.js"
+      - "data-validation/assistantmanagements.validation.test.js"
+      - "data-validation/assistantsActivity.validation.test.js"
+      - "data-validation/teams.validation.test.js"
+      - "data-validation/users.validation.test.js"
 
 variables:
   TEST_RESULTS_PATH: "test-results"
@@ -66,14 +78,20 @@ stages:
                 echo "Running test script: ${{ parameters.TEST_SCRIPT }}"
 
                  # Determine which tests to run
-                if [[ "${{ parameters.TEST_SCRIPT }}" == "All" ]]; then
+                SELECTION="${{ parameters.TEST_SCRIPT }}"
+                if [[ "$SELECTION" == "All" ]]; then
                   echo "Running all SP tests..."
                   TEST_PATH="tests/admin-app/SP"
+                elif [[ "$SELECTION" == */All ]]; then
+                  # Subdirectory "All" — strip /All to get folder path
+                  SUBDIR="${SELECTION%/All}"
+                  echo "Running all tests in $SUBDIR..."
+                  TEST_PATH="tests/admin-app/SP/$SUBDIR"
                 else
-                  echo "Running single test: ${{ parameters.TEST_SCRIPT }}"
-                  TEST_PATH="tests/admin-app/SP/${{ parameters.TEST_SCRIPT }}"
+                  echo "Running single test: $SELECTION"
+                  TEST_PATH="tests/admin-app/SP/$SELECTION"
                 fi
-                SKIP_GLOBAL_SETUP=true npx playwright test $TEST_PATH \
+                SKIP_GLOBAL_SETUP=true npx playwright test "$TEST_PATH" \
                   --project=chrome --workers=1
               workingDirectory: "$(Build.SourcesDirectory)"
 

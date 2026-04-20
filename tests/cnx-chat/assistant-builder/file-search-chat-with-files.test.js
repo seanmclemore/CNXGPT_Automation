@@ -91,7 +91,7 @@ test.describe(
       assistants.forEach((assistant) => {
         test(
           `${fileObj.tag.replace("@", "")}: Chat with files: Attach ${fileObj.extension} file ${assistant}`,
-          { tag: [fileObj.tag], retries: 1 },
+          { tag: [fileObj.tag, "@cnxgpt-release-2.0"], retries: 1 },
           async ({ chatWindow, assert }) => {
             await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
             const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);

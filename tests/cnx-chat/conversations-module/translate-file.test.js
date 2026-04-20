@@ -72,56 +72,60 @@ test.describe.serial(
     });
 
     fileTranslationScenarios.forEach((scenario) => {
-      test(scenario.title, { tag: [`@${scenario.testCase}`], retries: 1 }, async ({ chatWindow, assert }) => {
-        // Step 1: Select assistant and upload file with translation prompt
-        await chatWindow.selectAssistantAndUploadFile("Hello", scenario.filePath, scenario.prompt);
+      test(
+        scenario.title,
+        { tag: [`@${scenario.testCase}`, "@cnxgpt-release-2.0"], retries: 1 },
+        async ({ chatWindow, assert }) => {
+          // Step 1: Select assistant and upload file with translation prompt
+          await chatWindow.selectAssistantAndUploadFile("Hello", scenario.filePath, scenario.prompt);
 
-        // Step 2: Wait for AI response and verify it indicates translation activity
-        const responseText = await chatWindow.getAnyContentFromChatResponse("Hello");
-        console.log(`[${scenario.testCase}] Response preview: ${responseText.substring(0, 200)}`);
-
-        await assert.assertMatchesRegex(
-          responseText,
-          scenario.responsePattern,
-          `[${scenario.testCase}] AI response should indicate translation activity`
-        );
-
-        // Step 3: Verify no error/failure loop patterns
-        const failurePattern = /gave up|failed|error occurred|unable to|cannot|try again/i;
-        const hasFailure = failurePattern.test(responseText);
-
-        // Allow "try again" only if the overall response also contains success indicators
-        if (hasFailure) {
-          const hasSuccess = /translat|fran[cç]ais|french|download|file|document|voici/i.test(responseText);
-          await assert.assertTrue(
-            hasSuccess,
-            `[${scenario.testCase}] Response contains failure language without success indicators`
-          );
-        }
-
-        // Step 4: Download the translated file and verify French content
-        const downloadPath = join(DOWNLOAD_DIR, `${scenario.testCase}-translated.docx`);
-        try {
-          await chatWindow.downloadFileFromChat(downloadPath, 15000);
-          const translatedText = await extractTextFromDocx(downloadPath);
-          console.log(`[${scenario.testCase}] Downloaded text preview: ${translatedText.substring(0, 200)}`);
+          // Step 2: Wait for AI response and verify it indicates translation activity
+          const responseText = await chatWindow.getAnyContentFromChatResponse("Hello");
+          console.log(`[${scenario.testCase}] Response preview: ${responseText.substring(0, 200)}`);
 
           await assert.assertMatchesRegex(
-            translatedText,
-            scenario.frenchContentPattern,
-            `[${scenario.testCase}] Downloaded document should contain French text`
+            responseText,
+            scenario.responsePattern,
+            `[${scenario.testCase}] AI response should indicate translation activity`
           );
-        } catch {
-          // No downloadable file — verify French content inline OR that the AI confirmed translation completion
-          console.log(`[${scenario.testCase}] No downloadable file found, verifying French content in response text`);
-          const hasFrenchContent = scenario.frenchContentPattern.test(responseText);
-          const confirmedTranslation = /translated.*french|traduit|en français|document.*french/i.test(responseText);
-          await assert.assertTrue(
-            hasFrenchContent || confirmedTranslation,
-            `[${scenario.testCase}] Response should contain French text or confirm translation was completed`
-          );
+
+          // Step 3: Verify no error/failure loop patterns
+          const failurePattern = /gave up|failed|error occurred|unable to|cannot|try again/i;
+          const hasFailure = failurePattern.test(responseText);
+
+          // Allow "try again" only if the overall response also contains success indicators
+          if (hasFailure) {
+            const hasSuccess = /translat|fran[cç]ais|french|download|file|document|voici/i.test(responseText);
+            await assert.assertTrue(
+              hasSuccess,
+              `[${scenario.testCase}] Response contains failure language without success indicators`
+            );
+          }
+
+          // Step 4: Download the translated file and verify French content
+          const downloadPath = join(DOWNLOAD_DIR, `${scenario.testCase}-translated.docx`);
+          try {
+            await chatWindow.downloadFileFromChat(downloadPath, 15000);
+            const translatedText = await extractTextFromDocx(downloadPath);
+            console.log(`[${scenario.testCase}] Downloaded text preview: ${translatedText.substring(0, 200)}`);
+
+            await assert.assertMatchesRegex(
+              translatedText,
+              scenario.frenchContentPattern,
+              `[${scenario.testCase}] Downloaded document should contain French text`
+            );
+          } catch {
+            // No downloadable file — verify French content inline OR that the AI confirmed translation completion
+            console.log(`[${scenario.testCase}] No downloadable file found, verifying French content in response text`);
+            const hasFrenchContent = scenario.frenchContentPattern.test(responseText);
+            const confirmedTranslation = /translated.*french|traduit|en français|document.*french/i.test(responseText);
+            await assert.assertTrue(
+              hasFrenchContent || confirmedTranslation,
+              `[${scenario.testCase}] Response should contain French text or confirm translation was completed`
+            );
+          }
         }
-      });
+      );
     });
   }
 );

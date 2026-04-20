@@ -39,7 +39,7 @@ test.describe(
 
     test(
       "IXHS-3715: Verify Teams list is displayed when Share only with Team is selected",
-      {},
+      { tag: ["@cnxgpt-release-2.0"] },
       async ({ header, assistantLibrary, rightMenu, assert }) => {
         // Open the Create Assistant form
         await header.createAssistantBtn.waitFor({ state: "visible" });
@@ -63,7 +63,7 @@ test.describe(
 
     test(
       "IXHS-4957: Verify default selected tools are displayed in assistant edit mode",
-      { retries: 1 },
+      { tag: ["@cnxgpt-release-2.0"], retries: 1 },
       async ({ header, assistantLibrary, rightMenu, assert }) => {
         // Create a new assistant so we're the author (system assistants may block edit for non-authors)
         createdAssistantName = `ToolsTest-${Date.now()}`;

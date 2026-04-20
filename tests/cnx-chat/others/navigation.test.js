@@ -17,7 +17,7 @@ test.describe("CNXChat — Navigation", { tag: ["@cnxchatRegression", "@feature=
 
   test(
     "IXHS-1342: Verify clicking on ixHello customer link should navigate user to the new window to the ixHello Customer website",
-    { tag: ["@IXHS-6629"] },
+    { tag: ["@IXHS-6629", "@cnxgpt-release-2.0"] },
     async ({ leftSideMenu, assert }) => {
       // Check whether the ixHello Customer link is configured in this environment.
       // The link only renders when startupConfig.ixHelloCustomerURL is non-empty.
@@ -39,7 +39,7 @@ test.describe("CNXChat — Navigation", { tag: ["@cnxchatRegression", "@feature=
 
   test(
     "IXHS-1345: Verify home button and new conversation button still display upon minimizing on left side navigation",
-    { tag: ["@IXHS-6629"] },
+    { tag: ["@IXHS-6629", "@cnxgpt-release-2.0"] },
     async ({ leftSideMenu, header, assistantLibrary, assert }) => {
       await assistantLibrary.navigateToLibrary();
 
@@ -58,7 +58,7 @@ test.describe("CNXChat — Navigation", { tag: ["@cnxchatRegression", "@feature=
 
   test(
     "IXHS-1368: Conversation header should be displayed in the left navigation section",
-    { tag: ["@IXHS-6629"] },
+    { tag: ["@IXHS-6629", "@cnxgpt-release-2.0"] },
     async ({ chatHistory, assert }) => {
       // The Conversations component renders localize('com_ui_conversations') which is 'Chats' in English
       await assert.assertElementVisible(chatHistory.chatsHeading);

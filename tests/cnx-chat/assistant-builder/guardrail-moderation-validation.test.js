@@ -31,7 +31,7 @@ test.describe(
     test(
       "IXHS-7721: Verify guardrail toggle is ON by default with enabled info text",
       {
-        tag: ["@IXHS-7721", "@IXHS-7001"],
+        tag: ["@IXHS-7721", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         await rightMenu.guardrailModerationToggle.scrollIntoViewIfNeeded();
@@ -52,7 +52,7 @@ test.describe(
     test(
       "IXHS-7722: Verify toggling guardrail OFF reveals justification textarea and disabled info",
       {
-        tag: ["@IXHS-7722", "@IXHS-7001"],
+        tag: ["@IXHS-7722", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         await rightMenu.guardrailModerationToggle.scrollIntoViewIfNeeded();
@@ -78,7 +78,7 @@ test.describe(
     test(
       "IXHS-7723: Verify toggling guardrail back ON hides justification textarea",
       {
-        tag: ["@IXHS-7723", "@IXHS-7001"],
+        tag: ["@IXHS-7723", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         await rightMenu.guardrailModerationToggle.scrollIntoViewIfNeeded();
@@ -105,7 +105,7 @@ test.describe(
     test(
       "IXHS-7724: Verify guardrail justification requires minimum 10 characters",
       {
-        tag: ["@IXHS-7724", "@IXHS-7001"],
+        tag: ["@IXHS-7724", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         await rightMenu.guardrailModerationToggle.scrollIntoViewIfNeeded();
@@ -129,7 +129,7 @@ test.describe(
     test(
       "IXHS-7725: Verify error toast when submitting with guardrail OFF and no justification",
       {
-        tag: ["@IXHS-7725", "@IXHS-7001"],
+        tag: ["@IXHS-7725", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu }) => {
         await rightMenu.fillNewAssistantForm(
@@ -156,7 +156,7 @@ test.describe(
     test(
       "IXHS-7726: Verify guardrail and PII redaction toggles are independent",
       {
-        tag: ["@IXHS-7726", "@IXHS-7001"],
+        tag: ["@IXHS-7726", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         // Verify both toggles start ON
@@ -180,7 +180,7 @@ test.describe(
     test(
       "IXHS-7727: Verify justification rejects text exceeding 250 characters",
       {
-        tag: ["@IXHS-7727", "@IXHS-7001"],
+        tag: ["@IXHS-7727", "@IXHS-7001", "@cnxgpt-release-2.0"],
       },
       async ({ rightMenu, assert }) => {
         await rightMenu.guardrailModerationToggle.scrollIntoViewIfNeeded();

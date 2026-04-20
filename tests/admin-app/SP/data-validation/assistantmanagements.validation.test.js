@@ -13,7 +13,7 @@ const { test, expect } = require("@playwright/test");
 const { executeQuery } = require("../../../../StoredProcedures/SpCalls");
 
 test.describe("dbo.assistantmanagements — Data Validation", () => {
-  test("IXHS-8215: table has records", async () => {
+  test("IXHS-8215: table has records", { tag: ["@admin-release-2.0-smoke", "@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery("SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements");
     expect(rows[0].cnt).toBeGreaterThan(0);
   });
@@ -22,17 +22,23 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
   //  NULL checks on critical columns
   // ──────────────────────────────────────────────────
 
-  test("IXHS-8216: no NULL assistant_id values", async () => {
-    const rows = await executeQuery("SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements WHERE assistant_id IS NULL");
-    expect(rows[0].cnt).toBe(0);
-  });
+  test(
+    "IXHS-8216: no NULL assistant_id values",
+    { tag: ["@admin-release-2.0-smoke", "@admincenter-release-2.0"] },
+    async () => {
+      const rows = await executeQuery(
+        "SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements WHERE assistant_id IS NULL"
+      );
+      expect(rows[0].cnt).toBe(0);
+    }
+  );
 
-  test("IXHS-8217: no NULL orgId values", async () => {
+  test("IXHS-8217: no NULL orgId values", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery("SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements WHERE orgId IS NULL");
     expect(rows[0].cnt).toBe(0);
   });
 
-  test("IXHS-8218: no NULL teams_oid values", async () => {
+  test("IXHS-8218: no NULL teams_oid values", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(
       "SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements WHERE teams_oid IS NULL OR teams_oid = ''"
     );
@@ -43,21 +49,25 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
   //  Duplicate checks
   // ──────────────────────────────────────────────────
 
-  test("IXHS-8219: no duplicate assistant_id + teams_oid combinations", async () => {
-    const rows = await executeQuery(`
+  test(
+    "IXHS-8219: no duplicate assistant_id + teams_oid combinations",
+    { tag: ["@admin-release-2.0-smoke", "@admincenter-release-2.0"] },
+    async () => {
+      const rows = await executeQuery(`
       SELECT assistant_id, teams_oid, COUNT(*) AS cnt
       FROM dbo.assistantmanagements
       GROUP BY assistant_id, teams_oid
       HAVING COUNT(*) > 1
     `);
-    expect(rows.length).toBe(0);
-  });
+      expect(rows.length).toBe(0);
+    }
+  );
 
   // ──────────────────────────────────────────────────
   //  Data format / consistency
   // ──────────────────────────────────────────────────
 
-  test("IXHS-8220: orgId values are valid UUID format", async () => {
+  test("IXHS-8220: orgId values are valid UUID format", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(`
       SELECT TOP 10 orgId FROM dbo.assistantmanagements WHERE orgId IS NOT NULL
     `);
@@ -69,7 +79,7 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
     }
   });
 
-  test("IXHS-8221: no empty-string assistant_id values", async () => {
+  test("IXHS-8221: no empty-string assistant_id values", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(
       "SELECT COUNT(*) AS cnt FROM dbo.assistantmanagements WHERE LTRIM(RTRIM(assistant_id)) = ''"
     );
@@ -80,18 +90,22 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
   //  Referential integrity
   // ──────────────────────────────────────────────────
 
-  test("IXHS-8222: all assistant_id values exist in dbo.assistants", async () => {
-    const rows = await executeQuery(`
+  test(
+    "IXHS-8222: all assistant_id values exist in dbo.assistants",
+    { tag: ["@admincenter-release-2.0"] },
+    async () => {
+      const rows = await executeQuery(`
       SELECT DISTINCT am.assistant_id
       FROM dbo.assistantmanagements am
       LEFT JOIN dbo.assistants a ON am.assistant_id = a.assistant_id
       WHERE a.assistant_id IS NULL
     `);
-    const orphaned = rows.map((r) => r.assistant_id);
-    expect(rows.length, `Orphaned assistant_id values: ${JSON.stringify(orphaned)}`).toBe(0);
-  });
+      const orphaned = rows.map((r) => r.assistant_id);
+      expect(rows.length, `Orphaned assistant_id values: ${JSON.stringify(orphaned)}`).toBe(0);
+    }
+  );
 
-  test("IXHS-8223: all teams_oid values exist in dbo.teams", async () => {
+  test("IXHS-8223: all teams_oid values exist in dbo.teams", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(`
       SELECT DISTINCT am.teams_oid
       FROM dbo.assistantmanagements am
@@ -102,7 +116,7 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
     expect(rows.length, `Orphaned teams_oid values: ${JSON.stringify(orphaned)}`).toBe(0);
   });
 
-  test("IXHS-8224: all orgId values exist in dbo.teams", async () => {
+  test("IXHS-8224: all orgId values exist in dbo.teams", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(`
       SELECT DISTINCT am.orgId
       FROM dbo.assistantmanagements am
@@ -117,7 +131,7 @@ test.describe("dbo.assistantmanagements — Data Validation", () => {
   //  Schema spot-check
   // ──────────────────────────────────────────────────
 
-  test("IXHS-8225: table has expected columns", async () => {
+  test("IXHS-8225: table has expected columns", { tag: ["@admincenter-release-2.0"] }, async () => {
     const rows = await executeQuery(`
       SELECT COLUMN_NAME
       FROM INFORMATION_SCHEMA.COLUMNS

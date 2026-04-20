@@ -44,7 +44,7 @@ test.describe("Check manage assistant functionality", { tag: ["@feature=adminCen
 
   test(
     "IXHS-2015: Create new private assistant using manage assistant page",
-    { tag: ["@adminCenterSmoke", "@productionSmoke"] },
+    { tag: ["@adminCenterSmoke", "@productionSmoke", "@admin-release-2.0-smoke", "@admincenter-release-2.0"] },
     async ({ manageAssistantPage, addAssistants }) => {
       const assistantFieldsObj = {
         name: assistantName,
