@@ -28,6 +28,7 @@ export class LeftSideMenu {
     this.exportLink = page.locator("button#export-share");
     this.updateLink = page.getByText("Update link");
     this.profile = page.getByTestId("nav-user");
+    this.logoutButton = page.getByTestId("logout-button");
     this.settings = page.getByText("Settings");
     this.manage = page.getByRole("button", { name: "Manage" });
     this.sharedLinks = page.locator("td a[target='_blank']").nth(0);
@@ -65,6 +66,21 @@ export class LeftSideMenu {
     await this.profile.click();
     await this.ixHelloCustomerMenuLink.waitFor({ state: "visible", timeout: 5000 });
     console.log("User profile menu opened");
+  }
+
+  /**
+   * Opens the user profile menu and clicks the sign-out (logout) button.
+   * Waits for navigation away from the app before returning.
+   */
+  async signOut() {
+    await this.profile.waitFor({ state: "visible" });
+    await this.profile.click();
+    await this.logoutButton.waitFor({ state: "visible", timeout: 5000 });
+    await this.logoutButton.click();
+    // Wait for the actual redirect destination rather than the current page's load event —
+    // B2C logout chains through an intermediate URL before landing on /login.
+    await this.page.waitForURL(/\/login/, { timeout: 30000 });
+    console.log("Signed out");
   }
 
   /**
