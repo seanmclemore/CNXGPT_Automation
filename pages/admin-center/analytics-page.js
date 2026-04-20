@@ -67,8 +67,8 @@ export class AnalyticsPage {
       .or(this.teamSummaryRows.first())
       .or(this.noDataMessage)
       .waitFor({ state: "visible", timeout: 30000 });
-    // Brief stabilization delay to let the page finish rendering after the initial element appears
-    await this.page.waitForTimeout(1000);
+    // Let XHRs triggered by the filter change settle before the caller reads rows/headers.
+    await this.page.waitForLoadState("networkidle");
   }
 
   /**
@@ -90,6 +90,25 @@ export class AnalyticsPage {
     const options = this.dateFilterDropdown.locator("option");
     const texts = await options.allTextContents();
     return texts.map((t) => t.trim());
+  }
+
+  /**
+   * Returns true if the analytics page has at least one team row in the summary table,
+   * indicating that data is present for the selected date range.
+   * @returns {Promise<boolean>}
+   */
+  async hasAnalyticsData() {
+    try {
+      await this.teamRows.first().waitFor({ state: "attached", timeout: 10000 });
+    } catch (err) {
+      // TimeoutError is expected when no data is present — fall through to count check (returns 0).
+      // Re-throw anything else so real failures (navigation errors, closed page) surface.
+      if (err.name !== "TimeoutError") {
+        throw err;
+      }
+    }
+    const count = await this.teamRows.count();
+    return count > 0;
   }
 
   /**

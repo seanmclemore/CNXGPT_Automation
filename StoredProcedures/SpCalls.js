@@ -164,6 +164,10 @@ async function callSPGetUserAssistantMetricsCounts(orgId, interval = "0", assist
 }
 
 async function callSPGetUserUsageSummaryMetricsCounts(orgId, interval = "0", user = "") {
+  if (!orgId) {
+    throw new Error("orgId is required");
+  }
+
   const pool = await getConnection();
   const result = await pool
     .request()
@@ -254,6 +258,33 @@ async function callSPGetTeamUserMetricsCounts_v1(level, orgId, interval = "0", t
   return result.recordset;
 }
 
+// Allowlist of analytics tables that `getLatestInsertDate` is permitted to query.
+// Tables are appended to a raw SQL string, so only known-safe identifiers may pass.
+const LATEST_INSERT_DATE_TABLES = Object.freeze([
+  "AssistantDisplayTotals",
+  "AssistantsUserDisplayTotals",
+  "UsersAssistantList",
+]);
+
+/**
+ * Queries the latest insertDate from the given analytics table.
+ * Used by _iXH snapshot-based stored procedures that require an explicit date.
+ *
+ * @async
+ * @function getLatestInsertDate
+ * @param {string} tableName - The dbo table to query. Must be in LATEST_INSERT_DATE_TABLES.
+ * @returns {Promise<Date|null>} The latest insertDate, or null if no rows exist.
+ * @throws {Error} If tableName is not on the allowlist.
+ */
+async function getLatestInsertDate(tableName) {
+  if (!LATEST_INSERT_DATE_TABLES.includes(tableName)) {
+    throw new Error(`Invalid tableName "${tableName}". Allowed: ${LATEST_INSERT_DATE_TABLES.join(", ")}`);
+  }
+  const pool = await getConnection();
+  const result = await pool.request().query(`SELECT MAX(insertDate) AS latestDate FROM dbo.[${tableName}]`);
+  return result.recordset[0]?.latestDate ?? null;
+}
+
 /**
  * Executes a raw SQL query against the analytics database.
  * Used by data-validation tests to inspect table contents directly.
@@ -283,5 +314,6 @@ module.exports = {
   callSPGetUserUsageMetricsCounts,
   callSPGetAssistantTeamMetricsCounts,
   callSPGetTeamUserMetricsCounts_v1,
+  getLatestInsertDate,
   executeQuery,
 };
