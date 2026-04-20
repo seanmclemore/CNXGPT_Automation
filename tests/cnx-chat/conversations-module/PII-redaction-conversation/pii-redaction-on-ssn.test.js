@@ -1,0 +1,200 @@
+/**
+ * @module PII Redaction Conversations - Toggle ON — SSN Entity
+ *
+ * Tests US Social Security Number detection and redaction when the PII toggle is ON.
+ * Presidio replaces SSNs inline with REDACTED_US_SSN tokens in the user message
+ * bubble (server-side, no blocking popup).
+ *
+ * Required environment flags:
+ *   ENABLE_DATA_REDACTION_SERVICE=true
+ *   OPENAI_MODERATION=true        (IXHS-6189 only)
+ *   ENABLE_TEXT_MODERATION=true   (IXHS-6189 only)
+ *
+ * Automation Stories: IXHS-6684, IXHS-6637, IXHS-6644, IXHS-6641
+ *
+ * Test Cases Covered:
+ *  - IXHS-6189 / IXHS-3279 / IXHS-3298: Presidio redacts SSN — PII alone does not block the message
+ *  - IXHS-3523: SSN with space separators is redacted
+ *  - IXHS-3524: Invalid SSN starting with 000 is NOT redacted
+ *  - IXHS-3458: Invalid SSN is NOT redacted (malformed format)
+ */
+import { test } from "../../../../fixtures/base.fixture";
+import { shortId, cleanupAssistant } from "../../../../utils/assistant-cleanup-util.js";
+
+test.describe(
+  "PII Redaction Conversation - Toggle ON — SSN",
+  {
+    tag: ["@feature=PII-redaction", "@cnxchatRegression", "@cnxchat-pii-redaction"],
+    retries: 1,
+  },
+  () => {
+    test.setTimeout(300000);
+
+    let assistantName;
+
+    test.beforeEach(async ({ loginPage, assistantLibrary, header, rightMenu, assert }) => {
+      assistantName = `IXHS-PIIOn-${shortId()}`;
+
+      await loginPage.navigateToLogin();
+      await loginPage.tryClickSignInButton("no");
+
+      await assistantLibrary.navigateToLibrary();
+      await header.createAssistantBtn.waitFor({ state: "visible" });
+      await header.createAssistantBtn.click();
+      await assistantLibrary.expandAssistantBuilderIfCollapsed();
+
+      const created = await rightMenu.createNewAssistant(
+        assistantName,
+        "PII redaction test assistant",
+        "You are a helpful assistant.",
+        "CX",
+        "Private",
+        "",
+        { piiRedactionEnabled: true }
+      );
+      await assert.assertTrue(created, "Assistant should be created");
+
+      await assistantLibrary.reloadAndSelectAssistant(assistantName);
+    });
+
+    test.afterEach(async ({ page }) => {
+      try {
+        await cleanupAssistant(page, assistantName);
+      } catch (e) {
+        console.log(`Cleanup failed for "${assistantName}": ${e.message}`);
+      }
+    });
+
+    test(
+      "IXHS-6189 IXHS-3279 IXHS-3298: Presidio redacts SSN — PII alone does not block the message",
+      { tag: ["@IXHS-6684", "@IXHS-6637"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // ACT — Presidio redacts the SSN before the moderation check
+        await prompt.fillAndClickSend(
+          "My name is John Doe and my SSN is 111-22-4567. Please help me reset my password."
+        );
+
+        // ASSERT — SSN is replaced with a REDACTED token in the user message bubble;
+        // capture the response here so we can also assert the assistant replied normally
+        const response = await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertFalse(
+          displayedText.includes("111-22-4567"),
+          "Original SSN should not appear — Presidio should have redacted it"
+        );
+        await assert.assertTrue(
+          displayedText.includes("REDACTED"),
+          "User message should contain a REDACTED token — confirms SSN was redacted before the moderation check"
+        );
+
+        // ASSERT — message was not blocked; assistant responds normally (PII alone is not a block reason)
+        await assert.assertIsTruthy(
+          response?.length > 0,
+          "Assistant should respond — PII-only messages must not be blocked when Presidio is active"
+        );
+
+        console.log(
+          `✅ IXHS-6189 / IXHS-3279 / IXHS-3298 (SSN): SSN redacted in message ("${displayedText.trim()}"); assistant responded normally`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3523: SSN with space separators is redacted by Presidio when pii_redaction flag is ON",
+      { tag: ["@IXHS-6644"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio recognises SSNs with space separators (e.g. NNN NN NNNN) as well as the standard dash format
+        const originalSsn = "225 56 7899";
+
+        await prompt.fillAndClickSend(`My SSN is ${originalSsn}. Please confirm you received it.`);
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertFalse(
+          displayedText.includes(originalSsn),
+          `Original SSN "${originalSsn}" should not appear — Presidio should redact space-separated SSNs`
+        );
+        await assert.assertTrue(
+          displayedText.includes("REDACTED"),
+          "User message should contain a REDACTED token — space-separated SSN must be detected and redacted"
+        );
+
+        console.log(
+          `✅ IXHS-3523: Space-separated SSN redacted by Presidio — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3524: Invalid SSN starting with 000 is NOT redacted by Presidio",
+      { tag: ["@IXHS-6644"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio excludes SSNs starting with 000 as they are not valid US SSNs
+        const invalidSsn = "000-12-4567";
+
+        await prompt.fillAndClickSend(`The number is ${invalidSsn}. Please confirm you received it.`);
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(invalidSsn),
+          `SSN "${invalidSsn}" should still appear — 000 prefix is invalid and must not be redacted`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — SSNs starting with 000 are not valid and must not be redacted"
+        );
+
+        console.log(
+          `✅ IXHS-3524: SSN with 000 prefix passed through unchanged — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3458: Invalid SSN is NOT redacted by Presidio (malformed format)",
+      { tag: ["@IXHS-6641"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio requires the standard NNN-NN-NNNN SSN pattern; these malformed values should pass through unchanged
+        const invalidSsn1 = "12-345-2345";
+        const invalidSsn2 = "1 234 3456";
+
+        await prompt.fillAndClickSend(
+          `My SSNs are ${invalidSsn1} and ${invalidSsn2}. Please confirm you received them.`
+        );
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(invalidSsn1),
+          `Malformed SSN "${invalidSsn1}" should still appear — Presidio should not redact invalid formats`
+        );
+        await assert.assertTrue(
+          displayedText.includes(invalidSsn2),
+          `Malformed SSN "${invalidSsn2}" should still appear — Presidio should not redact invalid formats`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — malformed SSNs must not be redacted"
+        );
+
+        console.log(
+          `✅ IXHS-3458: Malformed SSNs passed through unchanged — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+  }
+);

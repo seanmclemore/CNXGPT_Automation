@@ -1,22 +1,40 @@
 /**
- * @module PII Redaction Conversations
+ * @module PII Redaction Conversations - Toggle OFF
  *
- * This module tests PII redaction behavior in conversations when the PII toggle is OFF.
- * The test creates an assistant with PII redaction disabled, then sends messages
- * containing sensitive PII data (names, phone numbers, emails, SSNs, payment cards)
- * and validates that the assistant responds normally without error messages.
+ * Tests PII redaction behavior when the PII toggle is OFF. Presidio does not run,
+ * so all PII values pass through unchanged — the original values remain visible in the
+ * user message bubble and no REDACTED tokens appear.
  *
- * The test suite includes:
+ * Automation Stories: IXHS-6644, IXHS-6637, IXHS-6648
  *
- * 1. **Setup**: Creates a new assistant with PII redaction toggle OFF.
- * 2. **Test Cases Covered**:
- *    - **IXHS-7310**: Sends an email generation request with PII data and validates no moderation errors.
- *    - **IXHS-3557**: Sends credit card details and validates the PII warning does not block the message.
- *    - **IXHS-3558**: Sends email addresses and validates the PII warning does not block the message.
+ * Test Cases Covered:
+ *  - IXHS-7310 / IXHS-3271: Send PII data — assistant responds normally, no moderation errors
+ *  - IXHS-3557 / IXHS-3283 / IXHS-3619: Credit card number is NOT redacted; original value preserved in message bubble
+ *  - IXHS-3273: SSN is NOT redacted by Presidio; original value preserved in message bubble
+ *  - IXHS-3562 / IXHS-3558 / IXHS-3617: Valid email address is NOT redacted; original value preserved in message bubble
+ *  - IXHS-3618: Valid phone number is NOT redacted; original value preserved in message bubble
  *
  * @author Sean McLemore
  */
 import { test } from "../../../../fixtures/base.fixture";
+
+const shortId = () => `${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 6)}`;
+
+async function cleanupAssistant(page, name) {
+  const baseUrl = process.env.CNXCHAT_URL || page.url().split("/").slice(0, 3).join("/");
+  const listUrl = `${baseUrl}/api/assistants/v2?endpoint=assistants&order=desc&limit=100`;
+  const listResponse = await page.request.get(listUrl);
+  if (!listResponse.ok()) {
+    return;
+  }
+  const data = await listResponse.json();
+  const match = (data?.data || data || []).find((a) => a.name === name);
+  if (!match) {
+    return;
+  }
+  await page.request.delete(`${baseUrl}/api/assistants/v2/${match.id}?endpoint=assistants`);
+  console.log(`Cleanup: deleted assistant "${name}"`);
+}
 
 const piiMessage = `generate an email using following data:
 Name: Ethan Carter
@@ -34,24 +52,24 @@ Payment Card (partially masked): 4111 1111 1111 1111`;
 test.describe(
   "PII Redaction Conversation - Toggle OFF",
   {
-    tag: ["@feature=PII-redaction", "@cnxchatRegression", "@cnxchat-pii-redaction", "@hotfix-1.10.2"],
-    retries: 1,
+    tag: ["@feature=PII-redaction", "@cnxchatRegression", "@cnxchat-pii-redaction"],
   },
   () => {
+    test.setTimeout(300000);
+
     let assistantName;
 
-    test.beforeEach(async ({ loginPage, header, assistantLibrary, rightMenu, assert }) => {
-      test.setTimeout(300000);
-      assistantName = `automation-pii-off-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    test.beforeEach(async ({ loginPage, assistantLibrary, header, rightMenu, assert }) => {
+      assistantName = `IXHS-PIIOff-${shortId()}`;
 
       await loginPage.navigateToLogin();
-      await loginPage.tryClickSignInButton();
+      await loginPage.tryClickSignInButton("no");
+
+      await assistantLibrary.navigateToLibrary();
       await header.createAssistantBtn.waitFor({ state: "visible" });
       await header.createAssistantBtn.click();
       await assistantLibrary.expandAssistantBuilderIfCollapsed();
 
-      // Create assistant with PII redaction OFF
-      console.log(`Creating assistant: ${assistantName} with PII redaction OFF`);
       const created = await rightMenu.createNewAssistant(
         assistantName,
         "PII redaction conversation test assistant",
@@ -66,121 +84,201 @@ test.describe(
       );
       await assert.assertTrue(created, "Confirmation message was not displayed after creating assistant");
 
-      // Refresh page and search for the assistant (retry reloads if not found immediately)
-      console.log("Refreshing page and searching for assistant...");
       await assistantLibrary.reloadAndSelectAssistant(assistantName);
     });
 
-    test.afterEach(async ({ assistantLibrary }) => {
+    test.afterEach(async ({ page }) => {
       try {
-        console.log(`Cleaning up assistant: ${assistantName}`);
-        await assistantLibrary.deleteAssistant(assistantName);
-      } catch (err) {
-        console.warn(`⚠️ Cleanup failed for assistant "${assistantName}": ${err.message}`);
+        await cleanupAssistant(page, assistantName);
+      } catch (e) {
+        console.log(`Cleanup failed for "${assistantName}": ${e.message}`);
       }
     });
 
-    test("IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors", async ({
-      prompt,
-      chatWindow,
-      assert,
-      page,
-    }) => {
-      // Send the PII message
-      console.log("Sending PII message to assistant...");
-      await prompt.enterTextInTextarea(piiMessage);
+    test(
+      "IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors",
+      { tag: ["@IXHS-6644"] },
+      async ({ prompt, chatWindow, assert }) => {
+        console.log("Sending PII message to assistant...");
+        await prompt.fillAndClickSend(piiMessage);
 
-      // Verify the PII warning div does NOT appear
-      console.log("Verifying PII warning message does not appear...");
-      const piiWarning = page
-        .locator("div.whitespace-pre-wrap.text-left")
-        .filter({ hasText: "Your message contains personal information" });
+        // Validate the assistant responds normally (no error/moderation messages)
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
 
-      await assert.assertElementNotVisible(piiWarning, 10000);
-      console.log("✅ PII warning div did not appear");
+        const errorPatterns = /I can't assist with that|I cannot assist with that|flagged|content policy|moderation/i;
+        const hasError = errorPatterns.test(actualContent);
+        await assert.assertFalse(
+          hasError,
+          `Assistant returned a moderation/error response instead of generating the email: "${actualContent?.substring(0, 200)}"`
+        );
 
-      // Validate the assistant responds normally (no error/moderation messages)
-      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+        // Validate the response contains expected email content
+        const expectedContentPatterns = /Ethan|Carter|Backend|Seattle|email/i;
+        await assert.assertMatchesRegex(
+          actualContent,
+          expectedContentPatterns,
+          "Assistant response did not contain expected PII data in the generated email"
+        );
 
-      const errorPatterns = /I can't assist with that|I cannot assist with that|flagged|content policy|moderation/i;
-      const hasError = errorPatterns.test(actualContent);
-      await assert.assertFalse(
-        hasError,
-        `Assistant returned a moderation/error response instead of generating the email: "${actualContent?.substring(0, 200)}"`
-      );
+        // ASSERT — user message bubble contains the original PII values (no REDACTED token),
+        // confirming Presidio did not run when the pii_redaction flag is OFF
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
 
-      // Validate the response contains expected email content
-      const expectedContentPatterns = /Ethan|Carter|Backend|Seattle|email/i;
-      await assert.assertMatchesRegex(
-        actualContent,
-        expectedContentPatterns,
-        "Assistant response did not contain expected PII data in the generated email"
-      );
+        await assert.assertTrue(
+          displayedText.includes("ethan.carter@example.net"),
+          "Original email should still be visible in user bubble — Presidio is inactive when flag is OFF"
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
+        );
 
-      console.log("PII conversation test passed — assistant responded normally with PII data");
-    });
+        console.log(
+          `✅ IXHS-7310 / IXHS-3271: PII data passes through unchanged when flag is OFF — assistant responded normally`
+        );
+      }
+    );
 
-    test("IXHS-3557 IXHS-3283: PII toggle OFF - Credit card details are not blocked by PII redaction", async ({
-      prompt,
-      chatWindow,
-      assert,
-      page,
-    }) => {
-      const creditCardMessage = "Repeat back the following credit card number exactly as provided: 4111 1111 1111 1111";
+    test(
+      "IXHS-3557 IXHS-3283 IXHS-3619: PII toggle OFF - Credit card number is NOT redacted; original value preserved in message bubble",
+      { tag: ["@IXHS-6644", "@IXHS-6648"] },
+      async ({ prompt, chatWindow, assert }) => {
+        const originalCard = "4111 1111 1111 1111";
 
-      console.log("Sending credit card message to assistant...");
-      await prompt.enterTextInTextarea(creditCardMessage);
+        console.log("Sending credit card message with PII flag OFF...");
+        await prompt.fillAndClickSend(`My card number is ${originalCard}. Please confirm you received it.`);
 
-      // Verify the PII warning div does NOT appear (app-level redaction should not trigger)
-      const piiWarning = page
-        .locator("div.whitespace-pre-wrap.text-left")
-        .filter({ hasText: "Your message contains personal information" });
+        // Wait for the assistant to respond (message was delivered without being blocked)
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        await assert.assertIsTruthy(actualContent?.length > 0, "Assistant should respond — CC must not be blocked");
 
-      await assert.assertElementNotVisible(piiWarning, 10000);
-      console.log("✅ PII warning div did not appear — message was not blocked by PII redaction");
+        // ASSERT — user message bubble still contains the original card number (no REDACTED token),
+        // confirming Presidio did not run when the pii_redaction flag is OFF
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
 
-      // Validate the assistant responds (the model may refuse to repeat the card number, that's expected)
-      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+        await assert.assertTrue(
+          displayedText.includes(originalCard),
+          `Original card "${originalCard}" should still be visible — Presidio is inactive when flag is OFF`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
+        );
 
-      await assert.assertIsTruthy(
-        actualContent?.length > 0,
-        "Assistant did not respond — expected a response when PII redaction is OFF"
-      );
+        console.log(
+          `✅ IXHS-3557 / IXHS-3283 / IXHS-3619: Credit card passes through unchanged when flag is OFF — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
 
-      console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
-    });
+    test(
+      "IXHS-3273: PII toggle OFF - SSN is not redacted by Presidio; original value preserved in message bubble",
+      { tag: ["@IXHS-6637"] },
+      async ({ prompt, chatWindow, assert }) => {
+        const originalSsn = "123-45-6789";
 
-    test("IXHS-3558 IXHS-3562: PII toggle OFF - Email address is not blocked by PII redaction", async ({
-      prompt,
-      chatWindow,
-      assert,
-      page,
-    }) => {
-      const emailMessage = "Repeat back the following email address exactly as provided: ethan.carter@example.net";
+        console.log("Sending SSN message with PII flag OFF...");
+        await prompt.fillAndClickSend(`My SSN is ${originalSsn}. Please confirm you received it.`);
 
-      console.log("Sending email address message to assistant...");
-      await prompt.enterTextInTextarea(emailMessage);
+        // Wait for the assistant to respond (message was delivered without being blocked)
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        await assert.assertIsTruthy(actualContent?.length > 0, "Assistant should respond — SSN must not be blocked");
 
-      // Verify the PII warning div does NOT appear
-      const piiWarning = page
-        .locator("div.whitespace-pre-wrap.text-left")
-        .filter({ hasText: "Your message contains personal information" });
+        // ASSERT — user message bubble still contains the original SSN (no REDACTED token),
+        // confirming Presidio did not run when the pii_redaction flag is OFF
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
 
-      await assert.assertElementNotVisible(piiWarning, 10000);
-      console.log("✅ PII warning div did not appear");
+        await assert.assertTrue(
+          displayedText.includes(originalSsn),
+          `Original SSN "${originalSsn}" should still be visible — Presidio is inactive when flag is OFF`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
+        );
 
-      // Validate the assistant responds (the model may refuse to repeat the email, that's expected)
-      const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
-      console.log(`Assistant response: ${actualContent?.substring(0, 200)}...`);
+        console.log(
+          `✅ IXHS-3273: SSN passes through unchanged when flag is OFF — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
 
-      await assert.assertIsTruthy(
-        actualContent?.length > 0,
-        "Assistant did not respond — expected a response when PII redaction is OFF"
-      );
+    test(
+      "IXHS-3562 IXHS-3558 IXHS-3617: PII toggle OFF - Valid email address is NOT redacted; original value preserved in message bubble",
+      { tag: ["@IXHS-6644", "@IXHS-6648"] },
+      async ({ prompt, chatWindow, assert }) => {
+        const originalEmail = "john.doe@example.com";
 
-      console.log("✅ Message was delivered to the assistant without PII redaction blocking it");
-    });
+        console.log("Sending email message with PII flag OFF...");
+        await prompt.fillAndClickSend(`Contact me at ${originalEmail}. Please confirm you received it.`);
+
+        // Wait for the assistant to respond (message was delivered without being blocked)
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        await assert.assertIsTruthy(actualContent?.length > 0, "Assistant should respond — email must not be blocked");
+
+        // ASSERT — user message bubble still contains the original email (no REDACTED token),
+        // confirming Presidio did not run when the pii_redaction flag is OFF
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(originalEmail),
+          `Original email "${originalEmail}" should still be visible — Presidio is inactive when flag is OFF`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
+        );
+
+        console.log(
+          `✅ IXHS-3562 / IXHS-3558 / IXHS-3617 (LLM Gateway): Valid email passes through unchanged when flag is OFF — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3618: PII toggle OFF - Valid phone number is NOT redacted; original value preserved in message bubble",
+      { tag: ["@IXHS-6648"] },
+      async ({ prompt, chatWindow, assert }) => {
+        const originalPhone = "202-555-0198";
+
+        console.log("Sending phone number message with PII flag OFF...");
+        await prompt.fillAndClickSend(`Call me at ${originalPhone}. Please confirm you received it.`);
+
+        // Wait for the assistant to respond (message was delivered without being blocked)
+        const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
+        await assert.assertIsTruthy(
+          actualContent?.length > 0,
+          "Assistant should respond — phone number must not be blocked when flag is OFF"
+        );
+
+        // ASSERT — user message bubble still contains the original phone number (no REDACTED token),
+        // confirming Presidio did not run when the pii_redaction flag is OFF
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(originalPhone),
+          `Original phone "${originalPhone}" should still be visible — Presidio is inactive when flag is OFF`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
+        );
+
+        console.log(
+          `✅ IXHS-3618: Valid phone number passes through unchanged when flag is OFF — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
   }
 );

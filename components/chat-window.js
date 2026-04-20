@@ -311,7 +311,17 @@ export class ChatWindow {
     // Wait for the conversation to finish generating a response before attempting to collect it
     await this._waitForConversationToComplete();
 
-    if (moderation) {
+    // If a moderation error appeared, the response has no normal content — use the moderation path
+    // regardless of the moderation flag to avoid hanging on _collectNormalAIResponses
+    const moderationError = this.page.locator("div.border-red-500");
+    const isModerationVisible =
+      (await moderationError.count()) > 0 &&
+      (await moderationError
+        .first()
+        .isVisible()
+        .catch(() => false));
+
+    if (moderation || isModerationVisible) {
       return await this._handleModerationOrPII();
     } else {
       return await this._collectNormalAIResponses();
@@ -369,6 +379,22 @@ export class ChatWindow {
       try {
         if (await copyBtn.isVisible().catch(() => false)) {
           console.log("Copy button is visible — likely conversation finished.");
+          return true;
+        }
+      } catch {
+        // ignore
+      }
+
+      try {
+        const moderationError = this.page.locator("div.border-red-500");
+        if (
+          (await moderationError.count()) > 0 &&
+          (await moderationError
+            .first()
+            .isVisible()
+            .catch(() => false))
+        ) {
+          console.log("Moderation error element detected — response stopped by moderation.");
           return true;
         }
       } catch {
