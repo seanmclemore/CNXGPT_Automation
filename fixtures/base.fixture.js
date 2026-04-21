@@ -16,6 +16,8 @@ import { HelpDialog } from "../components/help-dialog";
 import { PageNotFound } from "../components/page-not-found";
 import { UnifiedNavWidget } from "../components/unified-nav-widget";
 import { ErrorPage } from "../components/error-page";
+import { MemorySettings } from "../components/memory-settings";
+import { MemoryClient } from "../api-clients/cnxgpt/memory.client";
 
 // Extend the test with custom fixtures
 export const test = base.extend({
@@ -106,5 +108,18 @@ export const test = base.extend({
   errorPage: async ({ page, baseURL }, use) => {
     const errorPage = new ErrorPage(page, baseURL);
     await use(errorPage);
+  },
+  memorySettings: async ({ page }, use) => {
+    const memorySettings = new MemorySettings(page);
+    await use(memorySettings);
+  },
+  /**
+   * Memory API client bound to the authenticated browser's request context.
+   * Intended for seeding / cleaning up memory facts in UI tests — UI-only
+   * cleanup is too slow and brittle for an afterEach.
+   */
+  memoryClient: async ({ page }, use) => {
+    const client = new MemoryClient(page.request);
+    await use(client);
   },
 });

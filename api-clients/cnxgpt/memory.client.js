@@ -10,10 +10,11 @@ export class MemoryClient extends BaseApiClient {
 
   /**
    * Lists all memory facts for the authenticated user.
+   * @param {object} [options] - Optional request options (e.g. { timeout: 8000 })
    * @returns {Promise<{status: number, data: any}>}
    */
-  async listMemories() {
-    return this.makeRequest("get", Endpoints.memory.list);
+  async listMemories(options = {}) {
+    return this.makeRequest("get", Endpoints.memory.list, null, options);
   }
 
   /**

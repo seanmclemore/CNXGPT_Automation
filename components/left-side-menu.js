@@ -29,6 +29,10 @@ export class LeftSideMenu {
     this.updateLink = page.getByText("Update link");
     this.profile = page.getByTestId("nav-user");
     this.logoutButton = page.getByTestId("logout-button");
+    this.settingsLink = page.getByTestId("nav-settings-link");
+    this.settingsDialog = page.locator("[role='dialog']");
+    this.langSelectorContainer = page.getByTestId("lang-selector");
+    this.languageDropdownButton = this.langSelectorContainer.locator("[data-testid='dropdown-menu']");
     this.settings = page.getByText("Settings");
     this.manage = page.getByRole("button", { name: "Manage" });
     this.sharedLinks = page.locator("td a[target='_blank']").nth(0);
@@ -81,6 +85,35 @@ export class LeftSideMenu {
     // B2C logout chains through an intermediate URL before landing on /login.
     await this.page.waitForURL(/\/login/, { timeout: 30000 });
     console.log("Signed out");
+  }
+
+  /**
+   * Opens the settings dialog and expands the language dropdown.
+   */
+  async openLanguageSelector() {
+    if (!(await this.settingsDialog.isVisible().catch(() => false))) {
+      await this.profile.waitFor({ state: "visible" });
+      await this.profile.click();
+      await this.settingsLink.waitFor({ state: "visible", timeout: 5000 });
+      await this.settingsLink.click();
+      await this.settingsDialog.waitFor({ state: "visible", timeout: 5000 });
+    }
+
+    await this.langSelectorContainer.waitFor({ state: "visible", timeout: 5000 });
+    await this.languageDropdownButton.waitFor({ state: "visible", timeout: 5000 });
+    await this.languageDropdownButton.click();
+  }
+
+  /**
+   * Selects a language option by locale code (e.g. "es", "en", "fr-FR").
+   * @param {string} languageCode
+   */
+  async selectLanguage(languageCode) {
+    const option = this.page.locator(`[data-theme="${languageCode}"]`);
+    await option.waitFor({ state: "visible", timeout: 5000 });
+    await option.scrollIntoViewIfNeeded();
+    await option.click();
+    await option.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
   }
 
   /**
@@ -200,6 +233,22 @@ export class LeftSideMenu {
     } catch (error) {
       console.error("Error clicking new chat button:", error);
     }
+  }
+
+  /**
+   * Clicks the "new conversation" button in the left sidebar and waits for the
+   * chat surface to be ready (prompt textarea visible). Uses the
+   * `new-conversation-button` testid that the frontend actually renders — the
+   * legacy `newChat`/`newChatWindow` points at a testid (`nav-new-chat-button`)
+   * that does not exist in the current client, so it silently no-ops.
+   */
+  async startNewConversation() {
+    await this.newConversationBtn.waitFor({ state: "visible", timeout: 10000 });
+    await this.newConversationBtn.click();
+    // The chat prompt textarea carries data-testid="text-input" (see
+    // client/src/components/Chat/Input/ChatForm.tsx:171). Waiting on it
+    // confirms the chat surface is ready before the caller submits.
+    await this.page.getByTestId("text-input").waitFor({ state: "visible", timeout: 10000 });
   }
 
   /*
