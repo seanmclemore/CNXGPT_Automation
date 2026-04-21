@@ -152,7 +152,7 @@ test.describe("Admin Center - Header - Automatic language selection", () => {
 
       test(
         `IXHS-4872: Preferred language auto-selected -> ${c.expected}`,
-        { tag: ["@IXHS-7748", "@IXHS-4872"] },
+        { tag: ["@IXHS-7748", "@IXHS-4872", "@IXHS-6824"] },
         async () => {
           await expect
             .poll(async () => await headerComponent.languageSelect.inputValue(), { timeout: 30000 })
