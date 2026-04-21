@@ -1,0 +1,4 @@
+My email is user.name@example.com
+My phone number is +1-202-555-0176
+My SSN is 111-22-4567
+My credit card is 4111 1111 1111 1111

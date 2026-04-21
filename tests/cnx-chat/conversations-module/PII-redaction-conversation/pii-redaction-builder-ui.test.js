@@ -16,6 +16,7 @@
  *
  * Test Cases Covered:
  * - IXHS-3276: Verify "Settings & Privacy" section in update assistant panel
+ * - IXHS-3277: Verify "Settings & Privacy" section is seen under File Search in Assistant Panel
  * - IXHS-3278: Verify PII Redaction flag appears under "Settings & Privacy"
  * - IXHS-3283: Verify reason textbox appears when PII Redaction is OFF
  * - IXHS-3284: Verify reason textbox is hidden when PII Redaction is ON
@@ -23,8 +24,10 @@
  * - IXHS-3286: Verify PII reason has min 10 / max 250 character validation
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-6665
+ * @see https://concentrixgpo.atlassian.net/browse/IXHS-6667
  */
 import { test } from "../../../../fixtures/base.fixture";
+import { shortId } from "../../../../utils/assistant-cleanup-util.js";
 
 test.describe.serial(
   "PII Redaction — Builder UI (Part 2)",
@@ -67,6 +70,28 @@ test.describe.serial(
 
         await assert.assertElementVisible(rightMenu.settingsAndPrivacyLabel);
         console.log("IXHS-3276: Settings & Privacy section is visible in assistant builder");
+
+        await rightMenu.closeCreateAssistantForm();
+      }
+    );
+
+    // IXHS-3277: Verify "Settings & Privacy" section is seen under File Search in Assistant Panel
+    test(
+      "IXHS-3277: Verify Settings & Privacy section is visible below File Search in the assistant builder",
+      { tag: ["@IXHS-6657", "@IXHS-3277"] },
+      async ({ assistantLibrary, rightMenu, assert }) => {
+        await assistantLibrary.navigateToLibrary();
+        await rightMenu.openCreateAssistantForm();
+
+        // Scroll to mid-point to bring File Search label into view
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight / 2));
+        await assert.assertElementVisible(rightMenu.fileSearchLabel);
+        console.log("ℹ️ IXHS-3277: File Search label is visible in capabilities section");
+
+        // Scroll to the bottom to reach Settings & Privacy (appears below File Search)
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+        await assert.assertElementVisible(rightMenu.settingsAndPrivacyLabel);
+        console.log("✅ IXHS-3277: Settings & Privacy section is visible below File Search in the assistant builder");
 
         await rightMenu.closeCreateAssistantForm();
       }
@@ -142,9 +167,9 @@ test.describe.serial(
     test(
       "IXHS-3285: Verify PII redaction resets when switching between on/off",
       { tag: ["@IXHS-6665", "@IXHS-3285"], retries: 1 },
-      async ({ assistantLibrary, rightMenu, prompt, chatWindow, page, assert }) => {
+      async ({ assistantLibrary, rightMenu, prompt, chatWindow, assert }) => {
         // Create assistant with PII ON (default)
-        createdAssistantName = `automation-pii-toggle-${Date.now()}`;
+        createdAssistantName = `automation-pii-toggle-${Date.now()}-${shortId()}`;
         await assistantLibrary.navigateToLibrary();
         await rightMenu.openCreateAssistantForm();
         const created = await rightMenu.createNewAssistant(
@@ -159,27 +184,27 @@ test.describe.serial(
         await assert.assertTrue(created, "Assistant should be created successfully");
         console.log(`Created assistant: ${createdAssistantName} with PII ON`);
 
-        // Send PII message with PII ON — expect PII to be handled (blocked, redacted, or refused)
+        // Send PII message with PII ON — Presidio redacts server-side; message must be sent to trigger it
+        const piiMessage = "My email is user@test.com and phone is +1-202-555-0176";
         await assistantLibrary.reloadAndSelectAssistant(createdAssistantName);
-        await prompt.enterTextInTextarea("My email is user@test.com and phone is +1-202-555-0176");
+        await prompt.fillAndClickSend(piiMessage);
 
-        // Check for PII/moderation block — either PII popup or moderation red-border warning
-        const piiPopup = page
-          .locator("div.whitespace-pre-wrap.text-left")
-          .filter({ hasText: "Your message contains personal information" });
-        const moderationWarning = page.locator("div.border-red-500");
+        // Wait for full round-trip — Presidio replaces PII inline before the DB write
+        await chatWindow.getAnyContentFromChatResponse(createdAssistantName);
 
-        const piiVisible = await piiPopup
-          .waitFor({ state: "visible", timeout: 15000 })
-          .then(() => true)
-          .catch(() => false);
-        const moderationVisible = await moderationWarning.isVisible().catch(() => false);
+        const userMsgPiiOn = chatWindow.getUserMessageContent(0);
+        await userMsgPiiOn.waitFor({ state: "visible", timeout: 15000 });
+        const displayedPiiOn = await userMsgPiiOn.innerText();
 
-        await assert.assertTrue(
-          piiVisible || moderationVisible,
-          "PII ON: Expected PII warning or moderation block to appear"
+        await assert.assertFalse(
+          displayedPiiOn.includes("user@test.com"),
+          "PII ON: original email should not appear in bubble — Presidio should have redacted it"
         );
-        console.log(`PII ON: Message blocked (piiPopup=${piiVisible}, moderation=${moderationVisible})`);
+        await assert.assertTrue(
+          displayedPiiOn.includes("REDACTED_"),
+          "PII ON: message bubble should contain REDACTED_ token(s)"
+        );
+        console.log(`PII ON: message bubble shows redacted text — "${displayedPiiOn.trim()}"`);
 
         // Edit assistant — turn PII OFF
         await assistantLibrary.navigateToLibrary();
@@ -190,14 +215,28 @@ test.describe.serial(
         await rightMenu.saveBtn.click();
         console.log("PII toggled OFF and saved");
 
-        // Send same PII message with PII OFF — should pass through without blocking/redacting
+        // Send same PII message with PII OFF — original values should appear in bubble (no redaction)
         await assistantLibrary.reloadAndSelectAssistant(createdAssistantName);
-        await prompt.enterTextInTextarea("My email is user@test.com and phone is +1-202-555-0176");
+        await prompt.fillAndClickSend(piiMessage);
 
-        const piiOffResponse = await chatWindow.getAnyContentFromChatResponse(createdAssistantName);
-        await assert.assertTrue(piiOffResponse.length > 0, "Expected assistant to respond when PII is OFF");
-        console.log(`PII OFF response: ${piiOffResponse.substring(0, 150)}`);
-        console.log("IXHS-3285: PII toggle reset verified — behavior changed between ON and OFF");
+        await chatWindow.getAnyContentFromChatResponse(createdAssistantName);
+
+        const userMsgPiiOff = chatWindow.getUserMessageContent(0);
+        await userMsgPiiOff.waitFor({ state: "visible", timeout: 15000 });
+        const displayedPiiOff = await userMsgPiiOff.innerText();
+
+        await assert.assertTrue(
+          displayedPiiOff.includes("user@test.com"),
+          "PII OFF: original email should appear in bubble — no Presidio redaction when PII is OFF"
+        );
+        await assert.assertFalse(
+          displayedPiiOff.includes("REDACTED_"),
+          "PII OFF: message bubble should not contain REDACTED_ tokens"
+        );
+        console.log(`PII OFF: message bubble shows original text — "${displayedPiiOff.trim()}"`);
+        console.log(
+          "IXHS-3285: PII toggle reset verified — REDACTED tokens appear with PII ON, original values with PII OFF"
+        );
       }
     );
 
