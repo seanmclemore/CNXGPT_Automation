@@ -13,6 +13,7 @@ import { AccessControlPage } from "../pages/admin-center/access-control-page";
 import { PaginationComponent } from "../components/admin-center/pagination-component";
 import { AnalyticsPage } from "../pages/admin-center/analytics-page";
 import { FeedbackDashboardPage } from "../pages/admin-center/feedback-dashboard-page";
+import { OrganizationsPage } from "../pages/admin-center/organizations-page";
 import { UserMetricsPage } from "../pages/admin-center/user-metrics-page";
 import { UsersMappingComponent } from "../components/admin-center/teams/user-mapping-component";
 import { TeamSelectionComponent } from "../components/admin-center/teams/team-selection.component";
@@ -115,5 +116,9 @@ export const test = base.extend({
   feedbackDashboardPage: async ({ adminTab }, use) => {
     const feedbackDashboardPage = new FeedbackDashboardPage(adminTab);
     await use(feedbackDashboardPage);
+  },
+  organizationsPage: async ({ adminTab }, use) => {
+    const organizationsPage = new OrganizationsPage(adminTab);
+    await use(organizationsPage);
   },
 });
