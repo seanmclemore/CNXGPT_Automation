@@ -266,6 +266,44 @@ export class TeamAssistantsPage {
     );
   }
 
+  /**
+   * Returns the locator for every cell in the Team Assistants listing table
+   * (outer teams list shown before drilling into a team). Used by tests
+   * that scan the listing for invariants (e.g. no negative count tokens).
+   * @returns {import('@playwright/test').Locator}
+   */
+  getAllListingCells() {
+    return this.page.locator("div.divTableRow div.divTableCell");
+  }
+
+  /**
+   * Returns the locator for the New Assistants grid body (second divTableBody).
+   * Used by tests that need to scan the pending-tab grid without reaching
+   * into `.page` directly.
+   * @returns {import('@playwright/test').Locator}
+   */
+  getNewAssistantsGridBody() {
+    return this.page.locator("div.divTableBody").nth(1);
+  }
+
+  /**
+   * Returns the locator for the first row in the New Assistants grid.
+   * @returns {import('@playwright/test').Locator}
+   */
+  getFirstPendingRow() {
+    return this.getNewAssistantsGridBody().locator("div.divTableRow").first();
+  }
+
+  /**
+   * Reads the assistant name from the first cell of the first pending row.
+   * Returns an empty string if the row has no visible cell text.
+   * @returns {Promise<string>}
+   */
+  async getFirstPendingRowName() {
+    const firstCell = this.getFirstPendingRow().locator("div.divTableCell").first();
+    return ((await firstCell.textContent()) ?? "").trim();
+  }
+
   async getAssistantRowCount(tabName) {
     try {
       // Get the table body based on tab name
