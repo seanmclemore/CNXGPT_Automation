@@ -123,4 +123,65 @@ test.describe("Teams - User Mapping", { tag: ["@adminCenterRegression", "@featur
       console.log(`✅ IXHS-2385: 'No records to display' shown for unassigned user "${fullName}"`);
     }
   );
+
+  test(
+    "IXHS-2382: Each team name in User Mapping result is clickable and navigates to team detail",
+    { tag: ["@IXHS-2382", "@IXHS-6581"] },
+    async ({ usersMapping, adminTab, assert }) => {
+      // Follow the same search-first pattern used by the sibling User
+      // Mapping tests (IXHS-2379/2380/2381/2632): a known user
+      // ("Sathyaraj") is seeded in the shared test env and has at least
+      // one mapped team, which is what we need to exercise the clickable
+      // team-name behaviour.
+      await usersMapping.searchUser("Sathyaraj");
+      await usersMapping.expandUserRow(0);
+
+      // Scope the team-selection locator to the rendered expansion area.
+      // Testid pattern `user-team-mapping-team-selection-{idx}` comes from
+      // UserTeamsMappings.razor; prefix-match catches all team cells for
+      // the expanded row.
+      const teamElements = adminTab.locator('[data-testid^="user-team-mapping-team-selection-"]');
+      const teamCount = await teamElements.count();
+      await assert.assertTrue(
+        teamCount > 0,
+        'Expected at least one team-selection element after expanding the "Sathyaraj" row'
+      );
+
+      // Each team element should be structurally clickable: visible, cursor
+      // pointer, non-empty text. The onclick handler navigates to the team
+      // detail view — verified below by clicking the first one.
+      for (let i = 0; i < teamCount; i++) {
+        const el = teamElements.nth(i);
+        await assert.assertElementVisible(el);
+        const cursor = await el.evaluate((n) => window.getComputedStyle(n).cursor);
+        await assert.assertTrue(
+          cursor === "pointer",
+          `Team element #${i} should have cursor:pointer (clickable); got "${cursor}"`
+        );
+        const teamText = ((await el.textContent()) ?? "").trim();
+        await assert.assertTrue(teamText.length > 0, `Team element #${i} should render a non-empty team name`);
+      }
+      console.log(`ℹ️ IXHS-2382: ${teamCount} team-selection element(s) checked for clickability`);
+
+      // Verify actual navigation by clicking the first team element and
+      // confirming we leave the User Mapping tab for a team-detail view.
+      const urlBefore = adminTab.url();
+      const firstTeamText = ((await teamElements.first().textContent()) ?? "").trim();
+      await teamElements.first().click();
+
+      // Team detail view surfaces the Bulk Upload Members button
+      // (Index.razor line 290) — use it as a stable post-navigation landmark.
+      const landed = await adminTab
+        .getByTestId("bulk-upload-members-button")
+        .waitFor({ state: "visible", timeout: 15000 })
+        .then(() => true)
+        .catch(() => false);
+      await assert.assertTrue(
+        landed,
+        `Clicking team "${firstTeamText}" should land on the team detail view (bulk-upload button visible). URL before=${urlBefore}, after=${adminTab.url()}`
+      );
+
+      console.log(`✅ IXHS-2382: Clicked "${firstTeamText}" — navigated to team detail view`);
+    }
+  );
 });

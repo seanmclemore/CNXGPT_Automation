@@ -22,6 +22,11 @@ export class TeamMembersPage {
           has: this.page.locator(".divTableCell", { hasText: name }),
         })
         .first();
+
+    // Bulk Upload Members button — visible on the Teams page after a team is
+    // selected (IXHS-2367). Rendered from Index.razor at line 290 with
+    // data-testid="bulk-upload-members-button".
+    this.bulkUploadMembersBtn = page.getByTestId("bulk-upload-members-button");
   }
 
   /**

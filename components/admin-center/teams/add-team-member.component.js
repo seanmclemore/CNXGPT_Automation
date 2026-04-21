@@ -100,6 +100,67 @@ export class AddTeamMemberComponent {
   }
 
   /**
+   * Returns the email address of the first member in the search result list.
+   * The AddTeamMember modal renders each member button as
+   * "Display Name (email@example.com)", so we extract the substring between
+   * the first "(" and the last ")".
+   *
+   * @returns {Promise<string>} Email of the first member, or "" if not parseable.
+   */
+  async _getFirstMemberEmail() {
+    const firstButton = this.memberButtonByIndex(0);
+    await firstButton.waitFor({ state: "visible" });
+    const fullText = (await firstButton.textContent()) ?? "";
+    const open = fullText.indexOf("(");
+    const close = fullText.lastIndexOf(")");
+    if (open < 0 || close <= open) {
+      return "";
+    }
+    return fullText.slice(open + 1, close).trim();
+  }
+
+  /**
+   * Returns the raw text of the first member button, useful when the caller
+   * wants both name + email as rendered (e.g. to search by full-name-with-email
+   * or to probe the display format).
+   *
+   * @returns {Promise<string>}
+   */
+  async _getFirstMemberRawText() {
+    const firstButton = this.memberButtonByIndex(0);
+    await firstButton.waitFor({ state: "visible" });
+    return ((await firstButton.textContent()) ?? "").trim();
+  }
+
+  /**
+   * Fast check for whether the currently-rendered role tab has at least one
+   * member available to add. Use this to short-circuit tests (with test.skip)
+   * on environments where every org user is already on the team — in that
+   * case the member list is empty and _getFirstMemberName would otherwise
+   * wait out the full test timeout before failing.
+   *
+   * Only a TimeoutError is treated as "no members" — any other error is
+   * rethrown so genuine infrastructure failures (network, auth expiry,
+   * selector regressions) surface instead of being silently skipped.
+   *
+   * @param {number} timeoutMs - Max wait for the first member button (default 5s)
+   * @returns {Promise<boolean>}
+   */
+  async hasAvailableMembers(timeoutMs = 5000) {
+    try {
+      await this.memberButtonByIndex(0).waitFor({ state: "visible", timeout: timeoutMs });
+      return true;
+    } catch (err) {
+      // Playwright's TimeoutError has .name === "TimeoutError" — treat as "no data".
+      // Any other error (e.g. frame detached, network failure) is a real problem.
+      if (err && err.name === "TimeoutError") {
+        return false;
+      }
+      throw err;
+    }
+  }
+
+  /**
    * Clicks the Add button in the modal
    */
   async _clickAddButton() {
