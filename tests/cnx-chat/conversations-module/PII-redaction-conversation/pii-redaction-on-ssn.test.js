@@ -10,7 +10,7 @@
  *   OPENAI_MODERATION=true        (IXHS-6189 only)
  *   ENABLE_TEXT_MODERATION=true   (IXHS-6189 only)
  *
- * Automation Stories: IXHS-6684, IXHS-6637, IXHS-6644, IXHS-6641
+ * Automation Stories: IXHS-6684, IXHS-6637, IXHS-6644, IXHS-6641, IXHS-6673
  *
  * Test Cases Covered:
  *  - IXHS-6189 / IXHS-3279 / IXHS-3298: Presidio redacts SSN — PII alone does not block the message
@@ -18,6 +18,10 @@
  *  - IXHS-3524: Invalid SSN starting with 000 is NOT redacted
  *  - IXHS-3458: Invalid SSN is NOT redacted (malformed format)
  *  - IXHS-3763: SSN must not be part of a larger alphanumeric token
+ *  - IXHS-3764: SSN-like pattern NOT redacted when a letter, digit, or underscore is immediately before it
+ *  - IXHS-3765: SSN-like pattern NOT redacted when a letter, digit, or underscore is immediately after it
+ *  - IXHS-3766: Plain 9-digit number without separators IS redacted as SSN
+ *  - IXHS-3767: SSN-like pattern IS redacted when it appears after a digit + hyphen sequence
  */
 import { test } from "../../../../fixtures/base.fixture";
 import { shortId, cleanupAssistant } from "../../../../utils/assistant-cleanup-util.js";
@@ -235,6 +239,148 @@ test.describe(
         );
 
         console.log(`✅ IXHS-3763: embedded SSN patterns preserved unchanged — "${displayedText.trim()}"`);
+      }
+    );
+
+    test(
+      "IXHS-3764: SSN-like pattern is NOT redacted when a letter, digit, or underscore is immediately before it",
+      { tag: ["@IXHS-6673"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio uses word-boundary anchors — a non-separator character directly before the
+        // NNN-NN-NNNN pattern prevents it from being classified as a standalone SSN.
+        const withLetterBefore = "a555-50-1234";
+        const withDigitBefore = "11555-50-1234";
+        const withUnderscoreBefore = "_555-50-1234";
+
+        await prompt.fillAndClickSend(
+          `My IDs are ${withLetterBefore}, ${withDigitBefore}, and ${withUnderscoreBefore}. Please confirm you received them.`
+        );
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(withLetterBefore),
+          `"${withLetterBefore}" (letter before) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertTrue(
+          displayedText.includes(withDigitBefore),
+          `"${withDigitBefore}" (digit before) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertTrue(
+          displayedText.includes(withUnderscoreBefore),
+          `"${withUnderscoreBefore}" (underscore before) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — boundary characters before SSN pattern must prevent redaction"
+        );
+
+        console.log(
+          `✅ IXHS-3764: All three boundary-prefixed patterns passed through unchanged — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3765: SSN-like pattern is NOT redacted when a letter, digit, or underscore is immediately after it",
+      { tag: ["@IXHS-6673"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio uses word-boundary anchors — a non-separator character directly after the
+        // NNN-NN-NNNN pattern prevents it from being classified as a standalone SSN.
+        const withLetterAfter = "555-50-1234a";
+        const withDigitAfter = "555-50-123400";
+        const withUnderscoreAfter = "555-50-1234_";
+
+        await prompt.fillAndClickSend(
+          `My IDs are ${withLetterAfter}, ${withDigitAfter}, and ${withUnderscoreAfter}. Please confirm you received them.`
+        );
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertTrue(
+          displayedText.includes(withLetterAfter),
+          `"${withLetterAfter}" (letter after) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertTrue(
+          displayedText.includes(withDigitAfter),
+          `"${withDigitAfter}" (digit after) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertTrue(
+          displayedText.includes(withUnderscoreAfter),
+          `"${withUnderscoreAfter}" (underscore after) should pass through — boundary character suppresses SSN detection`
+        );
+        await assert.assertFalse(
+          displayedText.includes("REDACTED"),
+          "Message should NOT contain a REDACTED token — boundary characters after SSN pattern must prevent redaction"
+        );
+
+        console.log(
+          `✅ IXHS-3765: All three boundary-suffixed patterns passed through unchanged — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3766: Plain 9-digit number without separators IS redacted as an SSN",
+      { tag: ["@IXHS-6673"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio detects plain 9-digit numbers as SSNs even without separators.
+        const nineDigitNumber = "555501234";
+
+        await prompt.fillAndClickSend(`The number is ${nineDigitNumber}. Please confirm you received it.`);
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertFalse(
+          displayedText.includes(nineDigitNumber),
+          `Plain 9-digit number "${nineDigitNumber}" should be redacted — Presidio detects it as an SSN`
+        );
+        await assert.assertTrue(
+          displayedText.includes("REDACTED"),
+          "Message should contain a REDACTED token — Presidio redacts plain 9-digit numbers as SSNs"
+        );
+
+        console.log(
+          `✅ IXHS-3766: Plain 9-digit number redacted by Presidio — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3767: SSN-like pattern IS redacted when it appears after a digit + hyphen sequence",
+      { tag: ["@IXHS-6673"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // Presidio redacts the SSN portion even when preceded by a digit+hyphen sequence.
+        const digitHyphenPrefixed = "123-555-50-1234";
+
+        await prompt.fillAndClickSend(`The value is ${digitHyphenPrefixed}. Please confirm you received it.`);
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertFalse(
+          displayedText.includes(digitHyphenPrefixed),
+          `"${digitHyphenPrefixed}" should be redacted — Presidio detects the SSN portion despite the digit+hyphen prefix`
+        );
+        await assert.assertTrue(
+          displayedText.includes("REDACTED"),
+          "Message should contain a REDACTED token — Presidio redacts the SSN portion in the digit+hyphen-prefixed value"
+        );
+
+        console.log(
+          `✅ IXHS-3767: Digit+hyphen-prefixed SSN redacted by Presidio — displayed text: "${displayedText.trim()}"`
+        );
       }
     );
   }

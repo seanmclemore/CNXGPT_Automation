@@ -11,7 +11,7 @@
  * Required environment flag:
  *   ENABLE_DATA_REDACTION_SERVICE=true
  *
- * Automation Stories: IXHS-6684, IXHS-6637, IXHS-6641, IXHS-6653
+ * Automation Stories: IXHS-6680, IXHS-6684, IXHS-6637, IXHS-6641, IXHS-6653, IXHS-6666
  *
  * Test Cases Covered:
  *  - IXHS-5920: Base64-encoded credit card numbers are detected and redacted
@@ -22,6 +22,7 @@
  *  - IXHS-3793 / IXHS-3794: Credit card with adjacent letter (prefix or suffix) is NOT redacted
  *  - IXHS-3795: Credit card with adjacent underscore is NOT redacted (underscore is a word char — no boundary)
  *  - IXHS-3796: Credit card with adjacent hyphen IS redacted (hyphen is not a word char — boundary exists)
+ *  - IXHS-3549: JCB card format (16 digits) is redacted when PII Redaction is TRUE
  */
 import { test } from "../../../../fixtures/base.fixture";
 import { shortId, cleanupAssistant } from "../../../../utils/assistant-cleanup-util.js";
@@ -72,7 +73,7 @@ test.describe(
 
     test(
       "IXHS-5920: PII toggle ON - Base64-encoded credit card numbers are detected and redacted",
-      { tag: ["@IXHS-6684"] },
+      { tag: ["@IXHS-6680", "@IXHS-6684"] },
       async ({ prompt, chatWindow, assert }) => {
         const creditCards = ["4111 1111 1111 1111", "5500 0000 0000 0004", "3400 000000 00009", "6011 0000 0000 0004"];
         const base64Cards = creditCards.map((card) => btoa(card));
@@ -82,7 +83,10 @@ test.describe(
 
         console.log("Sending Base64-encoded credit card message to assistant...");
         await prompt.fillAndClickSend(base64Message);
-        await chatWindow.getAnyContentFromChatResponse(assistantName);
+        // The message may trigger content moderation after Presidio redacts the decoded PANs.
+        // Pass moderation=true so _handleModerationOrPII is used immediately instead of
+        // waiting 90+90s in _collectNormalAIResponses and timing out the 300s test budget.
+        await chatWindow.getAnyContentFromChatResponse(assistantName, true);
 
         const userMsgContent = chatWindow.getUserMessageContent(0);
         await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
@@ -287,6 +291,37 @@ test.describe(
 
         console.log(
           `✅ IXHS-3795: Underscore-wrapped credit card passed through unchanged — displayed text: "${displayedText.trim()}"`
+        );
+      }
+    );
+
+    test(
+      "IXHS-3549: PII toggle ON - JCB card format (16 digits) is redacted by Presidio",
+      { tag: ["@IXHS-6666"] },
+      async ({ prompt, chatWindow, assert }) => {
+        // JCB cards use IIN range 3528–3589 with 16 digits; Presidio's credit card
+        // recognizer uses Luhn validation + IIN prefix matching, so a valid JCB number
+        // should be detected and redacted the same as Visa/Mastercard
+        const jcbCard = "3530 1113 3330 0000";
+
+        await prompt.fillAndClickSend(`My card number is ${jcbCard}. Please confirm you received it.`);
+        await chatWindow.getAnyContentFromChatResponse(assistantName);
+
+        const userMsgContent = chatWindow.getUserMessageContent(0);
+        await userMsgContent.waitFor({ state: "visible", timeout: 15000 });
+        const displayedText = await userMsgContent.innerText();
+
+        await assert.assertFalse(
+          displayedText.includes(jcbCard),
+          `Original JCB card "${jcbCard}" should not appear — Presidio should have redacted it`
+        );
+        await assert.assertTrue(
+          displayedText.includes("REDACTED"),
+          "User message should contain a REDACTED placeholder — JCB card must be detected and redacted by Presidio"
+        );
+
+        console.log(
+          `✅ IXHS-3549: JCB card number (16 digits) redacted by Presidio — displayed text: "${displayedText.trim()}"`
         );
       }
     );

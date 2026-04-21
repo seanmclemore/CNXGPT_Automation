@@ -14,6 +14,8 @@
  * moderation to be enabled so that PII messages are actively blocked
  * when the assistant-level toggle is ON.
  *
+ * Automation Stories: IXHS-6665, IXHS-6667, IXHS-6677
+ *
  * Test Cases Covered:
  * - IXHS-3276: Verify "Settings & Privacy" section in update assistant panel
  * - IXHS-3277: Verify "Settings & Privacy" section is seen under File Search in Assistant Panel
@@ -22,9 +24,14 @@
  * - IXHS-3284: Verify reason textbox is hidden when PII Redaction is ON
  * - IXHS-3285: Verify PII redaction value resets when toggling on/off
  * - IXHS-3286: Verify PII reason has min 10 / max 250 character validation
+ * - IXHS-4090: Enable PII redaction in assistant builder — toggle defaults to ON; state persists after save
+ * - IXHS-4091: Disable PII redaction with justification — toggle turns OFF; reason is required and persists
+ * - IXHS-4092: Disable PII redaction without justification — form validation prevents saving
+ * - IXHS-4452: PII section info text does not contain the typo "Informations"
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-6665
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-6667
+ * @see https://concentrixgpo.atlassian.net/browse/IXHS-6677
  */
 import { test } from "../../../../fixtures/base.fixture";
 import { shortId } from "../../../../utils/assistant-cleanup-util.js";
@@ -280,6 +287,201 @@ test.describe.serial(
         );
 
         console.log("IXHS-3286: PII reason accepts valid input within 10-250 char range");
+      }
+    );
+
+    // IXHS-4090: Enable PII redaction in assistant builder — toggle defaults to ON; state persists after save
+    test(
+      "IXHS-4090: PII redaction toggle defaults to ON and persists after saving the assistant",
+      { tag: ["@IXHS-6677", "@IXHS-4090"] },
+      async ({ assistantLibrary, rightMenu, assert }) => {
+        await assistantLibrary.navigateToLibrary();
+        await rightMenu.openCreateAssistantForm();
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+
+        // ASSERT — toggle is ON by default before making any change
+        const toggle = rightMenu.piiRedactionToggle;
+        await toggle.scrollIntoViewIfNeeded();
+        await toggle.waitFor({ state: "visible" });
+        const ariaCheckedDefault = await toggle.getAttribute("aria-checked");
+        await assert.assertTrue(
+          ariaCheckedDefault === "true",
+          `PII redaction toggle should default to ON (aria-checked="true"), got "${ariaCheckedDefault}"`
+        );
+
+        // ACT — create the assistant leaving PII toggle ON (default)
+        createdAssistantName = `automation-pii-on-${Date.now()}`;
+        const created = await rightMenu.createNewAssistant(
+          createdAssistantName,
+          "PII toggle ON persistence test",
+          "You are a helpful assistant.",
+          "CX",
+          "Private",
+          "",
+          { piiRedactionEnabled: true }
+        );
+        await assert.assertTrue(created, "Assistant should be created successfully");
+
+        // ACT — reload and edit the assistant to re-inspect the toggle
+        await assistantLibrary.reloadAndSelectAssistant(createdAssistantName);
+        await assistantLibrary.editAssistantFromLibrary(createdAssistantName);
+        await toggle.scrollIntoViewIfNeeded();
+        await toggle.waitFor({ state: "visible" });
+        const ariaCheckedAfterSave = await toggle.getAttribute("aria-checked");
+        await assert.assertTrue(
+          ariaCheckedAfterSave === "true",
+          `PII redaction toggle should still be ON after save (aria-checked="true"), got "${ariaCheckedAfterSave}"`
+        );
+
+        console.log(
+          `✅ IXHS-4090: PII toggle defaulted to ON and persisted after save (aria-checked="${ariaCheckedAfterSave}")`
+        );
+      }
+    );
+
+    // IXHS-4091: Disable PII redaction with justification — toggle turns OFF; reason is required and persists
+    test(
+      "IXHS-4091: Disable PII redaction with justification — toggle turns OFF and reason persists after save",
+      { tag: ["@IXHS-6677", "@IXHS-4091"] },
+      async ({ assistantLibrary, rightMenu, assert }) => {
+        const offReason = "Automation: PII redaction disabled for IXHS-4091 test";
+
+        await assistantLibrary.navigateToLibrary();
+        await rightMenu.openCreateAssistantForm();
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+
+        // ASSERT — reason input is hidden while toggle is ON
+        const reasonVisible = await rightMenu.isPiiReasonInputVisible(1000);
+        await assert.assertFalse(reasonVisible, "PII reason input should be hidden while toggle is ON");
+
+        // ACT — create assistant with PII toggle OFF and a reason
+        createdAssistantName = `automation-pii-off-${Date.now()}`;
+        const created = await rightMenu.createNewAssistant(
+          createdAssistantName,
+          "PII toggle OFF persistence test",
+          "You are a helpful assistant.",
+          "CX",
+          "Private",
+          "",
+          { piiRedactionEnabled: false, piiRedactionOffReason: offReason }
+        );
+        await assert.assertTrue(created, "Assistant should be created successfully");
+
+        // ACT — reload and edit the assistant
+        await assistantLibrary.reloadAndSelectAssistant(createdAssistantName);
+        await assistantLibrary.editAssistantFromLibrary(createdAssistantName);
+
+        // ASSERT — toggle is OFF and reason has persisted
+        const verified = await rightMenu.verifyPiiRedactionIsOffAndReasonIsPresent(offReason);
+        await assert.assertTrue(
+          verified,
+          "PII redaction should be OFF and the justification reason should be preserved after save"
+        );
+
+        console.log(`✅ IXHS-4091: PII toggle is OFF and reason "${offReason}" persisted after save`);
+      }
+    );
+
+    // IXHS-4092: Disable PII redaction without justification — form validation prevents saving
+    test(
+      "IXHS-4092: Saving the assistant fails when PII is turned OFF without providing a justification",
+      { tag: ["@IXHS-6677", "@IXHS-4092"] },
+      async ({ assistantLibrary, rightMenu, assert }) => {
+        await assistantLibrary.navigateToLibrary();
+        await rightMenu.openCreateAssistantForm();
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+
+        // ACT — toggle PII OFF, leave the reason blank, and attempt to save
+        const ariaChecked = await rightMenu.piiRedactionToggle.getAttribute("aria-checked");
+        if (ariaChecked === "true") {
+          await rightMenu.piiRedactionToggle.click();
+        }
+        await rightMenu.piiRedactionReasonInput.waitFor({ state: "visible", timeout: 5000 });
+
+        // Fill in the minimum required form fields so the only blocker is the missing reason.
+        // sharedWith must be set explicitly — it defaults to '' and its validation runs before
+        // the PII reason check, so leaving it empty would trigger the wrong toast first.
+        await rightMenu.nameInput.fill(`IXHS-4092-${Date.now()}`);
+        await rightMenu.descriptionInput.fill("PII validation test");
+        await rightMenu.instructionsTextarea.fill("You are a helpful assistant.");
+        await rightMenu.selectSharedWith("Private");
+
+        // Click the save/create button without filling the reason
+        const saveBtn = rightMenu.page.getByTestId("create-save-button");
+        await saveBtn.scrollIntoViewIfNeeded();
+        await saveBtn.click();
+
+        // ASSERT — a validation toast appears because the reason field is empty.
+        // Empty-field validation calls showToast() (not RHF field-level errors), so the
+        // element to wait for is the Radix toast root rendered with role="alert".
+        const errorToast = rightMenu.page.locator('[role="alert"]');
+        await errorToast.waitFor({ state: "visible", timeout: 5000 });
+        const errorText = await errorToast.innerText();
+        await assert.assertTrue(
+          errorText.length > 0,
+          "A validation error toast should appear when the PII off-reason is empty"
+        );
+
+        // ASSERT — the assistant was NOT created (form stays open)
+        const formStillVisible = await rightMenu.assistantPanelForm
+          .waitFor({ state: "visible", timeout: 3000 })
+          .then(() => true)
+          .catch(() => false);
+        await assert.assertTrue(
+          formStillVisible,
+          "The create form should remain open — saving without a PII reason must be blocked"
+        );
+
+        console.log(`✅ IXHS-4092: Validation error appeared ("${errorText}") — form not submitted without PII reason`);
+
+        await rightMenu.closeCreateAssistantForm();
+      }
+    );
+
+    // IXHS-4452: PII section info text must not contain the typo "Informations"
+    test(
+      "IXHS-4452: PII section info text does not contain the typo 'Informations'",
+      { tag: ["@IXHS-6677", "@IXHS-4452"] },
+      async ({ page, assistantLibrary, rightMenu, assert }) => {
+        // Regression guard: a localisation bug caused "Informations" instead of "Information"
+        // in the PII redaction info banners inside the assistant builder.
+        await assistantLibrary.navigateToLibrary();
+        await rightMenu.openCreateAssistantForm();
+        await rightMenu.assistantPanelForm.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+
+        await rightMenu.piiRedactionToggle.scrollIntoViewIfNeeded();
+        await rightMenu.piiRedactionToggle.waitFor({ state: "visible" });
+
+        // ASSERT — enabled-state info text does not contain the typo
+        const enabledInfo = page.getByTestId("assistant-pii_redaction_enabled_info");
+        await enabledInfo.waitFor({ state: "visible", timeout: 10000 });
+        const enabledText = await enabledInfo.innerText();
+        await assert.assertFalse(
+          enabledText.includes("Informations"),
+          `PII enabled info text must not contain "Informations" — found: "${enabledText.substring(0, 100)}"`
+        );
+
+        // ACT — toggle OFF to reveal the disabled-state info text
+        const ariaChecked = await rightMenu.piiRedactionToggle.getAttribute("aria-checked");
+        if (ariaChecked === "true") {
+          await rightMenu.piiRedactionToggle.click();
+        }
+        await rightMenu.piiRedactionReasonInput.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+
+        // ASSERT — disabled-state info text does not contain the typo
+        const disabledInfo = page.getByTestId("assistant-pii_redaction_disabled_info");
+        await disabledInfo.waitFor({ state: "visible", timeout: 10000 });
+        const disabledText = await disabledInfo.innerText();
+        await assert.assertFalse(
+          disabledText.includes("Informations"),
+          `PII disabled info text must not contain "Informations" — found: "${disabledText.substring(0, 100)}"`
+        );
+
+        console.log(
+          `✅ IXHS-4452: No "Informations" typo — enabled: "${enabledText.trim().substring(0, 60)}..."; disabled: "${disabledText.trim().substring(0, 60)}..."`
+        );
+
+        await rightMenu.closeCreateAssistantForm();
       }
     );
   }

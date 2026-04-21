@@ -5,10 +5,10 @@
  * so all PII values pass through unchanged — the original values remain visible in the
  * user message bubble and no REDACTED tokens appear.
  *
- * Automation Stories: IXHS-6644, IXHS-6637, IXHS-6648
+ * Automation Stories: IXHS-6644, IXHS-6637, IXHS-6648, IXHS-6666
  *
  * Test Cases Covered:
- *  - IXHS-7310 / IXHS-3271: Send PII data — assistant responds normally, no moderation errors
+ *  - IXHS-7310 / IXHS-3271 / IXHS-3287: Send PII data — assistant responds normally, no moderation errors; email + SSN remain visible when flag is OFF
  *  - IXHS-3557 / IXHS-3283 / IXHS-3619: Credit card number is NOT redacted; original value preserved in message bubble
  *  - IXHS-3273: SSN is NOT redacted by Presidio; original value preserved in message bubble
  *  - IXHS-3562 / IXHS-3558 / IXHS-3617: Valid email address is NOT redacted; original value preserved in message bubble
@@ -96,8 +96,8 @@ test.describe(
     });
 
     test(
-      "IXHS-7310 IXHS-3271: PII toggle OFF - Send message with PII data and validate assistant responds without errors",
-      { tag: ["@IXHS-6644"] },
+      "IXHS-7310 IXHS-3271 IXHS-3287: PII toggle OFF - Send message with PII data and validate assistant responds without errors",
+      { tag: ["@IXHS-6644", "@IXHS-6666"] },
       async ({ prompt, chatWindow, assert }) => {
         console.log("Sending PII message to assistant...");
         await prompt.fillAndClickSend(piiMessage);
@@ -131,13 +131,17 @@ test.describe(
           displayedText.includes("ethan.carter@example.net"),
           "Original email should still be visible in user bubble — Presidio is inactive when flag is OFF"
         );
+        await assert.assertTrue(
+          displayedText.includes("123-22-5644"),
+          "Original SSN should still be visible in user bubble — Presidio is inactive when flag is OFF"
+        );
         await assert.assertFalse(
           displayedText.includes("REDACTED"),
           "Message should NOT contain a REDACTED token — no Presidio processing when flag is OFF"
         );
 
         console.log(
-          `✅ IXHS-7310 / IXHS-3271: PII data passes through unchanged when flag is OFF — assistant responded normally`
+          `✅ IXHS-7310 / IXHS-3271 / IXHS-3287: PII data passes through unchanged when flag is OFF — email + SSN remained visible and the assistant responded normally`
         );
       }
     );
@@ -180,7 +184,7 @@ test.describe(
       "IXHS-3273: PII toggle OFF - SSN is not redacted by Presidio; original value preserved in message bubble",
       { tag: ["@IXHS-6637"] },
       async ({ prompt, chatWindow, assert }) => {
-        const originalSsn = "123-45-6789";
+        const originalSsn = "555-50-1234";
 
         console.log("Sending SSN message with PII flag OFF...");
         await prompt.fillAndClickSend(`My SSN is ${originalSsn}. Please confirm you received it.`);
@@ -217,7 +221,7 @@ test.describe(
         const originalEmail = "john.doe@example.com";
 
         console.log("Sending email message with PII flag OFF...");
-        await prompt.fillAndClickSend(`Contact me at ${originalEmail}. Please confirm you received it.`);
+        await prompt.fillAndClickSend(`Please confirm you received the email ${originalEmail}.`);
 
         // Wait for the assistant to respond (message was delivered without being blocked)
         const actualContent = await chatWindow.getAnyContentFromChatResponse(assistantName);
