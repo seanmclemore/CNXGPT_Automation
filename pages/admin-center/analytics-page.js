@@ -25,6 +25,22 @@ export class AnalyticsPage {
     // type varies across environments and may not always be a standard <a> or <button>.
     // TODO: request data-testid="users-details-link" from FE for a more targeted selector
     this.usersDetailsLink = page.getByText(/more details/i).first();
+
+    // User Summary sub-view elements.
+    //
+    // NOTE: The AdminCenter reuses a single data-testid
+    // ("analytics-users-section-team-summary-download") across *every*
+    // AnalyticsSectionTitleAndExportButton instance (Org Summary, User
+    // Summary counts, User Team Metrics…). When we are on the User Summary
+    // sub-view the Org Summary instance is unmounted, so `.first()` reliably
+    // resolves to the User Summary Counts export button — the one referenced
+    // by "Export Data to Excel" in IXHS-2702 / IXHS-2703.
+    //
+    // TODO: request a unique data-testid (e.g. "user-summary-counts-export-btn")
+    // from FE so this doesn't rely on Blazor unmount ordering.
+    this.userSummaryExportBtn = page.getByTestId("analytics-users-section-team-summary-download").first();
+    this.userSummaryGoBackBtn = page.getByTestId("user-sub-section-go-back-section");
+    this.userSummarySectionTitle = page.locator("span.sectionTitle", { hasText: "Users Summary" });
   }
 
   /**
@@ -230,5 +246,87 @@ export class AnalyticsPage {
   async isTeamNameVisible(teamName) {
     const names = await this.getTeamNames();
     return names.some((n) => n.includes(teamName));
+  }
+
+  /**
+   * Returns true when the User Summary sub-view is loaded, i.e. the go-back
+   * button is visible. Used to guard date-filter iteration so we fail fast
+   * on envs where the view doesn't load for the authenticated user.
+   *
+   * @returns {Promise<boolean>}
+   */
+  async isUserSummaryLoaded() {
+    return await this.userSummaryGoBackBtn
+      .waitFor({ state: "visible", timeout: 15000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Returns true when the User Summary export-to-Excel button is visible.
+   * The button can be visible-but-disabled when there is no user data to
+   * export; callers needing to click it should additionally check
+   * `isUserSummaryExportButtonEnabled()`.
+   *
+   * @returns {Promise<boolean>}
+   */
+  async isUserSummaryExportButtonVisible() {
+    return await this.userSummaryExportBtn
+      .waitFor({ state: "visible", timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
+   * Returns true when the User Summary export button is both visible and
+   * enabled. Blazor sets the `disabled` attribute on the button via the
+   * `IsExportButtonDisabled` parameter of AnalyticsSectionTitleAndExportButton
+   * when the underlying grid has no rows (`!UserMetricsCounts.Any()`), so
+   * this doubles as a proxy for "there is user data in the current date
+   * range".
+   *
+   * @returns {Promise<boolean>}
+   */
+  async isUserSummaryExportButtonEnabled() {
+    const visible = await this.isUserSummaryExportButtonVisible();
+    if (!visible) {
+      return false;
+    }
+    const disabled = await this.userSummaryExportBtn.isDisabled();
+    return !disabled;
+  }
+
+  /**
+   * Clicks the User Summary export button and returns the resulting Download
+   * object. Caller is responsible for saving/inspecting it (see
+   * DownloadUtils.ensureDir / saveAs for the project's usual dance).
+   *
+   * @returns {Promise<import('@playwright/test').Download>}
+   */
+  async exportUserSummaryToExcel() {
+    await this.userSummaryExportBtn.waitFor({ state: "visible" });
+    const [download] = await Promise.all([this.page.waitForEvent("download"), this.userSummaryExportBtn.click()]);
+    return download;
+  }
+
+  /**
+   * Selects a date-range option from the dropdown while on the User Summary
+   * sub-view. Unlike `selectDateFilter()` which waits for Team-Summary
+   * elements, this waits for the User Summary go-back button to remain
+   * visible — the go-back is the stable landmark for the UserSubView.
+   *
+   * @param {string} label - Partial text to match, e.g. "LAST 7 DAYS".
+   */
+  async selectUserSummaryDateFilter(label) {
+    await this.dateFilterDropdown.waitFor({ state: "visible" });
+    const allOptions = await this.getDateFilterOptions();
+    const match = allOptions.find((opt) => opt.toUpperCase().startsWith(label.toUpperCase()));
+    if (!match) {
+      throw new Error(`No date filter option matching "${label}". Available: ${allOptions.join(", ")}`);
+    }
+    await this.dateFilterDropdown.selectOption({ label: match });
+    // Stay on UserSubView — the go-back button remains mounted; wait for it
+    // to confirm the filter change didn't knock us out of the sub-view.
+    await this.userSummaryGoBackBtn.waitFor({ state: "visible", timeout: 30000 });
   }
 }
