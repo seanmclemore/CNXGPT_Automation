@@ -86,6 +86,37 @@ test.describe("Access Control - Edit Admins", { tag: ["@feature=access-control",
   });
 
   test(
+    "IXHS-3070: Edit a org admin user with Cancel button",
+    { tag: ["@IXHS-6417"] },
+    async ({ assert, accessControlPage }) => {
+      // ARRANGE — switch to the Org Admins tab. Org admins are provisioned via team-role
+      // assignment, so we exercise the edit+cancel flow against the first existing row.
+      await accessControlPage.orgAdminTab.click();
+      await accessControlPage.pageTitle.waitFor({ state: "visible" });
+
+      const firstOrgAdminEmail = (
+        await accessControlPage.firstEmail.textContent({ timeout: 15000 }).catch(() => null)
+      )?.trim();
+      test.skip(
+        !firstOrgAdminEmail,
+        "No org admin exists in this environment — IXHS-3070 requires an existing org admin"
+      );
+      console.log(`Using existing org admin: ${firstOrgAdminEmail}`);
+
+      // ACT - open edit modal and cancel
+      await accessControlPage.clickEditByEmail(firstOrgAdminEmail);
+      const isModalVisible = await accessControlPage.isEditModalVisible();
+      await assert.assertTrue(isModalVisible, "Edit modal should open after clicking edit for org admin");
+      await accessControlPage.cancelEditModal();
+
+      // ASSERT - org admin row is unchanged after cancelling the edit
+      const stillExists = await accessControlPage.verifyEmailExists(firstOrgAdminEmail);
+      await assert.assertIsTruthy(stillExists, "Org admin should remain in the table after cancelling the edit modal");
+      console.log("✅ IXHS-3070: Edit org admin with Cancel verified");
+    }
+  );
+
+  test(
     "IXHS-3069: Edit a super admin user with Cancel button",
     { tag: ["@IXHS-6413"] },
     async ({ assert, accessControlPage }) => {
