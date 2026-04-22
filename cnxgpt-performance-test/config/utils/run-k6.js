@@ -82,8 +82,8 @@ const scenario = extraFlags.reduce((found, flag, i) => {
 
 const k6Args = ["run", "--env", `COOKIES=${cookies}`, "--summary-export", summaryFile, ...extraFlags, scriptPath];
 
-// For breakpointTest and stressTest, also export detailed JSON logs for per-stage analysis
-if (scenario === "breakpointTest" || scenario === "stressTest") {
+// For breakpointTest, stressTest, and journeyTest, also export detailed JSON logs for per-stage analysis
+if (scenario === "breakpointTest" || scenario === "stressTest" || scenario === "journeyTest") {
   k6Args.splice(k6Args.indexOf(scriptPath), 0, "--out", `json=${detailFile}`);
 }
 
@@ -108,6 +108,8 @@ function generateDescription(script) {
     "get-message.pt.js": "User retrieves messages from a conversation",
     "tools.pt.js": "User loads the list of available tools",
     "chat-with-assistant.pt.js": "User sends a chat message to an AI assistant",
+    "user-journey.pt.js":
+      "Full user journey: 1) browse assistants → 2) load conversation history → 3) read latest conversation messages → 4) send a new chat message → 5) read the response",
   };
   return descriptions[script] || "";
 }
@@ -178,6 +180,20 @@ function generateDescription(script) {
         { duration: "3m", targetVUs: Math.round(vus * 0.75), label: "Stage 4 — Hold at 75%" },
         { duration: "2m", targetVUs: vus, label: "Stage 5 — Ramp to 100%" },
         { duration: "5m", targetVUs: vus, label: "Stage 6 — Hold at peak" },
+        { duration: "2m", targetVUs: 0, label: "Stage 7 — Ramp down" },
+      ];
+    }
+
+    // Inject journey stage metadata (same shape as stressTest with longer hold times)
+    if (scenario === "journeyTest") {
+      const vus = summary._meta.configuredVUs || getEnvVal("VUS", 1);
+      summary._meta.stressStages = [
+        { duration: "2m", targetVUs: Math.round(vus * 0.25), label: "Stage 1 — Ramp to 25%" },
+        { duration: "4m", targetVUs: Math.round(vus * 0.25), label: "Stage 2 — Hold at 25%" },
+        { duration: "2m", targetVUs: Math.round(vus * 0.75), label: "Stage 3 — Ramp to 75%" },
+        { duration: "4m", targetVUs: Math.round(vus * 0.75), label: "Stage 4 — Hold at 75%" },
+        { duration: "2m", targetVUs: vus, label: "Stage 5 — Ramp to 100%" },
+        { duration: "6m", targetVUs: vus, label: "Stage 6 — Hold at peak" },
         { duration: "2m", targetVUs: 0, label: "Stage 7 — Ramp down" },
       ];
     }
@@ -318,8 +334,12 @@ function generateDescription(script) {
       }
     }
 
-    // For stressTest, pre-compute per-stage metrics from JSONL and embed in JSON
-    if (scenario === "stressTest" && fs.existsSync(detailFile) && summary._meta.stressStages) {
+    // For stressTest and journeyTest, pre-compute per-stage metrics from JSONL and embed in JSON
+    if (
+      (scenario === "stressTest" || scenario === "journeyTest") &&
+      fs.existsSync(detailFile) &&
+      summary._meta.stressStages
+    ) {
       try {
         const stageBoundaries = [];
         let cumulative = 0;

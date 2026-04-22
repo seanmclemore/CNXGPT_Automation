@@ -236,6 +236,29 @@ export const getScenarios = (testName) => {
      *
      * Use case: Identify the maximum request rate each endpoint can handle before failing.
      */
+    /**
+     * journeyTest - Realistic end-to-end user journey
+     * Executor: ramping-vus
+     * 7 stages: gradual ramp to 25% → hold → ramp to 75% → hold → ramp to 100% → hold at peak → ramp down.
+     * Duration: ~22 minutes total.
+     * Use case: Simulate real users navigating the full app workflow (assistants → conversations → messages → chat).
+     * Longer hold times than stressTest to account for the ~90s iteration time of the user journey.
+     * Recommended VUs: 100–2000. Fits within a 25-minute session window.
+     */
+    journeyTest: {
+      executor: "ramping-vus",
+      stages: [
+        { duration: "2m", target: Math.round(defaults.VUS * 0.25) }, // Warm up to 25%
+        { duration: "4m", target: Math.round(defaults.VUS * 0.25) }, // Hold at 25% — baseline stability
+        { duration: "2m", target: Math.round(defaults.VUS * 0.75) }, // Ramp to 75%
+        { duration: "4m", target: Math.round(defaults.VUS * 0.75) }, // Hold at 75% — observe behaviour
+        { duration: "2m", target: defaults.VUS }, // Ramp to 100% peak
+        { duration: "6m", target: defaults.VUS }, // Hold at peak — sustained load
+        { duration: "2m", target: 0 }, // Ramp down
+      ],
+      tags: { testid: `Run ${runId} - ${testName} - ${timestamp}` },
+    },
+
     breakpointTest: {
       executor: "ramping-arrival-rate",
       startRate: parseInt(__ENV.START_RATE) || 10,
@@ -271,7 +294,7 @@ export const getScenarios = (testName) => {
  *   30s delay prevents false aborts during initial ramp-up.
  */
 const scenario = __ENV.scenario || "smokeTest";
-const isStressScenario = ["stressTest", "breakpointTest", "spikeTest", "rampTest"].includes(scenario);
+const isStressScenario = ["stressTest", "breakpointTest", "spikeTest", "rampTest", "journeyTest"].includes(scenario);
 
 export const thresholds = {
   http_req_duration: [

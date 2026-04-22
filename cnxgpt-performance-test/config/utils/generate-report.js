@@ -702,6 +702,19 @@ function buildHtml(runs, sortedRunKeys, totalFiles, reportTimestamp) {
         <tr><td>Stage 5</td><td>2 min</td><td>0 req/s</td><td>Ramp down — test recovery</td></tr>
       </tbody></table>
       <div class="help-threshold"><strong>How failure is detected:</strong> Same thresholds as stress test (<code>error rate &gt; 5%</code> or <code>avg &gt; 10s</code>).<br><br>The number of VUs at failure depends on server response time — slower responses require more VUs to sustain the same rate.</div>
+      <h3><span class="help-badge" style="background:#ede9fe;color:#5b21b6;">JOURNEY TEST</span> What does it do?</h3>
+      <p>The <strong>journey test</strong> simulates a realistic end-to-end user workflow: browsing assistants, loading conversation history, reading messages, and sending a chat message — with natural think time between steps. It answers: <em>"Can the system handle real concurrent users doing a full workflow?"</em></p>
+      <p>Each stage ramps and holds VUs with longer hold times than the stress test to account for the ~90s iteration time of the full journey. Example with <code>VUS=2000</code>:</p>
+      <table class="help-stage-table"><thead><tr><th>Stage</th><th>Duration</th><th>Target VUs</th><th>Purpose</th></tr></thead><tbody>
+        <tr><td>Stage 1</td><td>2 min</td><td>500 (25%)</td><td>Warm up — baseline user load</td></tr>
+        <tr><td>Stage 2</td><td>4 min</td><td>500 (25%)</td><td>Hold — observe baseline stability</td></tr>
+        <tr><td>Stage 3</td><td>2 min</td><td>1500 (75%)</td><td>Ramp — increase concurrent users</td></tr>
+        <tr><td>Stage 4</td><td>4 min</td><td>1500 (75%)</td><td>Hold — observe behaviour at scale</td></tr>
+        <tr><td>Stage 5</td><td>2 min</td><td>2000 (100%)</td><td>Ramp — peak concurrent users</td></tr>
+        <tr><td>Stage 6</td><td>6 min</td><td>2000 (100%)</td><td>Hold — sustained peak load</td></tr>
+        <tr><td>Stage 7</td><td>2 min</td><td>0</td><td>Ramp down — recovery</td></tr>
+      </tbody></table>
+      <div class="help-threshold"><strong>Note:</strong> Each VU sleeps 30s after the chat step to simulate a user reading the LLM response. This means at peak load, only ~10–15% of VUs are hitting the chat endpoint simultaneously — far more realistic than a pure stress test.</div>
       <h3><span class="help-badge help-badge-smoke">OTHER TESTS</span></h3>
       <p><strong>Smoke Test</strong> — Quick health check with 10 VUs × 10 iterations. Verifies endpoints are up and responding correctly.</p>
       <p><strong>Load Test</strong> — Simulates expected production traffic with configurable VUs and iterations.</p>

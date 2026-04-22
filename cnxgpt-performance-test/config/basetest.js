@@ -146,6 +146,12 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
       switch (response.status) {
         case 0:
           metrics.timeoutErrors.add(1);
+          console.error(
+            `[TIMEOUT] ${method} ${url} timed out after ${response.timings.duration.toFixed(0)}ms` +
+              (endpoint === "/api/assistants/v2/chat"
+                ? ` | assistant_id=${(payload && payload.assistant_id) || "unknown"} | Possible causes: assistant does not exist in this environment, LLM too slow, or timeout too low (current: ${__ENV.TIMEOUT || "default"}ms)`
+                : "")
+          );
           logResponse(0, url, response, debugMode);
           break;
         case 200:
@@ -193,7 +199,7 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
 
       let isValidResponse = true;
       if (options.isEventStream && response.status === 200) {
-        isValidResponse = response.body.includes("event:");
+        isValidResponse = response.body !== null && response.body.includes("event:");
         if (isValidResponse && debugMode) {
           const events = parseEventStream(response.body);
           console.log(`Received ${events.length} events`);
@@ -207,7 +213,8 @@ function makeRequest(method, endpoint, payload = null, options = {}) {
 
       check(response, {
         "status is 200": (r) => r.status === 200,
-        "response is valid": (r) => (options.isEventStream ? r.body.includes("event:") : isJson(r.body)),
+        "response is valid": (r) =>
+          options.isEventStream ? r.body !== null && r.body.includes("event:") : isJson(r.body),
       });
     } catch (error) {
       metrics.otherErrors.add(1);

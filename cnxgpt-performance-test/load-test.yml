@@ -25,6 +25,7 @@ parameters:
       - soakTest
       - spikeTest
       - breakpointTest
+      - journeyTest
 
   - name: duration
     displayName: "Test Duration (minutes)"
@@ -85,26 +86,70 @@ parameters:
       - 5000
       - 10000
 
-  - name: scriptName
-    displayName: "Test Script Name"
-    type: string
-    default: "list-assistants.pt.js"
-    values:
-      - "All"
-      - "list-assistants.pt.js"
-      - "access-level.pt.js"
-      - "chat-with-assistant.pt.js"
-      - "user.pt.js"
-      - "conversations.pt.js"
-      - "tools.pt.js"
-      - "get-message.pt.js"
-      - "models.pt.js"
-      - "endpoints.pt.js"
+  - name: runListAssistants
+    displayName: "Run: list-assistants.pt.js"
+    type: boolean
+    default: false
+
+  - name: runAccessLevel
+    displayName: "Run: access-level.pt.js"
+    type: boolean
+    default: false
+
+  - name: runChatWithAssistant
+    displayName: "Run: chat-with-assistant.pt.js"
+    type: boolean
+    default: false
+
+  - name: runUser
+    displayName: "Run: user.pt.js"
+    type: boolean
+    default: false
+
+  - name: runConversations
+    displayName: "Run: conversations.pt.js"
+    type: boolean
+    default: false
+
+  - name: runTools
+    displayName: "Run: tools.pt.js"
+    type: boolean
+    default: false
+
+  - name: runGetMessage
+    displayName: "Run: get-message.pt.js"
+    type: boolean
+    default: false
+
+  - name: runModels
+    displayName: "Run: models.pt.js"
+    type: boolean
+    default: false
+
+  - name: runEndpoints
+    displayName: "Run: endpoints.pt.js"
+    type: boolean
+    default: false
+
+  - name: runUserJourney
+    displayName: "Run: user-journey.pt.js (realistic end-to-end — list assistants → conversations → messages → chat, recommended: loadTest or stressTest with 50–200 VUs)"
+    type: boolean
+    default: false
+
+  - name: overrideStressVUs
+    displayName: "Override stress-config VUs (stressTest only — forces all selected scripts to use the VUs value above, ignoring stress-config.js)"
+    type: boolean
+    default: false
 
   - name: environment
     displayName: "Target Environment URL"
     type: string
     default: "https://qa-01-employee.ixplatform.ai/"
+
+  - name: assistantId
+    displayName: "Assistant ID (required for chat-with-assistant test — must exist in the target environment, e.g. asst_xQQAXZtPzvoRixOc5nKB9DTr)"
+    type: string
+    default: "asst_xQQAXZtPzvoRixOc5nKB9DTr"
 
   - name: authToken
     displayName: 'Bearer Authentication Token (exclude "Bearer" prefix)'
@@ -165,7 +210,7 @@ pool:
 
 jobs:
   - job: PerformanceTests
-    displayName: "Performance Test - ${{ parameters.scenario }} - ${{ parameters.scriptName }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min - ${{ parameters.environment }}"
+    displayName: "Performance Test - ${{ parameters.scenario }} - ${{ parameters.vus }}VUs - ${{ parameters.duration }}min - ${{ parameters.environment }}"
     # Safety-net timeout — smart abort thresholds handle early termination of failing tests.
     # Longest valid run: breakpointTest All = 19 min × 9 scripts ≈ 171 min + overhead.
     timeoutInMinutes: 240
@@ -177,6 +222,25 @@ jobs:
           fi
           if [ -z "${{ parameters.releaseVersion }}" ]; then
             echo "##vso[task.logissue type=error]Release Version must be provided"
+            exit 1
+          fi
+          SCRIPT_COUNT=0
+          [ "${{ parameters.runListAssistants }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runAccessLevel }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runChatWithAssistant }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runUser }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runConversations }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runTools }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runGetMessage }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runModels }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runEndpoints }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          [ "${{ parameters.runUserJourney }}" = "True" ] && SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
+          if [ $SCRIPT_COUNT -eq 0 ]; then
+            echo "##vso[task.logissue type=error]At least one test script must be selected"
+            exit 1
+          fi
+          if [ "${{ parameters.scenario }}" = "soakTest" ] && [ $SCRIPT_COUNT -gt 1 ]; then
+            echo "##vso[task.logissue type=error]soakTest runs for a fixed 120 minutes per script. Selecting $SCRIPT_COUNT scripts would take ~$((120 * SCRIPT_COUNT + 5)) minutes, which exceeds the 240-minute pipeline timeout. Please select only 1 script for soakTest."
             exit 1
           fi
         displayName: "Validate Parameters"
@@ -214,18 +278,25 @@ jobs:
 
           # Log run configuration for visibility
           SCENARIO="${{ parameters.scenario }}"
-          SCRIPT_NAME="${{ parameters.scriptName }}"
-          if [ "$SCRIPT_NAME" = "All" ]; then
-            SCRIPT_COUNT=9
-          else
-            SCRIPT_COUNT=1
-          fi
+          SCRIPTS=""
+          [ "${{ parameters.runListAssistants }}" = "True" ] && SCRIPTS="$SCRIPTS list-assistants.pt.js"
+          [ "${{ parameters.runAccessLevel }}" = "True" ] && SCRIPTS="$SCRIPTS access-level.pt.js"
+          [ "${{ parameters.runChatWithAssistant }}" = "True" ] && SCRIPTS="$SCRIPTS chat-with-assistant.pt.js"
+          [ "${{ parameters.runUser }}" = "True" ] && SCRIPTS="$SCRIPTS user.pt.js"
+          [ "${{ parameters.runConversations }}" = "True" ] && SCRIPTS="$SCRIPTS conversations.pt.js"
+          [ "${{ parameters.runTools }}" = "True" ] && SCRIPTS="$SCRIPTS tools.pt.js"
+          [ "${{ parameters.runGetMessage }}" = "True" ] && SCRIPTS="$SCRIPTS get-message.pt.js"
+          [ "${{ parameters.runModels }}" = "True" ] && SCRIPTS="$SCRIPTS models.pt.js"
+          [ "${{ parameters.runEndpoints }}" = "True" ] && SCRIPTS="$SCRIPTS endpoints.pt.js"
+          [ "${{ parameters.runUserJourney }}" = "True" ] && SCRIPTS="$SCRIPTS user-journey.pt.js"
+          SCRIPT_COUNT=$(echo $SCRIPTS | wc -w | xargs)
 
           case "$SCENARIO" in
-            "stressTest")       MINS_PER=11 ;;
+            "stressTest")       MINS_PER=19 ;;
             "breakpointTest")   MINS_PER=19 ;;
+            "journeyTest")      MINS_PER=22 ;;
             "rampTest")         MINS_PER=24 ;;
-            "soakTest")         MINS_PER=120; SCRIPT_COUNT=1 ;;
+            "soakTest")         MINS_PER=120 ;;
             "spikeTest")        MINS_PER=3 ;;
             *)                  MINS_PER=${{ parameters.duration }} ;;
           esac
@@ -233,9 +304,9 @@ jobs:
           EST_TOTAL=$((MINS_PER * SCRIPT_COUNT + 5))
 
           # Determine VU display
-          if [ "$SCRIPT_NAME" = "All" ] && [ "$SCENARIO" = "stressTest" ]; then
+          if [ "$SCRIPT_COUNT" -gt 1 ] && [ "$SCENARIO" = "stressTest" ] && [ "${{ parameters.overrideStressVUs }}" != "True" ]; then
             VU_DISPLAY="per-endpoint (from stress-config.js)"
-          elif [ "$SCRIPT_NAME" = "All" ] && [ "$SCENARIO" = "breakpointTest" ]; then
+          elif [ "$SCRIPT_COUNT" -gt 1 ] && [ "$SCENARIO" = "breakpointTest" ]; then
             VU_DISPLAY="per-endpoint (from breakpoint-config.js)"
           else
             VU_DISPLAY="${VUS:-${{ parameters.vus }}}"
@@ -243,10 +314,10 @@ jobs:
 
           echo ""
           echo "┌──────────────────────────────────────────────┐"
-          echo "│ 📋 Run Configuration                         │"
+          echo "│ Run Configuration                            │"
           echo "├──────────────────────────────────────────────┤"
           echo "│ Scenario:        $SCENARIO"
-          echo "│ Scripts:         $SCRIPT_NAME ($SCRIPT_COUNT test(s))"
+          echo "│ Scripts ($SCRIPT_COUNT):      $(echo $SCRIPTS | tr ' ' ',')"
           echo "│ VUs:             $VU_DISPLAY"
           echo "│ Duration/test:   ~${MINS_PER} min"
           echo "│ Est. total:      ~${EST_TOTAL} min"
@@ -299,20 +370,26 @@ jobs:
         displayName: "Validate and Parse Cookies"
 
       - script: |
-          ALL_SCRIPTS="list-assistants.pt.js access-level.pt.js chat-with-assistant.pt.js user.pt.js conversations.pt.js tools.pt.js get-message.pt.js models.pt.js endpoints.pt.js"
-
-          if [ "${{ parameters.scriptName }}" = "All" ]; then
-            SCRIPTS="$ALL_SCRIPTS"
-          else
-            SCRIPTS="${{ parameters.scriptName }}"
-          fi
+          SCRIPTS=""
+          [ "${{ parameters.runListAssistants }}" = "True" ] && SCRIPTS="$SCRIPTS list-assistants.pt.js"
+          [ "${{ parameters.runAccessLevel }}" = "True" ] && SCRIPTS="$SCRIPTS access-level.pt.js"
+          [ "${{ parameters.runChatWithAssistant }}" = "True" ] && SCRIPTS="$SCRIPTS chat-with-assistant.pt.js"
+          [ "${{ parameters.runUser }}" = "True" ] && SCRIPTS="$SCRIPTS user.pt.js"
+          [ "${{ parameters.runConversations }}" = "True" ] && SCRIPTS="$SCRIPTS conversations.pt.js"
+          [ "${{ parameters.runTools }}" = "True" ] && SCRIPTS="$SCRIPTS tools.pt.js"
+          [ "${{ parameters.runGetMessage }}" = "True" ] && SCRIPTS="$SCRIPTS get-message.pt.js"
+          [ "${{ parameters.runModels }}" = "True" ] && SCRIPTS="$SCRIPTS models.pt.js"
+          [ "${{ parameters.runEndpoints }}" = "True" ] && SCRIPTS="$SCRIPTS endpoints.pt.js"
+          [ "${{ parameters.runUserJourney }}" = "True" ] && SCRIPTS="$SCRIPTS user-journey.pt.js"
+          SCRIPT_COUNT=$(echo $SCRIPTS | wc -w | xargs)
 
           AUTH_TOKEN=$([[ "${{ parameters.authToken }}" == "n/a" ]] && echo "$(access_token)" || echo "${{ parameters.authToken }}")
           COOKIE_STRING='${{ parameters.cookies }}'
 
-          export K6_PROMETHEUS_RW_SERVER_URL="$(K6_PROMETHEUS_RW_SERVER_URL)"
-          export K6_PROMETHEUS_RW_USERNAME="$(K6_PROMETHEUS_RW_USERNAME)"
-          export K6_PROMETHEUS_RW_PASSWORD="$(K6_PROMETHEUS_RW_PASSWORD)"
+          # Prometheus remote write disabled — re-enable when credentials are rotated
+          # export K6_PROMETHEUS_RW_SERVER_URL="$(K6_PROMETHEUS_RW_SERVER_URL)"
+          # export K6_PROMETHEUS_RW_USERNAME="$(K6_PROMETHEUS_RW_USERNAME)"
+          # export K6_PROMETHEUS_RW_PASSWORD="$(K6_PROMETHEUS_RW_PASSWORD)"
           export BUILD_URL="$(System.TeamFoundationCollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)"
 
           FAILED=0
@@ -323,8 +400,8 @@ jobs:
               continue
             fi
 
-            # For stressTest with All scripts, read per-endpoint VUs from stress-config.js
-            if [ "${{ parameters.scenario }}" = "stressTest" ] && [ "${{ parameters.scriptName }}" = "All" ]; then
+            # For stressTest with multiple scripts: use stress-config unless override checkbox is checked
+            if [ "${{ parameters.scenario }}" = "stressTest" ] && [ "$SCRIPT_COUNT" -gt 1 ] && [ "${{ parameters.overrideStressVUs }}" != "True" ]; then
               SCRIPT_VUS=$(node -e "const c = require('./cnxgpt-performance-test/config/stress-config.js'); console.log((c['${SCRIPT}'] && c['${SCRIPT}'].vus) || $(TEST_VUS))")
             else
               SCRIPT_VUS=$(TEST_VUS)
@@ -365,14 +442,14 @@ jobs:
             SUMMARY_FILE="summary_${SCRIPT%.pt.js}.json"
             SCRIPT_START_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-            # For breakpointTest and stressTest, also export detailed JSONL for per-stage analysis
+            # For breakpointTest, stressTest, and journeyTest, also export detailed JSONL for per-stage analysis
             DETAIL_OUT_FLAG=""
-            if [ "${{ parameters.scenario }}" = "breakpointTest" ] || [ "${{ parameters.scenario }}" = "stressTest" ]; then
+            if [ "${{ parameters.scenario }}" = "breakpointTest" ] || [ "${{ parameters.scenario }}" = "stressTest" ] || [ "${{ parameters.scenario }}" = "journeyTest" ]; then
               DETAIL_FILE="detail_${SCRIPT%.pt.js}.jsonl"
               DETAIL_OUT_FLAG="--out json=${DETAIL_FILE}"
             fi
 
-            k6 run -o experimental-prometheus-rw ${DETAIL_OUT_FLAG} "${SCRIPT_PATH}" \
+            k6 run ${DETAIL_OUT_FLAG} "${SCRIPT_PATH}" \
               --tag "testenv=${{ parameters.environment }}" \
               --tag "buildNumber=$(Build.BuildNumber)" \
               --tag "scenario=${{ parameters.scenario }}" \
@@ -380,6 +457,7 @@ jobs:
               --env "ENVIRONMENT=${{ parameters.environment }}" \
               --env "AUTH_TOKEN=${AUTH_TOKEN}" \
               --env "COOKIES=${COOKIE_STRING}" \
+              --env "ASSISTANT_ID=${{ parameters.assistantId }}" \
               --env "scenario=${{ parameters.scenario }}" \
               --env "DURATION=$(TEST_DURATION)m" \
               --env "VUS=${SCRIPT_VUS}" \
@@ -395,6 +473,18 @@ jobs:
               node -e "
                 const fs = require('fs');
                 const data = JSON.parse(fs.readFileSync('${SUMMARY_FILE}', 'utf-8'));
+                const descriptions = {
+                  'list-assistants.pt.js': 'User fetches the list of available AI assistants',
+                  'conversations.pt.js': 'User retrieves their conversation history',
+                  'models.pt.js': 'User loads the list of available AI models',
+                  'endpoints.pt.js': 'User fetches the configured API endpoints',
+                  'user.pt.js': 'User retrieves their profile information',
+                  'access-level.pt.js': 'User checks their access level permissions',
+                  'get-message.pt.js': 'User retrieves messages from a conversation',
+                  'tools.pt.js': 'User loads the list of available tools',
+                  'chat-with-assistant.pt.js': 'User sends a chat message to an AI assistant',
+                  'user-journey.pt.js': 'Full user journey: 1) browse assistants → 2) load conversation history → 3) read latest conversation messages → 4) send a new chat message → 5) read the response',
+                };
                 data._meta = {
                   script: '${SCRIPT}',
                   scenario: '${{ parameters.scenario }}',
@@ -404,16 +494,29 @@ jobs:
                   releaseVersion: '${{ parameters.releaseVersion }}',
                   configuredVUs: ${SCRIPT_VUS},
                   environment: '${{ parameters.environment }}',
+                  description: descriptions['${SCRIPT}'] || '',
                 };
 
-                // Inject stress test stage analysis
-                if ('${{ parameters.scenario }}' === 'stressTest') {
+                // Inject stress/journey test stage analysis
+                if ('${{ parameters.scenario }}' === 'stressTest' || '${{ parameters.scenario }}' === 'journeyTest') {
                   const vus = ${SCRIPT_VUS};
-                  data._meta.stressStages = [
-                    { duration: '2m', targetVUs: vus, label: 'Stage 1 — Ramp to 1× VUs' },
-                    { duration: '5m', targetVUs: Math.round(vus * 2), label: 'Stage 2 — Ramp to 2× VUs' },
-                    { duration: '2m', targetVUs: Math.round(vus * 3), label: 'Stage 3 — Ramp to 3× VUs' },
-                    { duration: '2m', targetVUs: 0, label: 'Stage 4 — Ramp down' },
+                  const isJourney = '${{ parameters.scenario }}' === 'journeyTest';
+                  data._meta.stressStages = isJourney ? [
+                    { duration: '2m', targetVUs: Math.round(vus * 0.25), label: 'Stage 1 — Ramp to 25%' },
+                    { duration: '4m', targetVUs: Math.round(vus * 0.25), label: 'Stage 2 — Hold at 25%' },
+                    { duration: '2m', targetVUs: Math.round(vus * 0.75), label: 'Stage 3 — Ramp to 75%' },
+                    { duration: '4m', targetVUs: Math.round(vus * 0.75), label: 'Stage 4 — Hold at 75%' },
+                    { duration: '2m', targetVUs: vus, label: 'Stage 5 — Ramp to 100%' },
+                    { duration: '6m', targetVUs: vus, label: 'Stage 6 — Hold at peak' },
+                    { duration: '2m', targetVUs: 0, label: 'Stage 7 — Ramp down' },
+                  ] : [
+                    { duration: '2m', targetVUs: Math.round(vus * 0.25), label: 'Stage 1 — Ramp to 25%' },
+                    { duration: '3m', targetVUs: Math.round(vus * 0.25), label: 'Stage 2 — Hold at 25%' },
+                    { duration: '2m', targetVUs: Math.round(vus * 0.75), label: 'Stage 3 — Ramp to 75%' },
+                    { duration: '3m', targetVUs: Math.round(vus * 0.75), label: 'Stage 4 — Hold at 75%' },
+                    { duration: '2m', targetVUs: vus, label: 'Stage 5 — Ramp to 100%' },
+                    { duration: '5m', targetVUs: vus, label: 'Stage 6 — Hold at peak' },
+                    { duration: '2m', targetVUs: 0, label: 'Stage 7 — Ramp down' },
                   ];
 
                   const detailPath = 'detail_${SCRIPT%.pt.js}.jsonl';

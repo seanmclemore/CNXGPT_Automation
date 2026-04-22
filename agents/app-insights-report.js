@@ -124,6 +124,7 @@ const DEFAULT_ENDPOINT_MAP = {
   "get-message.pt.js": "GET /api/messages",
   "tools.pt.js": "GET /api/assistants/v2/tools",
   "chat-with-assistant.pt.js": "POST /api/assistants/v2/chat",
+  "user-journey.pt.js": "POST /api/assistants/v2/chat",
 };
 
 // ---------------------------------------------------------------------------

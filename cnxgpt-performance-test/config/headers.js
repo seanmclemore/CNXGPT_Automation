@@ -1,8 +1,9 @@
 // Common headers
-export const getCommonHeader = (authToken = null) => {
+export const getCommonHeader = (authToken = null, origin = null) => {
   const headers = {
-    accept: "application/json, text/plain, */*",
+    accept: "*/*",
     "accept-language": "en-US,en;q=0.9",
+    origin: origin || (__ENV.ENVIRONMENT || "https://qa-01-employee.ixplatform.ai").replace(/\/+$/, ""),
     "cache-control": "no-cache",
     pragma: "no-cache",
     priority: "u=1, i",
