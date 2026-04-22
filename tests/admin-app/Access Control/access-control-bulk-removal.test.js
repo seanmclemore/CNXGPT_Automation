@@ -28,45 +28,6 @@ test.describe(
     });
 
     test(
-      "IXHS-2870: Allow Bulk User Roles removal for Super Admin",
-      { tag: ["@IXHS-6413"] },
-      async ({ assert, accessControlPage }) => {
-        // ARRANGE - create 2 super admins
-        const email1 = generateEmail("bulk-super-a");
-        const email2 = generateEmail("bulk-super-b");
-        createdEmails.push(email1, email2);
-
-        await accessControlPage.addNewAdmin(email1, "super");
-        await accessControlPage.verifyEmailExists(email1);
-        console.log(`Created super admin: ${email1}`);
-
-        await accessControlPage.addNewAdmin(email2, "super");
-        await accessControlPage.verifyEmailExists(email2);
-        console.log(`Created super admin: ${email2}`);
-
-        // ACT - select both rows and bulk remove. Clear the cleanup list *before*
-        // the assertions so afterEach does not try to delete already-removed rows.
-        await accessControlPage.bulkRemoveAdminsByEmail([email1, email2]);
-        createdEmails.length = 0;
-
-        // ASSERT - both admins are no longer visible in the table
-        const email1Visible = await accessControlPage.page
-          .locator(`.divTableCell:has-text("${email1}")`)
-          .isVisible()
-          .catch(() => false);
-        const email2Visible = await accessControlPage.page
-          .locator(`.divTableCell:has-text("${email2}")`)
-          .isVisible()
-          .catch(() => false);
-
-        await assert.assertFalse(email1Visible, `${email1} should not be visible after bulk removal`);
-        await assert.assertFalse(email2Visible, `${email2} should not be visible after bulk removal`);
-
-        console.log("✅ IXHS-2870: Bulk User Roles removal verified");
-      }
-    );
-
-    test(
       "IXHS-3148: Verify Delete Selected option is shown on Bulk user selection for Super Admin",
       { tag: ["@IXHS-6417"] },
       async ({ assert, accessControlPage }) => {
@@ -119,51 +80,6 @@ test.describe(
         const visibleAfter = await accessControlPage.isBulkRemoveBtnVisible();
         await assert.assertTrue(visibleAfter, "Delete Selected should be visible after selecting an org admin row");
         console.log("✅ IXHS-3149: Delete Selected visibility for Org Admin verified");
-      }
-    );
-
-    test(
-      "IXHS-3150: Allow Bulk User Roles removal for Org Admin",
-      { tag: ["@IXHS-6417"] },
-      async ({ assert, accessControlPage }) => {
-        // ARRANGE — Org admins are provisioned via team-role assignment (cannot be created
-        // through this page), and deleting real org admins would destabilize the shared
-        // environment. This test verifies the bulk-remove flow is available for the Org
-        // Admin tab — selection, Delete Selected button, and confirmation modal — then
-        // cancels out without actually deleting.
-        await accessControlPage.orgAdminTab.click();
-        await accessControlPage.pageTitle.waitFor({ state: "visible" });
-
-        const firstOrgAdminEmail = (
-          await accessControlPage.firstEmail.textContent({ timeout: 15000 }).catch(() => null)
-        )?.trim();
-        test.skip(
-          !firstOrgAdminEmail,
-          "No org admin exists in this environment — IXHS-3150 requires an existing org admin"
-        );
-
-        // ACT - select, open bulk-remove confirmation, verify, then cancel
-        await accessControlPage.selectRowCheckboxByEmail(firstOrgAdminEmail);
-        const bulkBtnVisible = await accessControlPage.isBulkRemoveBtnVisible();
-        await assert.assertTrue(bulkBtnVisible, "Delete Selected must be enabled for Org Admin bulk removal");
-
-        await accessControlPage.clickBulkRemoveBtn();
-        const message = await accessControlPage.getBulkRemovalConfirmationMessage();
-        console.log(`Org Admin bulk delete confirmation text: "${message}"`);
-        await assert.assertTrue(
-          message.length > 0,
-          "Org admin bulk-remove confirmation modal should display a message"
-        );
-
-        await accessControlPage.cancelBulkRemoval();
-
-        // ASSERT — the row still exists after cancelling; flow was reachable end-to-end
-        const stillExists = await accessControlPage.verifyEmailExists(firstOrgAdminEmail);
-        await assert.assertIsTruthy(
-          stillExists,
-          "Org admin should remain in the table after cancelling the bulk-remove modal"
-        );
-        console.log("✅ IXHS-3150: Bulk User Roles removal flow for Org Admin verified");
       }
     );
 

@@ -28,8 +28,19 @@ export class AccessControlPage {
   setPage(page) {
     this.page = page;
     this.pageTitle = page.locator("div.pageTitle", { hasText: "Access Control" });
-    this.addSuperAdminBtn = page.locator('button.btn.btn-primary:has-text("Add Super Admin")');
-    this.addOrgAdminBtn = page.locator('button:has-text("Add Org Admin")');
+    this.addSuperAdminBtn = page.getByTestId("add-super-admin-button");
+    this.addOrgAdminBtn = page.getByRole("button", { name: "Add Org Admin", exact: true });
+    // Any per-row edit button. IXHS-3127 uses this to assert that the Support
+    // Member view renders zero edit controls — independent of seed row indices.
+    this.anyEditSuperAdminBtn = page.locator('[data-testid^="edit-super-admin-button-"]').first();
+    // TODO (AdminCenter team): request data-testid="delete-super-admin-button"
+    // on the Blazor trash icon, then replace this selector. The Bootstrap +
+    // FontAwesome class chain is brittle to CSS/library upgrades — tracking
+    // gap so the escalation path is visible.
+    this.firstSuperAdminDeleteBtn = page
+      .locator("button.btn.btn-link.text-danger")
+      .filter({ has: page.locator("i.fa-solid.fa-trash.icon-small") })
+      .first();
     this.emailInputField = page.locator('input[type="email"][placeholder="Enter email address"]');
     this.firstEmail = page.locator(".divTableBody .divTableRow .divTableCell").nth(1);
     this.orgAdminTab = page.locator('button[data-testid="org-admin-tab"]');
@@ -52,8 +63,8 @@ export class AccessControlPage {
    * @returns {Promise<void>} Resolves if the email is successfully found and visible.
    */
   async verifyEmailExists(targetEmail) {
-    const tableBody = this.page.locator(".divTableBody");
-    const emailCell = tableBody.locator(`.divTableCell:has-text("${targetEmail}")`).first();
+    const visibleTableBody = this.page.locator('[role="tabpanel"]:visible .divTableBody').first();
+    const emailCell = visibleTableBody.locator(`.divTableCell:has-text("${targetEmail}")`).first();
     await emailCell.waitFor({ state: "visible", timeout: 20000 });
 
     const isVisible = await emailCell.isVisible();
@@ -77,6 +88,7 @@ export class AccessControlPage {
    */
   async addNewAdmin(targetEmail, adminType = "super", { supportRole = false } = {}) {
     const addButton = adminType === "super" ? this.addSuperAdminBtn : this.addOrgAdminBtn;
+    const confirmLabel = adminType === "super" ? "Add Super Admin" : "Add Org Admin";
 
     await addButton.waitFor({ state: "visible", timeout: 15000 });
     await addButton.click();
@@ -85,7 +97,9 @@ export class AccessControlPage {
     if (supportRole && adminType === "super") {
       await this.supportRoleCheckbox.check();
     }
-    await addButton.last().click();
+    const confirmBtn = this.page.locator(".modal.show").getByRole("button", { name: confirmLabel, exact: true });
+    await confirmBtn.waitFor({ state: "visible", timeout: 10000 });
+    await confirmBtn.click();
   }
 
   /**
@@ -167,17 +181,24 @@ export class AccessControlPage {
       await this.orgAdminTab.click();
     }
 
+    const row = this.page.locator(
+      `//div[contains(@class,"divTableRow")][.//div[normalize-space(.)=${xpathLiteral(email)}]]`
+    );
     const deleteButtonSelector = `//div[contains(@class,"divTableRow")]//div[normalize-space(.)=${xpathLiteral(email)}]/following-sibling::div//i[@class="fa-solid fa-trash icon-small"]`;
     const deleteButton = this.page.locator(deleteButtonSelector);
     await deleteButton.waitFor({ state: "visible", timeout: 15000 });
     await deleteButton.click();
 
-    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
+    const modal = this.page.locator(".modal.show").first();
+    const confirmBtn = modal
+      .locator('[data-testid="modal-confirmation-confirm-button"]')
+      .or(modal.locator('[data-test-id="modal-confirmation-confirm-button"]'))
+      .or(modal.getByRole("button", { name: /delete|confirm|continue/i }));
     await confirmBtn.waitFor({ state: "visible", timeout: 20000 });
     await confirmBtn.click();
 
-    await this.page.locator(`text=${email}`).waitFor({ state: "detached", timeout: 15000 });
-    console.log(`Deleted admin: ${email}`);
+    await row.waitFor({ state: "detached", timeout: 15000 });
+    console.log("Admin deleted successfully");
   }
 
   /**
@@ -185,8 +206,15 @@ export class AccessControlPage {
    * @param {string} email
    */
   async clickEditByEmail(email) {
-    const editButtonSelector = `//div[contains(@class,"divTableRow")]//div[normalize-space(.)=${xpathLiteral(email)}]/following-sibling::div//i[contains(@class,"fa-pen")]`;
-    const editButton = this.page.locator(editButtonSelector);
+    const visibleRow = this.page
+      .locator('[role="tabpanel"]:visible .divTableRow')
+      .filter({
+        has: this.page.locator(
+          `xpath=.//div[contains(@class,"divTableCell") and normalize-space(.)=${xpathLiteral(email)}]`
+        ),
+      })
+      .first();
+    const editButton = visibleRow.locator('i[class*="fa-pen"]');
     await editButton.waitFor({ state: "visible", timeout: 15000 });
     await editButton.click();
     console.log(`Clicked edit for admin: ${email}`);
@@ -234,8 +262,15 @@ export class AccessControlPage {
    * @param {string} email
    */
   async selectRowCheckboxByEmail(email) {
-    const checkboxSelector = `//div[contains(@class,"divTableRow")]//div[normalize-space(.)=${xpathLiteral(email)}]/preceding-sibling::div//input[@type="checkbox"]`;
-    const checkbox = this.page.locator(checkboxSelector);
+    const visibleRow = this.page
+      .locator('[role="tabpanel"]:visible .divTableRow')
+      .filter({
+        has: this.page.locator(
+          `xpath=.//div[contains(@class,"divTableCell") and normalize-space(.)=${xpathLiteral(email)}]`
+        ),
+      })
+      .first();
+    const checkbox = visibleRow.locator('input[type="checkbox"]').first();
     await checkbox.waitFor({ state: "visible", timeout: 15000 });
     await checkbox.click();
     console.log(`Selected checkbox for admin: ${email}`);
@@ -250,7 +285,7 @@ export class AccessControlPage {
    * other danger buttons on the page.
    */
   bulkRemoveBtnLocator() {
-    return this.page.locator("button.btn.btn-danger").filter({ has: this.page.locator("i.fa-trash") });
+    return this.page.getByRole("button", { name: /delete selected/i });
   }
 
   /**
@@ -261,36 +296,6 @@ export class AccessControlPage {
     await bulkRemoveBtn.waitFor({ state: "visible", timeout: 10000 });
     await bulkRemoveBtn.click();
     console.log("Clicked Delete Selected button");
-  }
-
-  /**
-   * Confirms the bulk-removal confirmation modal.
-   * ModalConfirmation.razor renders the destructive primary button with
-   * data-test-id="modal-confirmation-confirm-button" (note: the razor uses the
-   * `data-test-id` spelling for this button, unlike its sibling Continue/Cancel
-   * buttons which use `data-testid`).
-   */
-  async confirmBulkRemoval() {
-    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
-    await confirmBtn.waitFor({ state: "visible", timeout: 10000 });
-    await confirmBtn.click();
-    console.log("Confirmed bulk removal");
-  }
-
-  /**
-   * Selects multiple admin rows by email and bulk-removes them.
-   * @param {string[]} emails
-   */
-  async bulkRemoveAdminsByEmail(emails) {
-    for (const email of emails) {
-      await this.selectRowCheckboxByEmail(email);
-    }
-    await this.clickBulkRemoveBtn();
-    await this.confirmBulkRemoval();
-    for (const email of emails) {
-      await this.page.locator(`text=${email}`).waitFor({ state: "detached", timeout: 15000 });
-      console.log(`Bulk removed admin: ${email}`);
-    }
   }
 
   /**
@@ -334,11 +339,20 @@ export class AccessControlPage {
    * Mirrors confirmBulkRemoval for non-destructive verification of the dialog.
    */
   async cancelBulkRemoval() {
-    const cancelBtn = this.page
+    const modal = this.page.locator(".modal.show").first();
+    await modal.waitFor({ state: "visible", timeout: 10000 });
+
+    const cancelBtn = modal
       .locator('[data-testid="modal-confirmation-cancel-button"]')
-      .or(this.page.locator('[data-test-id="modal-confirmation-cancel-button"]'));
-    await cancelBtn.waitFor({ state: "visible", timeout: 10000 });
-    await cancelBtn.click();
+      .or(modal.locator('[data-test-id="modal-confirmation-cancel-button"]'));
+
+    if (await cancelBtn.isVisible().catch(() => false)) {
+      await cancelBtn.click();
+    } else {
+      const closeBtn = modal.locator('.btn-close, button[aria-label="Close"], button.close').first();
+      await closeBtn.waitFor({ state: "visible", timeout: 5000 });
+      await closeBtn.click();
+    }
     console.log("Cancelled bulk removal");
   }
 
@@ -348,9 +362,9 @@ export class AccessControlPage {
    * markup changes elsewhere on the page.
    */
   async getBulkRemovalConfirmationMessage() {
-    const confirmBtn = this.page.locator('[data-test-id="modal-confirmation-confirm-button"]');
-    await confirmBtn.waitFor({ state: "visible", timeout: 10000 });
-    const modalBody = this.page.locator(".modal.fade.show .modal-body").first();
+    const modal = this.page.locator(".modal.show").first();
+    const modalBody = modal.locator(".modal-body").first();
+    await modalBody.waitFor({ state: "visible", timeout: 10000 });
     const text = (await modalBody.innerText()).trim();
     return text;
   }
