@@ -46,7 +46,13 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
     // assertions are deterministic across test runs / prior failures.
     // Only delete facts owned by this suite (TEST_FACT_PREFIX) so the
     // wipe is safe on shared accounts.
-    const existing = await memoryClient.listMemories();
+    // Cap the cleanup fetch — page.request inherits the global 150 s test
+    // timeout if no timeout is specified, hanging the entire beforeEach when
+    // the remote env is slow. If it fails we just skip cleanup for this run.
+    const existing = await memoryClient.listMemories({ timeout: 10000 }).catch((err) => {
+      console.warn("[beforeEach] listMemories timed out or failed, skipping cleanup:", err.message);
+      return { data: [] };
+    });
     if (Array.isArray(existing.data)) {
       for (const item of existing.data) {
         if (typeof item.fact === "string" && item.fact.startsWith(TEST_FACT_PREFIX)) {
@@ -219,7 +225,16 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
 
   test(
     "IXHS-8772: Verify assistant references stored memory facts in a new conversation",
-    { tag: ["@IXHS-7429", "@IXHS-8772"] },
+    {
+      tag: ["@IXHS-7429", "@IXHS-8772"],
+      annotation: [
+        {
+          type: "flaky",
+          description:
+            "LLM response is nondeterministic — the stored name may not appear verbatim even when memory injection is working",
+        },
+      ],
+    },
     async ({ memorySettings, memoryClient, leftSideMenu, prompt, chatWindow, assert }) => {
       test.skip(memoryFeatureDeployed === false, "Memory feature not deployed on this environment");
       const storedName = `MemoryTestUser${Date.now().toString(36)}`;
@@ -336,18 +351,16 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
       try {
         // Loading indicator should be visible while the request is blocked.
         await assert.assertElementVisible(memorySettings.loadingIndicator, 8000);
+        // Loading indicator should eventually disappear once data resolves.
+        await assert.assertElementNotVisible(memorySettings.loadingIndicator, 15000);
       } finally {
-        // Always release the blocked request even if the assertion above fails,
-        // so the route handler doesn't hang. unrouteMemoryRequest() stays outside
-        // the finally — calling unroute() while route.continue() is still pending
-        // causes Playwright to auto-handle the intercepted request, racing with the
-        // handler's own route.continue() and throwing "Route is already handled!".
+        // Always release the blocked request and remove the route — even on
+        // assertion failure — so intercepts don't leak to subsequent tests.
+        // resolveRequest must fire BEFORE unroute: calling unroute() while
+        // route.continue() is still pending causes "Route is already handled!".
         resolveRequest?.();
+        await memorySettings.unrouteMemoryRequest();
       }
-
-      // Loading indicator should eventually disappear once data resolves.
-      await assert.assertElementNotVisible(memorySettings.loadingIndicator, 15000);
-      await memorySettings.unrouteMemoryRequest();
       console.log("✅ IXHS-8786: Loading spinner is shown while memory data is being fetched");
     }
   );
@@ -355,35 +368,62 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
   // ─── IXHS-8787 ─────────────────────────────────────────────────────────
 
   test(
-    "IXHS-8787: Verify error state shown when API call fails during memory fetch",
+    "IXHS-8787: Verify error toast and error state shown when API call fails during memory fetch",
     { tag: ["@IXHS-7425", "@IXHS-8787"] },
     async ({ memorySettings, assert }) => {
       test.skip(memoryFeatureDeployed === false, "Memory feature not deployed on this environment");
-      // Intercept GET /api/memory and return a server-error response so the
-      // Memory tab enters its error state.
-      await memorySettings.routeMemoryRequest(async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname;
-        if (request.method() === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
-          await route.fulfill({
-            status: 500,
-            contentType: "application/json",
-            body: JSON.stringify({ error: "Internal Server Error" }),
-          });
-        } else {
-          await route.continue();
-        }
-      });
+      // Intercept every GET /api/memory (including React Query retries) and
+      // return a server error so the Memory tab enters its error state and
+      // fires the error toast.
+      // Use a JS-level fetch interceptor instead of page.route() — page.route()
+      // hangs on remote envs when the browser has in-flight CDP-intercepted
+      // requests at registration time. page.evaluate() never blocks.
+      console.log("[8787] injecting fetch mock");
+      await memorySettings.mockMemoryLoadError();
+      console.log("[8787] fetch mock active, opening settings dialog");
 
-      await memorySettings.openMemoryTab();
+      // Open the dialog and click the Memory tab without waiting for the
+      // loading state to resolve. openMemoryTab() waits up to 15 s for the
+      // loading indicator to hide — React Query exhausts retries at ~7 s and
+      // fires the toast then (3 s window). Using clickMemoryTab() instead lets
+      // us start polling for the toast immediately, well before it dismisses.
+      await memorySettings.openSettingsDialog();
+      await memorySettings.clickMemoryTab();
 
-      await assert.assertTrue(
-        await memorySettings.isErrorStateVisible(),
-        "Error state should be visible when the memory fetch API fails"
-      );
+      // Give React Query one retry cycle before reading mock stats
+      await memorySettings.page.waitForTimeout(2000);
+      const mockStats = await memorySettings.page.evaluate(() => ({
+        installed: typeof window.__origXhrOpen === "function",
+        xhrCalls: window.__xhrMockCallCount || 0,
+        xhrBlocked: window.__xhrMockBlockCount || 0,
+        fetchCalls: window.__fetchMockCallCount || 0,
+        seenPaths: window.__mockSeenPaths || [],
+      }));
+      console.log("[8787] mock stats after tab click:", JSON.stringify(mockStats));
 
-      await memorySettings.unrouteMemoryRequest();
-      console.log("✅ IXHS-8787: Error state is shown when API call fails during memory fetch");
+      try {
+        // Run both checks in parallel — the toast (3 s window) and the error
+        // state (persistent) can be polled concurrently. 12 s covers React
+        // Query's ~7 s retry period plus the brief delay before useEffect fires.
+        console.log("[8787] starting assertions");
+        const [toastVisible, errorStateVisible] = await Promise.all([
+          memorySettings.isLoadErrorToastVisible(12000),
+          memorySettings.isErrorStateVisible(),
+        ]);
+        console.log("[8787] toastVisible:", toastVisible, "errorStateVisible:", errorStateVisible);
+
+        await assert.assertTrue(
+          toastVisible,
+          'Error toast "Could not load memories. Please try again." should appear when the memory fetch API fails'
+        );
+        await assert.assertTrue(
+          errorStateVisible,
+          "Inline error state should be visible when the memory fetch API fails"
+        );
+      } finally {
+        await memorySettings.unmockMemoryLoadError();
+      }
+      console.log("✅ IXHS-8787: Error toast and error state are shown when API call fails during memory fetch");
     }
   );
 

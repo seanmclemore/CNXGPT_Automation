@@ -31,7 +31,7 @@ export class MemorySettings {
 
     // The Memory tab trigger has no data-testid. Use tab position (General,
     // Speech, Memory) so this stays stable across locale changes.
-    this.memoryTabTrigger = this.settingsDialog.getByRole("tab").nth(2);
+    this.memoryTabTrigger = this.settingsDialog.getByRole("tab", { name: /memory/i });
 
     // Memory tab content
     this.memoryTabContent = page.getByTestId("memory-tab-content");
@@ -43,23 +43,34 @@ export class MemorySettings {
     this.emptyState = page.getByTestId("memory-empty-state");
     this.emptyStateText = this.memoryTabContent.getByText(/no memories/i).first();
     this.loadingIndicator = page.getByTestId("memory-loading");
-    this.errorState = page.getByTestId("memory-error");
+    this.errorState = page.getByTestId("memory-error-state");
     this.errorStateText = this.memoryTabContent.getByText(/could not load memories/i).first();
     this.errorRetryButton = this.memoryTabContent.getByRole("button", { name: /retry/i });
+    // Radix toast renders role="alert" on the inner div; filter by the
+    // load-error message so we don't accidentally match unrelated toasts.
+    this.loadErrorToast = page.locator('div[role="alert"]').filter({ hasText: /could not load memories/i });
   }
 
   /**
    * Opens the Settings dialog. No-ops if already open.
    */
   async openSettingsDialog() {
+    console.log("[openSettingsDialog] checking if dialog already open");
     if (await this.settingsDialog.isVisible().catch(() => false)) {
+      console.log("[openSettingsDialog] already open, returning");
       return;
     }
-    await this.profile.waitFor({ state: "visible" });
-    await this.profile.click();
+    console.log("[openSettingsDialog] waiting for profile button");
+    await this.profile.waitFor({ state: "visible", timeout: 30000 });
+    console.log("[openSettingsDialog] clicking profile button via evaluate");
+    await this.profile.evaluate((el) => el.click());
+    console.log("[openSettingsDialog] waiting for settings link");
     await this.settingsLink.waitFor({ state: "visible", timeout: 5000 });
-    await this.settingsLink.click();
+    console.log("[openSettingsDialog] clicking settings link via evaluate");
+    await this.settingsLink.evaluate((el) => el.click());
+    console.log("[openSettingsDialog] waiting for dialog to appear");
     await this.settingsDialog.waitFor({ state: "visible", timeout: 5000 });
+    console.log("[openSettingsDialog] dialog is open");
   }
 
   /**
@@ -127,8 +138,16 @@ export class MemorySettings {
     // Wait for the input to clear — signals the POST succeeded and the row is in the list.
     // Pass the element handle directly to avoid a raw CSS string in the browser context.
     await this.addInput.waitFor({ state: "visible", timeout: 5000 });
-    const inputHandle = await this.addInput.elementHandle();
-    await this.page.waitForFunction((el) => el.value === "", inputHandle, { timeout: 10000 }).catch(() => {});
+    await this.page
+      .waitForFunction(
+        (sel) => {
+          const el = document.querySelector(sel);
+          return el && el.value === "";
+        },
+        '[data-testid="memory-add-input"]',
+        { timeout: 10000 }
+      )
+      .catch(() => {});
   }
 
   /**
@@ -229,6 +248,20 @@ export class MemorySettings {
   }
 
   /**
+   * Returns true when the load-error toast appears with the expected message.
+   * The toast auto-dismisses after 3 s (useToast default), so call this before
+   * any slow assertions that could let the window close.
+   * @param {number} [timeout=5000]
+   * @returns {Promise<boolean>}
+   */
+  async isLoadErrorToastVisible(timeout = 5000) {
+    return await this.loadErrorToast
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  /**
    * Returns true when the Memory tab trigger is visible inside the Settings dialog.
    * @returns {Promise<boolean>}
    */
@@ -267,7 +300,9 @@ export class MemorySettings {
    * @param {(route: import('@playwright/test').Route) => Promise<void>} handler
    */
   async routeMemoryRequest(handler) {
+    console.log("[routeMemoryRequest] calling page.route with pattern:", this.memoryApiPattern);
     await this.page.route(this.memoryApiPattern, handler);
+    console.log("[routeMemoryRequest] page.route returned");
   }
 
   /**
@@ -275,6 +310,137 @@ export class MemorySettings {
    */
   async unrouteMemoryRequest() {
     await this.page.unroute(this.memoryApiPattern);
+  }
+
+  /**
+   * Injects a window.fetch interceptor that returns 500 for GET /api/memory.
+   *
+   * Used instead of routeMemoryRequest() for error-state tests because
+   * page.route() can hang on remote environments when the browser has
+   * in-flight CDP-intercepted requests at the point of registration.
+   * page.evaluate() never blocks and works because axios 1.x uses the
+   * fetch adapter in Chromium.
+   */
+  async mockMemoryLoadError() {
+    await this.page.evaluate(() => {
+      // ── XHR mock (axios uses XHR adapter by default in browsers) ──────────
+      const _xhrOpen = XMLHttpRequest.prototype.open;
+      const _xhrSend = XMLHttpRequest.prototype.send;
+      window.__origXhrOpen = _xhrOpen;
+      window.__origXhrSend = _xhrSend;
+      window.__xhrMockCallCount = 0;
+      window.__xhrMockBlockCount = 0;
+      window.__mockSeenPaths = [];
+
+      XMLHttpRequest.prototype.open = function (method, url) {
+        try {
+          this._mockPath = new URL(String(url), window.location.href).pathname;
+          this._mockMethod = String(method).toUpperCase();
+        } catch (e) {
+          void e;
+        }
+        return _xhrOpen.apply(this, arguments);
+      };
+
+      XMLHttpRequest.prototype.send = function () {
+        window.__xhrMockCallCount++;
+        const path = this._mockPath || "";
+        const method = this._mockMethod || "GET";
+        window.__mockSeenPaths.push("XHR:" + method + " " + path);
+
+        if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+          window.__xhrMockBlockCount++;
+          const self = this;
+          const responseBody = '{"error":"Internal Server Error"}';
+
+          // Shadow native read-only properties on this instance so axios reads 500
+          Object.defineProperty(self, "readyState", { get: () => 4, configurable: true });
+          Object.defineProperty(self, "status", { get: () => 500, configurable: true });
+          Object.defineProperty(self, "statusText", { get: () => "Internal Server Error", configurable: true });
+          Object.defineProperty(self, "response", { get: () => responseBody, configurable: true });
+          Object.defineProperty(self, "responseText", { get: () => responseBody, configurable: true });
+          Object.defineProperty(self, "responseURL", { get: () => path, configurable: true });
+          self.getAllResponseHeaders = () => "content-type: application/json\r\n";
+
+          // Fire completion events after axios has attached its handlers
+          setTimeout(() => {
+            try {
+              if (self.onreadystatechange) {
+                self.onreadystatechange();
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onload) {
+                self.onload(new ProgressEvent("load"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onloadend) {
+                self.onloadend(new ProgressEvent("loadend"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              self.dispatchEvent(new ProgressEvent("loadend"));
+            } catch (e) {
+              void e;
+            }
+          }, 50);
+          return; // do not send the real request
+        }
+        return _xhrSend.apply(this, arguments);
+      };
+
+      // ── fetch mock (covers analytics / any future fetch-adapter usage) ───
+      window.__origFetch = window.fetch;
+      window.__fetchMockCallCount = 0;
+      window.fetch = async (input, init = {}) => {
+        window.__fetchMockCallCount++;
+        try {
+          const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+          const path = new URL(url, window.location.href).pathname;
+          const method = (init.method || "GET").toUpperCase();
+          window.__mockSeenPaths.push("fetch:" + method + " " + path);
+          if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+            return new Response(JSON.stringify({ error: "Internal Server Error" }), {
+              status: 500,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        } catch (e) {
+          void e;
+        }
+        return window.__origFetch.call(window, input, init);
+      };
+    });
+
+    const installed = await this.page.evaluate(() => typeof window.__origXhrOpen === "function");
+    console.log("[mockMemoryLoadError] XHR+fetch mock installed:", installed);
+  }
+
+  /**
+   * Removes the XHR and fetch interceptors installed by mockMemoryLoadError().
+   */
+  async unmockMemoryLoadError() {
+    await this.page.evaluate(() => {
+      if (window.__origXhrOpen) {
+        XMLHttpRequest.prototype.open = window.__origXhrOpen;
+        delete window.__origXhrOpen;
+      }
+      if (window.__origXhrSend) {
+        XMLHttpRequest.prototype.send = window.__origXhrSend;
+        delete window.__origXhrSend;
+      }
+      if (window.__origFetch) {
+        window.fetch = window.__origFetch;
+        delete window.__origFetch;
+      }
+    });
   }
 
   /**
