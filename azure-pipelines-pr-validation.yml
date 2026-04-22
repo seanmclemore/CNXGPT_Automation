@@ -67,6 +67,7 @@ jobs:
             export CNXCHAT_URL=$(CNXCHAT_URL)
             export email=$(CHAT_EMAIL)
             export password=$(CHAT_PASSWORD)
+            export TEST_ASSISTANT_ID=$(TEST_ASSISTANT_ID)
             npx playwright test "${TEST_FILES[@]}" --project="chrome" --timeout=1200000
           else
             echo "No changed test files found."

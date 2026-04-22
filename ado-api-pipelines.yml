@@ -54,6 +54,7 @@ jobs:
           NUMBER_OF_WORKERS: $(numberOfWorkers)
           API_DEBUG: $(API_DEBUG)
           ADMIN_API_TOKEN: $(ADMIN_API_TOKEN)
+          TEST_ASSISTANT_ID: $(TEST_ASSISTANT_ID)
 
       - task: PublishTestResults@2
         inputs:
