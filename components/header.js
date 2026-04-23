@@ -332,4 +332,81 @@ export class Header {
     await this.chatModelDropdownButton.click();
     return models.sort();
   }
+
+  /**
+   * Opens the chat model dropdown and returns model option labels in their display order.
+   * Unlike getAvailableModelsInChat(), this preserves the original render order.
+   * @returns {Promise<string[]>} Ordered list of available model labels
+   */
+  async getAvailableModelsInChatOrdered() {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+
+    const options = this.page.locator('[data-testid^="model-option-"]');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const models = [];
+    for (let i = 0; i < count; i++) {
+      const option = options.nth(i);
+      const isDisabled = await option.isDisabled();
+      if (isDisabled) {
+        continue;
+      }
+      const label = (await option.innerText()).split("\n")[0].trim();
+      models.push(label);
+    }
+
+    await this.chatModelDropdownButton.click();
+    return models;
+  }
+
+  /**
+   * Opens the chat model dropdown and returns labels of model options that carry
+   * a "Recommended" annotation badge.
+   * @returns {Promise<string[]>} Labels of recommended models in display order
+   */
+  async getRecommendedModelsInChat() {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+
+    const options = this.page.locator('[data-testid^="model-option-"]');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const recommended = [];
+    for (let i = 0; i < count; i++) {
+      const badge = options.nth(i).locator('[data-testid^="recommended-badge-"]');
+      const hasRecommended = await badge.isVisible().catch(() => false);
+      if (hasRecommended) {
+        const label = (await options.nth(i).innerText()).split("\n")[0].trim();
+        recommended.push(label);
+      }
+    }
+
+    await this.chatModelDropdownButton.click();
+    return recommended;
+  }
+
+  /**
+   * Opens the chat model dropdown and returns the visible text of the "Recommended"
+   * badge on the given model option. Returns null if the badge is not present.
+   * @param {string} modelLabel - The display name of the model to inspect
+   * @returns {Promise<string|null>} Badge text, or null
+   */
+  async getRecommendedBadgeTextForModel(modelLabel) {
+    await this.chatModelDropdownButton.waitFor({ state: "visible" });
+    await this.chatModelDropdownButton.click();
+
+    try {
+      const option = this.page.locator('[data-testid^="model-option-"]').filter({ hasText: modelLabel }).first();
+      await option.waitFor({ state: "visible", timeout: 5000 });
+
+      const badge = option.locator('[data-testid^="recommended-badge-"]');
+      const text = await badge.innerText().catch(() => null);
+      return text ? text.trim() : null;
+    } finally {
+      await this.chatModelDropdownButton.click();
+    }
+  }
 }

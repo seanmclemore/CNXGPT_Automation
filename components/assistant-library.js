@@ -165,8 +165,7 @@ export class AssistantLibrary {
       },
       { timeout: 15000 }
     );
-    await searchInput.clear();
-    await searchInput.pressSequentially(assistantName, { delay: 30 });
+    await searchInput.fill(assistantName);
     // Wait for search results to settle after debounce
     await this.page.waitForTimeout(500);
 
@@ -390,10 +389,21 @@ export class AssistantLibrary {
       console.log("Dismissed unsaved changes confirmation dialog");
     }
 
-    await this.searchAssistant(assistantName);
-
+    // Search with retry — newly created assistants may not be indexed immediately
     const targetCard = this.page.getByTestId("assistant-card").filter({ hasText: assistantName }).first();
-    await targetCard.waitFor({ state: "visible" });
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      await this.searchAssistant(assistantName);
+      const found = await targetCard
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+      if (found) {
+        break;
+      }
+      console.log(`[editAssistantFromLibrary] Card not found on attempt ${attempt}/4 — reloading library...`);
+      await this.navigateToLibrary();
+    }
+    await targetCard.waitFor({ state: "visible", timeout: 10000 });
 
     const cardMenuBtn = targetCard.getByTestId("assistant-card-menu-button");
     await cardMenuBtn.waitFor({ state: "visible" });

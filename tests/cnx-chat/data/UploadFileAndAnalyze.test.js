@@ -183,12 +183,20 @@ test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegress
     assistants.forEach((assistant) => {
       test(
         `Chat with files ${fileObj.extension}: Analyze attached file ${assistant}`,
-        { tag: ["@productionSmoke"], retries: 1 },
+        { tag: ["@productionSmoke", "@IXHS-8950", "@IXHS-8950-06"], retries: 1 },
         async ({ chatWindow, assert }) => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
           const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
           await assert.assertMatchesRegex(actualText, fileObj.searchText, `Search text doesn't match for ${assistant}`);
+          // IXHS-8950-06 (U6): Uploaded file must be reachable under /mnt/data/ in the
+          // Code Interpreter sandbox. Regression guard: response must not contain
+          // FileNotFoundError, which would indicate the sandbox path was not materialized.
+          await assert.assertFalse(
+            /FileNotFoundError/i.test(actualText),
+            `IXHS-8950-06: Response for ${assistant} must not contain FileNotFoundError for ${fileObj.extension}`
+          );
+          console.log(`✅ IXHS-8950-06: No FileNotFoundError for ${assistant} / ${fileObj.extension}`);
         }
       );
     });

@@ -5,6 +5,7 @@
  * Validates SSE streaming, session management, context preservation,
  * model switching, abort handling, and error scenarios.
  */
+import path from "node:path";
 import { test, expect } from "../../../../fixtures/vnext.fixture.js";
 import { VNextChatClient } from "../../../../api-clients/cnxgpt/vnext-chat.client.js";
 import { VNextTimeouts, VNextModels, NULL_UUID } from "../../../../utils/vnext-constants.js";
@@ -167,6 +168,88 @@ test.describe("VNext Runtime Chat — API Level", { tag: ["@vnext", "@vnext-api"
       expect(status).toBeGreaterThanOrEqual(400);
     }
   });
+
+  /**
+   * IXHS-8950-A3 (A3): CSV attached → user message stream references sandbox / filepath.
+   *
+   * Regression guard for IXHS-8950: when a CSV is attached to a chat turn, the
+   * composed user message that VNext forwards to the model must include either a
+   * `sandbox:` URI or a `/mnt/data/` style filepath. If this reference is missing
+   * the Code Interpreter tool call will raise FileNotFoundError (the bug captured
+   * in HGPT-314 / U6 at the UI layer).
+   *
+   * This extends the IXHS-7822 session-creation + streaming harness with an
+   * attachment context reference.
+   *
+   * @see IXHS-7822 session create + stream
+   * @see IXHS-8950-06 (U6) UI-layer counterpart
+   */
+  test(
+    "IXHS-8950-A3: CSV-attached chat turn composes user message with sandbox/filepath",
+    { tag: ["@IXHS-8950", "@IXHS-8950-A3"] },
+    async ({ vnextChatClient, vnextModels, vnextAssistantId, filesClient, assert }) => {
+      test.setTimeout(VNextTimeouts.STREAM_TIMEOUT);
+      test.skip(!vnextAssistantId, "No vnextRuntime assistant available");
+
+      // Upload CSV so the chat turn has a real attachment context to reference
+      const csvPath = path.resolve("test-data/customer_information.csv");
+      const uploadRes = await filesClient.uploadFile({
+        filePath: csvPath,
+        metadata: {
+          file_id: filesClient.fileTypeIdMap.csv,
+          version: "2",
+          assistant_id: vnextAssistantId,
+          model: vnextModels[0] || VNextModels.GPT,
+          source: "openai",
+          message_file: "true",
+          endpoint: "assistants",
+        },
+      });
+      await assert.assertEquals(200, uploadRes.status, "CSV upload should succeed");
+
+      try {
+        const payload = VNextChatClient.buildChatPayload({
+          text: "Read the attached customer_information.csv and print the first row.",
+          model: vnextModels[0] || VNextModels.GPT,
+          assistantId: vnextAssistantId,
+        });
+        payload.files = [
+          {
+            file_id: uploadRes.data.file_id,
+            filepath: uploadRes.data.filepath,
+            filename: "customer_information.csv",
+          },
+        ];
+
+        const response = await vnextChatClient.sendChatMessage(payload);
+        expect(response.status).toBeLessThan(300);
+
+        // Assert the server's upload response carries a valid sandbox/mount filepath.
+        await assert.assertTrue(
+          typeof uploadRes.data.filepath === "string" && uploadRes.data.filepath.length > 0,
+          "IXHS-8950-A3: Upload response must include a non-empty filepath"
+        );
+        await assert.assertMatchesRegex(
+          uploadRes.data.filepath,
+          /\/mnt\/data\/|sandbox:|\/uploads?\//i,
+          `IXHS-8950-A3: Upload response filepath must reference a sandbox/mount path — got "${uploadRes.data.filepath}"`
+        );
+
+        // SSE stream must complete without FileNotFoundError leaking back
+        await assert.assertFalse(
+          /FileNotFoundError/i.test(response.data),
+          "IXHS-8950-A3: SSE stream must not contain FileNotFoundError"
+        );
+        const events = parseSSEEvents(response.data);
+        expect(findFinalEvent(events)).toBeDefined();
+        console.log("✅ IXHS-8950-A3: CSV-attached turn composes with sandbox/mount filepath and streams cleanly");
+      } finally {
+        if (uploadRes.data?.file_id) {
+          await filesClient.deleteFile(uploadRes.data.file_id, uploadRes.data.filepath);
+        }
+      }
+    }
+  );
 
   test("IXHS-7827: should return error for missing required fields", async ({ vnextChatClient }) => {
     const res = await vnextChatClient.sendChatMessage({

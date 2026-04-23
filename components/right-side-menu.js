@@ -676,6 +676,24 @@ export class RightSideMenu {
   }
 
   /**
+   * Counts the number of rows in the File Manager panel matching the given file name.
+   * Used for de-duplication assertions where a regenerated / re-uploaded file
+   * should coalesce into a single row rather than create additional rows.
+   * @param {string} fileName - The file name to count
+   * @returns {Promise<number>} Number of matching rows in the panel
+   */
+  async countFilesByNameInFileManager(fileName) {
+    // Uses the same structural class pattern as checkFileCount(), scoped to the
+    // panel and filtered by filename — avoids a standalone text= selector.
+    return await this.fileManagerPanel
+      .locator(
+        "xpath=.//div[contains(@class,'group') and contains(@class,'relative') and contains(@class,'inline-block')]"
+      )
+      .filter({ hasText: fileName })
+      .count();
+  }
+
+  /**
    * Checks if a specific file is visible in the File Search (vector stores) section
    * of the assistant builder panel. Use this after reopening an assistant to verify
    * that previously uploaded files persist.
@@ -1289,5 +1307,124 @@ export class RightSideMenu {
 
     // Confirm dropdown closed and selection updated
     await btn.waitFor({ state: "visible" });
+  }
+
+  /**
+   * Opens the editor model dropdown and returns model labels in their display order.
+   * Unlike getAvailableModelsInEditor(), this preserves the original render order.
+   * @returns {Promise<string[]>} Ordered list of model labels
+   */
+  async getAvailableModelsInEditorOrdered() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const options = this.modelSelectDropdown.locator('ul[role="listbox"] li:not([aria-disabled="true"])');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const models = [];
+    for (let i = 0; i < count; i++) {
+      const text = (await options.nth(i).innerText()).split("\n")[0].trim();
+      if (text) {
+        models.push(text);
+      }
+    }
+
+    await btn.click();
+    return models;
+  }
+
+  /**
+   * Opens the editor model dropdown and returns labels of model options that
+   * carry a "Recommended" annotation badge.
+   * @returns {Promise<string[]>} Labels of recommended models in display order
+   */
+  async getRecommendedModelsInEditor() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const options = this.modelSelectDropdown.locator('ul[role="listbox"] li');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const count = await options.count();
+    const recommended = [];
+    for (let i = 0; i < count; i++) {
+      const badge = options.nth(i).getByText("Recommended", { exact: true });
+      const hasRecommended = await badge.isVisible().catch(() => false);
+      if (hasRecommended) {
+        const text = (await options.nth(i).innerText()).split("\n")[0].trim();
+        recommended.push(text);
+      }
+    }
+
+    await btn.click();
+    return recommended;
+  }
+
+  /**
+   * Opens the editor model dropdown and checks whether a legacy model entry
+   * is present as a disabled option (aria-disabled="true").
+   * @returns {Promise<boolean>} True if a disabled legacy entry is visible
+   */
+  async isLegacyModelEntryVisible() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const options = this.modelSelectDropdown.locator('ul[role="listbox"] li');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const disabledOption = this.modelSelectDropdown.locator('ul[role="listbox"] li[aria-disabled="true"]').first();
+
+    const visible = await disabledOption.isVisible().catch(() => false);
+
+    await btn.click();
+    return visible;
+  }
+
+  /**
+   * Returns the text content of the first disabled (legacy) model entry in the
+   * editor model dropdown.
+   * @returns {Promise<string|null>} Text of the legacy entry, or null if absent
+   */
+  async getLegacyModelEntryText() {
+    const btn = this.modelSelectDropdown.getByTestId("select-dropdown-button");
+    await btn.scrollIntoViewIfNeeded();
+    await btn.waitFor({ state: "visible" });
+    await btn.click();
+
+    const options = this.modelSelectDropdown.locator('ul[role="listbox"] li');
+    await options.first().waitFor({ state: "visible", timeout: 5000 });
+
+    const disabledOption = this.modelSelectDropdown.locator('ul[role="listbox"] li[aria-disabled="true"]').first();
+
+    const text = await disabledOption.innerText().catch(() => null);
+
+    await btn.click();
+    return text ? text.trim() : null;
+  }
+
+  /**
+   * Clicks the Save button and checks whether a legacy-model validation message
+   * is shown, blocking the save.
+   * Returns true if the validation message appeared (save was blocked).
+   * @returns {Promise<boolean>}
+   */
+  async isSaveBlockedByLegacyModel() {
+    await this.saveBtn.scrollIntoViewIfNeeded();
+    await this.saveBtn.click();
+
+    const validationMsg = this.page.getByTestId("legacy-model-save-error");
+    const blocked = await validationMsg
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+
+    return blocked;
   }
 }

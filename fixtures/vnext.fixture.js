@@ -8,6 +8,7 @@ import { BaseApiClient } from "../api-clients/base.client.js";
 import { VNextChatClient } from "../api-clients/cnxgpt/vnext-chat.client.js";
 import { AssistantsClient } from "../api-clients/cnxgpt/assistant.client.js";
 import { ModelsClient } from "../api-clients/cnxgpt/models.client.js";
+import { FilesClient } from "../api-clients/cnxgpt/files.client.js";
 import { loginWithout2fa } from "../utils/login-b2c-helper.js";
 import { getEnvProfile, shouldSkipSessionFile } from "../utils/env-helper.js";
 import * as dotenv from "dotenv";
@@ -102,6 +103,14 @@ export const test = baseTest.extend({
    */
   modelsClient: async ({ apiContext }, use) => {
     const client = new ModelsClient(apiContext);
+    await use(client);
+  },
+
+  /**
+   * Files client for upload/download operations (code interpreter / File Manager).
+   */
+  filesClient: async ({ apiContext }, use) => {
+    const client = new FilesClient(apiContext);
     await use(client);
   },
 
