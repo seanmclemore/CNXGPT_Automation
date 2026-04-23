@@ -21,6 +21,9 @@ export class HelpDialog {
     this.nonConcentrixLink = page.getByTestId("support-link-non-concnetrix");
     this.closeBtn = page.locator("[role='dialog'] button:has(.sr-only)");
     this.versionText = page.locator('[data-testid="help-dialog-content"]').getByText(/Version\s+\S+/);
+    this.buildMetadata = page.getByTestId("help-dialog-build-metadata");
+    this.buildDateRow = page.getByTestId("help-dialog-build-date");
+    this.commitRow = page.getByTestId("help-dialog-commit");
   }
 
   /**
@@ -49,5 +52,33 @@ export class HelpDialog {
   async getDialogText() {
     await this.dialogContent.waitFor({ state: "visible", timeout: 5000 });
     return await this.dialogContent.innerText();
+  }
+
+  /**
+   * Returns the text of the Build date row (e.g. "Build: 2026-04-22 20:05 UTC").
+   * @returns {Promise<string>}
+   */
+  async getBuildDateText() {
+    await this.buildDateRow.waitFor({ state: "visible", timeout: 5000 });
+    return (await this.buildDateRow.innerText()).trim();
+  }
+
+  /**
+   * Returns the text of the Commit row (e.g. "Commit: b72e182").
+   * @returns {Promise<string>}
+   */
+  async getCommitText() {
+    await this.commitRow.waitFor({ state: "visible", timeout: 5000 });
+    return (await this.commitRow.innerText()).trim();
+  }
+
+  /**
+   * Returns true if the Commit row contains an anchor element (hyperlink).
+   * The commit SHA is rendered as plain text — this should always be false.
+   * @returns {Promise<boolean>}
+   */
+  async commitRowHasAnchor() {
+    await this.commitRow.waitFor({ state: "visible", timeout: 5000 });
+    return (await this.commitRow.locator("a").count()) > 0;
   }
 }

@@ -12,6 +12,7 @@ const BASE_MODELS_PATH = "/api/models";
 const BASE_ENDPOINTS_PATH = "/api/endpoints";
 const BASE_FEEDBACK_PATH = "/api/feedback";
 const BASE_MEMORY_PATH = "/api/memory";
+const BASE_CONFIG_PATH = "/api/config";
 
 export const Endpoints = {
   assistants: {
@@ -208,6 +209,13 @@ export const Endpoints = {
      * @returns {string} Endpoint URL
      */
     delete: (id) => `${BASE_ENDPOINTS_PATH}/${id}`,
+  },
+
+  config: {
+    /**
+     * Startup config endpoint — returns app config + build metadata (version, gitSha, buildDate)
+     */
+    get: BASE_CONFIG_PATH,
   },
 
   memory: {

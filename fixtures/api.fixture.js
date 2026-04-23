@@ -15,6 +15,7 @@ import { AssistantLibraryClient } from "../api-clients/cnxgpt/assistantLibrary.c
 import { ModelsClient } from "../api-clients/cnxgpt/models.client.js";
 import { FeedbackClient } from "../api-clients/cnxgpt/feedback.client";
 import { MemoryClient } from "../api-clients/cnxgpt/memory.client.js";
+import { ConfigClient } from "../api-clients/cnxgpt/config.client.js";
 dotenv.config();
 export const test = base.extend({
   ENV: { ...process.env },
@@ -108,6 +109,10 @@ export const test = base.extend({
   },
   memoryClient: async ({ apiContext }, use) => {
     const client = new MemoryClient(apiContext);
+    await use(client);
+  },
+  configClient: async ({ apiContext }, use) => {
+    const client = new ConfigClient(apiContext);
     await use(client);
   },
 });
