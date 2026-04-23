@@ -15,7 +15,7 @@ test.describe(
       {
         sharedWith: "Private",
         teams: "",
-        model: "gpt-4o",
+        model: "gpt-5.4",
       },
     ];
 
@@ -34,7 +34,7 @@ test.describe(
         category: "CX",
         description: "test",
         instruction: "test",
-        model: "gpt-4o",
+        model: "gpt-5.4",
         ownerSearchKeyword: "sea",
         ownerName: "sean mclemore",
         sharedWith: "Share only with Team",

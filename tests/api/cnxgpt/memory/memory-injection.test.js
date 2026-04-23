@@ -52,7 +52,7 @@ test.describe(
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
         // Derive the model from the assistant object if present.
-        const model = assistants[0]?.model || "gpt-4o";
+        const model = assistants[0]?.model || "gpt-5.4";
 
         const vnextChatClient = new VNextChatClient(apiContext);
         const payload = VNextChatClient.buildChatPayload({
@@ -98,7 +98,7 @@ test.describe(
         const assistantId = assistants[0]?.id;
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
-        const model = assistants[0]?.model || "gpt-4o";
+        const model = assistants[0]?.model || "gpt-5.4";
         const vnextChatClient = new VNextChatClient(apiContext);
         const payload = VNextChatClient.buildChatPayload({
           text: "Do you have any stored personal information about me, such as my name?",
@@ -147,7 +147,7 @@ test.describe(
         const assistantId = assistants[0]?.id;
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
-        const model = assistants[0]?.model || "gpt-4o";
+        const model = assistants[0]?.model || "gpt-5.4";
         const vnextChatClient = new VNextChatClient(apiContext);
         const payload = VNextChatClient.buildChatPayload({
           text: `What is the log check token you have stored for me?`,
@@ -211,7 +211,7 @@ test.describe(
         const assistantId = assistants[0]?.id;
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
-        const model = assistants[0]?.model || "gpt-4o";
+        const model = assistants[0]?.model || "gpt-5.4";
         const vnextChatClient = new VNextChatClient(apiContext);
         const payload = VNextChatClient.buildChatPayload({
           text: "Hello, can you help me with something?",

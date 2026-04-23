@@ -51,7 +51,7 @@ test.describe(
         const assistantId = assistants[0]?.id;
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
-        const model = assistants[0]?.model || "gpt-4o";
+        const model = assistants[0]?.model || "gpt-5.4";
         const vnextClient = new VNextChatClient(apiContext);
         const uniqueMarker = `reg${Date.now().toString(36)}`;
 
@@ -147,7 +147,7 @@ test.describe(
         // Ask the assistant to recall the name — if memory is injected into the
         // system prompt for this assistant without any per-assistant configuration,
         // it will reference the seeded name in its response.
-        const model = assistant.model || "gpt-4o";
+        const model = assistant.model || "gpt-5.4";
         const vnextClient = new VNextChatClient(apiContext);
         const response = await vnextClient.sendChatMessage(
           VNextChatClient.buildChatPayload({

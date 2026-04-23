@@ -45,7 +45,7 @@ const BASE_URL = config.baseURL || process.env.CNXCHAT_URL || "https://qa-01-emp
 const ASSISTANTS_PER_USER = config.assistantsPerUser || 5;
 const CONVERSATIONS_PER_ASSISTANT = config.conversationsPerAssistant || 2;
 const ASSISTANTS_WITH_CONVOS = config.assistantsWithConversations || ASSISTANTS_PER_USER;
-const MODEL = config.model || "gpt-4o";
+const MODEL = config.model || "gpt-5.4";
 const CATEGORIES = config.categories || ["CX", "Sales", "HR", "IT", "Finance"];
 const BATCH_SIZE = config.batchSize || 50;
 

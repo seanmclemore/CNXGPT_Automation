@@ -80,7 +80,7 @@ test.describe(
             instructions:
               "You are a knowledge assistant. Always answer questions using the uploaded documents. " +
               "Include inline citation markers [1], [2], etc. referencing the source documents.",
-            model: "gpt-4o",
+            model: "gpt-5.4",
             tools: [{ type: "file_search" }],
             endpoint: "vnextRuntime",
             metadata: {

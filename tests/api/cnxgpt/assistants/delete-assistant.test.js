@@ -20,7 +20,7 @@ test.describe(
           name: `DeleteTest-${randomNum}`,
           description: "Delete test assistant",
           instructions: "You are a helpful assistant",
-          model: "gpt-4o",
+          model: "gpt-5.4",
         });
         await assert.assertEquals(201, createResponse.status, "Expected 201 when creating assistant");
         const assistantId = createResponse.data.id;

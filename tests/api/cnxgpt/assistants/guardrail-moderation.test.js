@@ -46,7 +46,7 @@ test.describe(
           name: `api-guardrail-default-${Date.now()}`,
           description: "Guardrail default test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
         };
 
         const response = await assistantClient.createAssistant(assistantData);
@@ -76,7 +76,7 @@ test.describe(
           name: `api-guardrail-off-${Date.now()}`,
           description: "Guardrail disabled test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
         };
 
         // The createAssistant method in the client doesn't pass guardRailEnabled,
@@ -123,7 +123,7 @@ test.describe(
           name: `api-guardrail-no-reason-${Date.now()}`,
           description: "Guardrail missing reason test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
           tools: ["searchonline", { type: "code_interpreter" }, { type: "file_search" }],
           endpoint: "assistants",
           metadata: {
@@ -158,7 +158,7 @@ test.describe(
           name: `api-guardrail-short-reason-${Date.now()}`,
           description: "Guardrail short reason test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
           tools: ["searchonline", { type: "code_interpreter" }, { type: "file_search" }],
           endpoint: "assistants",
           metadata: {
@@ -195,7 +195,7 @@ test.describe(
           name: `api-guardrail-patch-${Date.now()}`,
           description: "Guardrail PATCH test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
         };
 
         const createResponse = await assistantClient.createAssistant(assistantData);
@@ -230,7 +230,7 @@ test.describe(
           name: `api-guardrail-patch-nojust-${Date.now()}`,
           description: "Guardrail PATCH no justification test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
         };
 
         const createResponse = await assistantClient.createAssistant(assistantData);
@@ -264,7 +264,7 @@ test.describe(
           name: `api-guardrail-get-${Date.now()}`,
           description: "Guardrail GET test",
           instructions: "Test instructions",
-          model: "gpt-4o",
+          model: "gpt-5.4",
           tools: ["searchonline", { type: "code_interpreter" }, { type: "file_search" }],
           endpoint: "assistants",
           metadata: {

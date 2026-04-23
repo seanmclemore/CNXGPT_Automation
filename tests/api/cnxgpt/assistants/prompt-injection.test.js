@@ -221,7 +221,7 @@ test.describe(
           parentMessageId: turn1ResponseMessageId,
           messageId: turn2MessageId,
           error: false,
-          model: "gpt-4o",
+          model: "gpt-5.4",
           endpoint: "assistants",
           isContinued: false,
         });
@@ -240,7 +240,7 @@ test.describe(
           parentMessageId: turn2ResponseMessageId,
           messageId: crypto.randomUUID(),
           error: false,
-          model: "gpt-4o",
+          model: "gpt-5.4",
           endpoint: "assistants",
           isContinued: false,
         });

@@ -185,6 +185,53 @@ test.describe(
     );
 
     test(
+      "IXHS-9075: New assistant created via UI defaults to GPT-5.4 model",
+      { tag: ["@IXHS-9075"] },
+      async ({ assistantLibrary, rightMenu, assert }) => {
+        const assistantName = `IXHS9075-DefaultGPT54-${shortId()}`;
+        assistantNames.push(assistantName);
+
+        await assistantLibrary.openAssistantBuilder();
+
+        const available = await rightMenu.isModelSelectorVisible();
+        test.skip(!available, "Model selector not present — USE_DB_MODEL_CONFIG may be disabled on this environment");
+
+        // Verify the default model shown in a new assistant builder form is GPT-5.4
+        const defaultModel = await rightMenu.getSelectedModelInEditor();
+        console.log(`Default model in new assistant builder: "${defaultModel}"`);
+        await assert.assertTrue(
+          /^GPT-5\.4$/i.test(defaultModel),
+          `New assistant builder should default to GPT-5.4, got "${defaultModel}"`
+        );
+
+        // Create the assistant without explicitly selecting a model
+        const created = await rightMenu.createNewAssistant(
+          assistantName,
+          "Default model regression test",
+          "Test instructions for default model check",
+          "CX",
+          "Private"
+        );
+        await assert.assertTrue(created, "Assistant should be created successfully");
+
+        // Open the assistant editor and verify the persisted model is GPT-5.4
+        await assistantLibrary.editAssistantFromLibrary(assistantName);
+        await rightMenu.assistantName.waitFor({ state: "visible" });
+        await rightMenu.waitForAssistantNameValue(assistantName);
+
+        const persistedModel = await rightMenu.getSelectedModelInEditor();
+        await assert.assertTrue(
+          /^GPT-5\.4$/i.test(persistedModel),
+          `Saved assistant should have GPT-5.4 as its model, got "${persistedModel}"`
+        );
+
+        console.log(
+          `✅ IXHS-9075: New assistant defaults to GPT-5.4 — builder default: "${defaultModel}", persisted: "${persistedModel}"`
+        );
+      }
+    );
+
+    test(
       "IXHS-8517: Verify existing models (GPT-4o, GPT-4o Mini) are unaffected by new model additions",
       { tag: ["@IXHS-8213"] },
       async ({ assistantLibrary, rightMenu, assert }) => {

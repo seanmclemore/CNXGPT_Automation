@@ -18,7 +18,7 @@ test.describe(
         name: assistantName,
         description: "Retrieve test assistant",
         instructions: "You are a helpful assistant",
-        model: "gpt-4o",
+        model: "gpt-5.4",
       });
       await assert.assertEquals(201, response.status, "Expected 201 when creating assistant");
       assistantId = response.data.id;
@@ -56,7 +56,7 @@ test.describe(
         await assert.assertEquals(assistantName, assistant.name, "Assistant name should match");
         await assert.assertEquals("Retrieve test assistant", assistant.description, "Description should match");
         await assert.assertEquals("You are a helpful assistant", assistant.instructions, "Instructions should match");
-        await assert.assertEquals("gpt-4o", assistant.model, "Model should match");
+        await assert.assertEquals("gpt-5.4", assistant.model, "Model should match");
 
         console.log("Confirmed: Retrieved assistant matches created data");
       }

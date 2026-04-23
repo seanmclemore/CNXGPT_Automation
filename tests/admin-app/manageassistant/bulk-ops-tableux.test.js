@@ -33,7 +33,7 @@ test.describe.skip("Check manage assistant functionality", { tag: ["@feature=adm
       category: "CX",
       description: "test",
       instruction: "test",
-      model: "gpt-4o",
+      model: "gpt-5.4",
       ownerSearchKeyword: "sum",
       ownerName: "Sumit Agrawal",
       sharedWith: "Share only with Team",
@@ -67,13 +67,13 @@ test.describe.skip("Check manage assistant functionality", { tag: ["@feature=adm
     await manageAssistantPage.selectAllBtn.click();
 
     await manageAssistantPage.bulkModelUpdateBtn.click();
-    await adminTab.locator("#modelSelect").selectOption("gpt-4o");
+    await adminTab.locator("#modelSelect").selectOption("gpt-5.4");
     await adminTab.getByRole("button", { name: "Assign Model" }).click();
 
     const modelColumnsCount = adminTab.locator(".divTableRow .divTableCell:nth-of-type(4)");
     const count = await modelColumnsCount.count();
     for (let i = 0; i < count; i++) {
-      await assert.assertElementContainsText(modelColumnsCount.nth(i), "gpt-4o");
+      await assert.assertElementContainsText(modelColumnsCount.nth(i), "gpt-5.4");
     }
   });
 
