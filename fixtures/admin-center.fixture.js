@@ -61,8 +61,8 @@ export const test = base.extend({
     const tokenRequestsPage = new TokenRequestsPage(adminTab);
     await use(tokenRequestsPage);
   },
-  redisCachePage: async ({ adminTab }, use) => {
-    const redisCachePage = new RedisCachePage(adminTab);
+  redisCachePage: async ({ adminTab, adminURL }, use) => {
+    const redisCachePage = new RedisCachePage(adminTab, adminURL);
     await use(redisCachePage);
   },
   teamMembersPage: async ({ adminTab }, use) => {

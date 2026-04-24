@@ -17,6 +17,8 @@ export class AdminCenterLeftPanel {
     this.teamAssistantMenu = page.getByRole("link", { name: "Team Assistants" });
     this.manageAssistantsMenu = page.getByRole("link", { name: "Manage Assistants" });
     this.tokenRequestsMenu = page.getByRole("link", { name: "Token Requests" });
+    this.redisCacheMenu = page.getByRole("link", { name: "Redis Cache" });
+    this.dbConnectionMenu = page.getByRole("link", { name: "DB Connection" });
   }
 
   /*
