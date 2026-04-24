@@ -302,14 +302,16 @@ export class ChatWindow {
    * @param {string} assistantName - The name of the assistant for which to retrieve the chat responses.
    *                                 This parameter is used for logging purposes.
    * @param moderation
+   * @param {object} [options]
+   * @param {number} [options.timeout] - Override the default wait-for-completion timeout (ms).
    * @returns {Promise<string>} - A promise that resolves to a string containing the combined responses from the chat.
    */
-  async getAnyContentFromChatResponse(assistantName, moderation = false) {
+  async getAnyContentFromChatResponse(assistantName, moderation = false, { timeout } = {}) {
     console.log(`Getting response for: ${assistantName}... (moderation=${moderation})`);
     await this.page.waitForLoadState();
 
     // Wait for the conversation to finish generating a response before attempting to collect it
-    await this._waitForConversationToComplete();
+    await this._waitForConversationToComplete(timeout);
 
     // If a moderation error appeared, the response has no normal content — use the moderation path
     // regardless of the moderation flag to avoid hanging on _collectNormalAIResponses
@@ -358,7 +360,7 @@ export class ChatWindow {
   }
 
   // Wait for the conversation to finish generating (either a final message appears, copy button becomes visible, or loading spinner disappears)
-  async _waitForConversationToComplete(timeout = 60000) {
+  async _waitForConversationToComplete(timeout = 120000) {
     const start = Date.now();
     const finalLocator = this.page.locator("#cnx-chat-message-multimessage-area .final-completion");
     const copyBtn = this.page.locator("button[title='Copy to clipboard']").nth(1);

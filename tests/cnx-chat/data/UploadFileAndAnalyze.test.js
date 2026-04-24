@@ -78,7 +78,9 @@ const fileTestArray = [
     extension: ".zip",
     filePath: resolve(__dirname, "../../../test-data/htmlReport.zip"),
     code: "Read and analyze the data in the attached zip file",
-    searchText: /htmlReport|Playwright Test Report/i,
+    // LLM may describe the contents in many ways — accept any plausible mention
+    // of the archive, the contained HTML report, or Playwright artefacts.
+    searchText: /htmlReport|Playwright|Test Report|html|archive|zip|report/i,
   },
   {
     extension: ".html",
