@@ -1,5 +1,35 @@
 import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 import { PaginationComponent } from "../../components/admin-center/pagination-component";
+
+/**
+ * Operator positions in the Blazor-Bootstrap Grid filter dropdown menu (v3.3.1).
+ * The dropdown renders operators in a fixed order — the position is stable across
+ * locales, whereas the visible label ("Contains", "Starts with") is translated.
+ */
+export const UNASSIGNED_FILTER_OPERATOR_INDEX = {
+  contains: 0,
+  doesNotContain: 1,
+  startsWith: 2,
+  endsWith: 3,
+  equals: 4,
+  notEquals: 5,
+  clear: 6,
+};
+
+/**
+ * Stable operator symbols displayed on the filter button (e.g. `*a*` for Contains,
+ * `=` for Equals). Used to wait for Blazor's server-side re-render to complete
+ * after an operator click. The "Clear" option only empties the input value — it
+ * does NOT reset the operator — so there is no symbol check for it.
+ */
+const UNASSIGNED_FILTER_OPERATOR_SYMBOL = {
+  contains: "*a*",
+  doesNotContain: "!*a*",
+  startsWith: "a**",
+  endsWith: "**a",
+  equals: "=",
+  notEquals: "!=",
+};
 import { waitForLoader } from "../../utils/admin-center-helper";
 
 /**
@@ -773,6 +803,174 @@ export class AdminCenterTeamPage {
     await confirmBtn.click();
 
     console.log("Team deletion confirmed");
+  }
+
+  // ========= Unassigned Users Filter Methods =========
+
+  /**
+   * Selects a filter operator on the Name or Email column of the Unassigned grid.
+   * The Blazor-Bootstrap Grid uses Bootstrap's dropdown JS for the operator menu
+   * and binds the operator click to a server-side handler, so the click must be
+   * a trusted Playwright click (programmatic JS dispatch is ignored). Waits for
+   * the dropdown to open, clicks the fixed-position `<li>`, then polls until the
+   * button label reflects the new operator (or the input is empty, for "clear").
+   * @param {"name"|"email"} column
+   * @param {keyof typeof UNASSIGNED_FILTER_OPERATOR_INDEX} operator
+   * @returns {Promise<void>}
+   */
+  async selectUnassignedFilterOperator(column, operator) {
+    const index = UNASSIGNED_FILTER_OPERATOR_INDEX[operator];
+    if (index === undefined) {
+      throw new Error(`Unknown unassigned filter operator: "${operator}"`);
+    }
+    const columnIndex = column === "name" ? 0 : 1;
+    // Open the dropdown with a real trusted click — Blazor ignores programmatic
+    // (isTrusted=false) click events from page.evaluate().
+    const triggerBtn = this.page.locator(".bb-grid-filter").nth(columnIndex);
+    await triggerBtn.waitFor({ state: "visible" });
+    await triggerBtn.click();
+    // Wait for the dropdown to enter the `show` state before clicking an item —
+    // clicking before Bootstrap has fully positioned the menu can race the
+    // outside-click handler and close the menu silently.
+    await this.page.waitForFunction(
+      (columnIdx) => {
+        const btn = document.querySelectorAll(".bb-grid-filter")[columnIdx];
+        return btn?.parentElement.querySelector("ul.dropdown-menu")?.classList.contains("show");
+      },
+      columnIndex,
+      { timeout: 5000 }
+    );
+    // Click the `<li>` wrapper — Blazor's delegated click listener handles the
+    // bubbled event and updates the operator state. Force-click to skip the
+    // actionability re-check that can miss the menu between open and close.
+    const item = this.page
+      .locator(".bb-grid-filter")
+      .nth(columnIndex)
+      .locator("xpath=following-sibling::ul[contains(@class,'dropdown-menu')]/li")
+      .nth(index);
+    await item.click({ force: true });
+    // Wait for Blazor Server's round-trip re-render. For operator changes the
+    // button label updates to the new symbol; for "clear" only the input is
+    // emptied (operator is retained), so we wait on the input value instead.
+    if (operator === "clear") {
+      await this.page.waitForFunction(
+        (columnIdx) => {
+          const btn = document.querySelectorAll(".bb-grid-filter")[columnIdx];
+          return btn?.parentElement.querySelector("input.form-control")?.value === "";
+        },
+        columnIndex,
+        { timeout: 10000 }
+      );
+    } else {
+      const expectedSymbol = UNASSIGNED_FILTER_OPERATOR_SYMBOL[operator];
+      await this.page.waitForFunction(
+        ({ columnIdx, expected }) => {
+          const btn = document.querySelectorAll(".bb-grid-filter")[columnIdx];
+          return btn?.textContent.trim() === expected;
+        },
+        { columnIdx: columnIndex, expected: expectedSymbol },
+        { timeout: 10000 }
+      );
+    }
+    console.log(`Selected "${operator}" filter on ${column} column`);
+  }
+
+  /**
+   * Applies a filter to the Name or Email column: selects the operator (when not the
+   * default "contains"), sets the text input, and dispatches both `input` and
+   * `change` events so Blazor-Bootstrap's Grid picks up the value. Blocks until the
+   * grid has re-rendered and the row count is stable, so the caller can immediately
+   * query visible names/emails.
+   * @param {"name"|"email"} column
+   * @param {keyof typeof UNASSIGNED_FILTER_OPERATOR_INDEX} operator
+   * @param {string} value
+   * @returns {Promise<void>}
+   */
+  async applyUnassignedFilter(column, operator, value) {
+    if (operator !== "contains") {
+      await this.selectUnassignedFilterOperator(column, operator);
+    }
+    const columnIndex = column === "name" ? 0 : 1;
+    await this.page.evaluate(
+      ({ columnIdx, v }) => {
+        const buttons = document.querySelectorAll(".bb-grid-filter");
+        const input = buttons[columnIdx]?.parentElement.querySelector("input.form-control");
+        if (!input) {
+          throw new Error(`Filter input at column index ${columnIdx} not found`);
+        }
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+        setter.call(input, v);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      { columnIdx: columnIndex, v: value }
+    );
+    await this._waitForUnassignedFilterSettle();
+    console.log(`Applied ${operator} filter "${value}" on ${column} column`);
+  }
+
+  /**
+   * Waits for the Unassigned grid to settle after a filter change. Blazor Server
+   * applies filters via a SignalR round-trip that typically takes 1-2s; without a
+   * minimum wait the caller can race the re-render and read stale rows. The check
+   * requires both a minimum 1.5s elapsed AND the row count to be unchanged for
+   * 500ms, which covers both "filter reduced rows" and "filter had no effect" paths.
+   * @returns {Promise<void>}
+   * @private
+   */
+  async _waitForUnassignedFilterSettle() {
+    await this.page.evaluate(() => {
+      window.__bbGridSettleStart = Date.now();
+      window.__bbGridSettleCount = undefined;
+      window.__bbGridSettleSince = undefined;
+    });
+    await this.page.waitForFunction(
+      () => {
+        const now = Date.now();
+        const count = document.querySelectorAll('[data-testid^="unassigned-username-link-"]').length;
+        if (window.__bbGridSettleCount !== count) {
+          window.__bbGridSettleCount = count;
+          window.__bbGridSettleSince = now;
+          return false;
+        }
+        const stableFor = now - window.__bbGridSettleSince;
+        const elapsedTotal = now - window.__bbGridSettleStart;
+        return stableFor > 500 && elapsedTotal > 1500;
+      },
+      null,
+      { polling: 150, timeout: 10000 }
+    );
+  }
+
+  /**
+   * Clears the filter value on a column by selecting the "Clear" dropdown option.
+   * Only the input text is emptied — Blazor-Bootstrap's Grid retains the selected
+   * operator. With an empty input the filter has no effect, so the grid reverts
+   * to showing all rows. Blocks until the grid has re-rendered.
+   * @param {"name"|"email"} column
+   * @returns {Promise<void>}
+   */
+  async clearUnassignedFilter(column) {
+    await this.selectUnassignedFilterOperator(column, "clear");
+    await this._waitForUnassignedFilterSettle();
+  }
+
+  /**
+   * Returns the currently visible unassigned user names (post-filter).
+   * @returns {Promise<string[]>}
+   */
+  async getVisibleUnassignedNames() {
+    const links = this.page.locator('[data-testid^="unassigned-username-link-"]');
+    return (await links.allTextContents()).map((t) => t.trim());
+  }
+
+  /**
+   * Returns the currently visible unassigned user emails (post-filter).
+   * @returns {Promise<string[]>}
+   */
+  async getVisibleUnassignedEmails() {
+    const links = this.page.locator('[data-testid^="unassigned-email-link-"]');
+    return (await links.allTextContents()).map((t) => t.trim());
   }
 
   /**
