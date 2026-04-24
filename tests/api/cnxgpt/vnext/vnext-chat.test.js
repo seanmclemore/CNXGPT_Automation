@@ -170,7 +170,7 @@ test.describe("VNext Runtime Chat — API Level", { tag: ["@vnext", "@vnext-api"
   });
 
   /**
-   * IXHS-8950-A3 (A3): CSV attached → user message stream references sandbox / filepath.
+   * IXHS-9116: CSV attached → user message stream references sandbox / filepath.
    *
    * Regression guard for IXHS-8950: when a CSV is attached to a chat turn, the
    * composed user message that VNext forwards to the model must include either a
@@ -182,11 +182,11 @@ test.describe("VNext Runtime Chat — API Level", { tag: ["@vnext", "@vnext-api"
    * attachment context reference.
    *
    * @see IXHS-7822 session create + stream
-   * @see IXHS-8950-06 (U6) UI-layer counterpart
+   * @see IXHS-8950 UI-layer counterpart
    */
   test(
     "IXHS-8950-A3: CSV-attached chat turn composes user message with sandbox/filepath",
-    { tag: ["@IXHS-8950", "@IXHS-8950-A3"] },
+    { tag: ["@IXHS-8950", "@IXHS-9116"] },
     async ({ vnextChatClient, vnextModels, vnextAssistantId, filesClient, assert }) => {
       test.setTimeout(VNextTimeouts.STREAM_TIMEOUT);
       test.skip(!vnextAssistantId, "No vnextRuntime assistant available");

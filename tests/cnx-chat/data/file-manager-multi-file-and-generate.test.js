@@ -1,15 +1,19 @@
 /**
  * @module Data - File Manager (Part 3)
  *
- * Tests the File Manager feature with additional file types, multi-file uploads,
- * mixed file types, and app-generated file scenarios.
+ * Tests File Manager scenarios that exercise distinct UI/sandbox behavior
+ * beyond a single-file read (multi-file uploads, mixed file types,
+ * generate-then-read).
+ *
+ * Single-file extension read tests (.c / .csv / .xlsx) used to live here
+ * (IXHS-178, IXHS-336, IXHS-337) but were removed as duplicates of
+ * `tests/cnx-chat/data/UploadFileAndAnalyze.test.js`, which is the
+ * source-of-truth for "upload one file of type X and verify the assistant
+ * can read it".
  *
  * Test Cases Covered:
- * - IXHS-178: Upload and read .c file
  * - IXHS-335: Attach multiple images and ask for description
- * - IXHS-336: Upload and read a csv file (customer_information.csv)
- * - IXHS-337: Upload and read an excel file
- * - IXHS-338: Upload different types of files in File Manager
+ * - IXHS-338: Upload different types of files in File Manager (batch upload)
  * - IXHS-339: Ask assistant to generate csv, then read the generated data
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-6537
@@ -24,31 +28,6 @@ const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
 const assistants = assistantsData.assistants;
 const testDataDir = resolve(__dirname, "../../../test-data");
 
-// Simple file-upload-and-read tests (same pattern as Part 1/2)
-const fileTestArray = [
-  {
-    extension: ".c",
-    filePath: resolve(testDataDir, "helloWorld.c"),
-    code: "Read and analyze the data in the attached c file",
-    searchText: /Hello|World|C program|include|stdio|printf|main/i,
-    tag: "@IXHS-178",
-  },
-  {
-    extension: ".csv (customer data)",
-    filePath: resolve(testDataDir, "customer_information.csv"),
-    code: "Read and analyze the data in the attached csv file",
-    searchText: /name|age|email|purchase|customer/i,
-    tag: "@IXHS-336",
-  },
-  {
-    extension: ".xlsx (excel)",
-    filePath: resolve(testDataDir, "AICOP_timebooking.xlsx"),
-    code: "Read and analyze the data in the attached excel file",
-    searchText: /Name|Daily work hour|employee|time|data/i,
-    tag: "@IXHS-337",
-  },
-];
-
 test.describe(
   "TC: File Manager read data (Part 3)",
   { tag: ["@feature=file-manager", "@cnxchatRegression", "@fileUpload", "@IXHS-6537"] },
@@ -57,26 +36,6 @@ test.describe(
       await loginPage.navigateToLogin();
       await loginPage.tryClickSignInButton();
     });
-
-    // Data-driven tests for single file upload + read (IXHS-178, IXHS-336, IXHS-337)
-    fileTestArray.forEach((fileObj) => {
-      assistants.forEach((assistant) => {
-        test(
-          `${fileObj.tag.replace("@", "")}: File Manager: Read ${fileObj.extension} file ${assistant}`,
-          { tag: [fileObj.tag], retries: 1 },
-          async ({ chatWindow, assert }) => {
-            await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
-            const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
-            await assert.assertMatchesRegex(
-              actualText,
-              fileObj.searchText,
-              `Expected ${fileObj.extension} content pattern not found in response for ${assistant}`
-            );
-          }
-        );
-      });
-    });
-
     // IXHS-335: Attach multiple images and ask for description
     assistants.forEach((assistant) => {
       test(

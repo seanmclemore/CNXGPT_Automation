@@ -14,7 +14,7 @@
  * Automation Story: IXHS-8950
  *
  * Test Cases Covered:
- *  - IXHS-8950-09 (U9): Click Stop during codeexecutor → no orphan files, session clean
+ *  - IXHS-9198: Click Stop during codeexecutor → no orphan files, session clean
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-8950
  * @see IXHS-7848 — generic UI abort harness (builds on)
@@ -36,10 +36,10 @@ test.describe(
       await loginPage.tryClickSignInButton();
     });
 
-    // U9 — IXHS-8950-09: Abort during Code Interpreter tool leaves no orphan files
+    // IXHS-9198: Abort during Code Interpreter tool leaves no orphan files
     test(
       "IXHS-8950-09: Clicking Stop during codeexecutor leaves no orphan files and session stays clean",
-      { tag: ["@IXHS-8950-09"] },
+      { tag: ["@IXHS-8950", "@IXHS-9198"] },
       async ({ chatWindow, prompt, rightMenu, assert, page }) => {
         // Per-run unique name prevents cross-run state leakage if a prior run
         // aborted before the cleanup assertion could delete the file.

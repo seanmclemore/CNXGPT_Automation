@@ -1,20 +1,22 @@
 import { test, expect } from "../../../../fixtures/api.fixture";
 import path from "path";
-import fs from "fs";
-import crypto from "crypto";
-
-// Use the seed assistant id from env (matches the rest of the api suite).
-// Falls back to the historical hard-coded id only if the env var is absent.
-const TEST_ASSISTANT_ID = process.env.TEST_ASSISTANT_ID || "asst_xQQAXZtPzvoRixOc5nKB9DTr";
-
-/** Compute SHA-256 of a file — required by the upload endpoint as `file_hash`. */
-const sha256OfFile = (filePath) => crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
 
 test.describe("Files API - Upload and Get files", { tag: ["@feature=file-management", "@api"] }, () => {
   let uploadedFileId;
   let uploadedFilePath;
+  let resolvedAssistantId; // set in beforeEach, shared read-only with A1/A2
 
-  test.beforeEach(async ({ filesClient, assert }) => {
+  test.beforeEach(async ({ filesClient, assistantClient, assert }) => {
+    // Resolve a valid assistant ID for this environment. Prefer the env var (CI);
+    // fall back to the first assistant from the API; last resort: hardcoded default.
+    resolvedAssistantId = process.env.VNEXT_TEST_ASSISTANT_ID;
+    if (!resolvedAssistantId) {
+      const res = await assistantClient.listAssistants().catch(() => null);
+      const raw = res?.data;
+      const list = Array.isArray(raw) ? raw : raw?.data || raw?.assistants || raw?.items || raw?.results || [];
+      resolvedAssistantId = list[0]?.id ?? "asst_xQQAXZtPzvoRixOc5nKB9DTr";
+    }
+
     const filePath = path.resolve("test-data/fileName1.json");
     console.log("Uploading file:", filePath);
 
@@ -22,31 +24,14 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
       filePath,
       metadata: {
         file_id: filesClient.fileTypeIdMap.json,
-        // file_hash is required by the upload endpoint as of the IXHS-8213
-        // backend changes — without it the API returns 500 "No file hash provided".
-        file_hash: sha256OfFile(filePath),
         version: "2",
-        assistant_id: TEST_ASSISTANT_ID,
+        assistant_id: resolvedAssistantId,
         model: "gpt-4o",
         source: "openai",
         message_file: "true",
         endpoint: "assistants",
       },
     });
-
-    // If the upload still fails after providing a valid hash, surface the
-    // body so the next failure is easier to diagnose, then skip rather than
-    // failing — most likely cause is a missing seed assistant on the env.
-    if (uploadResponse.status !== 200) {
-      console.warn(
-        `Upload returned ${uploadResponse.status} for assistant_id="${TEST_ASSISTANT_ID}". ` +
-          `Body: ${JSON.stringify(uploadResponse.data)}`
-      );
-      test.skip(
-        true,
-        `File upload failed (${uploadResponse.status}): ${uploadResponse.data?.message || "unknown error"}`
-      );
-    }
 
     await assert.assertEquals(200, uploadResponse.status, "Upload response status should be 200");
     await assert.assertMatchesRegex(
@@ -84,7 +69,7 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
   });
 
   /**
-   * IXHS-8950-A1 (A1): GET /files dedup by (filename, context)
+   * IXHS-9199: GET /files dedup by (filename, context)
    *
    * Regression guard for IXHS-8950 — uploading the same file twice under the same
    * (filename, context) pair must NOT produce two rows in GET /files; the backend
@@ -94,10 +79,8 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
    */
   test(
     "IXHS-8950-A1: GET /files dedups same (filename, context) across uploads",
-    { tag: ["@IXHS-8950", "@IXHS-8950-A1"] },
+    { tag: ["@IXHS-8950", "@IXHS-9199"] },
     async ({ filesClient, assert }) => {
-      test.skip(!process.env.VNEXT_TEST_ASSISTANT_ID, "VNEXT_TEST_ASSISTANT_ID not set");
-
       const filePath = path.resolve("test-data/fileName1.json");
       let a1FileId;
       let a1FilePath;
@@ -108,7 +91,7 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
           metadata: {
             file_id: filesClient.fileTypeIdMap.json,
             version: "2",
-            assistant_id: process.env.VNEXT_TEST_ASSISTANT_ID,
+            assistant_id: resolvedAssistantId,
             model: "gpt-4o",
             source: "openai",
             message_file: "true",
@@ -146,20 +129,18 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
   );
 
   /**
-   * IXHS-8950-A2 (A2): Same filename under different contexts → both rows preserved.
+   * IXHS-9200: Same filename under different contexts → both rows preserved.
    *
    * Dedup must be keyed on (filename, context) — not on filename alone. The same
    * physical filename uploaded under two different `endpoint` values (e.g.
    * assistants vs. assistants_output) must preserve both rows in GET /files.
    *
-   * @see IXHS-8950-A1 for the converse (same-context dedup)
+   * @see IXHS-9199 for the converse (same-context dedup)
    */
   test(
     "IXHS-8950-A2: Same filename under different contexts preserves both rows",
-    { tag: ["@IXHS-8950", "@IXHS-8950-A2"] },
+    { tag: ["@IXHS-8950", "@IXHS-9200"] },
     async ({ filesClient, assert }) => {
-      test.skip(!process.env.VNEXT_TEST_ASSISTANT_ID, "VNEXT_TEST_ASSISTANT_ID not set");
-
       const filePath = path.resolve("test-data/fileName1.json");
       let a2FileId;
       let a2FilePath;
@@ -172,7 +153,7 @@ test.describe("Files API - Upload and Get files", { tag: ["@feature=file-managem
           metadata: {
             file_id: filesClient.fileTypeIdMap.json,
             version: "2",
-            assistant_id: process.env.VNEXT_TEST_ASSISTANT_ID,
+            assistant_id: resolvedAssistantId,
             model: "gpt-4o",
             source: "openai",
             message_file: "true",

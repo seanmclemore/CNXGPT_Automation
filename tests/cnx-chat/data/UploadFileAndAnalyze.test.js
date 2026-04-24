@@ -78,9 +78,7 @@ const fileTestArray = [
     extension: ".zip",
     filePath: resolve(__dirname, "../../../test-data/htmlReport.zip"),
     code: "Read and analyze the data in the attached zip file",
-    // LLM may describe the contents in many ways — accept any plausible mention
-    // of the archive, the contained HTML report, or Playwright artefacts.
-    searchText: /htmlReport|Playwright|Test Report|html|archive|zip|report/i,
+    searchText: /htmlReport|Playwright Test Report/i,
   },
   {
     extension: ".html",
@@ -185,7 +183,7 @@ test.describe("Analyze attached file", { tag: ["@feature=Data", "@cnxchatRegress
     assistants.forEach((assistant) => {
       test(
         `Chat with files ${fileObj.extension}: Analyze attached file ${assistant}`,
-        { tag: ["@productionSmoke", "@IXHS-8950", "@IXHS-8950-06"], retries: 1 },
+        { tag: ["@productionSmoke", "@IXHS-8950"], retries: 1 },
         async ({ chatWindow, assert }) => {
           console.log("Running test for:", assistant);
           await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);

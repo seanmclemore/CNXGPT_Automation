@@ -1,61 +1,19 @@
 /**
  * @module File Search: Chat with Files (Part 4)
  *
- * IXHS-5655: Chat with files [File Search]: Attach a tex file and verify response
- * IXHS-5656: Chat with files [File Search]: Attach a txt file and verify response
- * IXHS-5657: Chat with files [File Search]: Attach a css file and verify response
- * IXHS-5658: Chat with files [File Search]: Attach a js file and verify response
- * IXHS-5659: Chat with files [File Search]: Attach a ts file and verify response
  * IXHS-5673: File Manager [File Search]: Verify uploaded file under File Search is seen in File Manager
+ *
+ * Per-extension chat-with-files coverage (IXHS-5655..IXHS-5659) was removed
+ * as a duplicate of `tests/cnx-chat/data/UploadFileAndAnalyze.test.js`,
+ * the source-of-truth for "attach file of type X in chat and verify the
+ * assistant's read response". Only the File Search ↔ File Manager
+ * cross-visibility scenario — distinct from a plain read — remains here.
  */
 import { test } from "../../../fixtures/base.fixture";
 import { getRandomNumber } from "../../../utils/random-number-helper";
 import { resolve } from "path";
-import { readFileSync } from "fs";
 
-const assistantsFilePath = resolve(__dirname, "../../../test-data/assistants.json");
-const assistantsData = JSON.parse(readFileSync(assistantsFilePath).toString());
-const assistants = assistantsData.assistants;
 const testDataDir = resolve(__dirname, "../../../test-data");
-
-// Data-driven chat-with-files tests
-const chatFileTests = [
-  {
-    extension: ".tex",
-    filePath: resolve(testDataDir, "technology_overview.tex"),
-    code: "Read and analyze the attached tex file",
-    searchText: /tex|latex|technology|document|article|section|introduction/i,
-    tag: "@IXHS-5655",
-  },
-  {
-    extension: ".txt",
-    filePath: resolve(testDataDir, "textfile.txt"),
-    code: "Read and analyze the attached txt file",
-    searchText: /name|role|product|analyst|location|email|phone/i,
-    tag: "@IXHS-5656",
-  },
-  {
-    extension: ".css",
-    filePath: resolve(testDataDir, "technology_styles.css"),
-    code: "Read and analyze the attached css file",
-    searchText: /css|style|body|header|footer|button|font|color|padding/i,
-    tag: "@IXHS-5657",
-  },
-  {
-    extension: ".js",
-    filePath: resolve(testDataDir, "quickSort.js"),
-    code: "Read and analyze the attached js file",
-    searchText: /javascript|quickSort|sort|pivot|array|function|recursive/i,
-    tag: "@IXHS-5658",
-  },
-  {
-    extension: ".ts",
-    filePath: resolve(testDataDir, "hello_world.ts"),
-    code: "Read and analyze the attached ts file",
-    searchText: /typescript|hello|world|console|log|script/i,
-    tag: "@IXHS-5659",
-  },
-];
 
 let createdAssistantName = null;
 
@@ -83,26 +41,6 @@ test.describe(
         }
       }
     });
-
-    // Data-driven: attach file in chat and verify AI response (IXHS-5655 to IXHS-5659)
-    chatFileTests.forEach((fileObj) => {
-      assistants.forEach((assistant) => {
-        test(
-          `${fileObj.tag.replace("@", "")}: Chat with files: Attach ${fileObj.extension} file ${assistant}`,
-          { tag: [fileObj.tag, "@cnxgpt-release-2.0"], retries: 1 },
-          async ({ chatWindow, assert }) => {
-            await chatWindow.selectAssistantAndUploadFile(assistant, fileObj.filePath, fileObj.code);
-            const actualText = await chatWindow.getAnyContentFromChatResponse(assistant);
-            await assert.assertMatchesRegex(
-              actualText,
-              fileObj.searchText,
-              `Expected ${fileObj.extension} content pattern not found in response for ${assistant}`
-            );
-          }
-        );
-      });
-    });
-
     // IXHS-5673: Upload file via File Search, verify it appears in File Manager
     test(
       "IXHS-5673: File Manager: Verify uploaded file under File Search is seen in File Manager",

@@ -8,7 +8,7 @@ import { BaseApiClient } from "../api-clients/base.client.js";
 import { VNextChatClient } from "../api-clients/cnxgpt/vnext-chat.client.js";
 import { AssistantsClient } from "../api-clients/cnxgpt/assistant.client.js";
 import { ModelsClient } from "../api-clients/cnxgpt/models.client.js";
-import { FilesClient } from "../api-clients/cnxgpt/files.client.js";
+import { FilesClient } from "../api-clients/cnxgpt/files.client";
 import { loginWithout2fa } from "../utils/login-b2c-helper.js";
 import { getEnvProfile, shouldSkipSessionFile } from "../utils/env-helper.js";
 import * as dotenv from "dotenv";

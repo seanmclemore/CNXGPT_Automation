@@ -8,12 +8,12 @@
  * session rather than letting the loop run unbounded.
  *
  * The loop guard pairs with the File-Manager dedup behavior covered by
- * IXHS-8950-01..08 at the UI layer: the API-level counter exists because
+ * IXHS-9192..IXHS-9196 at the UI layer: the API-level counter exists because
  * repeat-identical tool calls are the root cause of the dup-row regression.
  *
  * Test Cases Covered:
- *  - IXHS-8950-A4: 4th identical codeexecutor({}) is short-circuited; 6th aborts session
- *  - IXHS-8950-A5: Per-signature counter — interleaved signatures do NOT trip the guard
+ *  - IXHS-9201: 4th identical codeexecutor({}) is short-circuited; 6th aborts session
+ *  - IXHS-9202: Per-signature counter — interleaved signatures do NOT trip the guard
  *
  * =====================================================================
  * SCRIPTED-LLM HARNESS GAP — see IXHS-8950 comment thread
@@ -128,7 +128,7 @@ describeBlock(
     });
 
     /**
-     * IXHS-8950-A4: 4th identical codeexecutor({}) is short-circuited;
+     * IXHS-9201: 4th identical codeexecutor({}) is short-circuited;
      *                6th identical call aborts the session.
      *
      * Loop-guard contract — documented in the IXHS-8950 spec:
@@ -139,7 +139,7 @@ describeBlock(
      */
     test(
       "IXHS-8950-A4: 4th identical codeexecutor({}) short-circuits; 6th aborts session",
-      { tag: ["@IXHS-8950-A4"] },
+      { tag: ["@IXHS-8950", "@IXHS-9201"] },
       async ({ request }) => {
         test.skip(!!skipReason, skipReason);
         test.skip(
@@ -214,7 +214,7 @@ describeBlock(
     );
 
     /**
-     * IXHS-8950-A5: Per-signature counter isolation.
+     * IXHS-9202: Per-signature counter isolation.
      *
      * Interleaving two different tool-call signatures must not trip the guard:
      * codeexecutor({}), filesearch({}), codeexecutor({}), filesearch({}), ...
@@ -223,7 +223,7 @@ describeBlock(
      */
     test(
       "IXHS-8950-A5: Interleaved distinct tool-call signatures do not trip the loop guard",
-      { tag: ["@IXHS-8950-A5"] },
+      { tag: ["@IXHS-8950", "@IXHS-9202"] },
       async ({ request }) => {
         test.skip(!!skipReason, skipReason);
         test.skip(

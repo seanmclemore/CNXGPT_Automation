@@ -15,11 +15,11 @@
  * Automation Story: IXHS-8950
  *
  * Test Cases Covered:
- *  - IXHS-8950-01 (U1): Regenerate chart.png across 2 turns → 1 File Manager row
- *  - IXHS-8950-02 (U2): savefig + plt.show() dedups to a single row
- *  - IXHS-8950-03 (U3): Two differently-named charts in one turn → 2 rows
- *  - IXHS-8950-04 (U4): Same filename under chat + assistants_output → 2 rows
- *  - IXHS-8950-08 (U8): Chart a.png turn 1, b.png turn 2 → 2 distinct rows
+ *  - IXHS-9192: Regenerate chart.png across 2 turns → 1 File Manager row
+ *  - IXHS-9193: savefig + plt.show() dedups to a single row
+ *  - IXHS-9194: Two differently-named charts in one turn → 2 rows
+ *  - IXHS-9195: Same filename under chat + assistants_output → 2 rows
+ *  - IXHS-9196: Chart a.png turn 1, b.png turn 2 → 2 distinct rows
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-8950
  * @see IXHS-6212 — chart generation + Created Date baseline (builds on)
@@ -42,10 +42,10 @@ test.describe(
       await loginPage.tryClickSignInButton();
     });
 
-    // U1 — IXHS-8950-01: Regenerate chart.png across 2 turns → 1 File Manager row
+    // IXHS-9192: Regenerate chart.png across 2 turns → 1 File Manager row
     test(
       "IXHS-8950-01: Regenerating chart.png across 2 turns dedups to a single File Manager row",
-      { tag: ["@IXHS-8950-01", "@productionSmoke"] },
+      { tag: ["@IXHS-8950", "@IXHS-9192", "@productionSmoke"] },
       async ({ chatWindow, prompt, rightMenu, assert, leftSideMenu }) => {
         // Start a fresh conversation to prevent File Manager rows from prior tests
         // polluting the count assertions in this test.
@@ -77,12 +77,11 @@ test.describe(
       }
     );
 
-    // U2 — IXHS-8950-02: savefig + plt.show() in one turn dedups to 1 row
+    // IXHS-9193: savefig + plt.show() in one turn dedups to 1 row
     test(
       "IXHS-8950-02: savefig + plt.show() in a single turn produces a single File Manager row",
-      { tag: ["@IXHS-8950-02"] },
-      async ({ chatWindow, prompt, rightMenu, assert, leftSideMenu }) => {
-        await leftSideMenu.startNewConversation();
+      { tag: ["@IXHS-8950", "@IXHS-9193"] },
+      async ({ chatWindow, prompt, rightMenu, assert }) => {
         await chatWindow.assstantLibrary.selectAssistantFromLibrary(ASSISTANT);
 
         await prompt.enterTextInTextarea(
@@ -104,10 +103,10 @@ test.describe(
       }
     );
 
-    // U3 — IXHS-8950-03: Two differently-named charts in one turn → 2 rows
+    // IXHS-9194: Two differently-named charts in one turn → 2 rows
     test(
       "IXHS-8950-03: Two differently-named charts in a single turn produce 2 distinct File Manager rows",
-      { tag: ["@IXHS-8950-03"] },
+      { tag: ["@IXHS-8950", "@IXHS-9194"] },
       async ({ chatWindow, prompt, rightMenu, assert, leftSideMenu }) => {
         // Start a fresh conversation to prevent File Manager rows from prior tests
         // polluting the count assertions in this test.
@@ -133,12 +132,11 @@ test.describe(
       }
     );
 
-    // U4 — IXHS-8950-04: Same filename under chat + assistants_output contexts → 2 rows
+    // IXHS-9195: Same filename under chat + assistants_output contexts → 2 rows
     test(
       "IXHS-8950-04: Same filename under chat + assistants_output contexts preserves 2 rows",
-      { tag: ["@IXHS-8950-04"] },
-      async ({ chatWindow, prompt, rightMenu, assert, leftSideMenu }) => {
-        await leftSideMenu.startNewConversation();
+      { tag: ["@IXHS-8950", "@IXHS-9195"] },
+      async ({ chatWindow, prompt, rightMenu, assert }) => {
         await chatWindow.assstantLibrary.selectAssistantFromLibrary(ASSISTANT);
 
         // First generation — the assistant writes report.png via Code Interpreter
@@ -169,10 +167,10 @@ test.describe(
       }
     );
 
-    // U8 — IXHS-8950-08: a.png turn 1; b.png turn 2 → 2 distinct File Manager rows
+    // IXHS-9196: a.png turn 1; b.png turn 2 → 2 distinct File Manager rows
     test(
       "IXHS-8950-08: a.png (turn 1) + b.png (turn 2) produce 2 distinct File Manager rows",
-      { tag: ["@IXHS-8950-08"] },
+      { tag: ["@IXHS-8950", "@IXHS-9196"] },
       async ({ chatWindow, prompt, rightMenu, assert, leftSideMenu }) => {
         // Start a fresh conversation to prevent File Manager rows from prior tests
         // polluting the count assertions in this test.

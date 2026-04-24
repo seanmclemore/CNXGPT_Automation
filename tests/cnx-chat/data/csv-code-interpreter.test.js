@@ -14,7 +14,7 @@
  * Automation Story: IXHS-8950
  *
  * Test Cases Covered:
- *  - IXHS-8950-07 (U7): Unsupported MIME (.bin) uploaded via chat input → graceful handling
+ *  - IXHS-9197: Unsupported MIME (.bin) uploaded via chat input → graceful handling
  *
  * @see https://concentrixgpo.atlassian.net/browse/IXHS-8950
  * @see IXHS-4435 — assistant-builder CI panel variant
@@ -42,7 +42,7 @@ test.describe(
     // U7 — IXHS-8950-07: Unsupported MIME (.bin) via chat input is handled gracefully
     test(
       "IXHS-8950-07: Unsupported MIME (.bin) via chat input produces a graceful error, no FileNotFoundError",
-      { tag: ["@IXHS-8950-07"] },
+      { tag: ["@IXHS-8950", "@IXHS-9197"] },
       async ({ chatWindow, assert, page }) => {
         const binFileName = `IXHS-8950-07-${Date.now()}.bin`;
         const binFilePath = join(testDataDir, binFileName);
@@ -67,8 +67,8 @@ test.describe(
           // Condition-based: race both locators simultaneously; whichever appears
           // first wins. No hardcoded timeouts — Playwright's test.setTimeout governs.
           const indicator = await Promise.race([
-            alertLocator.waitFor({ state: "visible", timeout: 10000 }).then(() => "alert"),
-            toastLocator.waitFor({ state: "visible", timeout: 10000 }).then(() => "toast"),
+            alertLocator.waitFor({ state: "visible" }).then(() => "alert"),
+            toastLocator.waitFor({ state: "visible" }).then(() => "toast"),
           ]).catch(() => null);
           const gotAlert = indicator === "alert";
           const gotToast = indicator === "toast";
