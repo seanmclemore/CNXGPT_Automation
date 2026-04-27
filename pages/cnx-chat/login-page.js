@@ -65,6 +65,10 @@ export class CnxLoginPage {
       const hostname = currentURL.hostname;
       const profile = getEnvProfile(hostname);
       const email = process.env.email || "";
+      const password = process.env.password;
+      if (profile.hasSignInButton && !password) {
+        throw new Error("password is not set — required for B2C sign-in");
+      }
 
       // Validate email rules
       try {
@@ -83,13 +87,15 @@ export class CnxLoginPage {
           console.log("Session expired or not loaded — performing sign-in.");
           await this.signInButton.waitFor({ state: "visible" });
           await this.signInButton.click();
+          console.log("Completing B2C login after session expiry.");
+          await loginWithout2fa(this.page, email, password);
         }
       } else if (profile.hasSignInButton) {
         console.log("Sign-in button will be clicked according to profile.");
         await this.signInButton.waitFor({ state: "visible" });
         await this.signInButton.click();
         console.log("Logging in without 2FA for non-session environment.");
-        await loginWithout2fa(this.page, email, process.env.password);
+        await loginWithout2fa(this.page, email, password);
       } else {
         console.log("Sign-in button not needed for this environment.");
       }
