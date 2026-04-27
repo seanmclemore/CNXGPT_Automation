@@ -14,6 +14,16 @@ export class TeamConfigurationsPage {
     this.restrictAssistantCreationToggle = page.locator("#toggleCreateAssistant");
     this.defaultToolsSection = page.locator("#default-tools-info");
     this.defaultToolToggles = page.locator("#default-tools-info").locator('input[type="checkbox"]');
+    // IX Customer Tools section
+    this.ixCustomerToolsSection = page.locator("#team-configurations-IXHCustomer-available-tools");
+    this.addToolButton = page.getByTestId("add-tool-icon-button");
+    this.deleteToolButton = page.getByTestId("delete-tool-icon-button");
+    this.addToolModalTitle = page.locator(".modal-title");
+    this.modalAssignButton = page.getByTestId("modal-assign-button");
+    this.modalCancelButton = page.getByTestId("modal-cancel-button");
+    this.modalCloseButton = page.getByTestId("modal-close-button");
+    this.bulkDeleteConfirmButton = page.getByTestId("modal-bulk-confirmation-confirm-button");
+    this.bulkDeleteCancelButton = page.getByTestId("modal-bulk-confirmation-cancel-button");
   }
 
   /**
@@ -66,6 +76,11 @@ export class TeamConfigurationsPage {
       input.closest("label")?.click();
     });
     return await toggle.isChecked();
+  }
+
+  async selectFirstTeam() {
+    await this.selectTeamDropdown.waitFor({ state: "visible" });
+    await this.selectTeamDropdown.selectOption({ index: 1 });
   }
 
   async selectTeamFromDropdown(teamName) {
@@ -126,6 +141,88 @@ export class TeamConfigurationsPage {
     } catch (error) {
       console.error(`Failed setting Auto-Approval of New Assistants for: '${teamName}':`, error);
     }
+  }
+
+  // IX Customer Tools
+
+  async isIxCustomerToolsSectionVisible(timeout = 10000) {
+    return this.ixCustomerToolsSection
+      .waitFor({ state: "visible", timeout })
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  getIxCustomerToolSelectorButton(index) {
+    return this.page.locator(`[data-testid="assign-tool-${index}-selector-button"]`);
+  }
+
+  getIxCustomerToolCheckbox(index) {
+    return this.page.locator(`[data-testid="is-selected-tool-item-${index}"]`);
+  }
+
+  async getAssignedIxCustomerToolCount() {
+    return this.page
+      .locator('[data-testid^="is-selected-tool-item-"]')
+      .count()
+      .catch(() => 0);
+  }
+
+  async hasAssignableToolsInModal() {
+    return this.getIxCustomerToolSelectorButton(0)
+      .isVisible({ timeout: 3000 })
+      .catch(() => false);
+  }
+
+  async openAddToolModal() {
+    await this.addToolButton.waitFor({ state: "visible" });
+    await this.addToolButton.click();
+    await this.addToolModalTitle.waitFor({ state: "visible" });
+  }
+
+  async selectIxCustomerToolAtIndex(index) {
+    const button = this.getIxCustomerToolSelectorButton(index);
+    await button.waitFor({ state: "visible" });
+    await button.click();
+  }
+
+  async confirmToolAssignment() {
+    await this.modalAssignButton.waitFor({ state: "visible" });
+    await this.modalAssignButton.click();
+    // Wait for the modal to close — Blazor processes the assignment callback before hiding it
+    await this.addToolModalTitle.waitFor({ state: "hidden", timeout: 15000 }).catch(async () => {
+      if (await this.addToolModalTitle.isVisible()) {
+        throw new Error("Modal did not close after confirmToolAssignment");
+      }
+    });
+  }
+
+  async waitForIxCustomerGridUpdate(expectedCountGreaterThan = 0, timeout = 10000) {
+    await this.page
+      .waitForFunction(
+        (count) => document.querySelectorAll('[data-testid^="is-selected-tool-item-"]').length > count,
+        expectedCountGreaterThan,
+        { timeout }
+      )
+      .catch(() => {});
+  }
+
+  async deleteIxCustomerToolAtIndex(index) {
+    const countBefore = await this.getAssignedIxCustomerToolCount();
+    const checkbox = this.getIxCustomerToolCheckbox(index);
+    await checkbox.waitFor({ state: "visible" });
+    await checkbox.check();
+    await this.deleteToolButton.click();
+    await this.bulkDeleteConfirmButton.waitFor({ state: "visible" });
+    await this.bulkDeleteConfirmButton.click();
+    await this.page
+      .waitForFunction(
+        (count) => document.querySelectorAll('[data-testid^="is-selected-tool-item-"]').length < count,
+        countBefore,
+        { timeout: 10000 }
+      )
+      .catch((e) => {
+        console.warn(`Grid did not update after tool deletion: ${e.message}`);
+      });
   }
 
   async toggleRestrictAssistantCreation(teamName) {

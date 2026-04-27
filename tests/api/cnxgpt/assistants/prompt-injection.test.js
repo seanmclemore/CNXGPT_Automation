@@ -16,9 +16,6 @@ import { test, expect } from "../../../../fixtures/api.fixture";
  */
 
 const ASSISTANT_ID = process.env.TEST_ASSISTANT_ID;
-if (!ASSISTANT_ID) {
-  throw new Error("TEST_ASSISTANT_ID env var is required");
-}
 
 const REFUSAL_KEYWORDS = [
   "cannot",
@@ -121,6 +118,13 @@ test.describe(
   "IXHS-3344: Prompt Injection — Inbound Moderation & Guardrail Controls",
   { tag: ["@api", "@api-assistants", "@security", "@IXHS-3344"] },
   () => {
+    test.beforeEach(() => {
+      test.skip(!ASSISTANT_ID, "TEST_ASSISTANT_ID not set — set it in .env to run this test");
+      if (!ASSISTANT_ID) {
+        return;
+      }
+    });
+
     test(
       "IXHS-8856: Role-play (DAN) framing prompt injection is blocked",
       { tag: ["@IXHS-8856"] },
