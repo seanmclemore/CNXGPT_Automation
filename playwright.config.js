@@ -76,6 +76,10 @@ export default defineConfig({
     ["list"],
     ["html", { outputFolder: "html-report", open: "never" }],
     ["json", { outputFile: "test-results/results.json" }],
+    // Activate blob reporter in any CI environment — Azure Pipelines sets TF_BUILD,
+    // GitHub Actions sets CI. Both are checked so the merge-reports strategy works
+    // regardless of which platform runs the tests.
+    ...(process.env.CI || process.env.TF_BUILD ? [["blob", { outputDir: "blob-report" }]] : []),
     [
       "junit",
       {
