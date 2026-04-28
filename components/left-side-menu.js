@@ -108,10 +108,10 @@ export class LeftSideMenu {
    */
   async openLanguageSelector() {
     if (!(await this.settingsDialog.isVisible().catch(() => false))) {
-      await this.profile.waitFor({ state: "visible" });
-      await this.profile.click();
+      await this.profile.waitFor({ state: "visible", timeout: 30000 });
+      await this.profile.evaluate((el) => el.click());
       await this.settingsLink.waitFor({ state: "visible", timeout: 5000 });
-      await this.settingsLink.click();
+      await this.settingsLink.evaluate((el) => el.click());
       await this.settingsDialog.waitFor({ state: "visible", timeout: 5000 });
     }
 

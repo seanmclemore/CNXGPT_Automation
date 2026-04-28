@@ -84,7 +84,7 @@ test.describe(
         const deadline = Date.now() + 15_000;
         while (Date.now() < deadline) {
           const list = await memoryClient.listMemories({ timeout: 8000 }).catch(() => null);
-          createdMemory = Array.isArray(list?.data) && list.data.find((m) => m.fact.includes(uniqueToken));
+          createdMemory = Array.isArray(list?.data) && list.data.find((m) => m.fact?.includes(uniqueToken));
           if (createdMemory) {
             break;
           }
@@ -108,28 +108,41 @@ test.describe(
       "IXHS-8764: Verify memory_store persists fact with correct key, value, and category",
       { tag: ["@IXHS-7382", "@IXHS-8771", "@IXHS-8764"] },
       async ({ leftSideMenu, prompt, chatWindow, memoryClient, assert }) => {
-        test.skip(true, "IXHS-8764: skipped pending investigation of QA environment timeout");
-        test.setTimeout(120_000);
+        test.setTimeout(180_000);
         test.skip(memoryFeatureDeployed === false, "Memory API not available on this environment");
 
         const uniqueToken = `ToolCat${Date.now().toString(36)}`;
+        console.log("[8764] uniqueToken:", uniqueToken);
         await leftSideMenu.startNewConversation();
-        // Explicitly request a preference category to guide the model.
-        await prompt.fillAndClickSend(
-          `Please remember this preference: I prefer dark mode. Use '${uniqueToken}' as a unique identifier in the fact so we can find it later.`
-        );
-        await chatWindow.getAnyContentFromChatResponse("Hello");
+        // Simple direct phrasing avoids complex meta-instructions that caused the model
+        // to emit only a Thinking... bubble without invoking memory_store.
+        await prompt.fillAndClickSend(`Please remember: my preference is dark mode. Preference ID: ${uniqueToken}.`);
+        console.log("[8764] message sent, waiting for response...");
+        const firstResponse = await chatWindow.getAnyContentFromChatResponse("Hello");
+        console.log("[8764] first response:", JSON.stringify(firstResponse?.slice(0, 120)));
 
+        // Poll for up to 90 s — reasoning-phase models may invoke the tool after
+        // a lengthy thinking pass that causes getAnyContentFromChatResponse to
+        // return early with just "Thinking...".
         let createdMemory;
-        const deadline = Date.now() + 15_000;
+        const deadline = Date.now() + 90_000;
+        let pollIteration = 0;
         while (Date.now() < deadline) {
-          const list = await memoryClient.listMemories({ timeout: 8000 }).catch(() => null);
-          createdMemory = Array.isArray(list?.data) && list.data.find((m) => m.fact.includes(uniqueToken));
+          pollIteration++;
+          const list = await memoryClient.listMemories({ timeout: 8000 }).catch((e) => {
+            console.warn("[8764] listMemories error on poll", pollIteration, ":", e.message);
+            return null;
+          });
+          const allFacts = Array.isArray(list?.data) ? list.data.map((m) => m.fact) : [];
+          console.log("[8764] poll", pollIteration, "— facts:", JSON.stringify(allFacts.slice(0, 5)));
+          createdMemory = Array.isArray(list?.data) && list.data.find((m) => m.fact?.includes(uniqueToken));
           if (createdMemory) {
+            console.log("[8764] memory found on poll", pollIteration, ":", JSON.stringify(createdMemory));
             break;
           }
-          await new Promise((r) => setTimeout(r, 2000));
+          await new Promise((r) => setTimeout(r, 5000));
         }
+        console.log("[8764] polling ended —", createdMemory ? "FOUND" : "NOT FOUND");
 
         await assert.assertIsTruthy(
           createdMemory,

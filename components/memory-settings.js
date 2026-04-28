@@ -283,6 +283,19 @@ export class MemorySettings {
   }
 
   /**
+   * Returns the visible text label of the nth tab in the Settings dialog (0-indexed).
+   * Use this instead of getMemoryTabLabel() after a locale switch — the
+   * /memory/i name-based locator does not match translated labels (e.g. "Mémoire").
+   * @param {number} n  0-indexed tab position (Memory is tab 2: General, Speech, Memory)
+   * @returns {Promise<string>}
+   */
+  async getMemoryTabLabelByIndex(n) {
+    const tab = this.settingsDialog.getByRole("tab").nth(n);
+    await tab.waitFor({ state: "visible", timeout: 5000 });
+    return tab.innerText();
+  }
+
+  /**
    * Clicks the Memory tab trigger and waits for the tab panel to appear,
    * but does NOT wait for the loading spinner to resolve.
    * Use this when you need to observe the loading state before data arrives.
@@ -322,25 +335,14 @@ export class MemorySettings {
    * fetch adapter in Chromium.
    */
   async mockMemoryLoadError() {
+    await this._installXhrOpenInterceptor();
     await this.page.evaluate(() => {
       // ── XHR mock (axios uses XHR adapter by default in browsers) ──────────
-      const _xhrOpen = XMLHttpRequest.prototype.open;
       const _xhrSend = XMLHttpRequest.prototype.send;
-      window.__origXhrOpen = _xhrOpen;
       window.__origXhrSend = _xhrSend;
       window.__xhrMockCallCount = 0;
       window.__xhrMockBlockCount = 0;
       window.__mockSeenPaths = [];
-
-      XMLHttpRequest.prototype.open = function (method, url) {
-        try {
-          this._mockPath = new URL(String(url), window.location.href).pathname;
-          this._mockMethod = String(method).toUpperCase();
-        } catch (e) {
-          void e;
-        }
-        return _xhrOpen.apply(this, arguments);
-      };
 
       XMLHttpRequest.prototype.send = function () {
         window.__xhrMockCallCount++;
@@ -418,15 +420,13 @@ export class MemorySettings {
         return window.__origFetch.call(window, input, init);
       };
     });
-
-    const installed = await this.page.evaluate(() => typeof window.__origXhrOpen === "function");
-    console.log("[mockMemoryLoadError] XHR+fetch mock installed:", installed);
   }
 
   /**
-   * Removes the XHR and fetch interceptors installed by mockMemoryLoadError().
+   * Restores the XHR and fetch prototypes saved by any mock*() method.
+   * Called by all three unmock methods to avoid repeating the same evaluate body.
    */
-  async unmockMemoryLoadError() {
+  async _restoreMockedInterceptors() {
     await this.page.evaluate(() => {
       if (window.__origXhrOpen) {
         XMLHttpRequest.prototype.open = window.__origXhrOpen;
@@ -440,6 +440,258 @@ export class MemorySettings {
         window.fetch = window.__origFetch;
         delete window.__origFetch;
       }
+    });
+  }
+
+  async _installXhrOpenInterceptor() {
+    await this.page.evaluate(() => {
+      const _xhrOpen = XMLHttpRequest.prototype.open;
+      window.__origXhrOpen = _xhrOpen;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        try {
+          this._mockPath = new URL(String(url), window.location.href).pathname;
+          this._mockMethod = String(method).toUpperCase();
+        } catch (e) {
+          void e;
+        }
+        return _xhrOpen.apply(this, arguments);
+      };
+    });
+  }
+
+  /**
+   * Removes the XHR and fetch interceptors installed by mockMemoryLoadError().
+   */
+  async unmockMemoryLoadError() {
+    await this._restoreMockedInterceptors();
+    await this.page.evaluate(() => {
+      delete window.__xhrMockCallCount;
+      delete window.__xhrMockBlockCount;
+      delete window.__mockSeenPaths;
+      delete window.__fetchMockCallCount;
+    });
+  }
+
+  /**
+   * Injects XHR and fetch interceptors that return an empty array for GET /api/memory.
+   *
+   * Used instead of routeMemoryRequest() for empty-state tests because
+   * page.route() can hang on remote environments when the browser has
+   * in-flight CDP-intercepted requests at the point of registration.
+   * page.evaluate() never blocks.
+   */
+  async mockMemoryEmptyResponse() {
+    await this._installXhrOpenInterceptor();
+    await this.page.evaluate(() => {
+      const _xhrSend = XMLHttpRequest.prototype.send;
+      window.__origXhrSend = _xhrSend;
+
+      XMLHttpRequest.prototype.send = function () {
+        const path = this._mockPath || "";
+        const method = this._mockMethod || "GET";
+        if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+          const self = this;
+          const responseBody = "[]";
+          Object.defineProperty(self, "readyState", { get: () => 4, configurable: true });
+          Object.defineProperty(self, "status", { get: () => 200, configurable: true });
+          Object.defineProperty(self, "statusText", { get: () => "OK", configurable: true });
+          Object.defineProperty(self, "response", { get: () => responseBody, configurable: true });
+          Object.defineProperty(self, "responseText", { get: () => responseBody, configurable: true });
+          Object.defineProperty(self, "responseURL", { get: () => path, configurable: true });
+          self.getAllResponseHeaders = () => "content-type: application/json\r\n";
+          setTimeout(() => {
+            try {
+              if (self.onreadystatechange) {
+                self.onreadystatechange();
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onload) {
+                self.onload(new ProgressEvent("load"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onloadend) {
+                self.onloadend(new ProgressEvent("loadend"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              self.dispatchEvent(new ProgressEvent("loadend"));
+            } catch (e) {
+              void e;
+            }
+          }, 50);
+          return;
+        }
+        return _xhrSend.apply(this, arguments);
+      };
+
+      window.__origFetch = window.fetch;
+      window.fetch = async (input, init = {}) => {
+        try {
+          const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+          const path = new URL(url, window.location.href).pathname;
+          const method = (init.method || "GET").toUpperCase();
+          if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+            return new Response("[]", {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        } catch (e) {
+          void e;
+        }
+        return window.__origFetch.call(window, input, init);
+      };
+    });
+  }
+
+  /**
+   * Removes the XHR and fetch interceptors installed by mockMemoryEmptyResponse().
+   */
+  async unmockMemoryEmptyResponse() {
+    await this._restoreMockedInterceptors();
+  }
+
+  /**
+   * Installs XHR and fetch interceptors that hold GET /api/memory until
+   * releaseMockedMemoryResponse() is called, then return an empty list (200 []).
+   *
+   * Used instead of routeMemoryRequest() for loading-spinner tests because
+   * page.route() can hang on remote environments when the browser has
+   * in-flight CDP-intercepted requests at the point of registration.
+   * page.evaluate() never blocks.
+   */
+  async mockMemoryDelayedResponse() {
+    await this._installXhrOpenInterceptor();
+    await this.page.evaluate(() => {
+      window.__memoryMockPending = [];
+      window.__memoryMockReleased = false;
+
+      const _xhrSend = XMLHttpRequest.prototype.send;
+      window.__origXhrSend = _xhrSend;
+
+      XMLHttpRequest.prototype.send = function () {
+        const path = this._mockPath || "";
+        const method = this._mockMethod || "GET";
+        if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+          const self = this;
+          const respond = () => {
+            const responseBody = "[]";
+            Object.defineProperty(self, "readyState", { get: () => 4, configurable: true });
+            Object.defineProperty(self, "status", { get: () => 200, configurable: true });
+            Object.defineProperty(self, "statusText", { get: () => "OK", configurable: true });
+            Object.defineProperty(self, "response", { get: () => responseBody, configurable: true });
+            Object.defineProperty(self, "responseText", { get: () => responseBody, configurable: true });
+            Object.defineProperty(self, "responseURL", { get: () => path, configurable: true });
+            self.getAllResponseHeaders = () => "content-type: application/json\r\n";
+            try {
+              if (self.onreadystatechange) {
+                self.onreadystatechange();
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onload) {
+                self.onload(new ProgressEvent("load"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              if (self.onloadend) {
+                self.onloadend(new ProgressEvent("loadend"));
+              }
+            } catch (e) {
+              void e;
+            }
+            try {
+              self.dispatchEvent(new ProgressEvent("loadend"));
+            } catch (e) {
+              void e;
+            }
+          };
+          if (window.__memoryMockReleased) {
+            setTimeout(respond, 0);
+          } else {
+            window.__memoryMockPending.push(respond);
+          }
+          return;
+        }
+        return _xhrSend.apply(this, arguments);
+      };
+
+      window.__origFetch = window.fetch;
+      window.fetch = (input, init = {}) => {
+        try {
+          const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+          const path = new URL(url, window.location.href).pathname;
+          const method = (init.method || "GET").toUpperCase();
+          if (method === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
+            return new Promise((resolve) => {
+              const respond = () => {
+                resolve(
+                  new Response("[]", {
+                    status: 200,
+                    headers: { "Content-Type": "application/json" },
+                  })
+                );
+              };
+              if (window.__memoryMockReleased) {
+                setTimeout(respond, 0);
+              } else {
+                window.__memoryMockPending.push(respond);
+              }
+            });
+          }
+        } catch (e) {
+          void e;
+        }
+        return window.__origFetch.call(window, input, init);
+      };
+
+      window.__releaseMemoryMock = () => {
+        window.__memoryMockReleased = true;
+        const pending = window.__memoryMockPending.splice(0);
+        for (const fn of pending) {
+          try {
+            fn();
+          } catch (e) {
+            void e;
+          }
+        }
+      };
+    });
+  }
+
+  /**
+   * Releases GET /api/memory requests held by mockMemoryDelayedResponse().
+   * Safe to call multiple times — subsequent calls are no-ops.
+   */
+  async releaseMockedMemoryResponse() {
+    await this.page.evaluate(() => {
+      if (typeof window.__releaseMemoryMock === "function") {
+        window.__releaseMemoryMock();
+      }
+    });
+  }
+
+  /**
+   * Removes interceptors installed by mockMemoryDelayedResponse().
+   */
+  async unmockMemoryDelayedResponse() {
+    await this._restoreMockedInterceptors();
+    await this.page.evaluate(() => {
+      delete window.__memoryMockPending;
+      delete window.__memoryMockReleased;
+      delete window.__releaseMemoryMock;
     });
   }
 
