@@ -1,5 +1,5 @@
 /**
- * @module Chat - Markdown Code Block CSS Rendering
+ * @module Chat - Markdown Code Block CSS Rendering & GPT-5.5 Model Support
  *
  * Regression tests for IXHS-9203:
  * "Markdown code block doesn't render CSS properly"
@@ -7,12 +7,19 @@
  * Bug: Text inside markdown code blocks renders white-on-white (invisible)
  * due to a CSS regression.
  *
- * Automation Story: IXHS-9203
+ * Also covers IXHS-9226:
+ * "Add Support for Azure OpenAI Foundry model GPT-5.5"
+ *
+ * Automation Story: IXHS-9203, IXHS-9226
  *
  * Test Cases Covered:
  *  - IXHS-9204: Verify response appears correctly with GPT-5.4 model
  *              (code block visibility checked if model produces one)
  *  - IXHS-9205: Verify markdown code block text is visible with Claude Sonnet 4.6 model
+ *  - IXHS-9258: Verify GPT-5.5 model appears in dropdown with correct microcopy
+ *  - IXHS-9259: Verify GPT-5.4 microcopy updated to "GPT-5.4 - Latest GPT-5 instant model"
+ *  - IXHS-9260: Verify GPT-5.5 is listed before GPT-5.4 in model dropdown order
+ *  - IXHS-9261: Verify GPT-5.5 returns a valid response when selected
  */
 import { test } from "../../../fixtures/base.fixture";
 
@@ -189,6 +196,115 @@ test.describe(
         );
 
         console.log("✅ IXHS-9205: Markdown code block text is visible with Claude Sonnet 4.6");
+      }
+    );
+  }
+);
+
+const GPT55_LABEL = "GPT-5.5";
+const GPT55_MICROCOPY = "GPT-5.5 - Latest GPT-5 thinking model";
+const GPT54_MICROCOPY = "GPT-5.4 - Latest GPT-5 instant model";
+
+test.describe(
+  "Chat - GPT-5.5 Model Support",
+  { tag: ["@cnxchatRegression", "@feature=model-dropdown", "@IXHS-9226"] },
+  () => {
+    test.setTimeout(120000);
+
+    test.beforeEach(async ({ loginPage, assistantLibrary }) => {
+      await loginPage.navigateToLogin();
+      await loginPage.tryClickSignInButton("no");
+      await assistantLibrary.selectAssistantFromLibrary("Hello");
+    });
+
+    test(
+      "IXHS-9258: Verify GPT-5.5 model appears in dropdown with correct microcopy",
+      { tag: ["@IXHS-9226"] },
+      async ({ page, header, assert }) => {
+        // Open the model dropdown and read all option labels
+        await header.chatModelDropdownButton.waitFor({ state: "visible" });
+        await header.chatModelDropdownButton.click();
+
+        const gpt55Option = page.locator('[data-testid^="model-option-"]').filter({ hasText: GPT55_LABEL }).first();
+        await gpt55Option.waitFor({ state: "visible" });
+
+        const optionText = (await gpt55Option.innerText()).trim();
+
+        await assert.assertTrue(
+          optionText.includes(GPT55_MICROCOPY),
+          `GPT-5.5 microcopy should read "${GPT55_MICROCOPY}" — got: "${optionText}"`
+        );
+
+        // Close dropdown
+        await header.chatModelDropdownButton.click();
+        console.log("✅ IXHS-9258: GPT-5.5 appears in dropdown with correct microcopy");
+      }
+    );
+
+    test(
+      "IXHS-9259: Verify GPT-5.4 microcopy updated to 'GPT-5.4 - Latest GPT-5 instant model'",
+      { tag: ["@IXHS-9226"] },
+      async ({ page, header, assert }) => {
+        // Open the model dropdown and read the GPT-5.4 option label
+        await header.chatModelDropdownButton.waitFor({ state: "visible" });
+        await header.chatModelDropdownButton.click();
+
+        const gpt54Option = page.locator('[data-testid^="model-option-"]').filter({ hasText: "GPT-5.4" }).first();
+        await gpt54Option.waitFor({ state: "visible" });
+
+        const optionText = (await gpt54Option.innerText()).trim();
+
+        await assert.assertTrue(
+          optionText.includes(GPT54_MICROCOPY),
+          `GPT-5.4 microcopy should read "${GPT54_MICROCOPY}" — got: "${optionText}"`
+        );
+
+        // Close dropdown
+        await header.chatModelDropdownButton.click();
+        console.log("✅ IXHS-9259: GPT-5.4 microcopy is updated correctly");
+      }
+    );
+
+    test(
+      "IXHS-9260: Verify GPT-5.5 is listed before GPT-5.4 in model dropdown order",
+      { tag: ["@IXHS-9226"] },
+      async ({ header, assert }) => {
+        // getAvailableModelsInChatOrdered() returns labels in render order (no sort)
+        const orderedModels = await header.getAvailableModelsInChatOrdered();
+
+        const gpt55Index = orderedModels.findIndex((m) => m.includes(GPT55_LABEL));
+        const gpt54Index = orderedModels.findIndex((m) => m.includes("GPT-5.4"));
+
+        await assert.assertTrue(
+          gpt55Index !== -1,
+          `GPT-5.5 must be present in the model dropdown — found models: ${JSON.stringify(orderedModels)}`
+        );
+        await assert.assertTrue(
+          gpt54Index !== -1,
+          `GPT-5.4 must be present in the model dropdown — found models: ${JSON.stringify(orderedModels)}`
+        );
+        await assert.assertTrue(
+          gpt55Index < gpt54Index,
+          `GPT-5.5 (index ${gpt55Index}) must appear before GPT-5.4 (index ${gpt54Index}) in the dropdown`
+        );
+
+        console.log(`✅ IXHS-9260: GPT-5.5 (index ${gpt55Index}) is listed before GPT-5.4 (index ${gpt54Index})`);
+      }
+    );
+
+    test(
+      "IXHS-9261: Verify GPT-5.5 returns a valid response when selected",
+      { tag: ["@IXHS-9226"] },
+      async ({ header, prompt, chatWindow, assert }) => {
+        // Select GPT-5.5 from the model dropdown in the chat header
+        await header.switchModelInChatByLabel(GPT55_LABEL);
+
+        // Send a message and verify a non-empty response is returned
+        await prompt.fillAndClickSend("Say hello.");
+        const response = await chatWindow.getAnyContentFromChatResponse("Hello");
+
+        await assert.assertIsTruthy(response, `GPT-5.5 should return a non-empty response`);
+        console.log("✅ IXHS-9261: GPT-5.5 returns a valid response when selected");
       }
     );
   }
