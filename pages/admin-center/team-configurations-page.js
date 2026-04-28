@@ -145,6 +145,28 @@ export class TeamConfigurationsPage {
 
   // IX Customer Tools
 
+  /**
+   * Returns the number of assignable tools currently shown in the open Add Tool modal.
+   * Call only when the modal is already open.
+   * @returns {Promise<number>}
+   */
+  async getAssignableToolCountInModal() {
+    return this.page.locator('[data-testid^="assign-tool-"][data-testid$="-selector-button"]').count();
+  }
+
+  /**
+   * Closes the Add Tool modal via the Cancel button and waits for it to disappear.
+   */
+  async closeAddToolModal() {
+    await this.modalCancelButton.waitFor({ state: "visible" });
+    await this.modalCancelButton.click();
+    await this.addToolModalTitle.waitFor({ state: "hidden", timeout: 10000 }).catch(async () => {
+      if (await this.addToolModalTitle.isVisible()) {
+        throw new Error("Add Tool modal did not close after clicking Cancel");
+      }
+    });
+  }
+
   async isIxCustomerToolsSectionVisible(timeout = 10000) {
     return this.ixCustomerToolsSection
       .waitFor({ state: "visible", timeout })
