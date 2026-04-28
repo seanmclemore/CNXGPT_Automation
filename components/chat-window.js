@@ -472,15 +472,15 @@ export class ChatWindow {
   async _collectNormalAIResponses() {
     const normalMessageLocator = this.page.locator(".text-message .markdown .markdown");
     try {
-      await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 90000 });
-      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 90000 });
+      await this.readAloud.nth(1).waitFor({ state: "visible", timeout: 5000 });
+      await this.page.locator("button[title='Copy to clipboard']").nth(1).waitFor({ state: "visible", timeout: 5000 });
     } catch (e) {
       console.warn("Optional UI elements missing:", e.message);
     }
 
     const hasNormalMessages = await normalMessageLocator
       .first()
-      .waitFor({ state: "visible", timeout: 90000 })
+      .waitFor({ state: "visible", timeout: 30000 })
       .then(() => true)
       .catch(() => false);
 

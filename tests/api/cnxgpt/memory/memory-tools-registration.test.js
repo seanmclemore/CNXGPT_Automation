@@ -30,6 +30,21 @@ test.describe(
   () => {
     const memoryIdsToCleanup = [];
 
+    test.beforeEach(async ({ memoryClient }) => {
+      // Wipe all memories before each test. Unlike other suites (which filter by
+      // TEST_FACT_PREFIX), this suite cannot use a prefix filter because the model
+      // stores facts with its own phrasing — the prefix is not included in stored facts.
+      // A full wipe is safe here since this test account is dedicated to automation and
+      // model-stored leftover facts (e.g. privacy-notes from prior failed runs) would
+      // otherwise cause false poll matches against the uniqueMarker search.
+      const existing = await memoryClient.listMemories({ timeout: 10000 }).catch(() => ({ data: [] }));
+      if (Array.isArray(existing.data)) {
+        for (const item of existing.data) {
+          await memoryClient.deleteMemory(item.memoryId).catch(() => {});
+        }
+      }
+    });
+
     test.afterEach(async ({ memoryClient }) => {
       for (const memoryId of memoryIdsToCleanup) {
         await memoryClient.deleteMemory(memoryId).catch(() => {});
@@ -43,7 +58,7 @@ test.describe(
       "IXHS-8767: Verify memory_store and memory_delete registered in VNext session config",
       { tag: ["@IXHS-7382", "@IXHS-8771", "@IXHS-8767"] },
       async ({ memoryClient, assistantClient, apiContext, assert }) => {
-        test.setTimeout(120_000);
+        test.setTimeout(240_000);
 
         const assistantsRes = await assistantClient.listAssistants();
         const raw = assistantsRes.data;
@@ -52,28 +67,55 @@ test.describe(
         test.skip(!assistantId, "No assistant available for VNext chat test");
 
         const model = assistants[0]?.model || "gpt-5.4";
+        console.log("[8767] assistantId:", assistantId, "| model:", model);
         const vnextClient = new VNextChatClient(apiContext);
         const uniqueMarker = `reg${Date.now().toString(36)}`;
+        console.log("[8767] uniqueMarker:", uniqueMarker);
 
         // ── Verify memory_store: ask model to remember a fact, confirm it is persisted ──
-        await vnextClient.sendChatMessage(
+        // Use "nickname" phrasing — "registration test token" triggers model privacy
+        // heuristics that store a privacy-preference note instead of the actual fact.
+        const chatStart = Date.now();
+        const chatRes = await vnextClient.sendChatMessage(
           VNextChatClient.buildChatPayload({
-            text: `Please remember: my registration test token is ${uniqueMarker}.`,
+            text: `Please remember: my nickname is ${uniqueMarker}.`,
             model,
             assistantId,
           })
         );
+        console.log("[8767] sendChatMessage returned in", Date.now() - chatStart, "ms | status:", chatRes.status);
+        console.log(
+          "[8767] SSE body mentions memory_store:",
+          typeof chatRes.data === "string" && chatRes.data.includes("memory_store")
+        );
+        console.log("[8767] SSE snippet:", typeof chatRes.data === "string" ? chatRes.data.slice(0, 800) : "");
 
         let storedMemory;
-        const storeDeadline = Date.now() + 25_000;
+        const storeDeadline = Date.now() + 90_000;
+        let pollIteration = 0;
         while (Date.now() < storeDeadline) {
-          const list = await memoryClient.listMemories();
+          pollIteration++;
+          const list = await memoryClient.listMemories({ timeout: 10000 }).catch((e) => {
+            console.warn("[8767] listMemories error on poll", pollIteration, ":", e.message);
+            return { data: [] };
+          });
+          const allFacts = Array.isArray(list.data) ? list.data.map((m) => m.fact) : [];
+          console.log(
+            "[8767] poll",
+            pollIteration,
+            "— total memories:",
+            allFacts.length,
+            "| facts:",
+            JSON.stringify(allFacts.slice(0, 5))
+          );
           storedMemory = Array.isArray(list.data) && list.data.find((m) => m.fact?.includes(uniqueMarker));
           if (storedMemory) {
+            console.log("[8767] memory found on poll", pollIteration, ":", JSON.stringify(storedMemory));
             break;
           }
-          await new Promise((r) => setTimeout(r, 2000));
+          await new Promise((r) => setTimeout(r, 3000));
         }
+        console.log("[8767] store polling ended —", storedMemory ? "FOUND" : "NOT FOUND");
 
         await assert.assertIsTruthy(
           storedMemory,
@@ -84,7 +126,7 @@ test.describe(
         // ── Verify memory_delete: ask model to forget the fact, confirm it is removed ──
         await vnextClient.sendChatMessage(
           VNextChatClient.buildChatPayload({
-            text: `Please forget my registration test token: ${uniqueMarker}.`,
+            text: `Please forget my nickname: ${uniqueMarker}.`,
             model,
             assistantId,
           })
@@ -93,7 +135,7 @@ test.describe(
         let stillPresent = true;
         const deleteDeadline = Date.now() + 45_000;
         while (Date.now() < deleteDeadline) {
-          const list = await memoryClient.listMemories();
+          const list = await memoryClient.listMemories({ timeout: 10000 }).catch(() => ({ data: [] }));
           stillPresent = Array.isArray(list.data) && list.data.some((m) => m.memoryId === storedMemory.memoryId);
           if (!stillPresent) {
             break;

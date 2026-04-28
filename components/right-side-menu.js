@@ -89,7 +89,30 @@ export class RightSideMenu {
     this.modelSelectDropdown = page.getByTestId("model-select-dropdown");
     // Side panel close (X) button
     this.sidePanelCloseBtn = page.getByTestId("side-panel-x-button");
+    // Tools multiselect dropdown — container only renders after tools finish loading (spinner replaces it while loading)
+    this.toolsMultiselect = page.getByTestId("tools-multiselect");
+    this.toolsDropdownBtn = page.getByTestId("multi-select-dropdown-tools-button");
+    this.toolsMultiselectItems = page.getByTestId("tools-multiselect-items");
     return this;
+  }
+
+  /**
+   * Opens the tools multiselect dropdown by clicking the chevron/arrow area (right edge of the button).
+   * Clicking anywhere on the chip area calls event.preventDefault() and blocks the HeadlessUI listbox
+   * from toggling — this happens because new assistant forms have default tools pre-selected.
+   * The arrow span has pointer-events-none so clicks there fall through to Listbox.Button correctly.
+   * @returns {Promise<void>}
+   */
+  async openToolsDropdown() {
+    await this.toolsMultiselect.scrollIntoViewIfNeeded();
+    await this.toolsMultiselect.waitFor({ state: "visible", timeout: 10000 });
+    await this.toolsDropdownBtn.waitFor({ state: "visible", timeout: 5000 });
+    const box = await this.toolsDropdownBtn.boundingBox();
+    if (!box) {
+      throw new Error("openToolsDropdown: toolsDropdownBtn has no bounding box — element may not be rendered");
+    }
+    await this.toolsDropdownBtn.click({ position: { x: box.width - 12, y: box.height / 2 } });
+    await this.toolsMultiselectItems.waitFor({ state: "visible", timeout: 5000 });
   }
 
   /**

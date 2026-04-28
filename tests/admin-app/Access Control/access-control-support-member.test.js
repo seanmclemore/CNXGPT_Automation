@@ -1,15 +1,16 @@
 import { test } from "../../../fixtures/admin-center.fixture";
 
 const SUPPORT_MEMBER_EMAIL = process.env.SUPPORT_MEMBER_EMAIL;
-if (!SUPPORT_MEMBER_EMAIL) {
-  throw new Error("SUPPORT_MEMBER_EMAIL env var is required for IXHS-3127 — set it in .env (see .env.example)");
-}
 
 test.describe(
   "Access Control - Support Member visibility",
   { tag: ["@feature=access-control", "@adminCenterRegression"] },
   () => {
     test.beforeEach(async ({ adminCenterLoginPage, adminCenterLeftPanel }) => {
+      test.skip(!SUPPORT_MEMBER_EMAIL, "SUPPORT_MEMBER_EMAIL not set — set it in .env to run this test");
+      if (!SUPPORT_MEMBER_EMAIL) {
+        return;
+      }
       await adminCenterLoginPage.navigateToAdminLogin({ email: SUPPORT_MEMBER_EMAIL });
       await adminCenterLeftPanel.navigateToMenuByTestId("access-control-nav-link", "Access Control");
     });

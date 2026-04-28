@@ -413,6 +413,16 @@ export class AssistantLibrary {
     await editMenuItem.waitFor({ state: "visible" });
     await editMenuItem.click();
 
+    // Handle edit confirmation dialog that appears when another assistant panel is already open
+    const postClickConfirmBtn = this.page.getByRole("dialog").getByRole("button", { name: "Edit", exact: true });
+    const postClickDialogVisible = await postClickConfirmBtn
+      .waitFor({ state: "visible", timeout: 3000 })
+      .then(() => true)
+      .catch(() => false);
+    if (postClickDialogVisible) {
+      await postClickConfirmBtn.click();
+    }
+
     await this.expandAssistantBuilderIfCollapsed();
 
     // Wait for the edit form to load the correct assistant

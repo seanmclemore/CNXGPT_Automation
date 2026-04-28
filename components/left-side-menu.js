@@ -43,12 +43,28 @@ export class LeftSideMenu {
     this.pinnedSection = page.getByTestId("pinned-assistants");
     this.noPinnedMsg = page.getByText("No pinned assistants");
     this.newConversationBtn = page.getByTestId("new-conversation-button");
+    // Scrollable container for the conversation list (inside the left nav)
+    this.conversationsScrollContainer = page.getByTestId("nav-conversations-scroll");
     // Left nav toggle button (collapses/expands the sidebar)
     this.navToggleButton = page.getByTestId("left-nav-toggle-button");
     // ixHello Customer link inside the user profile menu.
     // Note: NavLinks.tsx passes data-testid (kebab) instead of dataTestId (camelCase) to NavLink,
     // so the rendered element has no data-testid. Using role+name selector as workaround.
     this.ixHelloCustomerMenuLink = page.getByRole("link", { name: "ixHello Customer" });
+  }
+
+  /**
+   * Opens the Settings dialog and navigates to the Speech tab.
+   */
+  async openSpeechSettings() {
+    await this.profile.waitFor({ state: "visible" });
+    await this.profile.click();
+    await this.settingsLink.waitFor({ state: "visible", timeout: 5000 });
+    await this.settingsLink.click();
+    await this.settingsDialog.waitFor({ state: "visible", timeout: 5000 });
+    const speechTab = this.settingsDialog.getByRole("tab", { name: /speech/i });
+    await speechTab.waitFor({ state: "visible", timeout: 5000 });
+    await speechTab.click();
   }
 
   /**
@@ -92,10 +108,10 @@ export class LeftSideMenu {
    */
   async openLanguageSelector() {
     if (!(await this.settingsDialog.isVisible().catch(() => false))) {
-      await this.profile.waitFor({ state: "visible" });
-      await this.profile.click();
+      await this.profile.waitFor({ state: "visible", timeout: 30000 });
+      await this.profile.evaluate((el) => el.click());
       await this.settingsLink.waitFor({ state: "visible", timeout: 5000 });
-      await this.settingsLink.click();
+      await this.settingsLink.evaluate((el) => el.click());
       await this.settingsDialog.waitFor({ state: "visible", timeout: 5000 });
     }
 
@@ -374,6 +390,17 @@ export class LeftSideMenu {
     await conversationHistory.waitFor({ state: "visible" });
     await conversationHistory.click();
     await this.page.waitForLoadState("domcontentloaded");
+  }
+
+  /**
+   * Scrolls the conversation list container to the bottom, triggering the
+   * infinite-scroll hook to fetch the next page of conversations.
+   */
+  async scrollConversationList() {
+    await this.conversationsScrollContainer.waitFor({ state: "visible" });
+    await this.conversationsScrollContainer.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
   }
 
   /**

@@ -47,14 +47,27 @@ variables:
 
 jobs:
   - job: RunTests
-    displayName: "Run Playwright Tests"
-    timeoutInMinutes: 170
+    displayName: "Run Playwright Tests (Shard $(shardIndex)/$(shardTotal))"
+    timeoutInMinutes: 75
     strategy:
       matrix:
-        Chrome:
+        shard1:
+          shardIndex: 1
+          shardTotal: 4
           browser: "chrome"
-        # Firefox:
-        #   browser: 'firefox'
+        shard2:
+          shardIndex: 2
+          shardTotal: 4
+          browser: "chrome"
+        shard3:
+          shardIndex: 3
+          shardTotal: 4
+          browser: "chrome"
+        shard4:
+          shardIndex: 4
+          shardTotal: 4
+          browser: "chrome"
+      maxParallel: 4
 
     steps:
       - task: NodeTool@0
@@ -119,7 +132,7 @@ jobs:
           echo "Number of workers: $(workers)"
           echo "Number of retries: $(retries)"
           echo "Running test suite @$(testTag)"
-          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries) --global-timeout=8400000 # 140 min — leaves 30 min buffer for Xray uploads, report publishing & Teams notification
+          npx playwright test --grep @$(testTag) --project=$(browser) --workers=$(workers) --retries=$(retries) --shard=$(shardIndex)/$(shardTotal) --global-timeout=2700000 # 45 min per shard
           exitCode=$?
 
           if [ $exitCode -ne 0 ]; then
@@ -146,18 +159,27 @@ jobs:
         inputs:
           testResultsFormat: "JUnit"
           testResultsFiles: "test-results/$(browser)-results.xml"
-          testRunTitle: "Playwright Tests"
+          testRunTitle: "Playwright Tests - Shard $(shardIndex)"
           failTaskOnFailedTests: true
-        displayName: "Publish $(browser) Test Results"
+        displayName: "Publish Shard $(shardIndex) Test Results"
         condition: always()
         continueOnError: true
 
       - task: PublishPipelineArtifact@1
         inputs:
-          artifactName: "htmlReport_$(Build.SourceBranchName)_$(Build.BuildId)_$(browser)"
+          artifactName: "shard-$(shardIndex)-html-report"
           publishLocation: "pipeline"
           targetPath: "$(System.DefaultWorkingDirectory)/html-report"
-        displayName: "Publish HTML Report"
+        displayName: "Publish Shard $(shardIndex) HTML Report"
+        condition: always()
+        continueOnError: true
+
+      - task: PublishPipelineArtifact@1
+        inputs:
+          artifactName: "shard-$(shardIndex)-blob-report"
+          publishLocation: "pipeline"
+          targetPath: "$(System.DefaultWorkingDirectory)/blob-report"
+        displayName: "Publish Shard $(shardIndex) Blob Report"
         condition: always()
         continueOnError: true
 
@@ -194,13 +216,91 @@ jobs:
 
         displayName: "Extract Test Results"
 
-      - script: |
-          echo "Total Tests: $(totalTests)"
-          echo "Passed: $(passedTests)"
-          echo "Failed: $(failedTests)"
+  - job: MergeReports
+    displayName: "Merge Shard Reports"
+    dependsOn: RunTests
+    condition: always()
+    pool:
+      vmImage: "ubuntu-latest"
+    variables:
+      - group: "automationPipeline-${{ parameters.environment }}"
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: "20.x"
+        displayName: "Install Node.js"
 
-          # Prepare the message for Teams
-          curl -H "Content-Type: application/json" -d '{
-            "text": "Pipeline Test Results Summary ($(browser)):\n- **App Name:** $(appName)\n- **Trigger Type:** $(Build.Reason)\n- **Test Tag:** $(testTag)\n- **Total Tests:** $(totalTests)\n- **Passed:** $(passedTests)\n- **Failed:** $(failedTests)\n- **Skipped:** $(skippedTests)\n- **Execution Time:** $(totalExecutionTime) seconds\n- **Environment:** $(CNXCHAT_URL)\n\nView full report here: [HTML Report]($(reportLink))"
-          }' https://cnxmail.webhook.office.com/webhookb2/32a79350-396f-40e9-a5f5-05ef62da1647@599e51d6-2f8c-4347-8e59-1f795a51a98c/IncomingWebhook/21c4a6aaf3924101a90e286e50473820/90b3779c-fd5c-4590-8194-f92505b4a748/V20Q4iAicMSyBjdjK8OyJWcHNFEJYdkOA788zXqoJsdgQ1
-        displayName: "Post Test Results to Teams"
+      - script: npm ci
+        displayName: "Install dependencies"
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifact: "shard-1-blob-report"
+          path: "$(System.DefaultWorkingDirectory)/all-blob-reports/shard-1"
+        displayName: "Download Shard 1 Blob Report"
+        continueOnError: true
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifact: "shard-2-blob-report"
+          path: "$(System.DefaultWorkingDirectory)/all-blob-reports/shard-2"
+        displayName: "Download Shard 2 Blob Report"
+        continueOnError: true
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifact: "shard-3-blob-report"
+          path: "$(System.DefaultWorkingDirectory)/all-blob-reports/shard-3"
+        displayName: "Download Shard 3 Blob Report"
+        continueOnError: true
+
+      - task: DownloadPipelineArtifact@2
+        inputs:
+          artifact: "shard-4-blob-report"
+          path: "$(System.DefaultWorkingDirectory)/all-blob-reports/shard-4"
+        displayName: "Download Shard 4 Blob Report"
+        continueOnError: true
+
+      - script: |
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME=merged-junit.xml \
+            npx playwright merge-reports --reporter html,junit ./all-blob-reports
+          if [ ! -f "merged-junit.xml" ]; then
+            echo "##vso[task.logissue type=error]merged-junit.xml was not produced by merge-reports"
+            exit 1
+          fi
+        displayName: "Merge shard reports into consolidated HTML + JUnit"
+        workingDirectory: "$(System.DefaultWorkingDirectory)"
+
+      - task: PublishTestResults@2
+        inputs:
+          testResultsFormat: "JUnit"
+          testResultsFiles: "merged-junit.xml"
+          testRunTitle: "Playwright Tests - Merged"
+          failTaskOnFailedTests: true
+        displayName: "Publish Merged Test Results"
+        condition: always()
+
+      - task: PublishPipelineArtifact@1
+        inputs:
+          artifactName: "mergedReport_$(Build.SourceBranchName)_$(Build.BuildId)"
+          publishLocation: "pipeline"
+          targetPath: "$(System.DefaultWorkingDirectory)/playwright-report"
+        displayName: "Publish Merged HTML Report"
+        condition: always()
+        continueOnError: true
+
+      - script: |
+          if [ ! -f "merged-junit.xml" ]; then
+            echo "Merged results file not found, skipping Teams notification."
+            exit 0
+          fi
+          sudo apt-get install -y libxml2-utils
+          totalTests=$(xmllint --xpath 'count(//testcase)' merged-junit.xml 2>/dev/null || echo 0)
+          passedTests=$(xmllint --xpath 'count(//testcase[not(failure) and not(error) and not(skipped)])' merged-junit.xml 2>/dev/null || echo 0)
+          failedTests=$(xmllint --xpath 'count(//testcase[failure or error])' merged-junit.xml 2>/dev/null || echo 0)
+          skippedTests=$(xmllint --xpath 'count(//testcase[skipped])' merged-junit.xml 2>/dev/null || echo 0)
+          reportLink="https://dev.azure.com/CNX-GENAI/CNXChatGPT/_build/results?buildId=$(Build.BuildId)&view=artifacts&pathAsName=false&type=publishedArtifacts"
+          curl -H "Content-Type: application/json" -d "{
+            \"text\": \"Pipeline Test Results (All Shards Merged):\n- **Trigger Type:** $(Build.Reason)\n- **Total Tests:** $totalTests\n- **Passed:** $passedTests\n- **Failed:** $failedTests\n- **Skipped:** $skippedTests\n\nView full report: [Merged HTML Report]($reportLink)\"
+          }" "$(TEAMS_WEBHOOK_URL)"
+        displayName: "Post Merged Results to Teams"

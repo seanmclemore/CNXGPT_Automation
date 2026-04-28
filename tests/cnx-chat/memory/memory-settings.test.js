@@ -194,31 +194,21 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
     { tag: ["@IXHS-7425", "@IXHS-8785"] },
     async ({ memorySettings, assert }) => {
       test.skip(memoryFeatureDeployed === false, "Memory feature not deployed on this environment");
-      // Use a mocked empty API response to keep this deterministic even when
-      // non-suite memories exist on shared test accounts.
-      await memorySettings.routeMemoryRequest(async (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname;
-        if (request.method() === "GET" && (path === "/api/memory" || path === "/api/memory/")) {
-          await route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify([]),
-          });
-        } else {
-          await route.continue();
-        }
-      });
-
+      // Use a JS-level XHR+fetch interceptor instead of page.route() — page.route()
+      // can hang on remote envs when the browser has in-flight CDP-intercepted
+      // requests at registration time. page.evaluate() never blocks.
+      await memorySettings.mockMemoryEmptyResponse();
       await memorySettings.openMemoryTab();
 
-      await assert.assertTrue(
-        await memorySettings.isEmptyStateVisible(),
-        "Empty-state placeholder should be visible when user has no memories"
-      );
-      await assert.assertElementNotVisible(memorySettings.memoryList, 3000);
-
-      await memorySettings.unrouteMemoryRequest();
+      try {
+        await assert.assertTrue(
+          await memorySettings.isEmptyStateVisible(),
+          "Empty-state placeholder should be visible when user has no memories"
+        );
+        await assert.assertElementNotVisible(memorySettings.memoryList, 3000);
+      } finally {
+        await memorySettings.unmockMemoryEmptyResponse();
+      }
       console.log("✅ IXHS-8785: Empty state is visible when user has no memories");
     }
   );
@@ -236,17 +226,23 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
       ],
     },
     async ({ memorySettings, memoryClient, leftSideMenu, prompt, chatWindow, assert }) => {
+      test.setTimeout(180_000);
       test.skip(memoryFeatureDeployed === false, "Memory feature not deployed on this environment");
       const storedName = `MemoryTestUser${Date.now().toString(36)}`;
       const assistantName = "Hello";
+      console.log("[8772] storedName:", storedName);
 
       await memorySettings.openMemoryTab();
       await memorySettings.addMemory({
         fact: `${TEST_FACT_PREFIX}the user's name is ${storedName}`,
         category: "identity",
       });
-      const list = await memoryClient.listMemories();
+      const list = await memoryClient.listMemories({ timeout: 10000 }).catch((e) => {
+        console.warn("[8772] listMemories failed:", e.message);
+        return { data: [] };
+      });
       const created = list.data.find((m) => m.fact.includes(storedName));
+      console.log("[8772] memory seeded — found:", !!created);
       await assert.assertIsTruthy(created, "Stored memory should be retrievable via API");
       memoryIdsToCleanup.push(created.memoryId);
 
@@ -259,7 +255,17 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
       // the textarea, so we intentionally skip it.
       await leftSideMenu.startNewConversation();
       await prompt.fillAndClickSend("What is my name?");
+      console.log("[8772] message sent, waiting for response...");
+      // First call: may return early with just "Thinking..." on reasoning-phase models.
+      await chatWindow.getAnyContentFromChatResponse(assistantName);
+      // Wait for the second response bubble (the actual answer after thinking),
+      // then re-read all messages so the combined text includes the injected name.
+      await chatWindow.waitForNthResponseComplete(1, 90000).catch((e) => {
+        console.warn("[8772] waitForNthResponseComplete timed out:", e.message);
+      });
       const response = await chatWindow.getAnyContentFromChatResponse(assistantName);
+      console.log("[8772] response:", JSON.stringify(response?.slice(0, 200)));
+      console.log("[8772] storedName in response:", new RegExp(storedName, "i").test(response ?? ""));
 
       // Case-insensitive match — models may vary casing (Carmen / CARMEN)
       // but the stored token must appear somewhere in the reply.
@@ -326,40 +332,33 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
     { tag: ["@IXHS-7425", "@IXHS-8786"] },
     async ({ memorySettings, assert }) => {
       test.skip(memoryFeatureDeployed === false, "Memory feature not deployed on this environment");
-      // Intercept GET /api/memory and delay the response long enough for the
-      // loading indicator to be captured before the data resolves.
-      let resolveRequest;
-      await memorySettings.routeMemoryRequest(async (route) => {
-        if (route.request().method() === "GET") {
-          await new Promise((res) => {
-            resolveRequest = res;
-          });
-          await route.continue();
-        } else {
-          await route.continue();
-        }
-      });
+      // Use a JS-level XHR+fetch interceptor instead of page.route() — page.route()
+      // can hang on remote envs when the browser has in-flight CDP-intercepted
+      // requests at registration time. page.evaluate() never blocks.
+      // The interceptor holds GET /api/memory until releaseMockedMemoryResponse().
+      await memorySettings.mockMemoryDelayedResponse();
 
       // Open the Settings dialog (does not yet trigger the memory fetch).
       await memorySettings.openSettingsDialog();
 
       // Click the Memory tab — this kicks off the GET /api/memory request,
-      // which our intercept is holding. clickMemoryTab() does not wait for
+      // which our interceptor is holding. clickMemoryTab() does not wait for
       // the loading spinner to disappear, so the loading state is observable.
       await memorySettings.clickMemoryTab();
 
       try {
         // Loading indicator should be visible while the request is blocked.
         await assert.assertElementVisible(memorySettings.loadingIndicator, 8000);
-        // Loading indicator should eventually disappear once data resolves.
+        // Release the held response so the data fetch can complete.
+        await memorySettings.releaseMockedMemoryResponse();
+        // Loading indicator should disappear once data resolves.
         await assert.assertElementNotVisible(memorySettings.loadingIndicator, 15000);
       } finally {
-        // Always release the blocked request and remove the route — even on
-        // assertion failure — so intercepts don't leak to subsequent tests.
-        // resolveRequest must fire BEFORE unroute: calling unroute() while
-        // route.continue() is still pending causes "Route is already handled!".
-        resolveRequest?.();
-        await memorySettings.unrouteMemoryRequest();
+        // Release any still-pending requests before removing the mock to prevent
+        // React Query retries from leaking intercepted requests into subsequent tests.
+        // No-op on success (already released in the try block); safe to call twice.
+        await memorySettings.releaseMockedMemoryResponse();
+        await memorySettings.unmockMemoryDelayedResponse();
       }
       console.log("✅ IXHS-8786: Loading spinner is shown while memory data is being fetched");
     }
@@ -446,11 +445,12 @@ test.describe("Memory Settings", { tag: ["@cnxchatRegression", "@feature=memory"
       await leftSideMenu.selectLanguage("fr-FR");
       localeChanged = true;
 
-      // Re-open Settings and verify the tab label has changed — confirming
-      // that the tab trigger uses a localization key, not hardcoded English.
+      // Re-open Settings and read the Memory tab label in French.
+      // Use getMemoryTabLabelByIndex() instead of getMemoryTabLabel() because
+      // /memory/i does not match translated labels (e.g. French "Mémoire").
+      // Memory is the 3rd tab (index 2): General, Speech, Memory.
       await memorySettings.openSettingsDialog();
-      await assert.assertElementVisible(memorySettings.memoryTabTrigger);
-      const frenchLabel = await memorySettings.getMemoryTabLabel();
+      const frenchLabel = await memorySettings.getMemoryTabLabelByIndex(2);
 
       await assert.assertFalse(
         defaultLabel === frenchLabel,
