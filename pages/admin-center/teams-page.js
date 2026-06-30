@@ -1,5 +1,6 @@
 import { validateToastAlertMessage } from "../../utils/e-alerts-helper";
 import { PaginationComponent } from "../../components/admin-center/pagination-component";
+import { waitForLoader } from "../../utils/admin-center-helper";
 
 /**
  * Operator positions in the Blazor-Bootstrap Grid filter dropdown menu (v3.3.1).
@@ -30,7 +31,6 @@ const UNASSIGNED_FILTER_OPERATOR_SYMBOL = {
   equals: "=",
   notEquals: "!=",
 };
-import { waitForLoader } from "../../utils/admin-center-helper";
 
 /**
  * This component contains all elements of add, rename and delete Teams under Teams menu
@@ -700,16 +700,6 @@ export class AdminCenterTeamPage {
    * The header renders as: [TeamName] · [X Member | X Members]
    * where X is TeamSelected.TotalMembers from MongoDB.
    *
-   * Use before and after clickSyncMemberCount() to verify the sync button
-   * updates the count in-place without a page reload.
-   *
-   * @returns {Promise<number>}
-   */
-  /**
-   * Reads the TotalMembers count from the team detail view header.
-   * The header renders as: [TeamName] · [X Member | X Members]
-   * where X is TeamSelected.TotalMembers from MongoDB.
-   *
    * @param {number|null} [expectedCount=null] - When provided, waits up to 10s
    *   for the header to display exactly this count (e.g. pass 1 after sync to
    *   give Blazor's in-place re-render time to propagate). On timeout the method
@@ -877,10 +867,9 @@ export class AdminCenterTeamPage {
 
   /**
    * Applies a filter to the Name or Email column: selects the operator (when not the
-   * default "contains"), sets the text input, and dispatches both `input` and
-   * `change` events so Blazor-Bootstrap's Grid picks up the value. Blocks until the
-   * grid has re-rendered and the row count is stable, so the caller can immediately
-   * query visible names/emails.
+   * default "contains"), fills the text input, and presses Enter so Blazor-Bootstrap's
+   * Grid picks up the value. Blocks until the grid has re-rendered and the row count
+   * is stable, so the caller can immediately query visible names/emails.
    * @param {"name"|"email"} column
    * @param {keyof typeof UNASSIGNED_FILTER_OPERATOR_INDEX} operator
    * @param {string} value
@@ -891,36 +880,27 @@ export class AdminCenterTeamPage {
       await this.selectUnassignedFilterOperator(column, operator);
     }
     const columnIndex = column === "name" ? 0 : 1;
-    await this.page.evaluate(
-      ({ columnIdx, v }) => {
-        const buttons = document.querySelectorAll(".bb-grid-filter");
-        const input = buttons[columnIdx]?.parentElement.querySelector("input.form-control");
-        if (!input) {
-          throw new Error(`Filter input at column index ${columnIdx} not found`);
-        }
-        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-        setter.call(input, v);
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-      },
-      { columnIdx: columnIndex, v: value }
-    );
+    const filterInput = this.page
+      .locator(".bb-grid-filter")
+      .nth(columnIndex)
+      .locator("xpath=..//input[contains(@class,'form-control')]")
+      .first();
+    await filterInput.fill(value);
+    await filterInput.press("Enter");
     await this._waitForUnassignedFilterSettle();
     console.log(`Applied ${operator} filter "${value}" on ${column} column`);
   }
 
   /**
    * Waits for the Unassigned grid to settle after a filter change. Blazor Server
-   * applies filters via a SignalR round-trip that typically takes 1-2s; without a
-   * minimum wait the caller can race the re-render and read stale rows. The check
-   * requires both a minimum 1.5s elapsed AND the row count to be unchanged for
-   * 500ms, which covers both "filter reduced rows" and "filter had no effect" paths.
+   * applies filters via a SignalR round-trip; the check waits for the row count
+   * to be unchanged for 500ms, covering both "filter reduced rows" and "filter
+   * had no effect" paths.
    * @returns {Promise<void>}
    * @private
    */
   async _waitForUnassignedFilterSettle() {
     await this.page.evaluate(() => {
-      window.__bbGridSettleStart = Date.now();
       window.__bbGridSettleCount = undefined;
       window.__bbGridSettleSince = undefined;
     });
@@ -934,8 +914,7 @@ export class AdminCenterTeamPage {
           return false;
         }
         const stableFor = now - window.__bbGridSettleSince;
-        const elapsedTotal = now - window.__bbGridSettleStart;
-        return stableFor > 500 && elapsedTotal > 1500;
+        return stableFor > 500;
       },
       null,
       { polling: 150, timeout: 10000 }
